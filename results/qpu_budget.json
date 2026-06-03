@@ -1,0 +1,719 @@
+{
+  "ba_budget_us": 3600000000,
+  "total_qpu_us": 379505359,
+  "num_calls": 1468,
+  "first_call": "2026-05-16T21:44:46",
+  "last_call": "2026-06-03T17:42:56",
+  "per_solver": {
+    "Advantage_system4.1": {
+      "us": 192252,
+      "calls": 6
+    },
+    "Advantage2_system1": {
+      "us": 379313107,
+      "calls": 1462
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-05-31T20:46:49",
+      "solver": "Advantage2_system1",
+      "qpu_us": 176309,
+      "num_calls": 1,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\5x5\\cell\\2026-05-31_20-46-46"
+    },
+    {
+      "timestamp": "2026-05-31T20:46:51",
+      "solver": "Advantage2_system1",
+      "qpu_us": 176309,
+      "num_calls": 1,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\5x5\\cell\\2026-05-31_20-46-46"
+    },
+    {
+      "timestamp": "2026-05-31T20:46:52",
+      "solver": "Advantage2_system1",
+      "qpu_us": 176309,
+      "num_calls": 1,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\5x5\\cell\\2026-05-31_20-46-46"
+    },
+    {
+      "timestamp": "2026-05-31T20:46:54",
+      "solver": "Advantage2_system1",
+      "qpu_us": 176309,
+      "num_calls": 1,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\5x5\\cell\\2026-05-31_20-46-46"
+    },
+    {
+      "timestamp": "2026-05-31T20:46:56",
+      "solver": "Advantage2_system1",
+      "qpu_us": 176309,
+      "num_calls": 1,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\5x5\\cell\\2026-05-31_20-46-46"
+    },
+    {
+      "timestamp": "2026-05-31T20:46:58",
+      "solver": "Advantage2_system1",
+      "qpu_us": 176309,
+      "num_calls": 1,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\5x5\\cell\\2026-05-31_20-46-46"
+    },
+    {
+      "timestamp": "2026-05-31T20:46:59",
+      "solver": "Advantage2_system1",
+      "qpu_us": 176309,
+      "num_calls": 1,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\5x5\\cell\\2026-05-31_20-46-46"
+    },
+    {
+      "timestamp": "2026-05-31T20:46:59",
+      "solver": "Advantage2_system1",
+      "qpu_us": 176309,
+      "num_calls": 1,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\5x5\\cell\\2026-05-31_20-46-46"
+    },
+    {
+      "timestamp": "2026-05-31T20:47:00",
+      "solver": "Advantage2_system1",
+      "qpu_us": 176309,
+      "num_calls": 1,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\5x5\\cell\\2026-05-31_20-46-46"
+    },
+    {
+      "timestamp": "2026-05-31T20:47:01",
+      "solver": "Advantage2_system1",
+      "qpu_us": 176309,
+      "num_calls": 1,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\5x5\\cell\\2026-05-31_20-46-46"
+    },
+    {
+      "timestamp": "2026-05-31T20:48:47",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1032012,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\cell\\2026-05-31_20-48-20"
+    },
+    {
+      "timestamp": "2026-05-31T20:49:02",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1041493,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\cell\\2026-05-31_20-48-20"
+    },
+    {
+      "timestamp": "2026-05-31T20:49:23",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1028202,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\cell\\2026-05-31_20-48-20"
+    },
+    {
+      "timestamp": "2026-05-31T20:49:44",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1037102,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\cell\\2026-05-31_20-48-20"
+    },
+    {
+      "timestamp": "2026-05-31T20:50:05",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1029730,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\cell\\2026-05-31_20-48-20"
+    },
+    {
+      "timestamp": "2026-05-31T20:50:22",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1038246,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\cell\\2026-05-31_20-48-20"
+    },
+    {
+      "timestamp": "2026-05-31T20:50:41",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1035067,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\cell\\2026-05-31_20-48-20"
+    },
+    {
+      "timestamp": "2026-05-31T20:50:57",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1034829,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\cell\\2026-05-31_20-48-20"
+    },
+    {
+      "timestamp": "2026-05-31T20:51:19",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1030384,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\cell\\2026-05-31_20-48-20"
+    },
+    {
+      "timestamp": "2026-05-31T20:51:38",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1030504,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\cell\\2026-05-31_20-48-20"
+    },
+    {
+      "timestamp": "2026-05-31T20:52:19",
+      "solver": "Advantage2_system1",
+      "qpu_us": 985782,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\edge\\2026-05-31_20-51-58"
+    },
+    {
+      "timestamp": "2026-05-31T20:52:29",
+      "solver": "Advantage2_system1",
+      "qpu_us": 986318,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\edge\\2026-05-31_20-51-58"
+    },
+    {
+      "timestamp": "2026-05-31T20:52:41",
+      "solver": "Advantage2_system1",
+      "qpu_us": 988417,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\edge\\2026-05-31_20-51-58"
+    },
+    {
+      "timestamp": "2026-05-31T20:52:54",
+      "solver": "Advantage2_system1",
+      "qpu_us": 984120,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\edge\\2026-05-31_20-51-58"
+    },
+    {
+      "timestamp": "2026-05-31T20:53:06",
+      "solver": "Advantage2_system1",
+      "qpu_us": 986444,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\edge\\2026-05-31_20-51-58"
+    },
+    {
+      "timestamp": "2026-05-31T20:53:17",
+      "solver": "Advantage2_system1",
+      "qpu_us": 983303,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\edge\\2026-05-31_20-51-58"
+    },
+    {
+      "timestamp": "2026-05-31T20:53:28",
+      "solver": "Advantage2_system1",
+      "qpu_us": 983487,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\edge\\2026-05-31_20-51-58"
+    },
+    {
+      "timestamp": "2026-05-31T20:53:40",
+      "solver": "Advantage2_system1",
+      "qpu_us": 989176,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\edge\\2026-05-31_20-51-58"
+    },
+    {
+      "timestamp": "2026-05-31T20:53:44",
+      "solver": "Advantage2_system1",
+      "qpu_us": 395997,
+      "num_calls": 2,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\edge\\2026-05-31_20-51-58"
+    },
+    {
+      "timestamp": "2026-05-31T20:53:55",
+      "solver": "Advantage2_system1",
+      "qpu_us": 983725,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\edge\\2026-05-31_20-51-58"
+    },
+    {
+      "timestamp": "2026-06-01T17:08:59",
+      "solver": "Advantage2_system1",
+      "qpu_us": 908931,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-08-28"
+    },
+    {
+      "timestamp": "2026-06-01T17:09:16",
+      "solver": "Advantage2_system1",
+      "qpu_us": 910111,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-08-28"
+    },
+    {
+      "timestamp": "2026-06-01T17:09:31",
+      "solver": "Advantage2_system1",
+      "qpu_us": 909731,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-08-28"
+    },
+    {
+      "timestamp": "2026-06-01T17:09:48",
+      "solver": "Advantage2_system1",
+      "qpu_us": 909810,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-08-28"
+    },
+    {
+      "timestamp": "2026-06-01T17:10:01",
+      "solver": "Advantage2_system1",
+      "qpu_us": 909433,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-08-28"
+    },
+    {
+      "timestamp": "2026-06-01T17:10:17",
+      "solver": "Advantage2_system1",
+      "qpu_us": 912057,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-08-28"
+    },
+    {
+      "timestamp": "2026-06-01T17:10:32",
+      "solver": "Advantage2_system1",
+      "qpu_us": 912233,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-08-28"
+    },
+    {
+      "timestamp": "2026-06-01T17:10:47",
+      "solver": "Advantage2_system1",
+      "qpu_us": 909387,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-08-28"
+    },
+    {
+      "timestamp": "2026-06-01T17:11:04",
+      "solver": "Advantage2_system1",
+      "qpu_us": 914908,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-08-28"
+    },
+    {
+      "timestamp": "2026-06-01T17:11:29",
+      "solver": "Advantage2_system1",
+      "qpu_us": 911158,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-08-28"
+    },
+    {
+      "timestamp": "2026-06-01T17:55:02",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1820267,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-54-21"
+    },
+    {
+      "timestamp": "2026-06-01T17:55:28",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1828744,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-54-21"
+    },
+    {
+      "timestamp": "2026-06-01T17:56:03",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1831147,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-54-21"
+    },
+    {
+      "timestamp": "2026-06-01T17:56:29",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1824781,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-54-21"
+    },
+    {
+      "timestamp": "2026-06-01T17:56:56",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1831651,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-54-21"
+    },
+    {
+      "timestamp": "2026-06-01T17:57:21",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1813050,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-54-21"
+    },
+    {
+      "timestamp": "2026-06-01T17:57:48",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1820539,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-54-21"
+    },
+    {
+      "timestamp": "2026-06-01T17:58:13",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1826143,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-54-21"
+    },
+    {
+      "timestamp": "2026-06-01T17:58:38",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1818098,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-54-21"
+    },
+    {
+      "timestamp": "2026-06-01T17:59:06",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1822120,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-01_17-54-21"
+    },
+    {
+      "timestamp": "2026-06-03T11:17:58",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1907602,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_11-17-11"
+    },
+    {
+      "timestamp": "2026-06-03T11:18:32",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1894102,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_11-17-11"
+    },
+    {
+      "timestamp": "2026-06-03T11:19:01",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1919383,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_11-17-11"
+    },
+    {
+      "timestamp": "2026-06-03T11:19:44",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1889439,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_11-17-11"
+    },
+    {
+      "timestamp": "2026-06-03T11:20:23",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1900175,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_11-17-11"
+    },
+    {
+      "timestamp": "2026-06-03T11:20:57",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1908035,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_11-17-11"
+    },
+    {
+      "timestamp": "2026-06-03T11:21:41",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1882052,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_11-17-11"
+    },
+    {
+      "timestamp": "2026-06-03T11:22:22",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1903580,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_11-17-11"
+    },
+    {
+      "timestamp": "2026-06-03T11:23:01",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1903065,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_11-17-11"
+    },
+    {
+      "timestamp": "2026-06-03T11:23:33",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1905293,
+      "num_calls": 10,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_11-17-11"
+    },
+    {
+      "timestamp": "2026-06-03T17:25:21",
+      "solver": "Advantage2_system1",
+      "qpu_us": 961847,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-24-39"
+    },
+    {
+      "timestamp": "2026-06-03T17:25:55",
+      "solver": "Advantage2_system1",
+      "qpu_us": 948766,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-24-39"
+    },
+    {
+      "timestamp": "2026-06-03T17:26:34",
+      "solver": "Advantage2_system1",
+      "qpu_us": 960854,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-24-39"
+    },
+    {
+      "timestamp": "2026-06-03T17:27:12",
+      "solver": "Advantage2_system1",
+      "qpu_us": 955789,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-24-39"
+    },
+    {
+      "timestamp": "2026-06-03T17:27:48",
+      "solver": "Advantage2_system1",
+      "qpu_us": 954793,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-24-39"
+    },
+    {
+      "timestamp": "2026-06-03T17:28:14",
+      "solver": "Advantage2_system1",
+      "qpu_us": 948313,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-24-39"
+    },
+    {
+      "timestamp": "2026-06-03T17:28:34",
+      "solver": "Advantage2_system1",
+      "qpu_us": 952129,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-24-39"
+    },
+    {
+      "timestamp": "2026-06-03T17:28:52",
+      "solver": "Advantage2_system1",
+      "qpu_us": 957793,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-24-39"
+    },
+    {
+      "timestamp": "2026-06-03T17:29:18",
+      "solver": "Advantage2_system1",
+      "qpu_us": 949153,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-24-39"
+    },
+    {
+      "timestamp": "2026-06-03T17:29:43",
+      "solver": "Advantage2_system1",
+      "qpu_us": 957067,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-24-39"
+    },
+    {
+      "timestamp": "2026-06-03T17:32:32",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1350647,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-31-59"
+    },
+    {
+      "timestamp": "2026-06-03T17:32:47",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1353411,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-31-59"
+    },
+    {
+      "timestamp": "2026-06-03T17:33:06",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1359864,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-31-59"
+    },
+    {
+      "timestamp": "2026-06-03T17:33:24",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1351053,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-31-59"
+    },
+    {
+      "timestamp": "2026-06-03T17:33:39",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1358329,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-31-59"
+    },
+    {
+      "timestamp": "2026-06-03T17:33:59",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1356869,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-31-59"
+    },
+    {
+      "timestamp": "2026-06-03T17:34:15",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1358969,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-31-59"
+    },
+    {
+      "timestamp": "2026-06-03T17:34:33",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1351869,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-31-59"
+    },
+    {
+      "timestamp": "2026-06-03T17:34:49",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1352650,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-31-59"
+    },
+    {
+      "timestamp": "2026-06-03T17:35:11",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1363655,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-31-59"
+    },
+    {
+      "timestamp": "2026-06-03T17:36:45",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1351806,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-35-57"
+    },
+    {
+      "timestamp": "2026-06-03T17:36:59",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1356185,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-35-57"
+    },
+    {
+      "timestamp": "2026-06-03T17:37:16",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1354928,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-35-57"
+    },
+    {
+      "timestamp": "2026-06-03T17:37:32",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1354412,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-35-57"
+    },
+    {
+      "timestamp": "2026-06-03T17:37:49",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1358586,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-35-57"
+    },
+    {
+      "timestamp": "2026-06-03T17:38:06",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1358514,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-35-57"
+    },
+    {
+      "timestamp": "2026-06-03T17:38:19",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1355845,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-35-57"
+    },
+    {
+      "timestamp": "2026-06-03T17:38:35",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1355167,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-35-57"
+    },
+    {
+      "timestamp": "2026-06-03T17:38:54",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1351786,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-35-57"
+    },
+    {
+      "timestamp": "2026-06-03T17:39:12",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1355407,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-35-57"
+    },
+    {
+      "timestamp": "2026-06-03T17:40:16",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1353835,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-39-49"
+    },
+    {
+      "timestamp": "2026-06-03T17:40:33",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1351048,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-39-49"
+    },
+    {
+      "timestamp": "2026-06-03T17:40:50",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1350554,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-39-49"
+    },
+    {
+      "timestamp": "2026-06-03T17:41:08",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1354454,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-39-49"
+    },
+    {
+      "timestamp": "2026-06-03T17:41:29",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1355087,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-39-49"
+    },
+    {
+      "timestamp": "2026-06-03T17:41:45",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1353866,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-39-49"
+    },
+    {
+      "timestamp": "2026-06-03T17:42:03",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1352642,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-39-49"
+    },
+    {
+      "timestamp": "2026-06-03T17:42:19",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1350517,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-39-49"
+    },
+    {
+      "timestamp": "2026-06-03T17:42:35",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1352098,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-39-49"
+    },
+    {
+      "timestamp": "2026-06-03T17:42:56",
+      "solver": "Advantage2_system1",
+      "qpu_us": 1345613,
+      "num_calls": 5,
+      "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\qa_solver\\6x6\\v5\\cell\\2026-06-03_17-39-49"
+    }
+  ]
+}

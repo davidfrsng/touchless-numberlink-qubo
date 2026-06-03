@@ -1,0 +1,8 @@
+$ C:\Users\david\Studium Informatik\BachelorArbeit\BA_vscode\.venv\Scripts\python.exe C:\Users\david\Studium Informatik\BachelorArbeit\BA_vscode\flowfree-qubo\experiments\analyses\verifier\verifier.py C:\Users\david\Studium Informatik\BachelorArbeit\BA_vscode\flowfree-qubo\experiments\instances\4x4\keine_loesung\v2.py
+
+--- STDOUT ---
+Instanz: C:\Users\david\Studium Informatik\BachelorArbeit\BA_vscode\flowfree-qubo\experiments\instances\4x4\keine_loesung\v2.py (4x4, 2 Farben)
+(keine Lösung übergeben — nur Instanz geladen)
+
+--- STDERR ---
+

@@ -1,0 +1,113 @@
+{
+  "energy": {
+    "n": 10,
+    "best": -74.0,
+    "worst": -32.0,
+    "mean": -55.2,
+    "median": -55.0,
+    "std": 14.428367120980038,
+    "variance": 208.17777777777778,
+    "range": 42.0,
+    "q25": -68.5,
+    "q75": -45.5,
+    "iqr": 23.0,
+    "ci95_mean": [
+      -64.14279459179909,
+      -46.25720540820091
+    ],
+    "optimality_gap_mean": 18.799999999999997,
+    "optimality_gap_worst": 42.0,
+    "ground_state_count": 1,
+    "ground_state_probability": 0.1,
+    "histogram_energy_to_count": {
+      "-74.0": 1,
+      "-50.0": 1,
+      "-70.0": 2,
+      "-32.0": 1,
+      "-38.0": 1,
+      "-64.0": 1,
+      "-58.0": 1,
+      "-44.0": 1,
+      "-52.0": 1
+    },
+    "all_energies": [
+      -74.0,
+      -50.0,
+      -70.0,
+      -32.0,
+      -70.0,
+      -38.0,
+      -64.0,
+      -58.0,
+      -44.0,
+      -52.0
+    ]
+  },
+  "wall_time_seconds": {
+    "wall_seconds_mean": 19.261983919143677,
+    "wall_seconds_median": 20.108895421028137,
+    "wall_seconds_min": 14.627296686172485,
+    "wall_seconds_max": 21.84398317337036,
+    "wall_seconds_std": 2.481315313460595,
+    "wall_seconds_sum": 192.61983919143677,
+    "wall_seconds_ci95_mean": [
+      17.72404875436001,
+      20.799919083927346
+    ]
+  },
+  "qpu_time_us": {
+    "qpu_us_mean": 1033756.9,
+    "qpu_us_median": 1033420.5,
+    "qpu_us_min": 1028202,
+    "qpu_us_max": 1041493,
+    "qpu_us_std": 4296.381460666122,
+    "qpu_us_sum": 10337569,
+    "qpu_us_ci95_mean": [
+      1031093.9751819253,
+      1036419.8248180747
+    ]
+  },
+  "success": {
+    "total_runs": 10,
+    "valid_runs": 0,
+    "invalid_runs": 10,
+    "success_rate": 0.0,
+    "success_rate_ci95_wilson": [
+      0.0,
+      0.2775401687666166
+    ],
+    "ground_state_probability": 0.1,
+    "tts_99_wall_seconds": 841.9160964958074
+  },
+  "chain_quality": {
+    "mean_chain_break_fraction_best": 0.0,
+    "mean_chain_break_fraction_mean": 0.00032045628431904096,
+    "mean_chain_break_fraction_max": 0.004580960507913705,
+    "max_chain_break_fraction_seen": 0.008152173913043478
+  },
+  "violations": {
+    "mean_violations_per_run": 39.3,
+    "total_violations": 393,
+    "by_category_total": {
+      "coverage": 102,
+      "endpoint": 41,
+      "degree": 112,
+      "cycle": 138,
+      "other": 0
+    },
+    "runs_with_category": {
+      "coverage": 10,
+      "endpoint": 10,
+      "degree": 10,
+      "cycle": 10,
+      "other": 0
+    },
+    "runs_with_category_fraction": {
+      "coverage": 1.0,
+      "endpoint": 1.0,
+      "degree": 1.0,
+      "cycle": 1.0,
+      "other": 0.0
+    }
+  }
+}

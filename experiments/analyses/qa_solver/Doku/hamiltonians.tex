@@ -1,0 +1,160 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+
+\title{QUBO-Hamiltonians fuer Flow~Free\\\large Cell- und Edge-Encoding (1:1 aus dem Code)}
+\author{}
+\date{}
+
+\newcommand{\xc}[2]{x_{#1,#2}}          % Zell-Variable x_{v,c}
+\newcommand{\ed}[2]{e_{#1,#2}}          % Kanten-Variable e_{{u,v},c}
+
+\begin{document}
+\maketitle
+
+\section*{Notation}
+\begin{itemize}
+  \item Bin\"are Variablen $\in\{0,1\}$; es gilt $z^2=z$ (Idempotenz), additive Konstanten werden im QUBO weggelassen.
+  \item \textbf{Cell:} $\xc{v}{c}=1\iff$ Zelle $v$ tr\"agt Farbe $c$. $N(v)$ = Gitternachbarn von $v$.
+        $d_{v,c}=1$, falls $v$ Endpunkt der Farbe $c$ ist, sonst $d_{v,c}=2$.
+  \item \textbf{Edge:} $\ed{\{u,v\}}{c}=1\iff$ Kante $\{u,v\}$ geh\"ort zum Pfad der Farbe $c$
+        (existiert nur, wenn beide Endzellen Farbe $c$ tragen d\"urfen).
+        $s_{v,c}=\sum_{u\in N(v)}\ed{\{u,v\}}{c}$ (anliegende aktive Kanten der Farbe $c$),
+        $S_v=\sum_c s_{v,c}$, $d_v=1$ f\"ur Terminals, sonst $2$.
+  \item Endpunkte werden vorab fixiert (Variable-Fixing), nicht per Strafterm.
+  \item Gewichte: $A$ (Cover/Grad-Gesamt), $B$ (Grad/Farbdisjunktheit), $M$ (Rosenberg),
+        $P$ (Zyklus-No-Good, Default $P=A$), $M_{\mathrm{ros}}=2P$.
+\end{itemize}
+
+\medskip\hrule\medskip
+\section{Cell-Color-Encoding}
+
+\subsection{$H_{\mathrm{cover}}$ — jede Zelle genau eine Farbe (Gewicht $A$)}
+Mathematische Form:
+\begin{equation}
+H_{\mathrm{cover}} \;=\; A\sum_{v}\Big(1-\sum_{c}\xc{v}{c}\Big)^{2}.
+\end{equation}
+QUBO-Form (mit $z^2=z$, Konstante $A$ pro Zelle entf\"allt):
+\begin{equation}
+H_{\mathrm{cover}} \;=\; A\sum_{v}\Bigg[\,-\sum_{c}\xc{v}{c}\;+\;2\!\!\sum_{c<c'}\xc{v}{c}\,\xc{v}{c'}\Bigg].
+\end{equation}
+Koeffizienten: linear $-A$ je $\xc{v}{c}$; quadratisch $+2A$ je Farbpaar derselben Zelle.
+
+\subsection{$H_{\mathrm{deg}}$ — Grad-Constraint (Gewicht $B$)}
+Mathematische Form (kubisch in den Variablen):
+\begin{equation}
+H_{\mathrm{deg}} \;=\; B\sum_{c}\sum_{v}\xc{v}{c}\Big(\sum_{u\in N(v)}\xc{u}{c}-d_{v,c}\Big)^{2}.
+\end{equation}
+Ausmultipliziert (mit $\big(\sum_u \xc{u}{c}\big)^2=\sum_u \xc{u}{c}+2\sum_{i<j}\xc{u_i}{c}\xc{u_j}{c}$):
+\begin{equation}
+\xc{v}{c}\Big(\textstyle\sum_u \xc{u}{c}-d_{v,c}\Big)^{2}
+= d_{v,c}^{2}\,\xc{v}{c}
++ (1-2d_{v,c})\!\!\sum_{u\in N(v)}\!\!\xc{v}{c}\xc{u}{c}
++ 2\!\!\sum_{i<j}\xc{v}{c}\,\xc{u_i}{c}\,\xc{u_j}{c}.
+\end{equation}
+QUBO-Koeffizienten: linear $B\,d_{v,c}^{2}$ je $\xc{v}{c}$; quadratisch $B(1-2d_{v,c})$ je Paar $\xc{v}{c}\xc{u}{c}$.
+Der \emph{kubische} Term $2B\,\xc{v}{c}\xc{u_i}{c}\xc{u_j}{c}$ wird durch eine Hilfsvariable
+$y_{u_iu_j,c}$ ersetzt (siehe $H_{\mathrm{aux}}$):
+\begin{equation}
+2B\,\xc{v}{c}\,\xc{u_i}{c}\,\xc{u_j}{c}\;\longrightarrow\;2B\,\xc{v}{c}\,y_{u_iu_j,c}.
+\end{equation}
+
+\subsection{$H_{\mathrm{aux}}$ — Rosenberg-Quadratisierung (Gewicht $M$)}
+F\"ur jede Hilfsvariable $y_{ab,c}$, die das Produkt $\xc{a}{c}\xc{b}{c}$ ersetzt:
+\begin{equation}
+H_{\mathrm{aux}} \;=\; M\sum_{(a,b,c)}\Big(\xc{a}{c}\xc{b}{c}
+- 2\,\xc{a}{c}\,y_{ab,c} - 2\,\xc{b}{c}\,y_{ab,c} + 3\,y_{ab,c}\Big).
+\end{equation}
+Dieser Term ist $=0$ genau dann, wenn $y_{ab,c}=\xc{a}{c}\xc{b}{c}$, und $>0$ sonst
+(erzwingt die Ersetzung). Korrektheitsbedingung: $M>4B$.
+
+\subsection{$H_{\mathrm{cycle}}$ — dynamische Zyklus-No-Goods (CEGAR, Gewicht $P$)}
+Wird zur Laufzeit pro gefundenem Zyklus $C=(z_1,\dots,z_k)$ einer Farbe $c$
+(mit $z_i\equiv \xc{z_i}{c}$) hinzugef\"ugt. Verbietet, dass alle $z_i$ gleichzeitig $1$ sind:
+\begin{equation}
+H_{\mathrm{cycle}}(C)\;=\;P\prod_{i=1}^{k} z_i .
+\end{equation}
+QUBO-Form (kaskadierte Rosenberg-Reduktion mit $M_{\mathrm{ros}}=2P$ und Hilfsvariablen
+$w_1,\dots,w_{k-1}$, wobei $p_1=z_1$ und $p_j=w_{j-1}$ f\"ur $j\ge 2$):
+\begin{align}
+H_{\mathrm{cycle}}(C)\;=\;&\,P\,w_{k-1}
+\;+\;M_{\mathrm{ros}}\sum_{j=1}^{k-1}\Big(p_j\,z_{j+1}
+- 2\,p_j\,w_j - 2\,z_{j+1}\,w_j + 3\,w_j\Big),\\
+&\text{Spezialfall } k=1:\quad H_{\mathrm{cycle}}(C)=P\,z_1 .\nonumber
+\end{align}
+Die Kaskade erzwingt $w_j=p_j\,z_{j+1}$, also $w_{k-1}=\prod_i z_i$; damit ist
+$P\,w_{k-1}=P\prod_i z_i$.
+
+\subsection{Gesamt-Hamiltonian (Cell)}
+Ideale (higher-order) Zielfunktion:
+\begin{equation}
+\boxed{\;
+H_{\mathrm{cell}}^{\mathrm{ideal}}
+= A\sum_{v}\Big(1-\sum_{c}\xc{v}{c}\Big)^{2}
++ B\sum_{c}\sum_{v}\xc{v}{c}\Big(\sum_{u\in N(v)}\xc{u}{c}-d_{v,c}\Big)^{2}
+\;}
+\end{equation}
+Tats\"achlich auf der QPU benutzte (quadratische) QUBO-Form:
+\begin{equation}
+\boxed{\;
+H_{\mathrm{cell}}^{\mathrm{QUBO}}
+= H_{\mathrm{cover}} + H_{\mathrm{deg}}^{\mathrm{quad}} + H_{\mathrm{aux}}
++ \sum_{C}H_{\mathrm{cycle}}(C)
+\;}
+\end{equation}
+mit $H_{\mathrm{deg}}^{\mathrm{quad}}$ = die in (4)--(6) quadratisierte Variante von $H_{\mathrm{deg}}$.
+
+\medskip\hrule\medskip
+\section{Edge-Color-Encoding}
+Nativ quadratisch: keine Rosenberg-Hilfsvariablen, $M=0$.
+
+\subsection{$H_{\mathrm{deg}}$ — Gesamtgrad pro Knoten (Gewicht $A$)}
+Mathematische Form:
+\begin{equation}
+H_{\mathrm{deg}} \;=\; A\sum_{v}\big(S_v-d_v\big)^{2},
+\qquad S_v=\sum_{u\in N(v)}\sum_{c}\ed{\{u,v\}}{c}.
+\end{equation}
+QUBO-Form (mit $S_v^2=\sum_{e\ni v} e + 2\sum_{i<j}e_ie_j$, Konstante $A\,d_v^2$ entf\"allt):
+\begin{equation}
+H_{\mathrm{deg}} \;=\; A\sum_{v}\Bigg[(1-2d_v)\!\!\sum_{e\ni v}\! e
+\;+\;2\!\!\sum_{\substack{i<j\\ e_i,e_j\ni v}}\! e_i\,e_j\Bigg].
+\end{equation}
+Koeffizienten: linear $A(1-2d_v)$ je anliegender Kante; quadratisch $+2A$ je Paar
+anliegender Kanten (unabh\"angig von der Farbe).
+
+\subsection{$H_{\mathrm{col}}$ — Farb-Disjunktheit pro Knoten (Gewicht $B$)}
+Mathematische Form:
+\begin{equation}
+H_{\mathrm{col}} \;=\; B\sum_{v}\sum_{c<c'} s_{v,c}\,s_{v,c'}.
+\end{equation}
+QUBO-Form: f\"ur jedes Paar anliegender Kanten \emph{unterschiedlicher} Farbe ($c_i\neq c_j$):
+\begin{equation}
+H_{\mathrm{col}} \;=\; B\sum_{v}\sum_{\substack{i<j,\;e_i,e_j\ni v\\ c_i\neq c_j}} e_i\,e_j .
+\end{equation}
+Kombiniert ergibt sich pro Paar anliegender Kanten an $v$ der Koeffizient
+$2A$ (aus $H_{\mathrm{deg}}$) plus $B$, falls die Farben verschieden sind.
+
+\subsection{$H_{\mathrm{cycle}}$ — dynamische Zyklus-No-Goods (CEGAR, Gewicht $P$)}
+Identische Konstruktion wie im Cell-Encoding, jedoch \"uber die im Sample
+\emph{aktiven Kanten-Variablen} entlang des Zyklus $C=(e_1,\dots,e_k)$:
+\begin{equation}
+H_{\mathrm{cycle}}(C)\;=\;P\prod_{i=1}^{k} e_i ,
+\end{equation}
+realisiert als dieselbe kaskadierte Rosenberg-Reduktion wie in Gleichung~(9)
+(mit $M_{\mathrm{ros}}=2P$ und Hilfsvariablen $w_1,\dots,w_{k-1}$).
+
+\subsection{Gesamt-Hamiltonian (Edge)}
+\begin{equation}
+\boxed{\;
+H_{\mathrm{edge}}
+= A\sum_{v}\big(S_v-d_v\big)^{2}
++ B\sum_{v}\sum_{c<c'} s_{v,c}\,s_{v,c'}
++ \sum_{C}H_{\mathrm{cycle}}(C)
+\;}
+\end{equation}
+Beide Penalty-Terme sind nicht-negativ und nehmen genau bei einer g\"ultigen
+Flow-Free-L\"osung den Wert $0$ an; eine g\"ultige L\"osung ist damit Grundzustand.
+
+\end{document}

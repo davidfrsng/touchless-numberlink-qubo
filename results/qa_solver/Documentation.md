@@ -1,0 +1,689 @@
+QA-Solver Iterationen auf der Instanz data/4x4/normal/v1 (4x4, 3 Farben, QUBO mit 150 Variablen und 582 quadratischen Termen). Die SA-Baseline findet den Grundzustand E=-800 bei 60 Prozent Erfolgsrate. Ziel war, mit pure Quantum Annealing auf einer D-Wave-QPU eine gleichwertige Loesung zu finden. Insgesamt sieben Laeufe.
+
+
+Lauf 1 (21:44)
+- Erste Pipeline mit A=50, B=20, M=300, 100 reads, 20 Mikrosekunden Annealing, chain_strength=auto, Default-Solver
+- D-Wave hat als Default Advantage_system4.1 zugewiesen, also die aelteste verfuegbare QPU
+- Best E = -590, keine gueltige Loesung
+- Pipeline laeuft technisch, aber Loesungsqualitaet weit unter SA
+
+
+Lauf 2 (21:49)
+- Diagnose-Bug gefixt: return_embedding=True an sampler.sample uebergeben und chain_break_fraction aus ss.record statt aus ss.first lesen
+- Vorher waren die Embedding- und Chain-Break-Felder alle 0, also blind
+- Jetzt sichtbar: 219 physische Qubits, Chain-Break-Fraction unter 3 Prozent
+- Best E weiter bei -590, keine gueltige Loesung
+- Wichtige Erkenntnis: das Embedding war nie das Problem, da muss ich nicht weiter optimieren
+
+
+Lauf 3 (22:08)
+- Solver explizit auf Advantage2_system1 umgestellt (Zephyr-Topologie, neueste Generation)
+- Begruendung: Zephyr hat hoehere Konnektivitaet als Pegasus, dadurch effizientere Embeddings und potenziell weniger Rauschen
+- Embedding wird tatsaechlich kompakter: 215 statt 219 Qubits
+- Best E = -640, keine gueltige Loesung
+- Hardware-Generation allein loest das Problem also nicht
+
+
+Lauf 4 (22:17, Test A)
+- Penalties auf A=5, B=2, M=30 reduziert, also Faktor 10 kleiner mit identischen Ratios
+- Begruendung: die QPU skaliert die QUBO-Koeffizienten auf einen festen Coupler-Bereich, und bei grossem M wird der kleine A-Wert nach Normalisierung so klein, dass er im analogen Hardware-Rauschen untergeht
+- Best E = -72 (relativer Gap nur noch 10 Prozent statt 20 Prozent vorher)
+- Mean Violations sinken von 13.3 auf 9.7
+- Coverage-Verstoesse gehen zurueck
+- Engerer Wertebereich hilft tatsaechlich
+
+
+Lauf 5 (22:20, Test B)
+- Zusaetzlich zu Test A: 1000 reads statt 100 und 100 Mikrosekunden Annealing statt 20
+- Begruendung: mehr Samples pro Call und laengere adiabatische Evolution sollten dem System helfen, den Grundzustand zu finden
+- Standardabweichung sinkt von 5.2 auf 2.9, Variance also besser
+- Aber: Best E stagniert bei -68
+- Mehr Reads und laengeres Annealing allein reichen nicht
+
+
+Lauf 6 (22:24, Test C)
+- chain_strength explizit auf 10 gesetzt statt auto
+- Begruendung: die auto-Heuristik koennte chain_strength zu hoch waehlen, sodass die Chains die Energielandschaft dominieren statt das eigentliche Problem
+- Ergebnis war eine Katastrophe: Chain-Break-Fraction sprang auf 13 Prozent, Best E faellt auf -44, Coverage-Verstoesse in allen 3 Runs
+- chain_strength=10 war deutlich zu niedrig fuer M=30
+- Lehre: chain_strength nicht raten, sondern berechnen lassen
+
+
+Lauf 7 (22:40, kompletter Rewrite mit allen D-Wave-Best-Practices kombiniert)
+- Recherche in der offiziellen D-Wave-Doku hat ergeben, dass kein einzelner Hebel reicht, sondern fuer heterogene Penalty-QUBOs die Kombination mehrerer Techniken empfohlen wird
+- FixedEmbeddingComposite mit einmaligem find_embedding(tries=20, seed=42): Embedding wird einmal optimal berechnet und in allen Runs wiederverwendet, das eliminiert Embedding-Varianz zwischen Runs
+- SpinReversalTransformComposite mit 5 Gauges: jeder Run laeuft mit 5 verschiedenen Spin-Reversal-Transformationen (je 200 reads, insgesamt 1000 effektive Samples), das mittelt die analogen ICE-Biases der Hardware aus
+- Pause-and-Quench Anneal-Schedule [[0,0],[40,0.4],[140,0.4],[142,1.0]]: 40 Mikrosekunden Ramp-up, dann 100 Mikrosekunden Pause bei s=0.4, dann schneller Quench. Gibt dem System Zeit am schmalen Spektral-Gap zu verweilen
+- chain_strength via uniform_torque_compensation(prefactor=1.6) statt fester Wert: D-Waves berechnete Heuristik, robust gegen zu niedrig (Lehre aus Test C)
+- Penalties weiter auf A=2, B=1, M=5 reduziert, wobei M > 4*B knapp erfuellt bleibt (5 > 4): maximale Hardware-Aufloesung bei minimaler Range
+- Ergebnis: Best E = -32, in einem der drei Runs Null Verstoesse, also erste gueltige Loesung gefunden
+- Die anderen beiden Runs bei E=-28 mit je 9 Verstoessen (degree und cycle, aber keine Coverage-Verstoesse mehr)
+- Embedding: 201 Qubits, max Chain Length 5, Chain-Break-Fraction max 0.8 Prozent
+- QPU-Verbrauch wird vom SRT-Composite leider nicht durchgereicht (Feld qpu_access_time ist 0), Wall-Zeit pro Run nur 24 Millisekunden
+
+
+Wichtigste Erkenntnisse aus den 7 Iterationen
+- Das Embedding ist nicht der Engpass, das hatte sich schon in Lauf 2 gezeigt
+- Die Penalty-Range ist zentral: heterogene QUBOs (also M deutlich groesser als B) brauchen kleine Absolutwerte, damit die Hardware-Aufloesung die kleinen Coverage-Penalties nicht unterdrueckt
+- Einzelne Hebel bringen nur graduelle Verbesserungen (Laeufe 3 bis 6 verbessern Best E von -590 auf -68, aber keine gueltige Loesung)
+- Erst die Kombination aus FixedEmbedding, SpinReversalTransforms, Pause-and-Quench und skalierten Penalties in Lauf 7 fuehrt zur ersten echten Loesung
+- chain_strength sollte nie geraten, sondern via uniform_torque_compensation berechnet werden
+
+
+Vergleich mit SA-Baseline
+- SA bei 2000 reads x 8000 sweeps x 30 runs: Erfolgsrate 60 Prozent, mittlere CPU-Zeit 44 Sekunden pro Run
+- QA in Lauf 7: Erfolgsrate 33 Prozent, Wall-Zeit 24 Millisekunden pro Run
+- QA ist dramatisch schneller pro Run, aber pure-QA-Erfolgsrate liegt unter SA
+- Pure-QA-Architektur ist damit erstmals validiert, fuer ein faires Benchmark sind mehr Runs und Gauges noetig
+
+
+Kumulativer QPU-Verbrauch der ganzen BA
+- Stand nach Lauf 7: 2.05 Sekunden von 3600 Sekunden Gesamtbudget verbraucht
+- Das entspricht 0.06 Prozent
+- Ausreichend Budget fuer ausgiebige Hyperparameter-Studien
+
+
+
+==========================================================================
+Session 2 (18.05.2026) - Minimal-Reset, Preprocessing-Pipeline, 5x5+7x7
+==========================================================================
+
+Ausgangslage: Lauf 7 hatte die erste gueltige 4x4-Loesung mit allen Tricks
+gefunden (FixedEmbedding + SRT + Pause-and-Quench + uniform_torque), aber
+die Erfolgsrate war nur 33 Prozent und der Code schwer wartbar.
+Strategieaenderung: zurueck zur einfachsten moeglichen Pipeline, dann
+Schritt fuer Schritt nur dort optimieren wo es nachweislich noetig ist.
+
+
+Architektur-Umbau
+- Das alte qa_solver_experiment.py geloescht
+- Neues run.py mit minimaler Pipeline: EmbeddingComposite + Default-Annealing
+- Modulstruktur eingefuehrt: pro Instanzgroesse ein Unter-Ordner
+  qa_solver_4x4/, qa_solver_5x5/, qa_solver_7x7/ jeweils mit eigener run.py
+- analyze.py nach src/qa/ verschoben - mathematische Auswertung (Energie-
+  Statistik, Wilson-CI fuer success_rate, TTS_99, Chain-Quality, Verstoss-
+  Kategorisierung) als separate Funktion analyze_runs(runs, best_energy),
+  die von jedem run.py aufgerufen wird und analysis.json schreibt
+- QPU-Budget-Tracker (src/qpu_budget.py) in alle 3 run.py eingebaut,
+  schreibt nach results/qpu_budget.json mit Per-Solver-Aufschluesselung
+
+
+Penalty-Tuning auf 4x4 (Wiederentdeckung der Regeln A>2B, M>4B)
+- A=1, B=1, M=4: Best E=-12, 8 Verstoesse, 0 Prozent Erfolg. M=4*B verletzt
+  die strikte Bedingung, gueltige Loesung war nicht der QUBO-Grundzustand
+- A=2, B=1, M=5: Best E=-32 in einem Single-Sample-Lauf, gueltig.
+  Reproduzierbarkeit jedoch katastrophal - 5 Folgelaeufe alle bei E=-28
+  (invalid), Streuung std=0. Diagnose: Embedding-Lotterie. EmbeddingComposite
+  sucht bei jedem sample() ein neues random Embedding via minorminer, dadurch
+  hatte jeder Run effektiv eine andere Chain-Topologie und damit eine andere
+  Energielandschaft
+- A=4, B=2, M=5: 0 Prozent Erfolg, alle 10 Runs identisch bei E=-70.
+  Endpoint-Verstoesse explodieren von 11 auf 40. Grund: die Bedingung
+  A > 2B war verletzt (4 = 2*2, nicht strikt groesser), gleichzeitig
+  M > 4B verletzt (5 < 8). Bestes Beispiel was passiert wenn die Regeln
+  ignoriert werden
+- A=6, B=2, M=10 (Option C, sauberer Skalierungs-Faktor 3:1:5): 50 Prozent
+  Erfolg. Erste solide Quote
+
+
+Reproduzierbarkeit erzwingen
+- FixedEmbeddingComposite + find_embedding(random_seed=42) eingefuehrt:
+  Embedding wird einmal mit festem Seed gesucht und in allen Runs
+  wiederverwendet
+- Damit ist die Embedding-Lotterie elimitiert: gleiche Run-Bedingungen
+  produzieren statistisch reproduzierbare Verteilungen
+
+
+Embedding-Bug bei 5x5 (find_embedding mit unvollstaendigem Graph)
+- Erster 5x5-Versuch crashte mit MissingChainError: chain for 129 is empty
+- Diagnose: find_embedding(bqm.quadratic, ...) bekam nur Kanten, nicht
+  Knoten. Variablen die nur in linearen Termen vorkommen (keine quadratischen
+  Verbindungen) wurden gar nicht eingebettet
+- Fix: stattdessen einen NetworkX-Graph uebergeben, der explizit ALLE
+  bqm.variables als Knoten enthaelt
+- Nebenwirkung: minorminer findet mit NetworkX-Input ein etwas anderes
+  Embedding mit kuerzerer max_chain_length (4 statt 5 auf 4x4). Erfolgsrate
+  auf 4x4 sprang dadurch von 50 auf 100 Prozent ohne jede Parameter-Aenderung
+- Erkenntnis: max_chain_length ist der staerkste Hebel fuer Erfolgsrate.
+  Reihenfolge der Wichtigkeit: Embedding > Anneal-Parameter > Penalties
+
+
+Neue heuristische Preprocessing-Schicht in src/heuristics/preprocessing.py
+- Drei Filter, die VOR dem QUBO-Build die Menge der erlaubten Farben
+  pro Zelle reduzieren. Output ist immer {(x, y): set(erlaubte_farben)}
+- endpoint_color_filter: Endpunkte als Singleton {c} fixieren,
+  freie Zellen mit voller Farbmenge. Beschreibt den k^(n*n - 2k)
+  Suchraum nach Coverage-Constraint
+- manhattan_distance_filter: geometrisch unmoegliche (cell, color)
+  Paare entfernen. Eine Farbe c kann nicht auf Zelle (x,y) liegen wenn
+  Manhattan(ep1, (x,y)) + Manhattan((x,y), ep2) + 1 > max_cells(c),
+  wobei max_cells(c) = n*n - Summe der min-Pfad-Zellen aller anderen
+  Farben. Notwendige aber nicht hinreichende Bedingung. Wirft ValueError
+  falls Summe der Min-Pfade > n*n (Instanz infeasible)
+- degree_consistency_filter: iterative Arc-Konsistenz auf der Degree-
+  Constraint. Fuer jedes (cell, color)-Paar: required = 1 falls Endpunkt
+  von c, sonst 2; possible = Anzahl Nachbarn die c noch erlauben. Wenn
+  possible < required, c eliminieren. Iteriert bis Fixpunkt. Subsumiert
+  Dead-End-Ecken (zwei Nachbarn muessen beide die Farbe erlauben) und
+  umzingelte Zellen (Farbe braucht mindestens 2 erlaubte Nachbarn)
+- filter_stats(inst, allowed): Diagnose-Helper, gibt Vorher-/Nachher-
+  Variablenzahl, Suchraum-Reduktion, infeasible Zellen aus
+- src/sa/qubo.py erweitert: build_qubo und qubo_stats akzeptieren
+  optionalen allowed-Parameter. Ausgefilterte Variablen werden gar nicht
+  erst erzeugt - keine x_{cell,color}-Variable, kein H_cover-Term,
+  kein H_deg-Term. Rueckwaerts-kompatibel (Default None = keine Filterung)
+
+
+Effekt des Preprocessings (mit allen 3 Filtern Default-Pipeline)
+- 4x4/3-Farben: 30 -> 22 Variablen, Suchraum 5.9e+04 -> 2.3e+03,
+  max_chain_length 4 -> 3, Chain-Break 1.5 -> 0 Prozent.
+  Erfolg bleibt 100 Prozent, aber TTS_99 sinkt auf 2.7 Millisekunden
+- 5x5/5-Farben: 75 -> 27 Variablen, Suchraum 3.05e+10 -> 1.7e+03
+  (Faktor 17 Millionen!), max_chain_length 11 -> 2.
+  Embedding-Suchzeit sinkt von 13.4 Sekunden auf 0.24 Sekunden
+  (55x schneller), Chain-Break-Fraction komplett 0 Prozent.
+  Erfolgsrate 100 Prozent, TTS_99 = 3 Millisekunden
+- Erkenntnis: das Preprocessing macht den groessten Qualitaetssprung
+  der gesamten BA. Ohne Filter scheitert 5x5 strukturell, mit Filter
+  ist es schneller als 4x4 vorher
+
+
+Neue 7x7-Instanz und neue Skala-Probleme
+- Instanz data/7x7/normal/v1 angelegt: 7 Farben (gelb, blau, rot,
+  orange, pink, gruen, hellblau), 14 Endpunkte, 35 freie Zellen,
+  Suchraum 7^35 = 3.8e+29
+- Nach Preprocessing: 245 -> 73 Variablen, Suchraum 3.9e+09
+- Erste Laeufe mit A=6/B=2/M=10 (5x5-Setup): 0/10 valide, best E=-270.
+  Cycle-Verstoesse dominant (157 von 220)
+- Versuch A=8/B=3/M=14 (B erhoeht, A und M nachgezogen): keine Verbesserung.
+  Energien streuen breit (std=8), p_gs=0.1
+- Versuch + Anneal=100us + num_reads=2000 + NUM_RUNS=5: 0/5 valide,
+  best E=-356, Streuung kollabiert auf std=1.1. Beobachtung: laengere
+  Anneal-Zeit macht die QA konvergent in EIN bestimmtes Becken, aber das
+  Becken ist suboptimal - das Tunneln zu tieferen Becken hoert auf
+- Strukturelle Erkenntnis: Cycle-Verstoesse sind in unserer QUBO-
+  Formulierung NICHT direkt bestraft. Eine geschlossene Schleife aus
+  Farbe c, getrennt von den c-Endpunkten, erfuellt H_cover und H_deg
+  lokal vollstaendig. QA findet diese Zyklen als energetisch gleichwertig
+  zur validen Loesung. Penalty-Tuning kann das nicht beheben. Loesungen
+  waeren SRT-Gauges, iterative Cycle-Penalty (add_cycle_penalty) oder
+  ein anderes QUBO-Encoding
+
+
+Wichtige neue Erkenntnisse aus Session 2
+- Embedding > Anneal-Parameter > Penalties (Wichtigkeits-Reihenfolge
+  fuer Erfolgsrate)
+- Kuerzere Chains schlagen laengere Anneal-Zeit: max_chain=2 mit 20us
+  ist besser als max_chain=11 mit 100us
+- Preprocessing-Filter sind QPU-frei, billig (CPU-Millisekunden) und
+  schrumpfen den Suchraum bei groesseren Instanzen um Faktoren bis
+  17 Millionen. Sie ermoeglichen erst, dass 5x5 ueberhaupt embeddable
+  und reproduzierbar wird
+- Penalty-Regeln A > 2B und M > 4B strikt einhalten - die Verletzung
+  bei (A=4, B=2, M=5) hat ein Lehrbuch-Failure-Modus produziert
+- Sauberes Skalierungs-Verhaeltnis A:B:M = 3:1:5 ist robuster als
+  knapp ueber den Mindestbedingungen
+- Network-Overhead pro D-Wave-Call ist ca. 1.7-2 Sekunden konstant,
+  unabhaengig von num_reads. Das limitiert die effektive Sample-Dichte
+  pro Sekunde Wall-Zeit
+- Cycles auf 7x7 sind strukturell und nicht durch reines Parameter-Tuning
+  zu beheben. Fuer 7x7-Loesungen sind SRT-Gauges + iterative
+  Cycle-Penalty als naechste Stufe noetig
+
+
+Endergebnis Session 2 (Stand 18.05.2026 ca. 23:30)
+- 4x4/3-Farben: 100 Prozent Erfolg, TTS_99 = 2.7 ms, std=0
+- 5x5/5-Farben: 100 Prozent Erfolg, TTS_99 = 3 ms, Chain-Break 0 Prozent
+- 7x7/7-Farben: 0 Prozent Erfolg, best E=-356 (tight basin), Cycle-Problem
+  strukturell offen
+- Kumulativer QPU-Verbrauch: 25.40 Sekunden von 3600 (0.71 Prozent),
+  Rest 3574.60 Sekunden - Budget fuer SRT/Cycle-Penalty-Experimente
+  weiterhin reichlich vorhanden
+
+
+
+==========================================================================
+Session 3 (20.05.2026) - Edge-Color-Encoding, Builder-Paket, neue 6x6
+==========================================================================
+
+Ausgangslage: Cell-Color-QUBO funktioniert auf 4x4/5x5, scheitert auf
+6x6/7x7. Hypothese: ein alternatives Encoding mit weniger Variablen und
+ohne Rosenberg-Aux koennte die Embedding-Qualitaet verbessern. Die in der
+Thesis (Abschnitt 6.4) skizzierte Edge-Color-Formulierung versprach das,
+hatte aber zwei Korrektheitsfehler die zuerst analysiert werden mussten.
+
+
+Architektur-Konsistenz SA vs QA geprueft
+- sa_solver/run.py und qa_solver/run.py haben dasselbe Grundgeruest:
+  PROFILES + DEFAULT_PROFILE pro Groesse, gleicher CLI-Parser, gleiche
+  Filter-Pipeline, gleiche analyze_runs-/summary-Struktur
+- Unterschiede sind sachlich: QA hat zusaetzlich Embedding-Suche,
+  Chain-Strength, QPU-Budget, Chain-Break-Statistik
+- ABER: Penalty-Gewichte sind in den Profilen unterschiedlich. SA nutzt
+  A=50/B=20/M=300, QA A=6/B=2/M=10 (4x4/5x5) bzw. A=8/B=3/M=14 (6x6/7x7).
+  Verhaeltnisse weichen ab (SA 2.5:1:15 vs QA 3:1:5). Damit sind SA- und
+  QA-Energien NICHT direkt vergleichbar - es sind unterschiedliche
+  Energielandschaften
+- Auch num_reads unterschiedlich: SA 2000, QA 1000/2500. Sampling-Budget
+  pro Run ist also nicht gematcht
+
+
+Analyse der Thesis-Edge-Formulierung (Sektion 6.4) - zwei Fehler
+- Fehler 1: H'_deg = sum_c sum_v s_{v,c}*(s_{v,c} - d_v) wird negativ.
+  Fuer einen Pfad-Innenknoten (d_v=2) und nur einer aktiven Kante einer
+  Farbe (s_{v,c}=1) ergibt sich 1*(1-2) = -1. Damit ist H'_deg KEINE
+  gueltige Penalty - sie BELOHNT halben Knotengrad
+- Fehler 2 (Folge): Grundzustand ist ein perfektes Matching des Gitter-
+  graphen. Bei S_v=1 pro Knoten ist H_cover=0 und H_deg = -B'*(#Innenknoten)
+  strikt negativ. Eine gueltige Flow-Free-Loesung (Energie 0) ist energetisch
+  schlechter als ein Matching. SA/QA wuerden auf Matchings konvergieren,
+  nicht auf Loesungen. Reparatur durch A'/B'-Skalierung ist unmoeglich,
+  weil das Matching beide Penalties gleichzeitig minimiert
+- Konsequenz: die Thesis-Variante kann nicht verbatim implementiert werden
+- Korrigierter Ansatz (rein quadratisch, keine Aux): H_deg = A * sum_v
+  (S_v - d_v)^2 fuer den GESAMTGRAD S_v = sum_c s_{v,c} (verbietet das
+  Matching, weil S_v=1 != d_v=2 bestraft wird), plus H_col = B * sum_v
+  sum_{c<c'} s_{v,c}*s_{v,c'} (Farb-Disjunktheit). Beide Terme sind
+  nicht-negativ, beide nehmen genau bei einer gueltigen Loesung Wert 0 an
+
+
+Neues QUBO-Builder-Paket src/qubo/
+- src/sa/qubo.py geloescht, neuer Ordner src/qubo/ mit drei Dateien:
+  - qubo_cell.py: byte-identische Cell-Logik, Funktionen umbenannt zu
+    build_qubo_cell, qubo_stats_cell. Zusaetzlich fix_endpoints_cell und
+    reconstruct_cell aus den run.py-Skripten zentralisiert
+  - qubo_edge.py: korrekte Edge-Color-Formulierung mit H_deg + H_col.
+    enumerate_edge_vars filtert Fremdfarb-Kanten an Terminals direkt
+    weg (d_T=1 erzwingt automatisch genau eine aktive Eigenfarb-Kante).
+    reconstruct_edge mappt aktive Kanten zurueck auf Zellfarben
+  - __init__.py Dispatcher: build_qubo(encoding=...), qubo_stats(...),
+    build_bqm_fixed(...), reconstruct(...). Default-Encoding ist "edge"
+- CLI --qubo=cell|edge ergaenzt in qa_solver/run.py, sa_solver/run.py,
+  landscape_analysis.py, qubo_builder.py
+- sa_solver/sa_solver_easy.solve(encoding=...) durchgereicht. sa_solver.py
+  (Tabu+Polish+CEGAR-Stub) bleibt auf "cell" gepinnt, da add_cycle_penalty
+  nur fuer Cell definiert ist
+- Profile in qa_solver/run.py nach Encoding aufgespalten: PROFILES["cell"]
+  behaelt die alten Gewichte (6/2/10 bzw. 8/3/14), PROFILES["edge"] nutzt
+  A=B (6/6/0 bzw. 8/8/0) damit Farbdisjunktheit gleich stark wie Grad
+  gewichtet wird. M=0 in Edge-Profilen damit Log/Summary deutlich macht,
+  dass Rosenberg nicht greift
+
+
+Effizienz-Messung Cell vs Edge (mit Preprocessing-Filter)
+  Groesse | Encoding | Used | Aux | Total | Quad | Dichte
+  4x4     | cell     |   48 | 102 |  150  |  582 |  6.5%
+  4x4     | edge     |   40 |   0 |   40  |  180 | 26.8%
+  5x5     | cell     |  125 | 310 |  435  | 1850 |  2.4%
+  5x5     | edge     |   90 |   0 |   90  |  760 | 20.8%
+  6x6     | cell     |  144 | 392 |  536  | 2224 |  1.9%
+  6x6     | edge     |  170 |   0 |  170  | 1579 | 12.0%
+  7x7     | cell     |  343 | 994 | 1337  | 6097 |  0.8%
+  7x7     | edge     |  349 |   0 |  349  | 5645 |  9.8%
+- Edge konsistent -68% bis -80% Gesamtvariablen, -7% bis -69% Quad-Terme
+- 0 Aux-Variablen in Edge (kein Rosenberg, also auch keine M-Skala)
+- Edge-QUBOs sind dichter (~10-25% statt ~1-7%) - relevant fuer Embedding,
+  weil dichtere Graphen tendenziell laengere Chains brauchen
+
+
+Neue 6x6-Instanz und CLI-Komfort
+- data/6x6/normal/v3.py angelegt: 5 Farben (Green/Red/Violet/Orange/Blue),
+  Pattern xxxxxx,xgxrvx,xoxxxx,xxxrxx,xxgvxx,bobxxx
+- Kurzform-Expansion im qa_solver-CLI: nur "6x6" als Argument expandiert
+  zu data/6x6/normal/v3.py via DEFAULT_INSTANCE_VERSION = {"4x4":"v1",
+  "5x5":"v1", "6x6":"v3", "7x7":"v1"}
+- Result-Pfad bekommt Encoding-Zwischenebene:
+  results/qa_solver/<size>/<encoding>/<timestamp>/, analog sa_solver.
+  Damit liegen Cell- und Edge-Laeufe sauber getrennt
+
+
+sa_visualizer.py-Cleanup
+- experiments/analyses/sa_solver/sa_visualizer.py war fuer ein altes
+  Schema geschrieben (data["results"] mit energy/time/violations),
+  passte nicht zum aktuellen summary.json/analysis.json
+- Nach src/sa/sa_visualizer.py verschoben und auf das neue Schema
+  umgestellt (liest aggregate + per_run aus summary.json, statistische
+  Felder aus analysis.json)
+
+
+Erste QA-Vergleichslaeufe (20.05.2026)
+- 5x5 v1 (5 Farben), 10 Runs je 1000 reads, A=6, B=2/6, anneal 20us:
+  Cell:  65 Vars/163 Quad nach Fixing, 82 phys. Qubits, max_chain=2,
+         mean_chain=1.26, Chain-Break 0%, 10/10 valide
+  Edge:  40 Vars/128 Quad nach Fixing, 57 phys. Qubits, max_chain=2,
+         mean_chain=1.43, Chain-Break 0%, 10/10 valide
+  -> Beide loesen 5x5 perfekt. Edge bringt -38% Vars, -30% phys. Qubits
+- 6x6 v3 (5 Farben), 10 Runs je 2500 reads, A=8, B=3/8:
+  Cell:  357 Vars/1297 Quad nach Fixing, 1012 phys. Qubits, max_chain=10,
+         mean_chain=2.83, Chain-Break max 0.6%, 0/10 valide, 43.1 viol/run
+  Edge:  174 Vars/1697 Quad nach Fixing, 731 phys. Qubits, max_chain=10,
+         mean_chain=4.20, Chain-Break max 1.1%, 0/10 valide, 36.5 viol/run
+  -> Beide loesen 6x6 NICHT. Edge braucht -51% Vars und -28% Qubits,
+     produziert aber laengere mean_chain (dichteres QUBO) und +31% mehr
+     Quad-Terme nach Fixing. Lediglich -15% Verstoesse pro Run
+
+
+Erkenntnisse aus Session 3
+- Edge-Encoding skaliert die Variablenzahl deutlich besser als Cell,
+  ist aber strukturell DICHTER. Bei wachsender Instanzgroesse frisst die
+  hoehere Dichte einen Teil des Variablen-Vorteils auf, weil das
+  Embedding mehr Couplings durchreichen muss
+- Bei 5x5 ist Edge eine reine Verbesserung. Bei 6x6 reichen die naiven
+  Penalty-Gewichte A=B=8 fuer keine der beiden Encodings - Edge ist
+  marginal besser, aber beide weit von gueltig
+- Die Thesis-Edge-Formulierung wuerde verbatim NICHT funktionieren
+  (Matching-Grundzustand). Die korrigierte Gesamtgrad-plus-Farbdisjunktheit-
+  Variante ist die brauchbare Form
+- Penalty-Gewichte fuer Edge muessen neu getunt werden. Ein A=B-Setup ist
+  ein konservativer Startpunkt, aber wahrscheinlich nicht optimal -
+  Hyperparameter-Sweep auf 6x6 ist die nahliegende naechste Stufe
+
+
+
+==========================================================================
+Session 4 (30.05.2026) - CEGAR als Default, dynamische Zyklen, erste 6x6
+==========================================================================
+
+Ausgangslage: 6x6 v3 blieb bei 0/10 (Cycle-Problem aus Session 2/3 noch
+offen). Sanity-Check des qa_solver/run.py + Korrektheit der QUBO-Mathematik
+ergab: Cell- und Edge-Hamiltonians sind korrekt. Drei Aenderungen:
+
+- Zyklen jetzt VOLL dynamisch per CEGAR (Default cycle_mode=penalty fuer
+  beide Encodings): nach jedem Sample werden gefundene Zyklen als No-Good
+  ins QUBO nachgereicht und neu gesampelt. Das statische 2x2-Block-Verbot
+  in qubo_cell wurde entfernt - so werden auch groessere Zyklen erfasst.
+- Bugfix No-Good: pro EINZELNEM Zyklus (zusammenhaengende Komponente) ein
+  Penalty. Vorher wurden alle Zyklus-Zellen einer Farbe zu einem Produkt
+  verschmolzen - dann konnte der Annealer durch Kippen einer Zelle einen
+  zweiten Zyklus bestehen lassen.
+- CEGAR auch fuer Edge: No-Good ueber die aktiven Kanten-Variablen entlang
+  des Zyklus (statt Zell-Variablen wie bei Cell).
+
+Neue Instanz data/6x6/normal/v4.py (6 Farben r/h/o/g/m/d), per SAT als
+loesbar verifiziert und als 6x6-Default gesetzt. Summe der Minimalpfade
+= 36 = Gridgroesse -> der Filter prunt extrem stark.
+
+QPU gedrosselt: 6x6 num_reads 2500 -> 1000, cycle_max_iter Default 10 -> 5
+(Worst Case ~0.9 s QPU/Run, normal ~0.18 s).
+
+Ergebnis 6x6 v4 (cell), 10 Runs je 1000 reads, A=8/B=3/M=14:
+- 88 Vars/235 Quad nach Fixing, 115 phys. Qubits, max_chain=3, Chain-Break 0%
+- Filter 144 -> 36 Vars, Suchraum 4.7e18 -> 2.3e3
+- 10/10 valide, best E=-288 (Grundzustand), CEGAR konvergiert in 1 Iteration
+- ~0.18 s QPU/Run -> ERSTE geloeste 6x6
+
+Erkenntnisse Session 4
+- Das 6x6-Problem aus Session 2/3 war primaer die Instanz, nicht die Params:
+  v3 war zu dicht (Filter 130->127), v4 prunt auf 36 Vars und loest sofort.
+- Dynamisches CEGAR loest das in Session 2 offen gebliebene Cycle-Problem
+  sauber - die kleine, gefilterte v4 braucht dafuer nur 1 Iteration.
+- Offen: Edge-CEGAR auf v4 noch nicht gemessen (fairer Cell-vs-Edge-
+  Vergleich auf einer loesbaren 6x6 ist der naechste Schritt).
+
+Nachtrag: Flag --num_spin_reversal_transforms (Gauge-Averaging) eingebaut,
+reads werden auf die Gauges aufgeteilt (Gesamt-QPU konstant). Test auf 7x7
+(4 Gauges) brachte NICHTS: weiterhin 0/10, best E=-276, cyc_iter=5 in allen
+Runs. SRT hilft nur nahe am Grundzustand - 7x7 ist mit 24-50 Verstoessen/Run
+zu weit weg, der Engpass ist die Problemhaerte, nicht der Bias. Zudem geht
+beim SRT-Composite das QPU-Timing verloren (qpu zeigt 0.00 ms, Budget zaehlt
+SRT-Laeufe nicht). Naechste 7x7-Hebel: M hoch (14 -> 18-20), loesbare/stark
+filterbare 7x7-Instanz (analog 6x6 v4), nicht SRT.
+
+Durchbruch 7x7 via Reverse Annealing: Flags --pause (Mid-Anneal-Pause) und
+--reverse (Reverse Annealing, klassisch per SA geseedet, kostet kein Seed-QPU)
+eingebaut. Davor war diagnostiziert: gueltige Loesung IST der QUBO-Grundzustand
+(E=-441), die normale QA blieb aber bei E=-336 stecken (105 ueber Grund) -> reines
+Sampling-/Haerteproblem, kein Penalty-Problem. Reverse Annealing loest es:
+7x7 v1 (cell), --reverse=true --anneal_s=0.35, A=9/B=3/M=18, 1000 reads:
+**10/10 gueltig, best=mean E=-441 (exakter Grundzustand), ~0.28 s QPU/Run.**
+Der SA-Seed bringt die QPU nah ans Ziel, das Re-Melting auf s=0.35 korrigiert
+den Rest. Erste geloeste 7x7 - pure/hybrid QA. Lehre: bei grossem Energie-Gap
+ist Reverse Annealing (guter klassischer Seed + Verfeinerung) der Hebel, nicht
+Penalty-Tuning oder mehr reads.
+
+
+
+==========================================================================
+Session 5 (31.05.2026) - 8x8-Instanz, SA/QA-Vergleichbarkeit, CEGAR fuer SA
+==========================================================================
+
+Ausgangslage: SA-Baseline und QA nicht direkt vergleichbar (verschiedene
+Penalties, kein Cycle-Handling in SA, verschiedene Verzeichnisstruktur).
+Ziel: fairen Vergleich herstellen und erste 8x8-Instanz anlegen.
+
+
+Neue Instanz data/8x8/normal/v1.py
+- 8x8, 9 Farben: Cyan (h), Green (g), Red (r), Violet (v), Pink (p),
+  Blue (b), Magenta (m), Orange (o), Salmon (s)
+- 18 Endpunkte, 46 freie Zellen, Suchraum 9^46
+- Struktur identisch zu 7x7/normal/v1.py (cell_index, variable_index,
+  neighbors, is_endpoint, get_endpoint_color, __main__-Block)
+- Grid-Pattern: hxxhgxxx / xxrvpxpx / xxbxxxxx / xxmxosxx /
+               xxxxvxxx / xxxrxxxx / xbxmxxog / xxxxxxxs
+
+
+Bugfix QPU-Budget-Tracker (src/qpu_budget.py)
+- update() wurde bisher NUR nach Abschluss aller Runs aufgerufen (nach
+  der for-Schleife). Bei Abbruch waehrend eines Laufs ging die gesamte
+  QPU-Zeit verloren - nicht verbucht, nicht nachvollziehbar.
+- Fix: update() wird jetzt nach JEDEM einzelnen Run innerhalb der Schleife
+  aufgerufen. Abbruch nach Run k verbucht k vollstaendige Runs korrekt.
+  Der finale Aufruf am Ende wurde durch qpu_budget.load() ersetzt (nur
+  noch Anzeige, keine Doppelzaehlung).
+
+
+8x8-Ergebnisse QA (beide Encodings scheitern strukturell)
+- Preprocessing: 414 -> 352 Vars (nur 15% Reduktion, kaum Filtering).
+  Zum Vergleich: 6x6 v4 hatte 144 -> 36 (75%), 5x5 hatte 75 -> 27 (64%).
+  Die 8x8-Instanz ist zu offen - 46 freie Zellen fuer 9 Farben, fast
+  alle Routen geometrisch plausibel, Filter greift kaum.
+- Embedding: max_chain=18, mean_chain=6.54 (edge) / 3.36 (cell).
+  Zum Vergleich: 6x6 v4 max_chain=3, 5x5 max_chain=2.
+  Das ist der eigentliche Engpass - nicht die Penalties.
+
+Edge (10 Runs, A=6/B=6/M=0, Reverse Annealing s=0.35):
+- 494 Vars / 8749 Quad, 3229 phys. Qubits, Embedding-Suche 163 s
+- 0/10 valide, Coverage-Violations dominant (19-26/Run)
+- Coverage-Fehler bedeuten: Zellen bekommen gar keine Farbe -> dichte
+  QUBO-Struktur (7.6%) + lange Chains zerstoeren Variablen physisch
+
+Cell (10 Runs, A=6/B=2/M=10, Reverse Annealing s=0.35):
+- 1040 Vars nach Fixing / 4487 Quad, 3493 phys. Qubits, Embedding 113 s
+- 0/10 valide, Cycle-Violations dominant (26-37/Run), Coverage nur 1-10
+- Cell ist strukturell naeher an valider Loesung: alle Zellen belegt,
+  aber Pfade bilden Zyklen die CEGAR nicht konvergiert (cyc_iter=5 immer)
+
+Kernerkenntnisse 8x8:
+- Beide Encodings scheitern primaer am Embedding (max_chain=18), nicht
+  an den Penalties. Penalty-Tuning kann das nicht loesen.
+- Instanz-Design ist entscheidend: eine "dichte" 8x8 (Summe der
+  Minimalpfade nahe 64) wuerde den Filter stark aktivieren und
+  max_chain drastisch reduzieren - analog 6x6 v4.
+- Reverse Annealing ist NICHT pure QA: D-Wave bezeichnet es als
+  "quantum-classical hybrid". Der SA-Seed dominiert das Ergebnis,
+  die QPU verfeinert lokal im Intervall [s=0.35, s=1]. Fuer die BA
+  muss RA als eigene Kategorie (Hybrid-QA) von pure forward QA getrennt
+  werden. Pure forward QA loest 4x4/5x5/6x6 ohne Hybrid-Techniken.
+
+
+SA-Solver refaktoriert fuer Vergleichbarkeit mit QA
+Problem: SA und QA waren nicht direkt vergleichbar:
+- SA nutzte A=50/B=20/M=300 (alle Groessen gleich), QA A=6/B=2/M=10
+  bis A=9/B=3/M=18 je nach Groesse -> verschiedene Energielandschaften,
+  Energiewerte nicht auf derselben Skala
+- SA hatte keine per-Encoding-Profile (cell/edge getrennt)
+- SA hatte keine Instanz-Kurzformen (z.B. "6x6" -> v4.py)
+- Result-Verzeichnis fehlte Encoding-Unterebene (sa_solver/6x6/cell/...)
+- cycle_mode fehlte im summary.json
+
+Aenderungen in experiments/analyses/sa_solver/run.py:
+- PROFILES aufgespalten in PROFILES["cell"] und PROFILES["edge"],
+  A/B/M identisch zu qa_solver/run.py pro Encoding und Groesse
+- DEFAULT_INSTANCE_VERSION + _resolve_instance_arg identisch zu QA
+- Result-Pfad: results/sa_solver/<size>/<encoding>/<timestamp>/
+- cycle_mode, cycle_max_iter, cycle_penalty ins summary.json
+- cycle_iterations und repaired_by_sat in per_run (wie QA)
+- 8x8-Profile ergaenzt (cell: A=9/B=3/M=18, edge: A=8/B=8/M=0)
+
+
+CEGAR fuer SA implementiert (sa_solver/run.py)
+Problem: SA loeste bisher ein QUBO OHNE Cycle-Strafterm (cycle_mode=none).
+Zyklen sind in H_cover + H_deg energetisch gleichwertig zur gueltigen
+Loesung - SA findet sie bevorzugt. QA hat CEGAR; ohne CEGAR in SA loesen
+beide ein strukturell unterschiedliches Optimierungsproblem.
+
+Implementierung (_solve_run_cegar_sa):
+- Identische Logik wie _solve_run_penalty in qa_solver/run.py
+- Baut Q via build_qubo, loopt bis max_iter:
+  SA sampelt -> find_cycles -> _cycle_components -> _cycle_no_good_vars
+  -> add_cycle_penalty ins Q -> neu sampeln
+- Seed wird pro CEGAR-Iteration um 1 erhoeht (deterministisch, divers)
+- _cycle_components und _cycle_no_good_vars 1:1 aus qa_solver/run.py
+  uebernommen (cell: Zell-Variablen, edge: aktive Kanten-Variablen)
+- CLI-Flag --cycles=none|penalty (Default: penalty), analog zu QA
+- --cycle_max_iter=N und --cycle_penalty=X als Overrides
+
+Erster Vergleich SA vs QA auf 6x6/v1 (cell, A=8/B=3/M=14, kein CEGAR):
+- QA: 0/10, Coverage 9-12/Run, Cycles 11-18/Run, Degree 9-14/Run
+- SA: 0/10, Coverage 0/Run (!), Cycles 4-21/Run, Degree 2-4/Run
+- SA belegt ALLE Zellen (kein Coverage-Fehler), QA laesst viele leer.
+  Erklaerung QA: max_chain=14 auf dieser Instanz (Filter 112->108,
+  nur 3.6% Reduktion) zerstoert Variablen physisch via Chain-Breaks.
+  SA hat dieses Problem nicht.
+- Energien nicht direkt vergleichbar: QA ruft fix_endpoints_cell auf
+  (Endpunkt-Variablen entfernt, Energie-Offset verschiebt sich),
+  SA bekommt das volle QUBO -> andere Nullpunkte (QA -74, SA -282).
+- Lehre: 6x6/v1 ist die falsche Vergleichsinstanz fuer QA - zu wenig
+  Filtering. Fairer Vergleich SA vs QA auf 6x6 erfordert v4.
+
+Kumulativer QPU-Verbrauch nach Session 5
+- Stand: wird beim naechsten QA-Lauf in qpu_budget.json aktualisiert.
+  (Budget-Tracker war bis heute nicht abort-sicher - nun gefixt)
+
+
+
+==========================================================================
+Session 6 (01.06.2026) - 6x6 v5, SA/QA-Vergleich, Code-Cleanup
+==========================================================================
+
+Ausgangslage: SA und QA nach Session 5 methodisch vergleichbar.
+Ziel: ersten echten fairen SA-vs-QA-Vergleich auf einer neuen Instanz,
+Code-Qualitaet verbessern, Infrastruktur konsolidieren.
+
+
+Neue Instanz data/6x6/normal/v5.py
+- 6x6, 5 Farben: Green (g), Red (r), Orange (o), Magenta (m), Blue (b)
+- Grid-Pattern: xxxxxo / xxxxxx / xgrxxx / oxxmxx / mxxbrx / bxxgxx
+- 10 Endpunkte, 26 freie Zellen
+- Summe der Minimalpfade = 30 (Gridgroesse 36, Slack = 6)
+- Wichtig: nicht so eng wie v4 (Slack=0) -> Filter schwaecher als v4
+
+
+Code-Verbesserungen
+
+Terminal-Output optimiert (QA und SA):
+- Pro-Run-Zeile neu: E={n} ★ / qpu={n}ms / cbf={n}% / [NV: cov=X ep=X deg=X cyc=X] / cyc_iter=N
+- Stern (★) markiert neues Best waehrend des Experiments (sofort sichtbar)
+- Violation-Aufschluesselung inline statt nur Gesamtzahl -> direkte Diagnostik
+- wall-Zeit aus QA-Output entfernt (von Netzwerk-Overhead dominiert, wenig informativ)
+
+QUBO-Groesse im Terminal vereinheitlicht (SA):
+- SA zeigte bisher qubo_stats-Zahlen (VOR fix_endpoints_cell) -> zu gross
+- Fix: SA baut jetzt ebenfalls build_bqm_fixed und zeigt echte BQM-Groesse
+  nach Fixing - identisch zu QA. Beispiel 5x5: vorher "37 logische Vars (von 125)",
+  jetzt "65 Variablen, 163 quadratische Terme" (gleich wie QA)
+
+Versionsunterverzeichnis in Result-Pfad ergaenzt:
+- Alt: results/<solver>/<size>/<encoding>/<timestamp>/
+- Neu: results/<solver>/<size>/<version>/<encoding>/<timestamp>/
+- Version wird dynamisch aus Instanz-Dateiname extrahiert (Path(inst_arg).stem)
+- Gilt fuer QA, SA und SAT-Solver gleichermassen
+- Alle 60 bestehenden Ergebnis-Ordner per Migrationsskript in neue
+  Struktur verschoben (migrate_results.py, danach geloescht)
+- Leere Ordner (abgebrochene Runs) bereinigt
+
+SAT-Solver-Experiment modernisiert (sat_solver_experiment.py):
+- RUN_DIR jetzt dynamisch in main() (war vorher Modul-Level -> falsche Zeit)
+- Gleiche Verzeichnisstruktur wie QA/SA: results/sat_solver/<size>/<version>/<timestamp>/
+- DEFAULT_INSTANCE_VERSION + _resolve_instance_arg ergaenzt (Kurzformen)
+- show=False (kein interaktiver Plot), summary.json mit Grid-Metadaten
+
+SA CEGAR: build_bqm_fixed importiert, QUBO-Log korrekt
+SA Terminal: wall-Zeit behalten (SA hat kein QPU-Aequivalent)
+
+
+Erster fairer SA vs. QA Vergleich: 6x6/v5/cell
+
+Instanz-Parameter (beide identisch):
+- A=8, B=3, M=14, Filter endpoint+manhattan+degree_consistency
+- 130 -> 98 Vars (24.6% Reduktion), 290 Vars / 1035 Quad nach Fixing
+- Embedding: 648 phys. Qubits, max_chain=9, mean_chain=2.23
+
+QA (10 Runs, 1000 reads, 20us, forward annealing, CEGAR max_iter=5):
+- 0/10 valide, best E=-132, mean E=-113
+- cyc_iter=5 immer (CEGAR konvergiert NIE)
+- cbf_max=0.3-0.6% (sehr niedrig - Chains halten)
+- Coverage 4-8/Run, Cycle 10-23/Run, Degree 9-14/Run
+
+SA (10 Runs, 2000 reads, 8000 sweeps, CEGAR max_iter=5):
+- 9/10 valide, best E=-288 (Grundzustand), mean E=-284.6
+- cyc_iter=1 bei allen validen Runs (CEGAR konvergiert sofort)
+- Run 6 (Seed 47): einziger Fehler, cyc_iter=5, wall=430s
+- Coverage 0/Run (!), Cycle 14/Run nur bei Run 6
+
+Analyse: Warum ist QA schlechter als SA?
+- Implementierungsfehler: NEIN. Vergleich ist methodisch korrekt, gleiches QUBO.
+- Ursache: max_chain=9. Bei 290 Chains und cbf=0.6% sind 1-2 Chains pro
+  Sample gebrochen -> direkte Coverage-Violations (Zellen ohne Farbe).
+  SA hat dieses Problem strukturell nicht.
+- v5 filtert zu schwach (Slack=6, 130->98 Vars, nur 25% Reduktion).
+  v4 hatte Slack=0, 144->36 Vars (75% Reduktion), max_chain=3, QA 10/10.
+- CEGAR verschlimmert QA: jede Penalty-Iteration fuehrt Aux-Variablen ein
+  -> Warm-Restart-Embedding schlechter -> max_chain waechst pro Iteration.
+- Kernbotschaft fuer BA: pure QA scheitert bei v5 NICHT wegen falscher
+  Penalties, sondern wegen zu langer Chains. Penalty-Tuning hilft nicht.
+
+Chain-Strength-Analyse:
+- uniform_torque_compensation(prefactor=1.6) ist korrekt und gut kalibriert.
+- D-Wave-Empfehlung: adaptiv fuer heterogene QUBOs, prefactor 1.5-2.0.
+- cbf=0.6% bestaetigt: Chains halten, Chain Strength passt.
+- Marginale Verbesserung durch prefactor=1.8 moeglich (0.6% -> ~0%),
+  aber reicht nicht um 0/10 -> 10/10 zu loesen. Engpass bleibt max_chain.
+
+Zyklus-Erkennungsalgorithmus: BFS (Breadth-First Search)
+- Implementiert in src/sa/sa_solver.py, Funktion find_cycles (Zeile 27)
+- Pro Farbe: BFS vom ersten Endpunkt -> alle nicht-erreichbaren
+  gleichfarbigen Zellen sind Zyklus/Disconnect
+- Ergebnis: Liste von (x, y, farbe) Tupeln -> weiter an _cycle_components
+
+add_cycle_penalty intern: kaskadierende Rosenberg-Reduktion
+- No-Good v1*v2*...*vk -> (k-1) neue Aux-Variablen
+- M_ros = 2*cycle_penalty (doppelt um Kaskaden-Bruch zu verhindern)
+- Q-Dict wird in-place erweitert, altes QUBO bleibt erhalten
+
+QUBO-Aufbau: build_qubo(inst, encoding, A, B, M, allowed) in src/qubo/__init__.py
+- Gibt (Q, next_aux) zurueck: Q als {(i,j): wert}-Dict, next_aux als [int]
+- qubo_builder.py (experiments/analyses/qubo_builder/) visualisiert das QUBO:
+  Q-Matrix-Heatmap + Coupling-Graph, kein Solver
+
+Penalty-Abhaengigkeiten (Zusammenfassung):
+- A > 2B strikt: Coverage muss Degree dominieren
+- M > 4B strikt: Rosenberg-Aux korrekt erzwungen
+- P (cycle_penalty) = A als Default: gleiche Staerke wie Coverage,
+  theoretisch P>0 ausreichend (Zyklen kosten 0 in H_cover+H_deg),
+  praktisch P=A noetig damit QPU/SA Zyklus klar meidet
+- Bewaehltes Verhaeltnis A:B:M = 3:1:5 (z.B. 9:3:18 fuer 7x7/8x8)
+
+Parameter-Empfehlung fuer maximale QA-Leistung auf v5 (nicht getestet):
+  python experiments/analyses/qa_solver/run.py data/6x6/normal/v5.py
+  --qubo=cell --A=9 --B=3 --M=18 --annealing_time_us=100
+  --num_reads=2000 --cycle_max_iter=10 --cs_prefactor=1.8
+  QPU-Budget-Schaetzung: ~20s worst case (10 Runs x 10 CEGAR x 2000 reads x 100us)
+
+Wichtigste Erkenntnis Session 6:
+- Der SA/QA-Vergleich auf v5 zeigt klar: SA loest v5 (9/10), QA nicht (0/10).
+  Das liegt NICHT an der Implementierung oder den Penalties, sondern am
+  Embedding (max_chain=9 vs. v4 max_chain=3). Filter-Staerke der Instanz
+  ist der entscheidende Faktor fuer QA-Loesbarkeit.
+- Fuer einen QA-loesbare 6x6-Instanz: Summe der Minimalpfade = 36 noetig
+  (Slack=0), damit Filter auf <50 Vars reduziert und max_chain<=3 erreichbar.
