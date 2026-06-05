@@ -25,6 +25,17 @@ def classify_violation(msg):
     return "other"
 
 
+def categorize_violations(violations):
+    """Zaehlt Verifier-Meldungen nach Kategorie (coverage/endpoint/degree/
+    cycle/other) via classify_violation. Rueckgabe: dict mit den fuenf
+    Kategorien als Schluessel."""
+    cats = {"coverage": 0, "endpoint": 0, "degree": 0, "cycle": 0, "other": 0}
+    for v in violations:
+        k = classify_violation(v)
+        cats[k] = cats.get(k, 0) + 1
+    return cats
+
+
 def quantile(xs, q):
     s = sorted(xs)
     if not s:

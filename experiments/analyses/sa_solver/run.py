@@ -35,7 +35,6 @@ import json
 import time
 import statistics
 from datetime import datetime, date
-from importlib.metadata import version, PackageNotFoundError
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent.parent
@@ -49,17 +48,19 @@ sys.path.insert(0, str(ROOT / "experiments" / "analyses" / "solution_verifier"))
 import dimod  # noqa: E402
 from dwave.samplers import SimulatedAnnealingSampler  # noqa: E402
 from sa_solver_easy import load_instance  # noqa: E402
-from sa_solver import find_cycles  # noqa: E402
 from qubo import (  # noqa: E402
-    qubo_stats, build_qubo, build_bqm_fixed, reconstruct, add_cycle_penalty,
-    qubo_cell, qubo_edge, DEFAULT_ENCODING, ENCODINGS)
+    qubo_stats, build_qubo, build_bqm_fixed, reconstruct,
+    qubo_cell, DEFAULT_ENCODING, ENCODINGS)
 from solution_verifier import verify  # noqa: E402
 from visualize import draw_instance  # noqa: E402
-from benchmark_stats import classify_violation  # noqa: E402
 from analyze import analyze_runs  # noqa: E402
 from preprocessing import (  # noqa: E402
     endpoint_color_filter, manhattan_distance_filter,
     degree_consistency_filter, filter_stats)
+from cegar_sa import solve_run_cegar_sa  # noqa: E402
+from benchmark_stats import categorize_violations  # noqa: E402
+from experiment_utils import (  # noqa: E402
+    parse_cli, coerce, lib_version, resolve_instance_arg)
 
 
 # Kurzform "WxH" als Instanz-Argument -> data/WxH/normal/<version>.py
@@ -71,13 +72,6 @@ DEFAULT_INSTANCE_VERSION = {
     "7x7": "v1",
     "8x8": "v1",
 }
-
-
-def _resolve_instance_arg(arg):
-    if arg in DEFAULT_INSTANCE_VERSION:
-        v = DEFAULT_INSTANCE_VERSION[arg]
-        return str(ROOT / "data" / arg / "normal" / f"{v}.py")
-    return arg
 
 
 # A/B/M identisch zu qa_solver/run.py PROFILES, damit Energien auf
@@ -141,145 +135,14 @@ DEFAULT_PROFILE = {
 }
 
 
-def _lib_version(pkg):
-    try:
-        return version(pkg)
-    except PackageNotFoundError:
-        return None
-
-
-def _coerce(orig, value):
-    if isinstance(orig, bool):
-        return value.lower() in ("true", "1", "yes")
-    if isinstance(orig, int) and not isinstance(orig, bool):
-        return int(value)
-    if isinstance(orig, float):
-        return float(value)
-    return value
-
-
-def _parse_cli(argv):
-    use_filter = True
-    overrides = {}
-    positional = []
-    for a in argv:
-        if a == "--no-filter":
-            use_filter = False
-        elif a.startswith("--") and "=" in a:
-            k, v = a[2:].split("=", 1)
-            overrides[k] = v
-        else:
-            positional.append(a)
-    return use_filter, overrides, positional
-
-
-def _categorize_violations(violations):
-    cats = {"coverage": 0, "endpoint": 0, "degree": 0, "cycle": 0, "other": 0}
-    for v in violations:
-        k = classify_violation(v)
-        cats[k] = cats.get(k, 0) + 1
-    return cats
-
-
-# --- CEGAR-Hilfsfunktionen (identisch zu qa_solver/run.py) ---
-
-def _cycle_components(inst, cycles):
-    """Zerlegt Zyklus-Zellen in zusammenhaengende Komponenten gleicher Farbe.
-    Jede Komponente bekommt ein eigenes No-Good."""
-    remaining = set(cycles)
-    components = []
-    while remaining:
-        x0, y0, c = remaining.pop()
-        comp = [(x0, y0, c)]
-        stack = [(x0, y0)]
-        while stack:
-            cx, cy = stack.pop()
-            for (nx, ny) in inst.neighbors(cx, cy):
-                if (nx, ny, c) in remaining:
-                    remaining.discard((nx, ny, c))
-                    comp.append((nx, ny, c))
-                    stack.append((nx, ny))
-        components.append(comp)
-    return components
-
-
-def _cycle_no_good_vars(inst, encoding, comp, sample, var_of):
-    """Variablen-IDs die diesen Zyklus beschreiben (fuer No-Good-Penalty).
-    cell: Zell-Variablen. edge: aktive Kanten-Variablen entlang des Zyklus."""
-    if encoding == "cell":
-        return [inst.variable_index(x, y, c) for (x, y, c) in comp]
-    WIDTH = inst.WIDTH
-    c = comp[0][2]
-    comp_cells = {(x, y) for (x, y, _c) in comp}
-    vids = []
-    for (x, y, _c) in comp:
-        a_idx = y * WIDTH + x
-        for (nx, ny) in inst.neighbors(x, y):
-            if (nx, ny) not in comp_cells:
-                continue
-            b_idx = ny * WIDTH + nx
-            if b_idx <= a_idx:
-                continue
-            vid = var_of.get((a_idx, b_idx, c))
-            if vid is not None and sample.get(vid, 0) == 1:
-                vids.append(vid)
-    return vids
-
-
-def _solve_run_cegar_sa(inst, encoding, A, B, M, allowed,
-                         num_reads, num_sweeps, seed,
-                         cycle_penalty, max_iter):
-    """CEGAR fuer SA (analog zu _solve_run_penalty in qa_solver/run.py):
-    SA sampelt -> find_cycles -> add_cycle_penalty ins QUBO -> neu sampeln,
-    bis zyklenfrei oder max_iter erreicht."""
-    Q, next_aux = build_qubo(inst, encoding=encoding, A=A, B=B, M=M,
-                             allowed=allowed)
-    var_of = (qubo_edge.enumerate_edge_vars(inst, allowed)
-              if encoding == "edge" else None)
-
-    res = None
-    it = 0
-    for it in range(1, max_iter + 1):
-        bqm_p = dimod.BinaryQuadraticModel.from_qubo(Q)
-        if encoding == "cell":
-            qubo_cell.fix_endpoints_cell(bqm_p, inst)
-
-        sampleset = SimulatedAnnealingSampler().sample(
-            bqm_p, num_reads=num_reads, num_sweeps=num_sweeps,
-            seed=seed + it)
-        best = sampleset.first
-        sample = dict(best.sample)
-        solution = reconstruct(inst, sample, encoding=encoding, allowed=allowed)
-
-        cycles = find_cycles(inst, solution)
-        if not cycles:
-            break
-
-        added = False
-        for comp in _cycle_components(inst, cycles):
-            vids = _cycle_no_good_vars(inst, encoding, comp, sample, var_of)
-            if vids:
-                add_cycle_penalty(Q, vids, next_aux, cycle_penalty)
-                added = True
-        if not added:
-            break
-
-    return {
-        "energy": float(best.energy),
-        "sample": sample,
-        "solution": solution,
-        "cycle_iterations": it,
-    }
-
-
 def main():
-    use_filter, overrides, positional = _parse_cli(sys.argv[1:])
+    use_filter, overrides, positional = parse_cli(sys.argv[1:])
     if not positional:
         print("Aufruf: python run.py <instance_path|WxH> [num_reads=...] "
               "[--no-filter] [--KEY=VALUE ...]")
         sys.exit(1)
 
-    inst_arg = _resolve_instance_arg(positional[0])
+    inst_arg = resolve_instance_arg(positional[0], DEFAULT_INSTANCE_VERSION, ROOT)
     instance_version = Path(inst_arg).stem
 
     encoding = overrides.pop("qubo", DEFAULT_ENCODING)
@@ -312,7 +175,7 @@ def main():
     unknown = []
     for k, v in overrides.items():
         if k in profile:
-            profile[k] = _coerce(profile[k], v)
+            profile[k] = coerce(profile[k], v)
         else:
             unknown.append(k)
     for k in unknown:
@@ -380,7 +243,7 @@ def main():
         t0 = time.time()
 
         if cycle_mode == "penalty":
-            res = _solve_run_cegar_sa(
+            res = solve_run_cegar_sa(
                 inst, encoding, A, B, M, allowed,
                 NUM_READS, NUM_SWEEPS, run_seed,
                 CYCLE_PENALTY, cycle_max_iter)
@@ -407,7 +270,7 @@ def main():
         cycle_iters = res["cycle_iterations"]
 
         violations = verify(inst, solution)
-        cats = _categorize_violations(violations)
+        cats = categorize_violations(violations)
         valid = len(violations) == 0
         star = " ★" if energy < best_energy else "  "
         if valid:
@@ -479,7 +342,7 @@ def main():
             "timestamp": datetime.now().isoformat(timespec="seconds"),
             "solver": "SimulatedAnnealing",
             "library": "dwave-samplers",
-            "library_version": _lib_version("dwave-samplers"),
+            "library_version": lib_version("dwave-samplers"),
             "encoding": encoding,
             "source_module": "experiments/analyses/sa_solver/run.py",
             "profile_size": size,

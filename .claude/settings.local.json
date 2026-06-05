@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "WebSearch"
+      "WebSearch",
+      "Bash(python -m py_compile src/experiment_utils.py src/benchmark_stats.py src/qubo/__init__.py src/qubo/cegar.py src/qubo/ground_state.py src/qa/sampling.py src/sa/cegar_sa.py experiments/analyses/qa_solver/run.py experiments/analyses/sa_solver/run.py)"
     ]
   }
 }

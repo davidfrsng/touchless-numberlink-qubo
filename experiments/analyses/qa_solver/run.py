@@ -41,7 +41,6 @@ import time
 import statistics
 from datetime import datetime, date
 from functools import partial
-from importlib.metadata import version, PackageNotFoundError
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent.parent
@@ -56,28 +55,29 @@ sys.path.insert(0, str(ROOT / "experiments" / "analyses" / "solution_verifier"))
 from dotenv import load_dotenv  # noqa: E402
 load_dotenv(ROOT / ".env")
 
-import dimod  # noqa: E402
 import networkx as nx  # noqa: E402
-from dwave.system import (  # noqa: E402
-    DWaveSampler, FixedEmbeddingComposite)
+from dwave.system import DWaveSampler  # noqa: E402
 from dwave.embedding.chain_strength import (  # noqa: E402
     uniform_torque_compensation)
-from dwave.preprocessing import SpinReversalTransformComposite  # noqa: E402
 from minorminer import find_embedding  # noqa: E402
 
 from sa_solver_easy import load_instance  # noqa: E402
 from sa_solver import find_cycles  # noqa: E402
 from qubo import (  # noqa: E402
-    qubo_stats, build_bqm_fixed, build_qubo, reconstruct,
-    add_cycle_penalty, qubo_cell, qubo_edge, DEFAULT_ENCODING, ENCODINGS)
+    qubo_stats, build_bqm_fixed, theoretical_min_energy, reference_solution,
+    DEFAULT_ENCODING, ENCODINGS)
 from solution_verifier import verify  # noqa: E402
 from visualize import draw_instance  # noqa: E402
-from benchmark_stats import classify_violation  # noqa: E402
 from analyze import analyze_runs  # noqa: E402
 from preprocessing import (  # noqa: E402
     endpoint_color_filter, manhattan_distance_filter,
     degree_consistency_filter, filter_stats)
 import qpu_budget  # noqa: E402
+from sampling import (  # noqa: E402
+    run_sample, make_sampler, solve_run_penalty, build_schedule)
+from benchmark_stats import categorize_violations  # noqa: E402
+from experiment_utils import (  # noqa: E402
+    parse_cli, coerce, lib_version, resolve_instance_arg)
 
 
 SOLVER_NAME = "Advantage2_system1"
@@ -91,14 +91,6 @@ DEFAULT_INSTANCE_VERSION = {
     "7x7": "v1",
 }
 
-
-def _resolve_instance_arg(arg):
-    """Wenn arg eine Kurzform 'WxH' ist, expandiere zu
-    data/WxH/normal/<DEFAULT_INSTANCE_VERSION[WxH]>.py. Sonst unveraendert."""
-    if arg in DEFAULT_INSTANCE_VERSION:
-        version = DEFAULT_INSTANCE_VERSION[arg]
-        return str(ROOT / "data" / arg / "normal" / f"{version}.py")
-    return arg
 
 # Pro Encoding + Instanzgroesse: empirisch bewaehrte Parameter.
 # Edge-Encoding hat KEINE Rosenberg-Aux, deshalb wird M ignoriert
@@ -125,7 +117,7 @@ PROFILES = {
         "6x6": {
             "num_runs": 10,
             "num_reads": 1000,
-            "A": 8.0, "B": 3.0, "M": 14.0,
+            "A": 3.0, "B": 1.0, "M": 5.0,
             "annealing_time_us": 20,
             "use_uniform_torque": True,
             "cs_prefactor": 1.6,
@@ -195,247 +187,14 @@ DEFAULT_PROFILE = {
 }
 
 
-def _lib_version(pkg):
-    try:
-        return version(pkg)
-    except PackageNotFoundError:
-        return None
-
-
-def _coerce(orig, value):
-    if isinstance(orig, bool):
-        return value.lower() in ("true", "1", "yes")
-    if isinstance(orig, int) and not isinstance(orig, bool):
-        return int(value)
-    if isinstance(orig, float):
-        return float(value)
-    return value
-
-
-def _parse_cli(argv):
-    """Parsen: --no-filter (bool), --KEY=VALUE (overrides), Rest positional."""
-    use_filter = True
-    overrides = {}
-    positional = []
-    for a in argv:
-        if a == "--no-filter":
-            use_filter = False
-        elif a.startswith("--") and "=" in a:
-            k, v = a[2:].split("=", 1)
-            overrides[k] = v
-        else:
-            positional.append(a)
-    return use_filter, overrides, positional
-
-
-def _categorize_violations(violations):
-    cats = {"coverage": 0, "endpoint": 0, "degree": 0, "cycle": 0, "other": 0}
-    for v in violations:
-        k = classify_violation(v)
-        cats[k] = cats.get(k, 0) + 1
-    return cats
-
-
-def _seed_initial_state(inst, encoding, sol, bqm_vars, allowed):
-    """Baut aus einer klassischen Loesung {(x,y): farbe} einen vollstaendigen
-    initial_state ueber ALLE bqm-Variablen (fuer Reverse Annealing).
-    cell: Zell-Variable=1 bei passender Farbe, Aux=0. edge: Kanten-Variable=1
-    wenn beide Endzellen die Farbe tragen. Unbekannte Variablen -> 0."""
-    W = inst.WIDTH
-    K = inst.NUM_COLORS
-    state = {}
-    if encoding == "cell":
-        n_cell = W * inst.HEIGHT * K
-        for v in bqm_vars:
-            if v < n_cell:
-                cell, c = divmod(v, K)
-                state[v] = 1 if sol.get((cell % W, cell // W)) == c else 0
-            else:
-                state[v] = 0  # Rosenberg-Aux
-    else:
-        inv = {vid: key
-               for key, vid in qubo_edge.enumerate_edge_vars(inst, allowed).items()}
-        for v in bqm_vars:
-            a, b, c = inv.get(v, (None, None, None))
-            if a is None:
-                state[v] = 0
-            else:
-                state[v] = 1 if (sol.get((a % W, a // W)) == c
-                                 and sol.get((b % W, b // W)) == c) else 0
-    return state
-
-
-def _build_schedule(reverse, s, pause_us, ramp_us=20, quench_us=20):
-    """anneal_schedule: forward-Pause (start s=0) oder reverse (start s=1).
-    Rampe runter/hoch auf s, dort pause_us halten, dann zurueck auf s=1."""
-    s0 = 1.0 if reverse else 0.0
-    return [[0.0, s0],
-            [float(ramp_us), s],
-            [float(ramp_us + pause_us), s],
-            [float(ramp_us + pause_us + quench_us), 1.0]]
-
-
-def _run_sample(sampler, bqm, inst, encoding, allowed, sample_kwargs):
-    """Ein QA-Sample-Call -> Ergebnis-dict (Energie, Loesung, Chain-Breaks).
-    Private sample_kwargs-Keys (_reverse/_seed_sol) steuern Reverse Annealing
-    und werden nicht an den Sampler durchgereicht."""
-    kwargs = {k: v for k, v in sample_kwargs.items() if not k.startswith("_")}
-    rev_schedule = sample_kwargs.get("_reverse")
-    if rev_schedule is not None:
-        kwargs["anneal_schedule"] = rev_schedule
-        kwargs["initial_state"] = _seed_initial_state(
-            inst, encoding, sample_kwargs["_seed_sol"], bqm.variables, allowed)
-        kwargs["reinitialize_state"] = True
-    ss = sampler.sample(bqm, **kwargs)
-    best = ss.first
-    timing = ss.info.get("timing", {})
-    cbf_best = cbf_mean = cbf_max = 0.0
-    if "chain_break_fraction" in ss.record.dtype.names:
-        cbf_arr = ss.record.chain_break_fraction
-        best_idx = int(ss.record.energy.argmin())
-        cbf_best = float(cbf_arr[best_idx])
-        cbf_mean = float(cbf_arr.mean())
-        cbf_max = float(cbf_arr.max())
-    return {
-        "energy": float(best.energy),
-        "qpu_us": int(timing.get("qpu_access_time", 0)),
-        "cbf_best": cbf_best, "cbf_mean": cbf_mean, "cbf_max": cbf_max,
-        "num_reads_effective": len(ss.record),
-        "sample": dict(best.sample),
-        "solution": reconstruct(inst, dict(best.sample),
-                                encoding=encoding, allowed=allowed),
-    }
-
-
-def _embed_warm(bqm_p, base, prev_embedding, seed):
-    """Embedding fuer bqm_p finden, warm-gestartet mit prev_embedding
-    (initial_chains) - so muessen nur neue Aux-Variablen platziert werden.
-    Faellt auf vollstaendige Suche zurueck, falls der Warm-Start kein
-    vollstaendiges Embedding liefert."""
-    src = nx.Graph()
-    src.add_nodes_from(bqm_p.variables)
-    src.add_edges_from(bqm_p.quadratic.keys())
-    emb = find_embedding(src, base.edgelist, initial_chains=prev_embedding,
-                         tries=5, random_seed=seed)
-    if not emb or (set(bqm_p.variables) - set(emb)):
-        emb = find_embedding(src, base.edgelist, tries=20,
-                             chainlength_patience=10, random_seed=seed)
-    return emb
-
-
-def _cycle_components(inst, cycles):
-    """Zerlegt die von find_cycles gemeldeten Zyklus-Zellen [(x,y,c), ...]
-    in zusammenhaengende Komponenten gleicher Farbe (Gitter-Nachbarschaft).
-    Jede Komponente ist ein eigener Zyklus/Disconnect und bekommt ein
-    eigenes No-Good."""
-    remaining = set(cycles)
-    components = []
-    while remaining:
-        x0, y0, c = remaining.pop()
-        comp = [(x0, y0, c)]
-        stack = [(x0, y0)]
-        while stack:
-            cx, cy = stack.pop()
-            for (nx, ny) in inst.neighbors(cx, cy):
-                if (nx, ny, c) in remaining:
-                    remaining.discard((nx, ny, c))
-                    comp.append((nx, ny, c))
-                    stack.append((nx, ny))
-        components.append(comp)
-    return components
-
-
-def _make_sampler(base, embedding, sample_kwargs):
-    """FixedEmbeddingComposite, optional mit Spin-Reversal-Transforms
-    umhuellt (wenn num_spin_reversal_transforms in sample_kwargs gesetzt
-    ist). SRT laeuft die QPU pro Gauge erneut - die reads werden bei der
-    sample_kwargs-Erstellung aufgeteilt, damit das Gesamt-QPU konstant bleibt."""
-    sampler = FixedEmbeddingComposite(base, embedding=embedding)
-    if sample_kwargs.get("num_spin_reversal_transforms", 0):
-        sampler = SpinReversalTransformComposite(sampler)
-    return sampler
-
-
-def _cycle_no_good_vars(inst, encoding, comp, sample, var_of):
-    """Variablen-IDs, deren gleichzeitiges 1-Sein genau diesen Zyklus
-    darstellt - per No-Good (add_cycle_penalty) zu verbieten.
-      cell: die (Zelle,Farbe)-Variablen der Zyklus-Zellen.
-      edge: die im Sample aktiven (Kante,Farbe)-Variablen entlang des
-            Zyklus (jede Gitterkante zwischen zwei Zyklus-Zellen einmal)."""
-    if encoding == "cell":
-        return [inst.variable_index(x, y, c) for (x, y, c) in comp]
-    WIDTH = inst.WIDTH
-    c = comp[0][2]
-    comp_cells = {(x, y) for (x, y, _c) in comp}
-    vids = []
-    for (x, y, _c) in comp:
-        a_idx = y * WIDTH + x
-        for (nx, ny) in inst.neighbors(x, y):
-            if (nx, ny) not in comp_cells:
-                continue
-            b_idx = ny * WIDTH + nx
-            if b_idx <= a_idx:
-                continue  # jede Kante nur einmal
-            vid = var_of.get((a_idx, b_idx, c))
-            if vid is not None and sample.get(vid, 0) == 1:
-                vids.append(vid)
-    return vids
-
-
-def _solve_run_penalty(inst, encoding, A, B, M, allowed, base, init_embedding,
-                       sample_kwargs, cycle_penalty, max_iter, seed):
-    """CEGAR auf der QPU (cell + edge): sample -> find_cycles ->
-    add_cycle_penalty ins QUBO -> neu sampeln, bis zyklenfrei oder max_iter.
-    add_cycle_penalty fuehrt neue Aux-Variablen ein, deshalb wird das
-    Embedding pro Iteration neu gesucht - aber warm-gestartet mit dem
-    vorherigen (init_embedding gilt fuer Iteration 1 unveraendert)."""
-    Q, next_aux = build_qubo(inst, encoding=encoding, A=A, B=B, M=M,
-                             allowed=allowed)
-    var_of = (qubo_edge.enumerate_edge_vars(inst, allowed)
-              if encoding == "edge" else None)
-    embedding = init_embedding
-    qpu_us_total = 0
-    res = None
-    it = 0
-    for it in range(1, max_iter + 1):
-        bqm_p = dimod.BinaryQuadraticModel.from_qubo(Q)
-        if encoding == "cell":
-            qubo_cell.fix_endpoints_cell(bqm_p, inst)
-        if it > 1:
-            embedding = _embed_warm(bqm_p, base, embedding, seed)
-        sampler = _make_sampler(base, embedding, sample_kwargs)
-        res = _run_sample(sampler, bqm_p, inst, encoding, allowed,
-                          sample_kwargs)
-        qpu_us_total += res["qpu_us"]
-        cycles = find_cycles(inst, res["solution"])
-        if not cycles:
-            break
-        # Pro EINZELNEM Zyklus (zusammenhaengende Komponente) ein No-Good.
-        # Sonst verschmelzen mehrere getrennte Zyklen derselben Farbe zu
-        # EINEM Produkt-Penalty, den der Annealer durch Kippen einer
-        # einzigen Zelle umgeht (ein anderer Zyklus bliebe bestehen).
-        added = False
-        for comp in _cycle_components(inst, cycles):
-            vids = _cycle_no_good_vars(inst, encoding, comp,
-                                       res["sample"], var_of)
-            if vids:
-                add_cycle_penalty(Q, vids, next_aux, cycle_penalty)
-                added = True
-        if not added:
-            break
-    res["qpu_us"] = qpu_us_total
-    res["cycle_iterations"] = it
-    return res
-
-
 def main():
-    use_filter, overrides, positional = _parse_cli(sys.argv[1:])
+    use_filter, overrides, positional = parse_cli(sys.argv[1:])
     if not positional:
         print("Aufruf: python run.py <instance_path> [num_reads=...] "
               "[--no-filter] [--KEY=VALUE ...]")
         sys.exit(1)
 
-    inst_arg = _resolve_instance_arg(positional[0])
+    inst_arg = resolve_instance_arg(positional[0], DEFAULT_INSTANCE_VERSION, ROOT)
     instance_version = Path(inst_arg).stem
 
     encoding = overrides.pop("qubo", DEFAULT_ENCODING)
@@ -488,7 +247,7 @@ def main():
     unknown = []
     for k, v in overrides.items():
         if k in profile:
-            profile[k] = _coerce(profile[k], v)
+            profile[k] = coerce(profile[k], v)
         else:
             unknown.append(k)
     for k in unknown:
@@ -551,6 +310,21 @@ def main():
     print(f"QUBO:    {len(bqm.variables)} Variablen, "
           f"{len(bqm.quadratic)} quadratische Terme")
 
+    # Theoretisches Energie-Minimum (QUBO-Grundzustand): Energie einer
+    # gueltigen Loesung. QA kann bestenfalls diesen Wert erreichen. QPU-frei.
+    theo_min = None
+    ref_sol = reference_solution(inst)
+    if ref_sol is not None:
+        try:
+            theo_min = theoretical_min_energy(
+                bqm, inst, encoding, ref_sol, allowed)
+            print(f"Ziel-E:  {theo_min:.0f}  "
+                  f"(QUBO-Grundzustand, gueltige Loesung; klassische Referenz)")
+        except Exception as e:
+            print(f"  [!] Theoretisches Minimum nicht berechenbar ({e})")
+    else:
+        print("Ziel-E:  n/a (keine klassische Referenzloesung verfuegbar)")
+
     print(f"\nVerbinde zu DWaveSampler ({SOLVER_NAME})...")
     base = DWaveSampler(token=token, solver=SOLVER_NAME)
     qpu_solver_name = base.solver.name
@@ -590,11 +364,11 @@ def main():
         seed_sol, _, _ = _sa_solve(inst, num_reads=1000, num_sweeps=2000,
                                    A=A, B=B, M=M, allowed=allowed,
                                    encoding=encoding)
-        sample_kwargs["_reverse"] = _build_schedule(True, anneal_s, pause_us)
+        sample_kwargs["_reverse"] = build_schedule(True, anneal_s, pause_us)
         sample_kwargs["_seed_sol"] = seed_sol
         print(f"Anneal:  reverse (s={anneal_s}, pause={pause_us}us, SA-Seed)")
     elif pause_mode:
-        sample_kwargs["anneal_schedule"] = _build_schedule(
+        sample_kwargs["anneal_schedule"] = build_schedule(
             False, anneal_s, pause_us)
         print(f"Anneal:  pause (s={anneal_s}, pause={pause_us}us)")
     else:
@@ -609,7 +383,7 @@ def main():
         print(f"Gauge:   {num_srt} Spin-Reversal-Transforms "
               f"({sample_kwargs['num_reads']} reads/Gauge)")
 
-    sampler = _make_sampler(base, embedding, sample_kwargs)
+    sampler = make_sampler(base, embedding, sample_kwargs)
 
     runs = []
     best_energy = float("inf")
@@ -620,12 +394,12 @@ def main():
     for r in range(NUM_RUNS):
         t0 = time.time()
         if cycle_mode == "penalty":
-            res = _solve_run_penalty(
+            res = solve_run_penalty(
                 inst, encoding, A, B, M, allowed, base, embedding,
                 sample_kwargs, CYCLE_PENALTY, cycle_max_iter, EMBEDDING_SEED)
         else:
-            res = _run_sample(sampler, bqm, inst, encoding, allowed,
-                              sample_kwargs)
+            res = run_sample(sampler, bqm, inst, encoding, allowed,
+                             sample_kwargs)
         wall = time.time() - t0
 
         solution = res["solution"]
@@ -647,7 +421,7 @@ def main():
                 cycle_iters = sat_iters
 
         violations = verify(inst, solution)
-        cats = _categorize_violations(violations)
+        cats = categorize_violations(violations)
         valid = len(violations) == 0
         star = " ★" if energy < best_energy else "  "
         if valid:
@@ -698,6 +472,9 @@ def main():
     print()
     print(f"  Beste Energie:  {best_energy:.2f}  "
           f"(Mittel {mean_energy:.2f})")
+    if theo_min is not None:
+        print(f"  Ziel-Energie:   {theo_min:.2f}  "
+              f"(Gap {best_energy - theo_min:+.2f})")
     print(f"  Erfolgsrate:    {valid_runs}/{NUM_RUNS} "
           f"= {valid_runs/NUM_RUNS*100:.1f}%")
     print(f"  QPU gesamt:     {total_qpu_us/1000:.2f} ms")
@@ -736,7 +513,7 @@ def main():
             "timestamp": datetime.now().isoformat(timespec="seconds"),
             "solver": "QuantumAnnealing",
             "library": "dwave-system",
-            "library_version": _lib_version("dwave-system"),
+            "library_version": lib_version("dwave-system"),
             "encoding": encoding,
             "qpu_solver": qpu_solver_name,
             "qpu_topology": topology,
@@ -817,6 +594,9 @@ def main():
         "aggregate": {
             "best_energy": best_energy,
             "mean_energy": mean_energy,
+            "theoretical_min_energy": theo_min,
+            "energy_gap_to_min": (best_energy - theo_min
+                                  if theo_min is not None else None),
             "valid_runs": valid_runs,
             "total_runs": NUM_RUNS,
             "success_rate": valid_runs / NUM_RUNS,
