@@ -2,7 +2,16 @@
   "permissions": {
     "allow": [
       "WebSearch",
-      "Bash(python -m py_compile src/experiment_utils.py src/benchmark_stats.py src/qubo/__init__.py src/qubo/cegar.py src/qubo/ground_state.py src/qa/sampling.py src/sa/cegar_sa.py experiments/analyses/qa_solver/run.py experiments/analyses/sa_solver/run.py)"
+      "Bash(python -m py_compile src/experiment_utils.py src/benchmark_stats.py src/qubo/__init__.py src/qubo/cegar.py src/qubo/ground_state.py src/qa/sampling.py src/sa/cegar_sa.py experiments/analyses/qa_solver/run.py experiments/analyses/sa_solver/run.py)",
+      "Bash(python -m py_compile experiments/analyses/qa_tuning_cell/run.py)",
+      "Bash(PYTHONIOENCODING=utf-8 python -c ' *)",
+      "Bash(python -c ' *)",
+      "Bash(python _gen_instances.py)",
+      "PowerShell(Get-Process *)",
+      "Bash(python -m py_compile experiments/analyses/qa_tuning_cell/run.py src/visualize.py)",
+      "Bash(ls data/6x6/normal/v2.py)",
+      "Bash(find results *)",
+      "Bash(python -m py_compile experiments/analyses/qa_tuning_cell/tune_penalties.py experiments/analyses/qa_tuning_cell/run_all.py experiments/analyses/qa_tuning_cell/run.py)"
     ]
   }
 }

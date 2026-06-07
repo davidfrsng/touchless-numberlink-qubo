@@ -88,6 +88,11 @@ def run_sample(sampler, bqm, inst, encoding, allowed, sample_kwargs):
         "sample": dict(best.sample),
         "solution": reconstruct(inst, dict(best.sample),
                                 encoding=encoding, allowed=allowed),
+        # Read-Verteilung (Energie je Sample-Zeile + Haeufigkeit) - fuer
+        # read-level Grundzustands-Trefferrate (p_gs) im Tuning. Optional
+        # nutzbar; bestehende Aufrufer ignorieren diese Felder.
+        "energies": [float(e) for e in ss.record.energy],
+        "occurrences": [int(n) for n in ss.record.num_occurrences],
     }
 
 
@@ -133,6 +138,7 @@ def solve_run_penalty(inst, encoding, A, B, M, allowed, base, init_embedding,
     qpu_us_total = 0
     res = None
     it = 0
+    first_energies = first_occ = None
     for it in range(1, max_iter + 1):
         bqm_p = dimod.BinaryQuadraticModel.from_qubo(Q)
         if encoding == "cell":
@@ -142,6 +148,11 @@ def solve_run_penalty(inst, encoding, A, B, M, allowed, base, init_embedding,
         sampler = make_sampler(base, embedding, sample_kwargs)
         res = run_sample(sampler, bqm_p, inst, encoding, allowed,
                          sample_kwargs)
+        if it == 1:
+            # Read-Verteilung der ersten Iteration (Basis-QUBO, ohne
+            # Zyklus-Penalties) - Grundlage fuer read-level p_gs.
+            first_energies = res["energies"]
+            first_occ = res["occurrences"]
         qpu_us_total += res["qpu_us"]
         cycles = find_cycles(inst, res["solution"])
         if not cycles:
@@ -161,4 +172,6 @@ def solve_run_penalty(inst, encoding, A, B, M, allowed, base, init_embedding,
             break
     res["qpu_us"] = qpu_us_total
     res["cycle_iterations"] = it
+    res["first_iter_energies"] = first_energies
+    res["first_iter_occurrences"] = first_occ
     return res

@@ -16,6 +16,7 @@ Aufruf:
                 [--pause=true] (Mid-Anneal-Pause) ODER
                 [--reverse=true] (Reverse Annealing, SA-geseedet)
                 [--anneal_s=0.4] [--pause_us=100] (fuer pause/reverse)
+                [--run_spacing_s=0] (Pause zwischen Runs gegen Drift)
 
   Kurzform "WxH" (z.B. "6x6") expandiert zu
   data/WxH/normal/<DEFAULT_INSTANCE_VERSION[WxH]>.py.
@@ -223,6 +224,11 @@ def main():
     pause_mode = overrides.pop("pause", "false").lower() in ("true", "1", "yes")
     anneal_s = float(overrides.pop("anneal_s", 0.4))
     pause_us = int(overrides.pop("pause_us", 100))
+    # Pause zwischen aufeinanderfolgenden Runs (Sekunden). Gegen thermische
+    # Drift / serielle Korrelation: ohne Pause heizen aufeinanderfolgende
+    # QPU-Calls die Hardware leicht auf und Bias/Coupler driften, sodass
+    # fruehe Runs von "frischer" Kalibrierung profitieren. 0 = aus.
+    run_spacing_s = float(overrides.pop("run_spacing_s", 0.0))
 
     token = os.environ.get("DWAVE_API_TOKEN")
     if not token or token == "PUT_YOUR_TOKEN_HERE":
@@ -287,6 +293,8 @@ def main():
               f"(prefactor={CS_PREFACTOR})")
     else:
         print("Chain:   auto (D-Wave Default)")
+    if run_spacing_s > 0:
+        print(f"Spacing: {run_spacing_s}s Pause zwischen Runs (Anti-Drift)")
 
     if use_filter:
         allowed = endpoint_color_filter(inst)
@@ -392,6 +400,8 @@ def main():
     t_start = time.time()
 
     for r in range(NUM_RUNS):
+        if run_spacing_s > 0 and r > 0:
+            time.sleep(run_spacing_s)  # Drift/Korrelation zwischen Runs daempfen
         t0 = time.time()
         if cycle_mode == "penalty":
             res = solve_run_penalty(
@@ -571,6 +581,7 @@ def main():
                             else "pause" if pause_mode else "standard"),
             "anneal_s": (anneal_s if (reverse_mode or pause_mode) else None),
             "pause_us": (pause_us if (reverse_mode or pause_mode) else None),
+            "run_spacing_s": run_spacing_s,
             "use_uniform_torque": USE_UNIFORM_TORQUE,
             "cs_prefactor": CS_PREFACTOR if USE_UNIFORM_TORQUE else None,
             "num_spin_reversal_transforms": num_srt,

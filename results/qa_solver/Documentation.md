@@ -687,3 +687,290 @@ Wichtigste Erkenntnis Session 6:
   ist der entscheidende Faktor fuer QA-Loesbarkeit.
 - Fuer einen QA-loesbare 6x6-Instanz: Summe der Minimalpfade = 36 noetig
   (Slack=0), damit Filter auf <50 Vars reduziert und max_chain<=3 erreichbar.
+
+
+
+==========================================================================
+Session 7 (07.06.2026) - Theo-Minimum-Log, Code-Refactor, Hyperparameter-
+Tuning-Experiment, Instanz-Audit + neue Instanzen
+==========================================================================
+
+Ausgangslage: qa_solver/sa_solver liefen, aber (1) Energien waren ohne
+Referenz schwer zu deuten, (2) die run.py-Skripte waren gross/dupliziert,
+(3) es fehlte ein systematisches Hyperparameter-Tuning, (4) der Instanz-Pool
+war intransparent (welche Instanz ist wie hart?).
+
+
+Theoretisches Energie-Minimum im QA-Log (QPU-frei)
+- run.py loggt jetzt VOR dem Annealing "Ziel-E" = Energie einer GUELTIGEN
+  Loesung unter dem (Endpunkt-fixierten) BQM, also der QUBO-Grundzustand.
+  Am Ende zusaetzlich "Gap" = best_E - theo_min.
+- Berechnung: klassische Referenzloesung per SAT (Glucose3, exakt; Fallback
+  SA), logische Variablen darauf fixieren, restliche Rosenberg-Aux linear
+  optimal setzen (im Basis-QUBO entkoppelt -> exaktes Per-Variable-Minimum).
+  Kostet KEINE QPU-Zeit (reine CPU, vor dem DWaveSampler-Call).
+- Felder theoretical_min_energy + energy_gap_to_min in summary.json.
+- Lehre fuer Auswertung: nackte Energien NICHT ueber verschiedene Penalties
+  vergleichen (A/B/M skalieren die ganze Landschaft). Der relative Gap
+  (best_E - theo_min)/|theo_min| ist die faire, penalty-bewusste Metrik.
+  Bei p_gs=0 (zu harte Instanz) ist die normierte Residual-Energie monoton
+  mit der Zielenergie - besser als ein Verstoss-Count-Proxy.
+
+Beispiel-Diagnose zweier 6x6-v5-Laeufe (cell): A=3/1/5 -> best_E=-49,
+A=8/3/14 -> best_E=-126. Die -126 ist NICHT besser, sondern nur groesser
+skaliert; beide 0/10 valide, Verstoesse fast gleich. Bestaetigt: Energie-
+Vergleich nur bei identischen Penalties zulaessig.
+
+
+Anti-Drift-Flag --run_spacing_s
+- Optionale Pause (Sekunden) zwischen aufeinanderfolgenden Runs gegen
+  thermische Drift / serielle Korrelation der QPU. Default 0 (kein Effekt,
+  rueckwaerts-kompatibel). Reine Client-seitige time.sleep, kostet keine QPU.
+- Wirkt zwischen den NUM_RUNS-Iterationen, nicht innerhalb eines CEGAR-Runs.
+  Adressiert Drift; gegen systematische ICE-Bias ist weiter SRT der Hebel.
+
+
+Code-Refactor: Experimente minimal, Werkzeuge nach src/
+- qa_solver/run.py und sa_solver/run.py auf minimale Orchestrierung
+  reduziert; alle wiederverwendbaren Funktionen nach src/ verschoben:
+  - src/experiment_utils.py (neu): parse_cli, coerce, lib_version,
+    resolve_instance_arg
+  - src/benchmark_stats.py: + categorize_violations
+  - src/qubo/cegar.py (neu): cycle_components, cycle_no_good_vars
+  - src/qubo/ground_state.py (neu): theoretical_min_energy, reference_solution
+  - src/qa/sampling.py (neu): seed_initial_state, build_schedule, run_sample,
+    embed_warm, make_sampler, solve_run_penalty
+  - src/sa/cegar_sa.py (neu): solve_run_cegar_sa
+  - src/qubo/__init__.py re-exportiert cegar + ground_state.
+- Konfiguration (PROFILES, DEFAULT_INSTANCE_VERSION) bewusst experiment-lokal
+  gelassen (Daten, kein Werkzeug; QA-/SA-Versions-Maps unterscheiden sich).
+- Funktionskoerper byte-gleich uebernommen (nur _-Praefixe entfernt). SA-
+  Experiment end-to-end auf 4x4 verifiziert (2/2 valide), QA-Modul laedt.
+- src/qa/sampling.run_sample liefert jetzt zusaetzlich die Read-Verteilung
+  (energies/occurrences) und solve_run_penalty first_iter_energies/-occurrences
+  - Grundlage fuer read-level p_gs im Tuning. Rueckwaerts-kompatibel.
+
+
+Neues Experiment qa_tuning_cell (Hyperparameter-Tuning mit Generalisierung)
+- experiments/analyses/qa_tuning_cell/run.py. Cell-Encoding, reines forward
+  QA (KEIN Reverse). Tunt auf einem TRAIN-Satz Instanzen (gemittelte Metrik)
+  und MISST auf disjunktem TEST-Satz (verhindert Overfitting auf 1 Instanz).
+- Optimierer: gestaffeltes Coordinate-Descent (dependency-frei; Optuna/skopt
+  NICHT installiert). Reihenfolge fix + begruendet. QPU-Scan NUR fuer die
+  nicht-monotonen Knoepfe: cs_prefactor [1.4/1.6/1.8/2.0] -> anneal
+  (standard/forward-Pause, 6 Kandidaten) -> num_srt [0/2/4].
+- Embedding NICHT per QPU gescannt: klassisch pro Instanz das mit kleinster
+  max_chain_length aus mehreren Seeds (0 QPU, staerkster Hebel laut Doku).
+- num_reads fix (monoton). CEGAR-Kappe zweistufig + dynamisch: Scan-Kappe
+  klein (Default 2), Final-Kappe tief (Default 5, via --final_cycle_max_iter
+  z.B. 10) - bricht ab sobald zyklenfrei.
+- Strafparameter NICHT getunt (instanzuebergreifend gleich, Default A=3/B=1/
+  M=5; via --A/--B/--M pinnbar).
+- Zielmetrik: read-level p_gs (Grundzustands-Trefferrate ueber reads,
+  Literatur-Standard). Fallback bei p_gs=0: -(<E>_reads - theo_min)/|theo_min|
+  (normierte Residual-Energie, monoton mit Zielenergie). Loest das Regime-
+  Problem: zu grosse Instanz (alle p_gs=0) wird ueber Residual-Energie
+  getrennt, zu kleine ueber p_gs/TTS statt flacher 100%-Run-Erfolgsrate.
+- HARTES QPU-Budget (Default 600s = 10min), vorab geschaetzt + geloggt,
+  Scans stoppen bei 85% (Reserve fuer Bestaetigung). Gate auf konservativer
+  Schaetzung (SRT-Composite meldet QPU-Zeit als 0). Erste-Call-Kalibrierung
+  (gemessen vs geschaetzt) wird berichtet. Geschaetzt ~80-140s QPU.
+- Output: results/qa_tuning_cell/_generalization/<ts>/ mit summary.json
+  (beste Config, TRAIN/TEST-Resultate, Reihenfolge+Begruendung, Seeds,
+  Budget+Kalibrierung, Fallback-Doku, Such-Historie), analysis.json je
+  Instanz, qa_tuning_<instanz>.png je Instanz.
+
+
+Neues Experiment instance_audit (Haerte-Analyse aller Instanzen, 0 QPU)
+- experiments/analyses/instance_audit/run.py. Wertet ALLE data/<WxH>/normal/
+  v*.py klassisch aus - keine QPU, kein Token.
+- Primaer-Metrik: Embedding-Chain max/mean via minorminer auf Zephyr(m=6)
+  offline (dwave_networkx, idealer Chip), Seed-Sweep, kleinste max_chain.
+  WICHTIG: minorminer-Default-Timeout ist 1000s PRO Aufruf -> dichte, nicht
+  embeddbare Instanzen blockieren minutenlang. Fix: hartes timeout (Default
+  20s/Seed) + tries=10. (Der erste Audit-Lauf hing 23min an genau diesem
+  Default; CPU-gebunden, kein Hang.)
+- Sekundaer: Energie-Gap (kleinste distinkte SA-Energieluecke = Spektralgap-
+  Proxy) + SA-Erfolgsrate (Anteil gueltiger reads, keine Verstoesse/Zyklen).
+- Output: results/instance_audit/<ts>/ audit.csv + audit.json + audit_table.txt
+  (sortiert nach max_chain, mit Haerte-Klasse). Voller Lauf ~9min, 0 QPU.
+
+
+10 neue Instanzen + 3 weitere 5x5 (aus Grid-Patterns generiert)
+- 6x6 v6-v13, 7x7 v2, 5x5 v2 (erste Runde), danach 5x5 v3/v4/v5 gezielt fuer
+  den fehlenden "loesbar/mittel"-Bereich. Alle im bestehenden Daten-Format
+  (WIDTH/HEIGHT/NUM_COLORS, COLOR_NAMES/HEX, ENDPOINTS, variable_index,
+  neighbors, is_endpoint, get_endpoint_color), je 2 Endpunkte pro Farbe.
+
+
+Audit-Ergebnisse (Stand 07.06.2026) - Kernaussagen
+- Embedding-Haerte und Loesbarkeit sind ZWEI unabhaengige Achsen:
+  6x6_v6 hat chain=2 (leichtes Embedding) aber SA nur 38%; 7x7_v1 hat
+  chain=7 aber SA 0.3%. max_chain allein sagt nicht, wie oft geloest wird.
+- Instanz-Pool ist stark nach "hart" verschoben: nur EINE klar loesbare
+  Instanz (6x6_v2, chain=2, SA=100%). Viele neue (v7-v12) bei chain 8-12
+  (Embedding-Engpass, SA=0%). 7x7_v2 und 8x8_v1 gar NICHT embeddbar
+  (>500 bzw. >1000 BQM-Vars) -> fuer pure forward QA unbrauchbar.
+- Eine echte "~50% Trefferquote"-Instanz existiert im Pool NICHT (SA springt
+  von ~38% auf ~0.5%). Die neuen 5x5 v3/v4/v5 (chain 4-5, SA 2-8.5%) fuellen
+  immerhin die vorherige Luecke zwischen chain-3/SA-20-38% und chain-6-7/
+  SA-0.5%, sodass das Haerte-Spektrum jetzt sauber abgestuft ist.
+- Zephyr-Embedding-Groessen (offline, Default-Penalty A=3/B=1/M=5, cell):
+  loesbar    6x6_v2  chain 2  SA 100%
+  mittel     5x5_v5  chain 4  SA 8.5% (neu), 5x5_v4 chain 4 SA 4.2%,
+             5x5_v3  chain 5  SA 2.3%
+  leicht-mitt 6x6_v6 chain 2 SA 38%, 5x5_v1 chain 3 SA 34%,
+             4x4_v1 chain 2 SA 22%, 6x6_v4 chain 3 SA 21%
+  schwer     6x6_v13 chain 6 SA 0.5%, 7x7_v1 chain 7 SA 0.3%,
+             5x5_v2  chain 7 SA 0.5%
+  hart       chain 8-12: v8/v11/v7/v10 (8), v3/v5 (9), v1/v9 (11), v12 (12)
+
+
+TRAIN/TEST fuer qa_tuning_cell festgelegt (evidenzbasiert aus dem Audit)
+- TRAIN: 6x6_v2 (loesbar, chain 2, SA 100%) | 5x5_v5 (mittel, chain 4,
+  SA 8.5%) | 6x6_v5 (hart, chain 9, SA 0%)
+- TEST:  5x5_v1 (loesbar-nah, chain 3, SA 34%) | 5x5_v4 (mittel, chain 4,
+  SA 4.2%) | 6x6_v3 (hart, chain 9, SA 0%)
+- Beide Saetze spannen loesbar/mittel/hart ab, sind disjunkt und mischen
+  Groessen. In qa_tuning_cell/run.py eingetragen (TRAIN_INSTANCES/
+  TEST_INSTANCES), kompiliert + alle Pfade verifiziert.
+
+
+QPU-Verbrauch Session 7
+- 0 us. Alle neuen Bausteine (Theo-Minimum, instance_audit, Embedding-
+  Auswahl, Instanz-Generierung, Refactor-Tests) sind rein klassisch. Das
+  qa_tuning_cell-Experiment wurde noch NICHT live gefahren (verbraucht bei
+  Start ~80-140s QPU, hartes 600s-Limit).
+
+
+
+==========================================================================
+Session 8 (07.06.2026) - qa_tuning_cell live: Penalty-Stufe (SA) +
+cs/anneal-Stufe (QPU), Baseline-Vergleich, Generalisierung
+==========================================================================
+
+Ausgangslage: qa_tuning_cell war gebaut, aber noch nie live gefahren. In
+dieser Session: forward-QA-Referenzlauf auf 7x7, dann mehrere Tuning-Laeufe
+inkl. eines harten Refactorings (degenerierte Instanz raus, kontinuierliche
+Metrik, num_srt raus, Penalty-Stufe als eigenes SA-Skript).
+
+
+Forward-QA-Referenz auf 7x7/v1 (cell, A=3/B=1/M=5, pause s=0.4/100us, 2000 reads)
+- Embedding: 366 phys. Qubits, max_chain=6. Ziel-E (Grundzustand) = -147.
+- 5 Runs: best E=-113 (Gap +34), 0/5 gueltig, cyc_iter=5 immer (CEGAR
+  konvergiert nie). Verstoesse dominiert von Degree+Cycle.
+- Bestaetigt erneut: 7x7 ist mit forward QA nicht loesbar (Haerteproblem,
+  kein Penalty-Problem), konsistent mit Session 4 (nur Reverse loeste 7x7).
+
+
+Degenerierte Instanz 6x6_v2 entfernt
+- 6x6_v2 hatte Endpunkte paarweise an den Zeilenenden (g..g / b..b / ...),
+  einzige Loesung = 6 horizontale Streifen. KEIN echtes Flow-Free-Puzzle
+  (trivial: Filter 144->24, SA 100%, alle reads im Grundzustand).
+  data/6x6/normal/v2.py geloescht, in TRAIN durch 6x6_v6 ersetzt
+  (echtes Puzzle, chain 2, SA 38%).
+
+
+Hartes Refactoring qa_tuning_cell (run.py) nach erstem Live-Lauf
+- matplotlib-Backend auf "Agg" (src/visualize.py): der erste Lauf crashte
+  beim Programm-Exit mit tkinter "main thread is not in main loop" /
+  Tcl_AsyncDelete (GUI-Backend raeumt aus falschem Thread auf). Agg ist
+  reines Datei-Backend -> kein Crash. summary.json war beim Crash verloren
+  gegangen (wurde nur am Ende geschrieben).
+- Crash-Sicherheit: summary/analysis werden jetzt INKREMENTELL nach jeder
+  Instanz geschrieben; Zeichnen + QPU-Calls in try/except (QPU-Call mit
+  3x Retry); Top-Level-Guard. Verbrauchte QPU-Zeit geht nie verloren.
+- num_srt (Gauges) aus dem Scan ENTFERNT: zerstoerte p_gs systematisch
+  (num_srt=2 -> p_gs halbiert, =4 -> geviertelt; ~1/num_srt). Integrations-
+  Artefakt des SpinReversalTransformComposite (nur 1/num_srt der reads mit
+  korrekt zurueckgerechneter Energie). Bleibt als optionaler --num_srt Flag.
+- Zielmetrik kontinuierlich statt Schwelle: score = p_gs - alpha*resid
+  (alpha=1, resid = (<E>_reads - theo_min)/|theo_min|). Vorher harte
+  Schwelle (p_gs wenn >0, sonst -resid) -> Tuning-Entscheidung hing an
+  EINEM einzelnen Grundzustands-Read (Rauschen). Kontinuierlich ist robust.
+- num_reads 1000->2000, runs_per_trial 2->3 (Budget war zu 88% ungenutzt),
+  cs_prefactor-Range [1.4-2.0]->[1.2-2.0], anneal-Zeiten standard
+  {10,20,50,100,200}us + 4 Pause-Schedules, refine + Baseline-Vergleich
+  default an.
+- Baseline-Vergleich: Phase 2 misst zusaetzlich die untuned Config
+  (cs=1.6, std 20us) -> summary.tuning_gain (Delta p_gs/resid).
+
+
+Penalty-Stufe als eigenes klassisches Skript (tune_penalties.py, 0 QPU)
+- Erkenntnis: SA kann die Penalty-SKALA NICHT tunen - SA ist bei festem
+  Verhaeltnis skaleninvariant (beta_range wird aus den Koeffizienten
+  geschaetzt). Der Skalen-Effekt ist rein analog (QPU-Coupler-Aufloesung/
+  ICE). Was SA/klassisch KANN: Untergrenze (Lucas) + Verhaeltnis-Robustheit.
+- F1 lucas_lower_bound: analytische Lucas-Untergrenzen A>2B, M>4B (kleinste
+  ganzzahlige Basis B=1 -> A_min=3, M_min=5) + SA-Verifikation, dass der
+  Grundzustand die gueltige Loesung ist. Gegenprobe A=B (<2B).
+- F2 tune_penalty_ratio: testet regelkonforme Verhaeltnisse, waehlt das mit
+  dem groessten NORMIERTEN Gap = (E_beste_unguelitg - theo_min)/coupling_range.
+  WICHTIG: normiert durch die Coupling-Range (groesster QUBO-Koeffizient =
+  was die QPU auf 1 normalisiert), NICHT durch |theo_min|. Erstere ist
+  skaleninvariant UND ICE-relevant; die theo_min-Normierung war ein
+  Artefakt (kleineres A -> kleineres |theo_min| -> kuenstlich groesserer
+  Quotient; Gegenprobe A=B sah faelschlich "besser" aus).
+- run.py liest best_penalty.json automatisch (Quelle-Prioritaet:
+  CLI > best_penalty.json > Default). run_all.py = F1->F2->F3.
+
+Penalty-Ergebnis (10 haerte-sortierte Instanzen, 0 QPU):
+- Gewaehlt: 4x4_v1, 5x5_v1/v4/v5/v3/v2, 6x6_v6/v4/v13/v11 (klein->gross).
+- F1: alle 10 hit_ground=True bei (3,1,5). Gegenprobe A=B: mean_gap 13.4%
+  < Untergrenze 23.3% -> Untergrenze bestaetigt (regelkonform ist robuster).
+- F2: A=3/B=1/M=5 gewinnt (normierter Gap 23.28%). M=5 schlaegt M=7
+  (17.25%) deutlich -> M knapp ueber 4B halten ist optimal (groessere M
+  blaehen nur die Coupling-Range auf). A=3 und A=4 gleichauf bei M=5.
+  -> best_penalty.json = A=3/B=1/M=5 (die Lucas-Untergrenze selbst).
+
+
+Voller run_all.py-Lauf (2026-06-07_16-33-26): cs/anneal-Tuning + Baseline
+- TRAIN 6x6_v6/5x5_v5/6x6_v5, TEST 5x5_v1/5x5_v4/6x6_v3. Penalty aus
+  best_penalty.json (3/1/5). refine=True, runs_per_trial=3, num_reads=2000.
+- Beste Config: cs_prefactor=1.2, anneal=standard 200us, num_srt=0.
+- QPU: geschaetzt 478s / gemessen 292s (Kalibrierung Faktor 0.94).
+  Budget-Stand danach: 905s / 3600s (25.1%).
+
+Tuning-Gewinn (Baseline cs=1.6/std-20us  ->  Tuned cs=1.2/std-200us):
+  Instanz   | p_gs base->tuned | valid base->tuned | bestE-Gap base->tuned
+  6x6_v6    | 0.052 -> 0.153   | 10/10 -> 10/10    | 0 -> 0
+  5x5_v5    | 0.000 -> 0.001   |  7/10 ->  9/10    | 0 -> 0
+  6x6_v5    | 0.000 -> 0.000   |  0/10 ->  0/10    | +45 -> +17
+  5x5_v1(T) | 0.090 -> 0.124   | 10/10 -> 10/10    | 0 -> 0
+  5x5_v4(T) | 0.002 -> 0.007   | 10/10 -> 10/10    | 0 -> 0
+  6x6_v3(T) | 0.000 -> 0.000   |  0/10 ->  0/10    | +67 -> +36
+- Tuning verbessert p_gs/resid auf ALLEN Instanzen, auch auf TEST
+  (Generalisierung bestaetigt). Die harten (6x6_v5, 6x6_v3, beide chain
+  8/9) werden weiter NICHT geloest, kommen aber deutlich naeher (Gap
+  halbiert). Bestaetigt erneut: chain-Laenge ist der Engpass, Tuning holt
+  Prozentpunkte, keine Groessenordnungen.
+
+
+Was (noch) nicht passt - fuer spaetere Korrektur notiert
+- anneal-Optimum ist INSTANZABHAENGIG: Lauf 15-13-56 (TRAIN mit 6x6_v2,
+  num_reads=1000) waehlte pause s=0.3/100us; Lauf 16-33-26 (TRAIN mit
+  6x6_v6, num_reads=2000) waehlte standard 200us. Auf der leichten 6x6_v6
+  steigt p_gs MONOTON mit der Anneal-Zeit (10us=0.03 -> 200us=0.14) - das
+  nuanciert die fruehere Doku-These "lange Zeit allein bringt nichts"
+  (die galt fuer die harte 7x7, nicht fuer leichte Instanzen).
+- TTS-Trade-off: 5x5_v1 hat getunt HOEHERES p_gs (0.124 vs 0.090), aber
+  SCHLECHTERE TTS_99 (22.9s vs 14.5s) - 200us ist 10x laenger pro Read und
+  ueberkompensiert den p_gs-Gewinn. Die Zielmetrik optimiert p_gs, nicht
+  TTS. Falls Effizienz (TTS) das Ziel ist, muesste die Metrik TTS
+  einbeziehen (aber TTS=inf bei p_gs=0 macht sie als Tuning-Ziel fragil).
+- cs_prefactor=1.2 liegt am UNTEREN Rand des Scan-Bereichs [1.2-2.0]; evtl.
+  ist <1.2 noch besser (riskant bei langen Chains -> Chain-Breaks). Range
+  nach unten pruefen oder bewusst bei 1.2 als Minimum belassen.
+- mean_scores sind negativ (-0.18 bis -0.30), weil die zwei harten TRAIN-
+  Instanzen (resid 0.25 / 0.39) den Mittelwert druecken und nur 6x6_v6
+  positiv beitraegt. Das ist die ehrliche kontinuierliche Metrik, kein
+  Fehler - aber der TRAIN-Satz ist 2/3 "hart", was das Signal fuer die
+  leichten Hebel verduennt. Evtl. TRAIN-Mischung ueberdenken.
+
+
+QPU-Verbrauch Session 8
+- 7x7-Referenz: 15.4s. Tuning-Lauf 13-34-48 (abgebrochen, tkinter):
+  ~ teilweise. Lauf 15-13-56: 72s. Lauf 16-33-26 (run_all): 292s.
+  Penalty-Stufe (tune_penalties.py): 0 us (klassisch).
+- Budget-Stand Ende Session 8: 905s / 3600s verbraucht (25.1%),
+  Rest ~2695s.

@@ -6,6 +6,11 @@ Importierbar: draw_instance(inst, solution=None, title=None, save=True, show=Tru
 import os
 import sys
 import importlib.util
+import matplotlib
+matplotlib.use("Agg")  # non-interaktives Backend: kein tkinter-Crash beim
+# Exit ("main thread is not in main loop" / Tcl_AsyncDelete). Alle Experimente
+# speichern in Dateien (show=False); fuer interaktives Anzeigen show=True
+# weiter unten faellt damit weg.
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
