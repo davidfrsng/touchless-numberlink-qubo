@@ -974,3 +974,152 @@ QPU-Verbrauch Session 8
   Penalty-Stufe (tune_penalties.py): 0 us (klassisch).
 - Budget-Stand Ende Session 8: 905s / 3600s verbraucht (25.1%),
   Rest ~2695s.
+
+
+
+==========================================================================
+Session 9 (08.06.2026) - qa_tuning_cell finalisiert, Edge-Fork, Schranken-
+Korrektur (A/B>9 vs M>4B), Penalty-Tuning auf SA-Grid-Sweep umgebaut
+==========================================================================
+
+Ausgangslage: qa_tuning_cell lief (Session 8), sollte aber EINMAL final
+getunt und dann eingefroren werden (Parameter fuer Folge-Experimente
+uebernehmen). Ausserdem: Edge-Pendant aufbauen und die Penalty-Mathematik
+sauber klaeren.
+
+
+Code-Cleanup qa_tuning_cell/run.py (minimal, kein Funktionsverlust)
+- Toter Code entfernt: apply_penalty() (nie aufgerufen - Penalty wird in run.py
+  nicht getunt, _A direkt in main gesetzt); fs/filter_stats in build_ctx
+  (berechnet, nie gelesen); base-Parameter von build_ctx (unbenutzt).
+- num_srt (Gauges/SRT) KOMPLETT entkernt: war immer 0, laut Doku ein
+  Integrations-Artefakt des SpinReversalTransformComposite (zerstoert p_gs
+  ~1/num_srt). est_qpu_us/build_sample_kwargs/params_key/Summary vereinfacht.
+
+
+cs_prefactor-Range nach unten erweitert
+- Alt [1.2,1.4,1.6,1.8,2.0] -> neu [0.6,0.8,1.0,1.2,1.4].
+- Begruendung: Gewinner aus Session 8 lag am unteren Rand (1.2), cbf war
+  niedrig (0.3-0.6%) -> Spielraum nach unten. Totes oberes Ende (1.6-2.0, nie
+  Gewinner) raus. Optimum am Rand MUSS gebracketet werden -> falls 0.6 gewinnt,
+  weiter runter (aber nicht < 0.5 wegen Chain-Breaks).
+
+Finale Defaults fuer den Einmal-Tuninglauf (rock-solid)
+- budget_s 600 -> 800 (groesserer Split passt rein, kein Skip).
+- num_final 10 -> 5: Bestaetigung; read-level p_gs ueber tausende reads ist mit
+  5 Runs stabil, 10 unnoetig.
+- runs_per_trial 3 -> 5: WICHTIG - die Parameter-ENTSCHEIDUNG faellt im Scan
+  (Phase 1), nicht in der Bestaetigung. Mehr Runs dorthin verschieben (statt in
+  num_final) macht die Entscheidung robuster. QPU bleibt im Budget (~6 min real).
+
+TRAIN/TEST von 3/3 auf 4/6 erweitert
+- TRAIN (4): 4x4_v1, 6x6_v6, 5x5_v5, 6x6_v5. TEST (6): 5x5_v1, 6x6_v4,
+  5x5_v4, 5x5_v3, 6x6_v13, 6x6_v3. Disjunkt, Groessen gemischt.
+- Asymmetrie begruendet: TRAIN multipliziert den Scan (n_configs x n_train),
+  TEST nur die Final-Phase -> TEST ist ~Groessenordnung billiger. Darum TRAIN
+  klein halten (Schwerpunkt leicht/mittel, wo cs/anneal die Metrik bewegen),
+  TEST grosszuegig (volles Haerte-Spektrum inkl. hart, fuer die Generalisierungs-
+  Aussage UND das Versagensregime).
+- Methodik fuer die BA: einzelner stratifizierter Split statt Cross-Validation,
+  weil CV bei QPU-Kosten zu teuer waere -> als Limitation EXPLIZIT nennen
+  (keine Schwaeche, sondern Randbedingung). Coordinate-Descent = lokaler
+  Optimierer, cs x anneal-Kopplung via Refine-Runde abgefangen.
+
+Annealing-Zeit: NICHT als f(Instanzgroesse) tunen
+- Diskutiert: optimale Anneal-Zeit haengt am minimalen Spektral-Gap, der nur
+  LOSE mit der Groesse korreliert (Haerte != Groesse, vgl. Audit Session 7).
+  Zudem ist anneal kein Skalar (Mix aus Std-Zeiten + Pause-Schedules) -> eine
+  Funktion f(Groesse) waere der falsche Funktionstyp. Die per-Instanz-
+  Anneal-Kurve liegt ohnehin schon in search_history -> bei Bedarf post-hoc
+  gegen einen Haerte-Proxy auftragen (0 QPU, keine Pipeline-Aenderung). Config
+  bleibt EIN globaler Wert (sauberere Generalisierungs-Story).
+
+
+Edge-Fork: qa_tuning_edge (1:1-Fork von cell)
+- Neues Experiment experiments/analyses/qa_tuning_edge/ (run.py, tune_penalties.py,
+  run_all.py). run.py identische Tuning-Mechanik, nur ENCODING="edge",
+  DEFAULT_PENALTY (1,1,0), Output results/qa_tuning_edge/. resid-Fallback
+  ergaenzt fuer theo_min=0 (Edge-Grundzustand hat Energie 0 -> nicht normieren,
+  rohe Residual-Energie).
+- Verifiziert: der QA-Sampling-Kern (src/qa/sampling.solve_run_penalty,
+  run_sample, seed_initial_state; src/qubo/cegar.cycle_no_good_vars) ist
+  VOLLSTAENDIG encoding-aware (dispatcht ueberall auf encoding) -> ein
+  ENCODING-Flip reicht end-to-end, kein weiterer Eingriff noetig.
+- Edge nutzt bewusst DIESELBEN TRAIN/TEST-Instanzen wie cell (fairer
+  Cell-vs-Edge-Vergleich auf identischen Puzzles). Haerte-Labels sind aber
+  cell-abgeleitet; Edge ist dichter -> echte Edge-Haerte via instance_audit_edge
+  pruefen.
+- instance_audit -> instance_audit_cell umbenannt (Ordner + results/, Pfade/
+  Namen im Code). Neu instance_audit_edge (ENCODING=edge, qubo_edge,
+  Penalty A=1/B=1, Output results/instance_audit_edge/).
+
+
+WICHTIG - Mathematische Schranken-Korrektur (mit Betreuer geklaert)
+- H_cover (Gewicht A): minimale Verletzung = 1. H_deg (Gewicht B): MAXIMALE
+  lokale Verletzung = 9 (Terminal d=1 mit 4 Nachbarn gleicher Farbe:
+  (4-1)^2=9). Lokale Dominanz -> A*1 > B*9 -> A/B > 9. Die im Code/Doku
+  stehende Schranke A>2B war ZU LOCKER ("2" ist falsch als max. Grad-Strafe).
+- ABER entscheidende Praezisierung: ALLE Cell-Penalty-Terme sind >=0, und eine
+  gueltige Loesung macht sie alle =0 (Energie 0). Damit ist die gueltige Loesung
+  fuer JEDE A,B>0 ein globales Minimum - SOFERN M>4B (sonst drueckt das
+  Rosenberg-Aux die Energie KUENSTLICH unter 0 = "Cheat"). Folge: A/B>9 ist
+  KEINE Grundzustands-Bedingung, sondern eine LANDSCHAFTS-/Anregungs-Bedingung
+  (verhindert, dass ein lokaler Zug Coverage gegen Grad eintauscht; haelt die
+  angeregten Zustaende "bedeckt aber Grad-falsch" = reparierbar statt
+  "unbedeckt"). Beleg: A=3/B=1 (Ratio 3 << 9) loest empirisch -> A/B>9 ist
+  nicht hart noetig.
+- Die EINZIGE harte Korrektheits-Schranke ist M > 4B (Rosenberg-Exaktheit).
+  Cycles via CEGAR sind davon unabhaengig (P>0 genuegt, keine obere Schranke,
+  da ein Zyklus H_cover=H_deg=0 hat -> jedes P>0 hebt ihn ueber die gueltige
+  Loesung). Groessen-Unabhaengigkeit: der max. Nachbarschaftsgrad im Gitter ist
+  immer <=4 -> die 9 (und damit die Schranke) skaliert NICHT mit n.
+- Reinterpretation Session 2: das Versagen bei A=4/B=2/M=5 lag an M=5 < 4B=8
+  (M-Bound verletzt -> Aux-Cheat), NICHT am A/B-Verhaeltnis wie die Doku
+  damals vermutete.
+- Edge: H_deg(A) + H_col(B), beide >=0 und =0 an gueltiger Loesung, KEIN M
+  (kein Rosenberg). -> jede A,B>0 macht die gueltige Loesung zum Grundzustand;
+  keine Untergrenze, nur das Verhaeltnis A:B formt die Landschaft.
+
+
+Penalty-Tuning umgebaut: analytische Schranke RAUS -> SA-Grid-Sweep
+- tune_penalties.py (cell + edge) komplett umgestellt: keine analytische
+  Herleitung (F1/Lucas) mehr, stattdessen reiner Grid-Sweep mit SA (0 QPU).
+- Cell-Grid: A=[1,2,4,9,12,20] x B=[1,2,4] x M=[1,4,5,8,12] = 90 Combos.
+- Edge-Grid: A=[0.5,1,2,3,4,6,8,12] x B=[1,2,4] = 24 Combos (M=0).
+- 3 feste Instanzen (4x4_v1, 5x5_v1, 6x6_v6), gemittelt -> EIN gemeinsamer
+  Parametersatz (Penalty ist instanz-unabhaengig, max Grad <=4). Nicht pro
+  Instanz separat.
+- Auswahl: nur Combos mit hit_ground=True auf ALLEN 3 Instanzen -> davon
+  groesster mittlerer NORMIERTER Gap (Gap/coupling_range, ICE-relevant).
+  Bound-Verletzer bleiben in der Tabelle (empirischer Beleg), gewinnen nie.
+- hit_ground ROBUST neu definiert: "SA findet eine ECHT gueltige Loesung auf
+  theo_min-Niveau" (best_valid_e <= theo_min+eps). Faengt den M<4B-Aux-Cheat
+  ab (dort taeuscht der Cheat sonst einen niedrigen Grundzustand vor).
+
+Ergebnis Cell (90 Combos x 3, SA 1000x1000): A=2 / B=1 / M=4
+- 3/3 gueltig, mean_gap 27.38% (Sieger).
+- M=4 = 4B EXAKT (Grenze, nicht strikt >4B). BEWUSST behalten:
+  (a) der Verifier (verify + find_cycles) prueft jede Loesung auf
+  Encoding-Ebene -> ein ungueltiger Grundzustand wird NIE als gueltig
+  akzeptiert (Korrektheit unabhaengig von M);
+  (b) M=4 hatte empirisch den GROESSEREN Gap UND die hoehere SA-Erfolgsrate
+  (35.3% vs 20.2% bei M=5). Die "Boundary-Gefahr" materialisierte sich nicht.
+- Empirischer Beleg des M-Bounds: ALLE M<4B-Combos -> 0/3 hit_ground, stark
+  negative Gaps. (Strikte Alternative waere A=2/B=1/M=5, gap 22.70%.)
+
+Ergebnis Edge (24 Combos x 3, SA 1000x1000): A=1 / B=1 (M=0)
+- 3/3 gueltig, mean_gap 33.33% (balanciert 1:1 gewinnt; Skalen 2:2/4:4 gleich).
+- ALLE 24 Combos 3/3 gueltig -> bestaetigt: bei Edge ist jede A,B>0 ein
+  gueltiger Grundzustand, nur der Gap (Findbarkeit) unterscheidet sich.
+- best_penalty.json fuer beide geschrieben (cell 2/1/4, edge 1/1/0).
+
+Per-Instanz-Logging ergaenzt (noch NICHT gelaufen)
+- grid_results speichert jetzt pro Combo die per-Instanz-Werte (gap/hit_ground/
+  success); am Ende Ausgabe "individuell bester Combo je Instanz vs. globaler
+  Gewinner" -> belegt die Instanz-Unabhaengigkeit der Penalty empirisch.
+  Auf Wunsch noch auszufuehren (0 QPU).
+
+
+QPU-Verbrauch Session 9
+- 0 us. Alles klassisch: Code-Cleanup, beide SA-Grid-Sweeps, Edge-Fork-
+  Smoke-Test, instance_audit-Umbau. Budget-Stand unveraendert (~905s/3600s).

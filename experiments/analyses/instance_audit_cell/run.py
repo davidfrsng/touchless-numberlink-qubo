@@ -23,7 +23,7 @@ Aufruf:
   python run.py [--seeds=42,0,1,7,13] [--sa_reads=2000] [--sa_sweeps=2000]
                 [--A=3 --B=1 --M=5] [--no-filter] [--zephyr_m=6]
 
-Outputs (results/instance_audit/<timestamp>/):
+Outputs (results/instance_audit_cell/<timestamp>/):
   - audit.csv         (eine Zeile pro Instanz, sortiert nach Haerte)
   - audit.json        (alle Metriken + Klassifikations-Vorschlag)
   - audit_table.txt   (lesbare Tabelle, identisch zur Konsolenausgabe)
@@ -188,7 +188,7 @@ def main():
     M = float(overrides.get("M", 5.0))
     zephyr_m = int(overrides.get("zephyr_m", 6))
 
-    RUN_DIR = (ROOT / "results" / "instance_audit" /
+    RUN_DIR = (ROOT / "results" / "instance_audit_cell" /
                datetime.now().strftime("%Y-%m-%d_%H-%M-%S"))
     RUN_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -297,13 +297,13 @@ def main():
         by_class.setdefault(r["haerte_klasse"], []).append(r["instance"])
     audit = {
         "metadata": {
-            "experiment_name": "instance_audit",
+            "experiment_name": "instance_audit_cell",
             "date": str(date.today()),
             "timestamp": datetime.now().isoformat(timespec="seconds"),
             "encoding": ENCODING, "penalties": {"A": A, "B": B, "M": M},
             "filter_used": use_filter, "embedding_seeds": seeds,
             "zephyr_m": zephyr_m, "sa_reads": sa_reads, "sa_sweeps": sa_sweeps,
-            "source_module": "experiments/analyses/instance_audit/run.py",
+            "source_module": "experiments/analyses/instance_audit_cell/run.py",
             "wall_seconds": total,
         },
         "metric_notes": {

@@ -27,15 +27,15 @@ Zielmetrik (read-level, KONTINUIERLICH - kein Schwellensprung):
      Eine durchgehende Funktion, robust gegen Einzel-Read-Rauschen.
   Tuning-Objective = Mittel der score_instanz ueber alle TRAIN-Instanzen.
 
-HARTES QPU-Budget: max budget_s reine QPU (Default 600 = 10 min). Vorab
+HARTES QPU-Budget: max budget_s reine QPU (Default 800 = ~13 min). Vorab
 geschaetzt + geloggt; Scans stoppen bei 85% (Rest fuer Bestaetigung). Gate auf
 konservativer Schaetzung (SRT-Composite meldet QPU-Zeit als 0). Wallzeit egal.
 
 Aufruf:
-  python run.py [--no-filter] [--budget_s=600] [--runs_per_trial=3]
-                [--num_final=10] [--num_reads=2000] [--refine=true]
+  python run.py [--no-filter] [--budget_s=800] [--runs_per_trial=5]
+                [--num_final=5] [--num_reads=2000] [--refine=true]
                 [--scan_cycle_max_iter=2] [--final_cycle_max_iter=5]
-                [--resid_alpha=1.0] [--num_srt=0] [--A=3 --B=1 --M=5]
+                [--resid_alpha=1.0] [--A=3 --B=1 --M=5]
                 [--skip_scan=true ...]  (Phase 1 ueberspringen, CLI-Config nutzen)
 
 Outputs (results/qa_tuning_cell/_generalization/<timestamp>/):
@@ -81,7 +81,7 @@ from analyze import analyze_runs  # noqa: E402
 from benchmark_stats import categorize_violations, tts_99  # noqa: E402
 from preprocessing import (  # noqa: E402
     endpoint_color_filter, manhattan_distance_filter,
-    degree_consistency_filter, filter_stats)
+    degree_consistency_filter)
 from experiment_utils import parse_cli  # noqa: E402
 import qpu_budget  # noqa: E402
 
@@ -99,14 +99,18 @@ BEST_PENALTY_FILE = Path(__file__).resolve().parent / "best_penalty.json"
 # Ausgewaehlt per instance_audit (max_chain primaer, SA-Erfolg sekundaer): jeder
 # Satz spannt loesbar / mittel / hart ab.
 TRAIN_INSTANCES = [
-    ("6x6_v6", "data/6x6/normal/v6.py"),   # leicht (echtes Puzzle, chain 2, SA 38%)
-    ("5x5_v5", "data/5x5/normal/v5.py"),   # mittel  (chain 4, SA 8.5%)
-    ("6x6_v5", "data/6x6/normal/v5.py"),   # hart    (chain 9, SA 0%)
+    ("4x4_v1", "data/4x4/normal/v1.py"),    # leicht-mittel (chain 2, SA 22%)
+    ("6x6_v6", "data/6x6/normal/v6.py"),    # leicht-mittel (chain 2, SA 38%)
+    ("5x5_v5", "data/5x5/normal/v5.py"),    # mittel        (chain 4, SA 8.5%)
+    ("6x6_v5", "data/6x6/normal/v5.py"),    # hart-Anker    (chain 9, SA 0%)
 ]
 TEST_INSTANCES = [
-    ("5x5_v1", "data/5x5/normal/v1.py"),   # loesbar-nah (chain 3, SA 34%)
-    ("5x5_v4", "data/5x5/normal/v4.py"),   # mittel      (chain 4, SA 4.2%)
-    ("6x6_v3", "data/6x6/normal/v3.py"),   # hart        (chain 9, SA 0%)
+    ("5x5_v1", "data/5x5/normal/v1.py"),    # mittel        (chain 3, SA 34%)
+    ("6x6_v4", "data/6x6/normal/v4.py"),    # mittel        (chain 3, SA 21%)
+    ("5x5_v4", "data/5x5/normal/v4.py"),    # mittel        (chain 4, SA 4.2%)
+    ("5x5_v3", "data/5x5/normal/v3.py"),    # mittel-schwer (chain 5, SA 2.3%)
+    ("6x6_v13", "data/6x6/normal/v13.py"),  # schwer        (chain 6, SA 0.5%)
+    ("6x6_v3", "data/6x6/normal/v3.py"),    # hart          (chain 9, SA 0%)
 ]
 
 # Embedding wird NICHT per QPU gescannt: Embedding-Qualitaet (max_chain_length)
@@ -127,10 +131,10 @@ FINAL_CYCLE_MAX_ITER = 5
 RESID_ALPHA = 1.0
 
 # Coordinate-Descent: FIXE, begruendete Reihenfolge. cs x anneal sind gekoppelt
-# -> optionale 2. Runde (--refine). num_srt wird NICHT gescannt (zerstoerte in
-# Vorlauf p_gs systematisch ~1/num_srt = Integrations-Artefakt des
-# SpinReversalTransformComposite; laut Doku bei harten Instanzen ohnehin
-# nutzlos). Bleibt als optionaler --num_srt Flag verfuegbar.
+# -> optionale 2. Runde (--refine). Gauges/SRT (num_srt) wurden entfernt: sie
+# zerstoerten p_gs systematisch (~1/num_srt = Integrations-Artefakt des
+# SpinReversalTransformComposite) und sind laut Doku bei harten Instanzen
+# ohnehin nutzlos.
 ANNEAL_CANDIDATES = [
     # Reine Annealing-Zeit (forward standard), feiner aufgeloest. Laut Doku
     # bringt lange Zeit ALLEIN wenig - der Scan misst das explizit.
@@ -146,13 +150,15 @@ ANNEAL_CANDIDATES = [
     {"pause": True, "anneal_s": 0.4, "pause_us": 200},
 ]
 SEARCH_DIMS = [
-    ("cs_prefactor", [1.2, 1.4, 1.6, 1.8, 2.0]),
+    ("cs_prefactor", [0.6, 0.8, 1.0, 1.2, 1.4]),
     ("anneal", ANNEAL_CANDIDATES),
 ]
 DIM_RATIONALE = {
     "cs_prefactor": "Chain-Strength haelt die Chains zusammen; nicht-monotoner "
-                    "Sweet Spot ~1.2-2.0 (Doku: 1.6 gut, 1.8 marginal besser). "
-                    "Vor der Anneal-Feinabstimmung grob lokalisieren.",
+                    "Sweet Spot. cbf war niedrig (0.3-0.6%) -> Spielraum nach "
+                    "unten; Gewinner lag am unteren Rand (1.2), daher Scan nach "
+                    "unten erweitert [0.6-1.4]. Vor der Anneal-Feinabstimmung "
+                    "grob lokalisieren.",
     "anneal": "Anneal-Schedule (standard vs forward-Pause). Lange Std-Zeit "
               "allein bringt laut Doku nichts (kollabiert in EIN Becken); "
               "Pause-and-Quench am Gap ist der nicht-monotone Hebel. "
@@ -161,7 +167,6 @@ DIM_RATIONALE = {
 DEFAULT_PARAMS = {
     "cs_prefactor": 1.6,
     "anneal": {"pause": False, "annealing_time_us": 20},
-    "num_srt": 0,
     "cycle_max_iter": SCAN_CYCLE_MAX_ITER,  # Scan-Kappe; final wird hochgesetzt
     "num_reads": FIXED_NUM_READS,
 }
@@ -171,9 +176,8 @@ PROG_US = 16000.0
 PER_READ_OVERHEAD_US = 145.0
 
 
-def est_qpu_us(num_reads, anneal_us, num_srt):
-    gauges = max(1, num_srt)
-    return gauges * PROG_US + num_reads * (anneal_us + PER_READ_OVERHEAD_US)
+def est_qpu_us(num_reads, anneal_us):
+    return PROG_US + num_reads * (anneal_us + PER_READ_OVERHEAD_US)
 
 
 def _anneal_us_of(anneal):
@@ -183,8 +187,7 @@ def _anneal_us_of(anneal):
 
 
 def est_config_qpu_us(params, runs_per_trial, n_instances):
-    per_call = est_qpu_us(params["num_reads"], _anneal_us_of(params["anneal"]),
-                          params["num_srt"])
+    per_call = est_qpu_us(params["num_reads"], _anneal_us_of(params["anneal"]))
     return n_instances * runs_per_trial * params["cycle_max_iter"] * per_call
 
 
@@ -198,12 +201,7 @@ def build_sample_kwargs(params):
         sk["annealing_time"] = anneal["annealing_time_us"]
     sk["chain_strength"] = partial(uniform_torque_compensation,
                                    prefactor=params["cs_prefactor"])
-    nr, ns = params["num_reads"], params["num_srt"]
-    if ns > 0:
-        sk["num_reads"] = max(1, nr // ns)
-        sk["num_spin_reversal_transforms"] = ns
-    else:
-        sk["num_reads"] = nr
+    sk["num_reads"] = params["num_reads"]
     return sk
 
 
@@ -211,7 +209,7 @@ def params_key(params):
     a = params["anneal"]
     a_key = (("pause", a["anneal_s"], a["pause_us"]) if a["pause"]
              else ("std", a["annealing_time_us"]))
-    return (params["cs_prefactor"], a_key, params["num_srt"],
+    return (params["cs_prefactor"], a_key,
             params["cycle_max_iter"], params["num_reads"])
 
 
@@ -228,7 +226,7 @@ def read_metrics(energies, occurrences, theo_min):
     return gs / tot, resid
 
 
-def build_ctx(name, rel_path, A, B, M, use_filter, base):
+def build_ctx(name, rel_path, A, B, M, use_filter):
     """Pro Instanz: Filter, BQM, theo_min, Source-Graph, Embedding-Cache."""
     path = str(ROOT / rel_path)
     inst = load_instance(path)
@@ -236,13 +234,11 @@ def build_ctx(name, rel_path, A, B, M, use_filter, base):
         allowed = endpoint_color_filter(inst)
         allowed = manhattan_distance_filter(inst, allowed)
         allowed = degree_consistency_filter(inst, allowed)
-        fs = filter_stats(inst, allowed)
     else:
-        allowed, fs = None, None
+        allowed = None
     bqm = build_bqm_fixed(inst, encoding=ENCODING, A=A, B=B, M=M, allowed=allowed)
     # ref_sol haengt NICHT von A/B/M ab (SAT-Loesung der Instanz) -> einmal
-    # cachen. theo_min haengt ueber das BQM von der Penalty-Skala ab -> wird bei
-    # apply_penalty pro Skala neu berechnet.
+    # cachen. theo_min haengt ueber das BQM von der Penalty-Skala ab.
     ref = reference_solution(inst)
     theo_min = (theoretical_min_energy(bqm, inst, ENCODING, ref, allowed)
                 if ref is not None else None)
@@ -250,25 +246,11 @@ def build_ctx(name, rel_path, A, B, M, use_filter, base):
     source.add_nodes_from(bqm.variables)
     source.add_edges_from(bqm.quadratic.keys())
     return {
-        "name": name, "path": path, "inst": inst, "allowed": allowed, "fs": fs,
+        "name": name, "path": path, "inst": inst, "allowed": allowed,
         "bqm": bqm, "theo_min": theo_min, "ref_sol": ref, "source": source,
         "embedding": None, "embedding_seed": None, "max_chain": None,
         "emb_qubits": None,
     }
-
-
-def apply_penalty(ctx_list, A, B, M):
-    """Setzt die globale Penalty-Skala (_A) und berechnet pro Instanz das BQM
-    und theo_min neu. Die QUBO-STRUKTUR (Variablen/Kanten) ist unabhaengig von
-    A/B/M identisch -> das vorab gewaehlte Embedding bleibt gueltig."""
-    _A[0], _A[1], _A[2] = A, B, M
-    for c in ctx_list:
-        bqm = build_bqm_fixed(c["inst"], encoding=ENCODING, A=A, B=B, M=M,
-                              allowed=c["allowed"])
-        c["bqm"] = bqm
-        if c["ref_sol"] is not None:
-            c["theo_min"] = theoretical_min_energy(
-                bqm, c["inst"], ENCODING, c["ref_sol"], c["allowed"])
 
 
 def select_embedding(ctx):
@@ -296,7 +278,7 @@ _BASE = [None]
 _A = [3.0, 1.0, 5.0]
 _QPU_EST = [0.0]
 _QPU_MEAS = [0.0]
-_CALIB = [None]   # (gemessen_us, geschaetzt_us) des ersten Nicht-SRT-Calls
+_CALIB = [None]   # (gemessen_us, geschaetzt_us) des ersten QPU-Calls
 _RUN_SEEDS = {"train_base": 42, "final_base": 100}
 
 
@@ -338,8 +320,8 @@ def eval_instance(ctx, params, runs_per_trial, seed_base, qpu_solver_name,
             continue
         wall = time.time() - t0
         # QPU-Kalibrierung: erster Nicht-SRT-Call (gemessene Zeit verfuegbar)
-        if _CALIB[0] is None and params["num_srt"] == 0 and res["qpu_us"] > 0:
-            est = est_qpu_us(params["num_reads"], _anneal_us_of(params["anneal"]), 0)
+        if _CALIB[0] is None and res["qpu_us"] > 0:
+            est = est_qpu_us(params["num_reads"], _anneal_us_of(params["anneal"]))
             _CALIB[0] = (res["qpu_us"], est)
         _QPU_MEAS[0] += res["qpu_us"]
         qpu_budget.update(ROOT, res["qpu_us"], qpu_solver_name, run_dir,
@@ -401,9 +383,9 @@ def eval_instance(ctx, params, runs_per_trial, seed_base, qpu_solver_name,
 def main():
     use_filter, overrides, positional = parse_cli(sys.argv[1:])
 
-    budget_s = float(overrides.get("budget_s", 600.0))
-    RUNS_PER_TRIAL = int(overrides.get("runs_per_trial", 3))
-    NUM_FINAL = int(overrides.get("num_final", 10))
+    budget_s = float(overrides.get("budget_s", 800.0))
+    RUNS_PER_TRIAL = int(overrides.get("runs_per_trial", 5))
+    NUM_FINAL = int(overrides.get("num_final", 5))
     global RESID_ALPHA
     RESID_ALPHA = float(overrides.get("resid_alpha", RESID_ALPHA))
     DEFAULT_PARAMS["num_reads"] = int(overrides.get("num_reads",
@@ -423,8 +405,6 @@ def main():
         "true", "1", "yes")
     if "cs_prefactor" in overrides:
         DEFAULT_PARAMS["cs_prefactor"] = float(overrides["cs_prefactor"])
-    if "num_srt" in overrides:
-        DEFAULT_PARAMS["num_srt"] = int(overrides["num_srt"])
     # Anneal-Start/Best-Config per CLI: --pause=true --anneal_s=.. --pause_us=..
     # oder --anneal_std_us=.. (forward standard).
     if str(overrides.get("pause", "")).lower() in ("true", "1", "yes"):
@@ -488,7 +468,7 @@ def main():
     for label, items, bucket in (("TRAIN", TRAIN_INSTANCES, train_ctx),
                                  ("TEST", TEST_INSTANCES, test_ctx)):
         for name, rel in items:
-            c = build_ctx(name, rel, A, B, M, use_filter, _BASE[0])
+            c = build_ctx(name, rel, A, B, M, use_filter)
             ok = select_embedding(c)
             bucket.append(c)
             emb_info = (f"emb seed={c['embedding_seed']} max_chain={c['max_chain']} "
@@ -512,7 +492,7 @@ def main():
     # Phase 2: tuned + (optional) baseline -> Faktor 2 wenn measure_baseline.
     final_passes = 2 if measure_baseline else 1
     est_final = final_passes * (len(train_ctx) + len(test_ctx)) * NUM_FINAL * \
-        final_cycle * est_qpu_us(DEFAULT_PARAMS["num_reads"], 20.0, 0)
+        final_cycle * est_qpu_us(DEFAULT_PARAMS["num_reads"], 20.0)
     est_total_s = (est_scan + est_final) / 1e6
     n_calls = n_configs * n_train * RUNS_PER_TRIAL * 2 + \
         (len(train_ctx) + len(test_ctx)) * NUM_FINAL * 2
@@ -615,7 +595,7 @@ def main():
     # fairer Vorher-Nachher-Vergleich (Tuning-Gewinn).
     baseline_params = {"cs_prefactor": 1.6,
                        "anneal": {"pause": False, "annealing_time_us": 20},
-                       "num_srt": 0, "cycle_max_iter": final_cycle,
+                       "cycle_max_iter": final_cycle,
                        "num_reads": DEFAULT_PARAMS["num_reads"]}
 
     # Ergebnis-Container werden inkrementell befuellt; write_outputs() schreibt
@@ -692,7 +672,6 @@ def main():
                         for c in train_ctx + test_ctx},
                     "train_run_seed_base": _RUN_SEEDS["train_base"],
                     "final_run_seed_base": _RUN_SEEDS["final_base"],
-                    "num_spin_reversal_transforms_chosen": final_params["num_srt"],
                 },
                 "budget": {
                     "budget_s": budget_s, "estimated_total_s": est_total_s,
@@ -708,7 +687,6 @@ def main():
                     "annealing_time_us": (None if ba["pause"]
                                           else ba["annealing_time_us"]),
                     "anneal_s": ba.get("anneal_s"), "pause_us": ba.get("pause_us"),
-                    "num_spin_reversal_transforms": final_params["num_srt"],
                     "cycle_max_iter_scan": scan_cycle,
                     "cycle_max_iter_final": final_cycle,
                     "num_reads": final_params["num_reads"],
@@ -722,7 +700,7 @@ def main():
                     "note": "untuned Referenz (cs=1.6, forward std 20us, "
                             "keine Gauges) - identische Bedingungen wie tuned",
                     "config": {"cs_prefactor": 1.6, "anneal_mode": "standard",
-                               "annealing_time_us": 20, "num_srt": 0},
+                               "annealing_time_us": 20},
                     "train": pack(train_baseline),
                     "test": pack(test_baseline),
                 } if measure_baseline else None,
