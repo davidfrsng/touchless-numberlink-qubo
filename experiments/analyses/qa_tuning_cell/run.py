@@ -4,12 +4,14 @@ Kein Reverse Annealing. Tunt auf einem TRAIN-Satz Instanzen (gemittelte
 Zielmetrik) und MISST anschliessend dieselbe Config auf einem disjunkten
 TEST-Satz - sonst misst man nur Overfitting auf eine einzelne Instanz.
 
-Getunte Knoepfe (QPU-Scan, nicht-monoton): Chain-Strength (cs_prefactor),
-Anneal-Schedule (standard/forward-Pause), Gauges (Spin-Reversal-Transforms).
-KLASSISCH (0 QPU, staerkster Hebel): Embedding pro Instanz nach kleinster
-max_chain_length. FIX: num_reads (monoton). CEGAR-Kappe dynamisch: flach im
-Scan (Default 2), tief in der finalen Bestaetigung (Default 5, z.B. 10 fuer
-harte Instanzen) - bricht dank dynamischem CEGAR trotzdem frueh ab.
+Getunte Knoepfe (QPU-Scan, nicht-monoton): Chain-Strength (cs_prefactor) und
+die GEKOPPELTE Achse Anneal-Zeit x num_reads (Trade-off bei ~fester Anneal-Zeit:
+langsam-wenige reads vs schnell-viele reads, plus forward-Pause). num_reads wird
+also MITGETUNT (problemabhaengige Wechselwirkung mit der Anneal-Zeit), nicht fix.
+KLASSISCH (0 QPU, staerkster Hebel): Embedding pro Instanz nach kleinstem
+emb_score = max_chain + 0.5*std(Kettenlaengen) (Einheitlichkeit). CEGAR-Kappe
+dynamisch: flach im Scan (Default 2), tief in der finalen Bestaetigung (Default 5)
+- bricht dank dynamischem CEGAR trotzdem frueh ab.
 Strafparameter sind instanzuebergreifend gleich und werden NICHT getunt
 (Default A=3,B=1,M=5; via --A/--B/--M aenderbar).
 
@@ -33,9 +35,9 @@ konservativer Schaetzung (SRT-Composite meldet QPU-Zeit als 0). Wallzeit egal.
 
 Aufruf:
   python run.py [--no-filter] [--budget_s=800] [--runs_per_trial=5]
-                [--num_final=5] [--num_reads=2000] [--refine=true]
+                [--num_final=5] [--refine=true]
                 [--scan_cycle_max_iter=2] [--final_cycle_max_iter=5]
-                [--resid_alpha=1.0] [--A=3 --B=1 --M=5]
+                [--resid_alpha=1.0] [--A=2 --B=1 --M=4]
                 [--skip_scan=true ...]  (Phase 1 ueberspringen, CLI-Config nutzen)
 
 Outputs (results/qa_tuning_cell/_generalization/<timestamp>/):
@@ -118,10 +120,10 @@ TEST_INSTANCES = [
 # diesen Seeds das Embedding mit kleinster max_chain_length gewaehlt.
 EMBEDDING_SEEDS = [42, 0, 1, 7, 13]
 
-# num_reads monoton -> fix (hoch genug). CEGAR dynamisch (Obergrenze, bricht ab
-# sobald zyklenfrei): flache Kappe im Scan (Zyklen interagieren kaum mit
-# cs/anneal -> spart QPU), tiefere Kappe in der Bestaetigung.
-FIXED_NUM_READS = 2000
+# CEGAR dynamisch (Obergrenze, bricht ab sobald zyklenfrei): flache Kappe im
+# Scan (Zyklen interagieren kaum mit cs/anneal -> spart QPU), tiefere Kappe in
+# der Bestaetigung.
+FIXED_NUM_READS = 2000       # Referenz/Baseline-reads (Trade-off-Achse variiert)
 SCAN_CYCLE_MAX_ITER = 2
 FINAL_CYCLE_MAX_ITER = 5
 
@@ -130,28 +132,37 @@ FINAL_CYCLE_MAX_ITER = 5
 # alpha=1.0 -> beide Komponenten etwa gleich gewichtet, kein Schwellensprung.
 RESID_ALPHA = 1.0
 
-# Coordinate-Descent: FIXE, begruendete Reihenfolge. cs x anneal sind gekoppelt
-# -> optionale 2. Runde (--refine). Gauges/SRT (num_srt) wurden entfernt: sie
-# zerstoerten p_gs systematisch (~1/num_srt = Integrations-Artefakt des
-# SpinReversalTransformComposite) und sind laut Doku bei harten Instanzen
-# ohnehin nutzlos.
-ANNEAL_CANDIDATES = [
-    # Reine Annealing-Zeit (forward standard), feiner aufgeloest. Laut Doku
-    # bringt lange Zeit ALLEIN wenig - der Scan misst das explizit.
-    {"pause": False, "annealing_time_us": 10},
-    {"pause": False, "annealing_time_us": 20},
-    {"pause": False, "annealing_time_us": 50},
-    {"pause": False, "annealing_time_us": 100},
-    {"pause": False, "annealing_time_us": 200},
-    # Forward Pause-and-Quench (Verweilen am Spektral-Gap).
-    {"pause": True, "anneal_s": 0.3, "pause_us": 100},
-    {"pause": True, "anneal_s": 0.4, "pause_us": 100},
-    {"pause": True, "anneal_s": 0.5, "pause_us": 100},
-    {"pause": True, "anneal_s": 0.4, "pause_us": 200},
+# Embedding-Auswahl: gewichtete Summe aus max_chain_length und der STREUUNG
+# (std) der Kettenlaengen. emb_score = max_chain + EMBED_STD_WEIGHT*std,
+# minimiert. max_chain bleibt dominanter Term (#1-Hebel laut Doku); bei ~gleichem
+# max_chain gewinnt das gleichmaessigere Embedding (weniger schwache lange
+# Einzelketten -> robustere, einheitlichere Chain-Strength).
+EMBED_STD_WEIGHT = 0.5
+
+# Anneal x num_reads als GEKOPPELTE Trade-off-Achse (problemabhaengig, laut Doku
+# wechselwirkend): jeder Kandidat haelt das ANNEAL-ZEIT-Budget anneal_us*num_reads
+# ~ konstant (Referenz 40000 = 2000 reads x 20us) und variiert nur die Aufteilung
+# "langsam-wenige reads" <-> "schnell-viele reads". Das isoliert die Physik-Frage
+# (lange adiabatische Evolution vs. mehr Sampling) von "einfach mehr reads".
+# HINWEIS QPU: wegen des ~145us/read-Overheads ist die QPU-ZEIT pro Kandidat NICHT
+# gleich (schnell-viele kostet mehr); das Budget-Gate schaetzt jeden Kandidaten
+# einzeln und stoppt rechtzeitig. num_reads-Intervall implizit [250, 4000].
+ANNEAL_TIME_BUDGET_US = 40000.0
+ANNEAL_READS_CANDIDATES = [
+    # forward standard: (anneal_us, num_reads) entlang der Iso-Anneal-Zeit-Kurve.
+    {"pause": False, "annealing_time_us": 10,  "num_reads": 4000},
+    {"pause": False, "annealing_time_us": 20,  "num_reads": 2000},
+    {"pause": False, "annealing_time_us": 50,  "num_reads": 800},
+    {"pause": False, "annealing_time_us": 100, "num_reads": 400},
+    {"pause": False, "annealing_time_us": 200, "num_reads": 250},
+    # forward Pause-and-Quench (Verweilen am Spektral-Gap), reads passend skaliert.
+    {"pause": True, "anneal_s": 0.3, "pause_us": 100, "num_reads": 285},
+    {"pause": True, "anneal_s": 0.4, "pause_us": 100, "num_reads": 285},
+    {"pause": True, "anneal_s": 0.4, "pause_us": 200, "num_reads": 250},
 ]
 SEARCH_DIMS = [
     ("cs_prefactor", [0.6, 0.8, 1.0, 1.2, 1.4]),
-    ("anneal", ANNEAL_CANDIDATES),
+    ("anneal", ANNEAL_READS_CANDIDATES),
 ]
 DIM_RATIONALE = {
     "cs_prefactor": "Chain-Strength haelt die Chains zusammen; nicht-monotoner "
@@ -159,16 +170,17 @@ DIM_RATIONALE = {
                     "unten; Gewinner lag am unteren Rand (1.2), daher Scan nach "
                     "unten erweitert [0.6-1.4]. Vor der Anneal-Feinabstimmung "
                     "grob lokalisieren.",
-    "anneal": "Anneal-Schedule (standard vs forward-Pause). Lange Std-Zeit "
-              "allein bringt laut Doku nichts (kollabiert in EIN Becken); "
-              "Pause-and-Quench am Gap ist der nicht-monotone Hebel. "
-              "Gekoppelt mit cs_prefactor.",
+    "anneal": "Gekoppelte Achse Anneal-Zeit x num_reads (Trade-off bei ~fester "
+              "Anneal-Zeit): langsam-wenige reads vs schnell-viele reads, plus "
+              "forward-Pause am Gap. Laut Doku problemabhaengig und mit "
+              "cs_prefactor gekoppelt -> gemeinsam, nicht monoton.",
 }
 DEFAULT_PARAMS = {
     "cs_prefactor": 1.6,
-    "anneal": {"pause": False, "annealing_time_us": 20},
+    "anneal": {"pause": False, "annealing_time_us": 20,
+               "num_reads": FIXED_NUM_READS},
     "cycle_max_iter": SCAN_CYCLE_MAX_ITER,  # Scan-Kappe; final wird hochgesetzt
-    "num_reads": FIXED_NUM_READS,
+    "num_reads": FIXED_NUM_READS,   # Fallback fuer Schaetzungen (Achse traegt eigene)
 }
 
 # QPU-Schaetzmodell (kalibriert: ~16 ms Programmierung + ~145 us/read + Anneal).
@@ -186,8 +198,15 @@ def _anneal_us_of(anneal):
     return float(anneal["annealing_time_us"])
 
 
+def _num_reads_of(params):
+    """num_reads kommt aus dem (anneal x reads)-Kandidaten; Fallback auf das
+    top-level num_reads (Schaetzungen/Baseline)."""
+    return params["anneal"].get("num_reads",
+                                params.get("num_reads", FIXED_NUM_READS))
+
+
 def est_config_qpu_us(params, runs_per_trial, n_instances):
-    per_call = est_qpu_us(params["num_reads"], _anneal_us_of(params["anneal"]))
+    per_call = est_qpu_us(_num_reads_of(params), _anneal_us_of(params["anneal"]))
     return n_instances * runs_per_trial * params["cycle_max_iter"] * per_call
 
 
@@ -201,7 +220,7 @@ def build_sample_kwargs(params):
         sk["annealing_time"] = anneal["annealing_time_us"]
     sk["chain_strength"] = partial(uniform_torque_compensation,
                                    prefactor=params["cs_prefactor"])
-    sk["num_reads"] = params["num_reads"]
+    sk["num_reads"] = _num_reads_of(params)
     return sk
 
 
@@ -210,7 +229,7 @@ def params_key(params):
     a_key = (("pause", a["anneal_s"], a["pause_us"]) if a["pause"]
              else ("std", a["annealing_time_us"]))
     return (params["cs_prefactor"], a_key,
-            params["cycle_max_iter"], params["num_reads"])
+            params["cycle_max_iter"], _num_reads_of(params))
 
 
 def read_metrics(energies, occurrences, theo_min):
@@ -249,27 +268,34 @@ def build_ctx(name, rel_path, A, B, M, use_filter):
         "name": name, "path": path, "inst": inst, "allowed": allowed,
         "bqm": bqm, "theo_min": theo_min, "ref_sol": ref, "source": source,
         "embedding": None, "embedding_seed": None, "max_chain": None,
-        "emb_qubits": None,
+        "chain_std": None, "emb_score": None, "emb_qubits": None,
     }
 
 
 def select_embedding(ctx):
-    """KLASSISCH (0 QPU): aus EMBEDDING_SEEDS das Embedding mit kleinster
-    max_chain_length waehlen. max_chain ist laut Doku der staerkste
-    Erfolgs-Praediktor und vollstaendig ohne QPU bestimmbar. Setzt ctx in-place."""
+    """KLASSISCH (0 QPU): aus EMBEDDING_SEEDS das Embedding mit dem kleinsten
+    emb_score = max_chain + EMBED_STD_WEIGHT*std(Kettenlaengen) waehlen.
+    max_chain (staerkster Erfolgs-Praediktor laut Doku) dominiert, die
+    std-Streuung bevorzugt bei ~gleichem max_chain das EINHEITLICHERE Embedding
+    (weniger schwache lange Einzelketten). qubits nur als Tie-Break. Setzt ctx
+    in-place."""
     best = None
     for seed in EMBEDDING_SEEDS:
         emb = find_embedding(ctx["source"], _BASE[0].edgelist, tries=20,
                              chainlength_patience=10, random_seed=seed)
         if not emb or (set(ctx["bqm"].variables) - set(emb)):
             continue
-        max_chain = max(len(v) for v in emb.values())
-        qubits = sum(len(v) for v in emb.values())
-        if best is None or (max_chain, qubits) < (best[2], best[3]):
-            best = (emb, seed, max_chain, qubits)
+        lens = [len(v) for v in emb.values()]
+        max_chain = max(lens)
+        std = statistics.pstdev(lens) if len(lens) > 1 else 0.0
+        qubits = sum(lens)
+        score = max_chain + EMBED_STD_WEIGHT * std
+        if best is None or (score, qubits) < (best[2], best[4]):
+            best = (emb, seed, score, max_chain, qubits, std)
     if best is not None:
         ctx["embedding"], ctx["embedding_seed"] = best[0], best[1]
-        ctx["max_chain"], ctx["emb_qubits"] = best[2], best[3]
+        ctx["emb_score"], ctx["max_chain"] = round(best[2], 3), best[3]
+        ctx["emb_qubits"], ctx["chain_std"] = best[4], round(best[5], 3)
     return ctx["embedding"] is not None
 
 
@@ -321,7 +347,7 @@ def eval_instance(ctx, params, runs_per_trial, seed_base, qpu_solver_name,
         wall = time.time() - t0
         # QPU-Kalibrierung: erster Nicht-SRT-Call (gemessene Zeit verfuegbar)
         if _CALIB[0] is None and res["qpu_us"] > 0:
-            est = est_qpu_us(params["num_reads"], _anneal_us_of(params["anneal"]))
+            est = est_qpu_us(_num_reads_of(params), _anneal_us_of(params["anneal"]))
             _CALIB[0] = (res["qpu_us"], est)
         _QPU_MEAS[0] += res["qpu_us"]
         qpu_budget.update(ROOT, res["qpu_us"], qpu_solver_name, run_dir,
@@ -388,8 +414,8 @@ def main():
     NUM_FINAL = int(overrides.get("num_final", 5))
     global RESID_ALPHA
     RESID_ALPHA = float(overrides.get("resid_alpha", RESID_ALPHA))
-    DEFAULT_PARAMS["num_reads"] = int(overrides.get("num_reads",
-                                                    DEFAULT_PARAMS["num_reads"]))
+    # num_reads wird NICHT mehr separat gesetzt: es ist Teil der gekoppelten
+    # (anneal x reads)-Trade-off-Achse (ANNEAL_READS_CANDIDATES).
     scan_cycle = int(overrides.get("scan_cycle_max_iter", SCAN_CYCLE_MAX_ITER))
     final_cycle = int(overrides.get("final_cycle_max_iter", FINAL_CYCLE_MAX_ITER))
     DEFAULT_PARAMS["cycle_max_iter"] = scan_cycle  # Scan-Kappe
@@ -463,7 +489,7 @@ def main():
     print(f"  Solver: {qpu_solver_name} (topology: {topology})")
 
     print("\n[Setup] Instanzen laden, filtern, theo_min + bestes Embedding "
-          "(min max_chain, 0 QPU) bestimmen...")
+          "(min emb_score = max_chain + 0.5*std, 0 QPU) bestimmen...")
     train_ctx, test_ctx = [], []
     for label, items, bucket in (("TRAIN", TRAIN_INSTANCES, train_ctx),
                                  ("TEST", TEST_INSTANCES, test_ctx)):
@@ -472,6 +498,7 @@ def main():
             ok = select_embedding(c)
             bucket.append(c)
             emb_info = (f"emb seed={c['embedding_seed']} max_chain={c['max_chain']} "
+                        f"std={c['chain_std']} score={c['emb_score']} "
                         f"qubits={c['emb_qubits']}" if ok else "EMBEDDING FEHLT")
             print(f"  {label} {name}: {len(c['bqm'].variables)} Vars / "
                   f"{len(c['bqm'].quadratic)} Quad, theo_min={c['theo_min']}  "
@@ -554,6 +581,7 @@ def main():
     best_params = dict(DEFAULT_PARAMS)
     best_score = float("nan")
     stopped = False
+    boundary_warn = []   # gefuellt nach Phase 1 (Randwert-Diagnose, s.u.)
     if skip_scan:
         print("\n[Phase 1 UEBERSPRUNGEN] --skip_scan: nutze CLI-Config direkt: "
               f"{best_params}")
@@ -584,6 +612,22 @@ def main():
         print(f"\n[Phase 1 fertig] Beste Config (mean_score={best_score:.4f}): "
               f"{best_params}")
 
+        # Boundary-Diagnose: liegt der Gewinner am Rand einer Such-Achse, ist das
+        # Intervall evtl. zu eng (Optimum koennte ausserhalb liegen). Fuer die BA
+        # bewusst sichtbar machen - kein Abbruch, nur Warnung + summary-Feld.
+        cs_vals = dict(SEARCH_DIMS)["cs_prefactor"]
+        if best_params["cs_prefactor"] in (min(cs_vals), max(cs_vals)):
+            boundary_warn.append(
+                f"cs_prefactor={best_params['cs_prefactor']} am Rand von {cs_vals}")
+        _baw = best_params["anneal"]
+        if not _baw["pause"] and _baw["annealing_time_us"] in (10, 200):
+            boundary_warn.append(
+                f"annealing_time={_baw['annealing_time_us']}us am Rand der "
+                f"Std-Spanne [10,200] (num_reads={_num_reads_of(best_params)})")
+        if boundary_warn:
+            print("  [!] BOUNDARY-WARNUNG: " + "; ".join(boundary_warn)
+                  + " -> Such-Intervall ggf. erweitern und erneut tunen.")
+
     # Phase 2: Bestaetigung auf TRAIN und TEST (Generalisierung). Hier wird die
     # CEGAR-Kappe auf den (tieferen) Final-Wert hochgesetzt - bricht dank
     # dynamischem CEGAR auf leichten Instanzen trotzdem frueh ab.
@@ -594,9 +638,10 @@ def main():
     # keine Gauges), unter IDENTISCHEN Bedingungen wie die getunte Config ->
     # fairer Vorher-Nachher-Vergleich (Tuning-Gewinn).
     baseline_params = {"cs_prefactor": 1.6,
-                       "anneal": {"pause": False, "annealing_time_us": 20},
+                       "anneal": {"pause": False, "annealing_time_us": 20,
+                                  "num_reads": FIXED_NUM_READS},
                        "cycle_max_iter": final_cycle,
-                       "num_reads": DEFAULT_PARAMS["num_reads"]}
+                       "num_reads": FIXED_NUM_READS}
 
     # Ergebnis-Container werden inkrementell befuellt; write_outputs() schreibt
     # JEDERZEIT den aktuellen Stand -> bei Crash/Abbruch geht nichts verloren.
@@ -654,9 +699,13 @@ def main():
                     "order": [d for d, _ in SEARCH_DIMS],
                     "rationale": DIM_RATIONALE,
                     "refine_enabled": refine, "skip_scan": skip_scan,
+                    "tuned_axes": ["cs_prefactor",
+                                   "anneal x num_reads (Trade-off, Iso-Anneal-Zeit)"],
+                    "boundary_warning": boundary_warn,
                     "fixed_not_scanned": {
-                        "embedding": "klassisch pro Instanz (min max_chain, 0 QPU)",
-                        "num_reads": DEFAULT_PARAMS["num_reads"],
+                        "embedding": "klassisch pro Instanz (emb_score = "
+                                     "max_chain + 0.5*std, 0 QPU)",
+                        "anneal_time_budget_us": ANNEAL_TIME_BUDGET_US,
                         "cycle_max_iter_scan": scan_cycle,
                         "cycle_max_iter_final": final_cycle,
                     },
@@ -668,6 +717,8 @@ def main():
                     "embedding_per_instance": {
                         c["name"]: {"chosen_seed": c["embedding_seed"],
                                     "max_chain_length": c["max_chain"],
+                                    "chain_length_std": c["chain_std"],
+                                    "emb_score": c["emb_score"],
                                     "qubits": c["emb_qubits"]}
                         for c in train_ctx + test_ctx},
                     "train_run_seed_base": _RUN_SEEDS["train_base"],
@@ -689,7 +740,7 @@ def main():
                     "anneal_s": ba.get("anneal_s"), "pause_us": ba.get("pause_us"),
                     "cycle_max_iter_scan": scan_cycle,
                     "cycle_max_iter_final": final_cycle,
-                    "num_reads": final_params["num_reads"],
+                    "num_reads": _num_reads_of(final_params),
                     "A": A, "B": B, "M": M, "train_mean_score": best_score,
                 },
                 "train_instances": [n for n, _ in TRAIN_INSTANCES],

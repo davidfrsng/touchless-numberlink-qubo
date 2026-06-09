@@ -1,16 +1,20 @@
 """Penalty-Tuning fuer qa_tuning_cell (cell-Encoding) - rein klassisch, 0 QPU.
 
-GRID-SWEEP mit Simulated Annealing (keine analytische Schranken-Herleitung).
-Probiert ein festes Raster von (A, B, M)-Kombinationen aus und waehlt empirisch
-die beste. Die Penalty-Skala ist NICHT instanzabhaengig (sie haengt nur am
-maximalen Nachbarschaftsgrad, der im Gitter immer <=4 ist) -> wenige kleine
-Instanzen genuegen; hier 3 (klein -> mittel), gemittelt.
+GRID-SWEEP mit Simulated Annealing. Der Penalty-Suchraum ist klein (A, B, M) und
+das Gap-Landscape flach + SA-verrauscht -> ein exhaustives Raster ist hier
+robuster, deterministischer und besser interpretierbar als ein stochastischer
+Optimierer (CEM verfing sich auf dem flachen Plateau). Die Grid-Tabelle ist
+zugleich ein direkter Beleg fuer die Schranke M>4B (alle M<4B-Combos scheitern).
+
+Die Penalty-Skala ist instanz-UNABHAENGIG (haengt nur am maximalen Nachbar-
+schaftsgrad, der im Gitter immer <=4 ist) -> wenige kleine Instanzen genuegen;
+hier 3 (klein -> mittel), gemittelt.
 
 Raster:
-  A in {1, 2, 4, 9, 12, 20}
+  A in {1, 2, 4, 6, 9, 12, 20}
   B in {1, 2, 4}
   M in {1, 4, 5, 8, 12}        (Rosenberg-Penalty fuer die Quadratisierung)
-  -> 6 x 3 x 5 = 90 Kombinationen.
+  -> 7 x 3 x 5 = 105 Kombinationen.
 
 Pro (A,B,M) und Instanz wird per SA gemessen:
   - hit_ground: findet SA eine ECHT GUELTIGE Loesung auf theo_min-Niveau?
@@ -22,7 +26,7 @@ Pro (A,B,M) und Instanz wird per SA gemessen:
     ICE-relevant): wie deutlich trennt die Landschaft gueltig von ungueltig.
   - sa_success_rate: Anteil gueltiger reads.
 
-AUSWAHL (vom Nutzer festgelegt):
+AUSWAHL:
   1. nur Combos mit hit_ground=True auf ALLEN Instanzen (= gueltige Loesung ist
      der Grundzustand; das schliesst bound-verletzende Combos wie M<4B aus),
   2. darunter der mit dem groessten mittleren normierten Gap.
@@ -70,7 +74,7 @@ OUT_FILE = Path(__file__).resolve().parent / "best_penalty.json"
 # Festes Penalty-Raster (Grid-Sweep). Enthaelt BEWUSST bound-verletzende Werte
 # (z.B. M=1, M<4B), um das Versagen empirisch zu zeigen - sie werden gemessen,
 # aber durch die hit_ground-Filterung nie ausgewaehlt.
-A_GRID = [1.0, 2.0, 4.0, 9.0, 12.0, 20.0]
+A_GRID = [1.0, 2.0, 4.0, 6.0, 9.0, 12.0, 20.0]
 B_GRID = [1.0, 2.0, 4.0]
 M_GRID = [1.0, 4.0, 5.0, 8.0, 12.0]
 

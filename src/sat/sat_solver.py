@@ -18,7 +18,11 @@ def load_instance(arg):
     return mod
 
 
-def solve_sat(inst):
+def solve_sat(inst, allowed=None):
+    """Loest die Instanz per Glucose3 + CEGAR. Optionales allowed
+    ({(x,y): set(erlaubte_farben)}, z.B. aus dem Preprocessing-Filter)
+    verbietet (Zelle, Farbe)-Paare als Unit-Klauseln. Der Filter ist sound
+    -> aendert die Loesbarkeit nicht, verkleinert nur den Suchraum."""
     WIDTH = inst.WIDTH
     HEIGHT = inst.HEIGHT
     NUM_COLORS = inst.NUM_COLORS
@@ -47,6 +51,18 @@ def solve_sat(inst):
     for c, pts in ENDPOINTS.items():
         for (x, y) in pts:
             solver.add_clause([var(x, y, c)])
+
+    # Preprocessing-Filter (optional): verbotene (Zelle, Farbe)-Paare als
+    # Unit-Klauseln. Verkleinert den Suchraum, ohne die Loesbarkeit zu aendern.
+    if allowed is not None:
+        for y in range(HEIGHT):
+            for x in range(WIDTH):
+                ok = allowed.get((x, y))
+                if ok is None:
+                    continue
+                for c in range(NUM_COLORS):
+                    if c not in ok:
+                        solver.add_clause([-var(x, y, c)])
 
     # Grad-Constraint
     for c in range(NUM_COLORS):

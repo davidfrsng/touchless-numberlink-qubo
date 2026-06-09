@@ -1,7 +1,7 @@
 """Penalty-Tuning fuer qa_tuning_edge (edge-Encoding) - rein klassisch, 0 QPU.
 
-GRID-SWEEP mit Simulated Annealing (keine analytische Schranken-Herleitung).
-Edge-Pendant zu qa_tuning_cell/tune_penalties.py.
+GRID-SWEEP mit Simulated Annealing. Edge-Pendant zu qa_tuning_cell/
+tune_penalties.py.
 
 UNTERSCHIED zur Cell-Variante: das Edge-Encoding hat KEIN M (keinen
 Rosenberg-Term). H_deg (A) + H_col (B), beide nicht-negativ und =0 genau an
@@ -20,7 +20,7 @@ Pro (A,B) und Instanz wird per SA gemessen:
     ICE-relevant).
   - sa_success_rate: Anteil gueltiger reads.
 
-AUSWAHL (vom Nutzer festgelegt):
+AUSWAHL:
   1. nur Combos mit hit_ground=True auf ALLEN Instanzen,
   2. darunter der mit dem groessten mittleren normierten Gap.
   Schreibt best_penalty.json (von run.py gelesen, M=0).
@@ -85,7 +85,6 @@ def _filtered(inst, use_filter):
 
 
 def build_ctx_list(use_filter):
-    """Laedt die festen Tuning-Instanzen + klassische SAT-Referenz (fuer theo_min)."""
     out = []
     for name, rel in TUNE_INSTANCES:
         inst = load_instance(str(ROOT / rel))
@@ -109,8 +108,6 @@ def _sa_sample(inst, allowed, A, B, sa_reads, sa_sweeps, seed=42):
 
 
 def _coupling_range(bqm):
-    """Groesster Absolutbetrag aller QUBO-Koeffizienten - die Groesse, die die
-    QPU auf 1 normalisiert (Bezug fuer den ICE-relevanten normierten Gap)."""
     vals = [abs(bqm.get_linear(v)) for v in bqm.variables]
     vals += [abs(w) for w in bqm.quadratic.values()]
     return max(vals) if vals else 1.0
@@ -204,7 +201,7 @@ def grid_sweep(ctx_list, sa_reads, sa_sweeps):
               "max(n_hit_ground), dann max Gap.")
         best = max(results, key=lambda r: (r["n_hit_ground"],
                                            r["mean_gap_rel_pct"] or -1))
-    print(f"\n[BEST] A={best['A']:.0f} B={best['B']:.0f} (M=0)  "
+    print(f"\n[BEST] A={best['A']:.1f} B={best['B']:.0f} (M=0)  "
           f"(gueltig {best['n_hit_ground']}/{best['n_total']}, "
           f"mean_gap={best['mean_gap_rel_pct']}%)")
     # Per-Instanz-Bestaetigung der Instanz-Unabhaengigkeit.
@@ -260,7 +257,7 @@ def main():
     }
     OUT_FILE.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(f"\nGeschrieben: {OUT_FILE}")
-    print(f"  -> run.py nutzt diese Penalty automatisch (A={best['A']:.0f} "
+    print(f"  -> run.py nutzt diese Penalty automatisch (A={best['A']:.1f} "
           f"B={best['B']:.0f} M=0).")
 
 

@@ -5,3 +5,9 @@ __pycache__/
 *.pyc
 .venv/
 data/alle_instanzen/
+
+# Ergebnis-Ordner nicht versionieren
+results/
+
+# Zu grosse Instanz-Datei (>100 MB, ueber GitHub-Limit)
+data/small_instances/3x4_4colors/instances.json

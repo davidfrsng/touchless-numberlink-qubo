@@ -93,97 +93,39 @@ DEFAULT_INSTANCE_VERSION = {
 }
 
 
-# Pro Encoding + Instanzgroesse: empirisch bewaehrte Parameter.
-# Edge-Encoding hat KEINE Rosenberg-Aux, deshalb wird M ignoriert
-# (auf 0 gesetzt, damit in Log/Summary erkennbar). A:B ist bei Edge
-# 1:1 (H_deg und H_col gleich stark gewichtet).
-PROFILES = {
-    "cell": {
-        "4x4": {
-            "num_runs": 10,
-            "num_reads": 1000,
-            "A": 6.0, "B": 2.0, "M": 10.0,
-            "annealing_time_us": 20,
-            "use_uniform_torque": False,
-            "cs_prefactor": 1.6,
-        },
-        "5x5": {
-            "num_runs": 10,
-            "num_reads": 1000,
-            "A": 6.0, "B": 2.0, "M": 10.0,
-            "annealing_time_us": 20,
-            "use_uniform_torque": True,
-            "cs_prefactor": 1.6,
-        },
-        "6x6": {
-            "num_runs": 10,
-            "num_reads": 1000,
-            "A": 3.0, "B": 1.0, "M": 5.0,
-            "annealing_time_us": 20,
-            "use_uniform_torque": True,
-            "cs_prefactor": 1.6,
-        },
-        "7x7": {
-            "num_runs": 10,
-            "num_reads": 1000,
-            "A": 9.0, "B": 3.0, "M": 18.0,
-            "annealing_time_us": 100,
-            "use_uniform_torque": True,
-            "cs_prefactor": 1.6,
-        },
-    },
-    "edge": {
-        "4x4": {
-            "num_runs": 10,
-            "num_reads": 1000,
-            "A": 6.0, "B": 6.0, "M": 0.0,
-            "annealing_time_us": 20,
-            "use_uniform_torque": False,
-            "cs_prefactor": 1.6,
-        },
-        "5x5": {
-            "num_runs": 10,
-            "num_reads": 1000,
-            "A": 6.0, "B": 6.0, "M": 0.0,
-            "annealing_time_us": 20,
-            "use_uniform_torque": True,
-            "cs_prefactor": 1.6,
-        },
-        "6x6": {
-            "num_runs": 10,
-            "num_reads": 1000,
-            "A": 8.0, "B": 8.0, "M": 0.0,
-            "annealing_time_us": 20,
-            "use_uniform_torque": True,
-            "cs_prefactor": 1.6,
-        },
-        "7x7": {
-            "num_runs": 10,
-            "num_reads": 1000,
-            "A": 8.0, "B": 8.0, "M": 0.0,
-            "annealing_time_us": 20,
-            "use_uniform_torque": True,
-            "cs_prefactor": 1.6,
-        },
-    },
-}
+# Getunte, instanz-UNABHAENGIGE Default-Konfiguration pro Encoding - Ergebnis
+# der Tuning-Pipeline qa_tuning_<encoding> (ueber Train/Test generalisiert).
+# Gilt fuer ALLE Instanzgroessen: eine Instanz wird mit nur einem Command unter
+# den besten Parametern geloest. Getunt: Penalties A/B/M, cs_prefactor,
+# num_reads und der Anneal-Schedule (Pause-and-Quench: anneal_mode/anneal_s/
+# pause_us). Edge hat keine Rosenberg-Aux (M=0). Jedes Feld bleibt per
+# --KEY=VALUE ueberschreibbar.
+# PROFILES (pro Groesse) bewusst leer -> alles nutzt DEFAULT_PROFILE; bei Bedarf
+# koennen hier spaeter groessenspezifische Overrides ergaenzt werden.
+PROFILES = {"cell": {}, "edge": {}}
 
 DEFAULT_PROFILE = {
     "cell": {
         "num_runs": 10,
-        "num_reads": 1000,
-        "A": 6.0, "B": 2.0, "M": 10.0,
-        "annealing_time_us": 20,
+        "num_reads": 285,
+        "A": 2.0, "B": 1.0, "M": 4.0,
+        "annealing_time_us": 20,        # nur Fallback bei --pause=false
         "use_uniform_torque": True,
-        "cs_prefactor": 1.6,
+        "cs_prefactor": 1.2,
+        "anneal_mode": "pause",
+        "anneal_s": 0.3,
+        "pause_us": 100,
     },
     "edge": {
         "num_runs": 10,
-        "num_reads": 1000,
-        "A": 6.0, "B": 6.0, "M": 0.0,
-        "annealing_time_us": 20,
+        "num_reads": 250,
+        "A": 1.0, "B": 1.0, "M": 0.0,
+        "annealing_time_us": 20,        # nur Fallback bei --pause=false
         "use_uniform_torque": True,
         "cs_prefactor": 1.6,
+        "anneal_mode": "pause",
+        "anneal_s": 0.4,
+        "pause_us": 200,
     },
 }
 
@@ -218,12 +160,13 @@ def main():
     # innerhalb derselben reads aus, kostet kein extra QPU. 0 = aus.
     num_srt = int(overrides.pop("num_spin_reversal_transforms", 0))
     # Anneal-Schedule: standard | pause (Mid-Anneal-Pause) | reverse (Reverse
-    # Annealing, klassisch per SA geseedet). anneal_s = Halte-/Wendepunkt s,
-    # pause_us = Haltedauer.
-    reverse_mode = overrides.pop("reverse", "false").lower() in ("true", "1", "yes")
-    pause_mode = overrides.pop("pause", "false").lower() in ("true", "1", "yes")
-    anneal_s = float(overrides.pop("anneal_s", 0.4))
-    pause_us = int(overrides.pop("pause_us", 100))
+    # Annealing, klassisch per SA geseedet). Default-Modus + anneal_s/pause_us
+    # kommen aus dem (getunten) Profil; --reverse/--pause/--anneal_s/--pause_us
+    # ueberschreiben sie (None = nicht gesetzt -> Profil-Default).
+    reverse_flag = overrides.pop("reverse", None)
+    pause_flag = overrides.pop("pause", None)
+    anneal_s_flag = overrides.pop("anneal_s", None)
+    pause_us_flag = overrides.pop("pause_us", None)
     # Pause zwischen aufeinanderfolgenden Runs (Sekunden). Gegen thermische
     # Drift / serielle Korrelation: ohne Pause heizen aufeinanderfolgende
     # QPU-Calls die Hardware leicht auf und Bias/Coupler driften, sodass
@@ -244,8 +187,7 @@ def main():
         profile_source = f"{encoding}/{size}"
     else:
         profile = dict(DEFAULT_PROFILE[encoding])
-        profile_source = (
-            f"DEFAULT_PROFILE[{encoding}] (kein Eintrag fuer {size})")
+        profile_source = f"{encoding} (getunt, instanzunabhaengig)"
 
     if len(positional) > 1:
         profile["num_reads"] = int(positional[1])
@@ -268,6 +210,18 @@ def main():
     USE_UNIFORM_TORQUE = profile["use_uniform_torque"]
     CS_PREFACTOR = profile["cs_prefactor"]
     CYCLE_PENALTY = cycle_penalty if cycle_penalty is not None else A
+    # Anneal-Modus + Schedule-Parameter aus Profil; CLI-Flags haben Vorrang.
+    ANNEAL_MODE = profile.get("anneal_mode", "standard")
+    reverse_mode = (reverse_flag.lower() in ("true", "1", "yes")
+                    if reverse_flag is not None else False)
+    if pause_flag is not None:
+        pause_mode = pause_flag.lower() in ("true", "1", "yes")
+    else:
+        pause_mode = (ANNEAL_MODE == "pause") and not reverse_mode
+    anneal_s = (float(anneal_s_flag) if anneal_s_flag is not None
+                else profile.get("anneal_s", 0.4))
+    pause_us = (int(pause_us_flag) if pause_us_flag is not None
+                else profile.get("pause_us", 100))
 
     RESULTS_DIR = ROOT / "results" / "qa_solver" / size / instance_version / encoding
     RUN_DIR = RESULTS_DIR / datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
