@@ -6,8 +6,12 @@ __pycache__/
 .venv/
 data/alle_instanzen/
 
-# Ergebnis-Ordner nicht versionieren
-results/
+# Ergebnis-Ordner nicht versionieren - AUSSER der Doku (muss versioniert sein).
+# Wieder-Einschluss erfordert das Auf-Ignorieren jeder Pfad-Ebene.
+results/*
+!results/qa_solver/
+results/qa_solver/*
+!results/qa_solver/Documentation.md
 
 # Zu grosse Instanz-Datei (>100 MB, ueber GitHub-Limit)
 data/small_instances/3x4_4colors/instances.json
