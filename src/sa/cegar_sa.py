@@ -30,6 +30,8 @@ def solve_run_cegar_sa(inst, encoding, A, B, M, allowed,
 
     res = None
     it = 0
+    first_energies = first_occ = None
+    num_reads_effective = num_reads
     for it in range(1, max_iter + 1):
         bqm_p = dimod.BinaryQuadraticModel.from_qubo(Q)
         if encoding == "cell":
@@ -41,6 +43,13 @@ def solve_run_cegar_sa(inst, encoding, A, B, M, allowed,
         best = sampleset.first
         sample = dict(best.sample)
         solution = reconstruct(inst, sample, encoding=encoding, allowed=allowed)
+        num_reads_effective = len(sampleset.record)
+        if it == 1:
+            # Read-Verteilung der ersten Iteration (Basis-QUBO, ohne
+            # Zyklus-Penalties) - Grundlage fuer read-level p_gs im Tuning.
+            # Bestehende Aufrufer ignorieren diese Felder.
+            first_energies = [float(e) for e in sampleset.record.energy]
+            first_occ = [int(n) for n in sampleset.record.num_occurrences]
 
         cycles = find_cycles(inst, solution)
         if not cycles:
@@ -60,4 +69,7 @@ def solve_run_cegar_sa(inst, encoding, A, B, M, allowed,
         "sample": sample,
         "solution": solution,
         "cycle_iterations": it,
+        "num_reads_effective": num_reads_effective,
+        "first_iter_energies": first_energies,
+        "first_iter_occurrences": first_occ,
     }

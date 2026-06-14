@@ -18,11 +18,17 @@ def load_instance(arg):
     return mod
 
 
-def solve_sat(inst, allowed=None):
+def solve_sat(inst, allowed=None, return_stats=False):
     """Loest die Instanz per Glucose3 + CEGAR. Optionales allowed
     ({(x,y): set(erlaubte_farben)}, z.B. aus dem Preprocessing-Filter)
     verbietet (Zelle, Farbe)-Paare als Unit-Klauseln. Der Filter ist sound
-    -> aendert die Loesbarkeit nicht, verkleinert nur den Suchraum."""
+    -> aendert die Loesbarkeit nicht, verkleinert nur den Suchraum.
+
+    return_stats=True haengt als 4. Rueckgabewert die akkumulierten,
+    DETERMINISTISCHen Glucose3-Zaehler an (accum_stats: conflicts/decisions/
+    propagations/restarts ueber alle CEGAR-Iterationen) - ein reproduzierbares
+    Aufwandsmass (im Gegensatz zur Wall-Zeit). Default False -> 3-Tupel
+    (rueckwaerts-kompatibel)."""
     WIDTH = inst.WIDTH
     HEIGHT = inst.HEIGHT
     NUM_COLORS = inst.NUM_COLORS
@@ -97,7 +103,10 @@ def solve_sat(inst, allowed=None):
         if not solver.solve():
             elapsed = time.time() - start
             print(f"Keine Lösung gefunden (nach {iterations} Iterationen).")
+            stats = solver.accum_stats() if return_stats else None
             solver.delete()
+            if return_stats:
+                return None, elapsed, iterations, stats
             return None, elapsed, iterations
 
         model = solver.get_model()
@@ -127,7 +136,10 @@ def solve_sat(inst, allowed=None):
         if not cycle_cells:
             elapsed = time.time() - start
             print(f"Lösung valide nach {iterations} Iteration(en).")
+            stats = solver.accum_stats() if return_stats else None
             solver.delete()
+            if return_stats:
+                return solution, elapsed, iterations, stats
             return solution, elapsed, iterations
 
         solver.add_clause([-var(x, y, c) for (x, y, c) in cycle_cells])

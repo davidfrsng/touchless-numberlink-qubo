@@ -155,6 +155,32 @@ def check_solvable(width, height, used_colors, endpoints):
         return None
 
 
+def _endpoint_signature(width, height, endpoints):
+    """Farb-AGNOSTISCHE Signatur eines Puzzles: Gittergroesse + Menge der
+    Endpunkt-Paare (Paar als ungeordnete 2er-Menge, Farbzuordnung egal).
+    Zwei Instanzen mit gleicher Signatur sind dasselbe Flow-Free-Raetsel."""
+    pairs = frozenset(frozenset(map(tuple, pts)) for pts in endpoints.values())
+    return (width, height, pairs)
+
+
+def find_duplicate(width, height, endpoints):
+    """Sucht in data/<WxH>/*/v*.py eine Instanz mit identischer Endpunkt-
+    Signatur. Gibt den relativen Pfad (str) der ersten Uebereinstimmung oder None."""
+    import importlib.util
+    target = _endpoint_signature(width, height, endpoints)
+    for p in sorted((DATA / f"{width}x{height}").glob("*/v*.py")):
+        try:
+            spec = importlib.util.spec_from_file_location("dup_check", p)
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            sig = _endpoint_signature(m.WIDTH, m.HEIGHT, m.ENDPOINTS)
+        except Exception:
+            continue
+        if sig == target:
+            return str(p.relative_to(ROOT))
+    return None
+
+
 def next_version(folder):
     """Naechste freie vN.py-Nummer in folder."""
     n = 0
@@ -302,6 +328,14 @@ class EditorApp:
                 return
         used_colors = PALETTE[:n]
         endpoints = {c: list(self.endpoints[c]) for c in range(n)}
+
+        dup = find_duplicate(w, h, endpoints)
+        if dup is not None:
+            if not messagebox.askyesno(
+                    "Duplikat",
+                    f"Eine identische Instanz existiert bereits:\n{dup}\n"
+                    "Trotzdem als neue Version speichern?"):
+                return
 
         solvable = check_solvable(w, h, used_colors, endpoints)
         if solvable is False:

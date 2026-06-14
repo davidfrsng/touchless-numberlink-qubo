@@ -81,9 +81,11 @@ from benchmark_stats import categorize_violations, tts_99  # noqa: E402
 from preprocessing import (  # noqa: E402
     endpoint_color_filter, manhattan_distance_filter,
     degree_consistency_filter, filter_stats)
-from sampling import solve_run_penalty, build_schedule  # noqa: E402
+from sampling import (  # noqa: E402
+    solve_run_penalty_resilient as solve_run_penalty, build_schedule)
 from experiment_utils import (  # noqa: E402
-    parse_cli, lib_version, resolve_instance_arg)
+    parse_cli, lib_version, resolve_instance_arg, latest_best_penalty,
+    curated_benchmark_instances)
 import qpu_budget  # noqa: E402
 
 SOLVER_NAME = "Advantage2_system1"
@@ -93,10 +95,11 @@ GS_EPS = 0.5
 # Qubits) gewaehlt. max_chain ist laut Doku der #1-Hebel fuer die Erfolgsrate.
 EMBEDDING_SEEDS = [42, 0, 1, 7, 13]
 
-# Nach Haerte aufsteigend sortierter Default-Satz (leicht -> hart). Dieselben
-# Instanzen werden fuer BEIDE Encodings benutzt. Erweiterbar: weitere Eintraege
-# einfach in der gewuenschten Haerte-Position einfuegen.
-INSTANCES = [
+# Default-Satz = kuratierter, haertespannender Benchmark (src/experiment_utils.
+# curated_benchmark_instances): pro Groesse feste Anzahl, gleichmaessig ueber die
+# encoding-UNABHAENGIGE SAT-Haerte verteilt. Gemeinsam mit hybrid_reverse_solver.
+# Fallback: kleine eingebaute Liste, falls das SAT-Ranking fehlt.
+_FALLBACK_INSTANCES = [
     ("4x4_v1", "data/4x4/normal/v1.py"),
     ("5x5_v1", "data/5x5/normal/v1.py"),
     ("6x6_v4", "data/6x6/normal/v4.py"),
@@ -107,17 +110,44 @@ INSTANCES = [
     ("6x6_v3", "data/6x6/normal/v3.py"),
 ]
 
+# Die 5 LEICHTESTEN 6x6 (kleinste cell-max_chain, offline auf Zephyr(m=6)
+# bestimmt, 0 QPU; Penalty 2/1/4, Stand 2026-06-12). 6x6 ist sonst groesstenteils
+# embedding-tot - diese fuenf (max_chain 2-6) liefern echtes QA-Signal und
+# erweitern das Haerte-Spektrum nach oben, ohne den Satz mit toten Instanzen zu
+# fluten. Werden an den kuratierten 4x4/5x5/5x6-Satz angehaengt.
+_EASY_6X6_INSTANCES = [
+    ("6x6_v6", "data/6x6/normal/v6.py"),    # max_chain 2
+    ("6x6_v4", "data/6x6/normal/v4.py"),    # max_chain 3
+    ("6x6_v16", "data/6x6/normal/v16.py"),  # max_chain 5
+    ("6x6_v19", "data/6x6/normal/v19.py"),  # max_chain 5
+    ("6x6_v13", "data/6x6/normal/v13.py"),  # max_chain 6
+]
+
+
+def default_instances():
+    """Kuratierter Benchmark-Satz: ALLE 4x4/5x5/5x6 (haertesortiert via
+    SAT-Effort) plus die 5 leichtesten 6x6 (kleinste max_chain). Fallback auf die
+    kleine eingebaute Liste, falls instance_hardness.json fehlt."""
+    di = curated_benchmark_instances(ROOT)
+    if not di:
+        return _FALLBACK_INSTANCES
+    have = {n for n, _ in di}
+    di.extend((n, p) for n, p in _EASY_6X6_INSTANCES if n not in have)
+    return di
+
 # Kurzform "WxH" -> data/WxH/normal/<version>.py
 DEFAULT_INSTANCE_VERSION = {"4x4": "v1", "5x5": "v1", "6x6": "v4", "7x7": "v1",
                             "8x8": "v1"}
 
-# Fallback-Defaults pro Encoding, falls weder Tuning-Summary noch best_penalty.json
-# vorliegen. Bewaehrte Skalen aus der Doku.
+# Fallback-Defaults pro Encoding fuer die NICHT-Penalty-Knoepfe (cs/anneal/
+# reads/cycle), falls keine Tuning-Summary vorliegt. Penalties (A/B/M) haben
+# KEINEN Default - sie kommen aus der Tuning-Summary oder dem Experiment
+# penalty_tuning_<enc> (results/); fehlt beides, wird abgebrochen.
 FALLBACK = {
-    "cell": {"A": 3.0, "B": 1.0, "M": 5.0, "cs_prefactor": 1.6,
+    "cell": {"cs_prefactor": 1.6,
              "anneal": {"mode": "standard", "annealing_time_us": 20},
              "num_reads": 1000, "cycle_max_iter": 5},
-    "edge": {"A": 6.0, "B": 6.0, "M": 0.0, "cs_prefactor": 1.6,
+    "edge": {"cs_prefactor": 1.6,
              "anneal": {"mode": "standard", "annealing_time_us": 20},
              "num_reads": 1000, "cycle_max_iter": 5},
 }
@@ -155,19 +185,20 @@ def load_tuned_config(encoding):
                                  bc.get("annealing_time_us") or 20)}
         return cfg, f"qa_tuning_{encoding} summary ({Path(sp).parent.name})"
 
-    # 2. best_penalty.json (nur Penalties)
-    bp = (ROOT / "experiments" / "analyses" / f"qa_tuning_{encoding}" /
-          "best_penalty.json")
-    if bp.exists():
-        try:
-            best = json.loads(bp.read_text(encoding="utf-8")).get(
-                "best_penalty", {})
-            cfg["A"], cfg["B"] = float(best["A"]), float(best["B"])
-            cfg["M"] = float(best.get("M", cfg["M"]))
-            return cfg, f"qa_tuning_{encoding}/best_penalty.json + Defaults"
-        except Exception:
-            pass
-    return cfg, "FALLBACK-Defaults"
+    # 2. neuester penalty_tuning_<enc>-Lauf in results/ (nur Penalties) +
+    # Nicht-Penalty-Defaults aus FALLBACK.
+    best, src = latest_best_penalty(ROOT, encoding)
+    if best is not None:
+        cfg["A"], cfg["B"] = float(best["A"]), float(best["B"])
+        cfg["M"] = float(best.get("M", 0.0))
+        return cfg, (f"penalty_tuning_{encoding} ({Path(src).parent.name}) "
+                     "+ Defaults")
+    # KEIN Penalty-Default: ohne Tuning-Summary UND ohne penalty_tuning-Lauf
+    # gibt es keine gueltige Penalty -> Abbruch (3:1:5 o.ae. ist nicht korrekt).
+    print(f"[X] {encoding}: keine Penalty gefunden (weder qa_tuning-Summary "
+          f"noch penalty_tuning_{encoding}-Lauf in results/). Zuerst "
+          f"'python experiments/analyses/penalty_tuning_{encoding}/run.py'.")
+    sys.exit(1)
 
 
 def build_sample_kwargs_forward(anneal, num_reads, cs_prefactor):
@@ -439,7 +470,7 @@ def main():
             resolve_instance_arg(p, DEFAULT_INSTANCE_VERSION, ROOT))
             for p in positional]
     else:
-        instances = INSTANCES
+        instances = default_instances()
 
     token = os.environ.get("DWAVE_API_TOKEN")
     if not token or token == "PUT_YOUR_TOKEN_HERE":

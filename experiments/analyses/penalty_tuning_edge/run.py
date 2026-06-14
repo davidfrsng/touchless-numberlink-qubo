@@ -1,13 +1,16 @@
-"""Penalty-Tuning fuer qa_tuning_edge (edge-Encoding) - rein klassisch, 0 QPU.
+"""Penalty-Tuning (edge-Encoding) - rein klassisch, 0 QPU. Eigenstaendiges
+Experiment (frueher qa_tuning_edge/tune_penalties.py).
 
-GRID-SWEEP mit Simulated Annealing. Edge-Pendant zu qa_tuning_cell/
-tune_penalties.py.
+GRID-SWEEP mit Simulated Annealing. Edge-Pendant zu penalty_tuning_cell.
 
 UNTERSCHIED zur Cell-Variante: das Edge-Encoding hat KEIN M (keinen
 Rosenberg-Term). H_deg (A) + H_col (B), beide nicht-negativ und =0 genau an
 einer gueltigen Loesung -> die gueltige Loesung ist fuer JEDE A,B>0 der
 Grundzustand. Es gibt also keine Untergrenze; nur das VERHAELTNIS A:B formt die
 Energielandschaft (Gap zur naechsten ungueltigen Beinahe-Loesung).
+
+Die ermittelte Penalty gilt encoding-weit fuer BEIDE Solver (QA und SA) - das
+Penalty-Tuning ist klassisch und solver-unabhaengig.
 
 Raster (M entfaellt):
   A in {0.5, 1, 2, 3, 4, 6, 8, 12}
@@ -16,20 +19,20 @@ Raster (M entfaellt):
 
 Pro (A,B) und Instanz wird per SA gemessen:
   - hit_ground: findet SA eine ECHT GUELTIGE Loesung auf theo_min-Niveau?
-  - gap_rel = (E_beste_ungueltige - theo_min) / coupling_range  (skaleninvariant,
-    ICE-relevant).
+  - gap_rel = (E_beste_ungueltige - theo_min) / coupling_range  (skaleninvariant).
   - sa_success_rate: Anteil gueltiger reads.
 
 AUSWAHL:
   1. nur Combos mit hit_ground=True auf ALLEN Instanzen,
   2. darunter der mit dem groessten mittleren normierten Gap.
-  Schreibt best_penalty.json (von run.py gelesen, M=0).
 
-F3 (cs/anneal-Tuning, QPU) ist run.py und liest best_penalty.json.
-run_all.py fuehrt Penalty-Stufe -> run.py aus.
+Outputs (results/penalty_tuning_edge/<timestamp>/):
+  - summary.json       (Metadaten, Grid-Tabelle, best_penalty)
+  - best_penalty.json  (kompakte best_penalty, M=0 - von qa_tuning/sa_tuning/
+                        cell_vs_edge automatisch als NEUESTER Lauf gelesen)
 
 Aufruf:
-  python tune_penalties.py [--sa_reads=1000] [--sa_sweeps=1000] [--no-filter]
+  python run.py [--sa_reads=1000] [--sa_sweeps=1000] [--no-filter]
 """
 import sys
 import json
@@ -61,7 +64,6 @@ from experiment_utils import parse_cli  # noqa: E402
 
 ENCODING = "edge"
 GS_EPS = 0.5
-OUT_FILE = Path(__file__).resolve().parent / "best_penalty.json"
 
 # Festes Penalty-Raster (Grid-Sweep). Edge hat KEIN M (kein Rosenberg).
 A_GRID = [0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0]
@@ -239,11 +241,12 @@ def main():
 
     best, results = grid_sweep(ctx_list, sa_reads, sa_sweeps)
 
+    ts = datetime.now().isoformat(timespec="seconds")
     out = {
         "metadata": {
-            "experiment": "qa_tuning_edge / penalty stage (SA grid-sweep)",
+            "experiment": "penalty_tuning_edge (SA grid-sweep)",
             "date": str(date.today()),
-            "timestamp": datetime.now().isoformat(timespec="seconds"),
+            "timestamp": ts,
             "encoding": ENCODING, "method": "classical SA grid-sweep, 0 QPU",
             "selection": "hit_ground auf allen Instanzen -> groesster mittlerer "
                          "normierter Gap (Gap/coupling_range)",
@@ -255,10 +258,22 @@ def main():
         "best_penalty": {"A": best["A"], "B": best["B"], "M": 0.0},
         "grid_results": results,
     }
-    OUT_FILE.write_text(json.dumps(out, indent=2), encoding="utf-8")
-    print(f"\nGeschrieben: {OUT_FILE}")
-    print(f"  -> run.py nutzt diese Penalty automatisch (A={best['A']:.1f} "
-          f"B={best['B']:.0f} M=0).")
+    # Ergebnis timestamped nach results/ (wie die anderen Experimente).
+    run_dir = (ROOT / "results" / "penalty_tuning_edge" /
+               datetime.now().strftime("%Y-%m-%d_%H-%M-%S"))
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "summary.json").write_text(
+        json.dumps(out, indent=2), encoding="utf-8")
+    # Kompakte best_penalty.json - von qa_tuning/sa_tuning/cell_vs_edge als
+    # NEUESTER penalty_tuning_edge-Lauf automatisch gelesen.
+    (run_dir / "best_penalty.json").write_text(json.dumps({
+        "best_penalty": out["best_penalty"],
+        "encoding": ENCODING, "timestamp": ts,
+        "source_experiment": "penalty_tuning_edge",
+    }, indent=2), encoding="utf-8")
+    print(f"\nGeschrieben: {run_dir}")
+    print(f"  -> qa_tuning/sa_tuning nutzen diese Penalty automatisch "
+          f"(A={best['A']:.1f} B={best['B']:.0f} M=0).")
 
 
 if __name__ == "__main__":

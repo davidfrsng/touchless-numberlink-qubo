@@ -74,63 +74,23 @@ DEFAULT_INSTANCE_VERSION = {
 }
 
 
-# A/B/M identisch zu qa_solver/run.py PROFILES, damit Energien auf
-# derselben Skala liegen und direkt verglichen werden koennen.
-PROFILES = {
-    "cell": {
-        "4x4": {
-            "num_runs": 10, "num_reads": 2000, "num_sweeps": 8000,
-            "A": 6.0, "B": 2.0, "M": 10.0, "seed_base": 42,
-        },
-        "5x5": {
-            "num_runs": 10, "num_reads": 2000, "num_sweeps": 8000,
-            "A": 6.0, "B": 2.0, "M": 10.0, "seed_base": 42,
-        },
-        "6x6": {
-            "num_runs": 10, "num_reads": 2000, "num_sweeps": 8000,
-            "A": 8.0, "B": 3.0, "M": 14.0, "seed_base": 42,
-        },
-        "7x7": {
-            "num_runs": 10, "num_reads": 2000, "num_sweeps": 8000,
-            "A": 9.0, "B": 3.0, "M": 18.0, "seed_base": 42,
-        },
-        "8x8": {
-            "num_runs": 10, "num_reads": 2000, "num_sweeps": 8000,
-            "A": 9.0, "B": 3.0, "M": 18.0, "seed_base": 42,
-        },
-    },
-    "edge": {
-        "4x4": {
-            "num_runs": 10, "num_reads": 2000, "num_sweeps": 8000,
-            "A": 6.0, "B": 6.0, "M": 0.0, "seed_base": 42,
-        },
-        "5x5": {
-            "num_runs": 10, "num_reads": 2000, "num_sweeps": 8000,
-            "A": 6.0, "B": 6.0, "M": 0.0, "seed_base": 42,
-        },
-        "6x6": {
-            "num_runs": 10, "num_reads": 2000, "num_sweeps": 8000,
-            "A": 8.0, "B": 8.0, "M": 0.0, "seed_base": 42,
-        },
-        "7x7": {
-            "num_runs": 10, "num_reads": 2000, "num_sweeps": 8000,
-            "A": 8.0, "B": 8.0, "M": 0.0, "seed_base": 42,
-        },
-        "8x8": {
-            "num_runs": 10, "num_reads": 2000, "num_sweeps": 8000,
-            "A": 8.0, "B": 8.0, "M": 0.0, "seed_base": 42,
-        },
-    },
-}
+# Getunte, instanz-UNABHAENGIGE Default-Konfiguration pro Encoding - Ergebnis
+# der SA-Tuning-Pipeline sa_tuning_<encoding> (ueber Train/Test generalisiert,
+# bester iso-compute-Split: Sweeps dominieren -> 125 reads x 16000 sweeps).
+# Penalties A/B/M = penalty_tuning_<encoding> (cell 2/1/4, edge 1/1/0).
+# Gilt fuer ALLE Instanzgroessen; PROFILES (pro Groesse) bewusst leer ->
+# alles nutzt DEFAULT_PROFILE (analog qa_solver/run.py). Jedes Feld bleibt per
+# --KEY=VALUE ueberschreibbar.
+PROFILES = {"cell": {}, "edge": {}}
 
 DEFAULT_PROFILE = {
     "cell": {
-        "num_runs": 10, "num_reads": 2000, "num_sweeps": 8000,
-        "A": 6.0, "B": 2.0, "M": 10.0, "seed_base": 42,
+        "num_runs": 10, "num_reads": 125, "num_sweeps": 16000,
+        "A": 2.0, "B": 1.0, "M": 4.0, "seed_base": 42,
     },
     "edge": {
-        "num_runs": 10, "num_reads": 2000, "num_sweeps": 8000,
-        "A": 6.0, "B": 6.0, "M": 0.0, "seed_base": 42,
+        "num_runs": 10, "num_reads": 125, "num_sweeps": 16000,
+        "A": 1.0, "B": 1.0, "M": 0.0, "seed_base": 42,
     },
 }
 
@@ -167,7 +127,7 @@ def main():
         profile_source = f"{encoding}/{size}"
     else:
         profile = dict(DEFAULT_PROFILE[encoding])
-        profile_source = f"DEFAULT_PROFILE[{encoding}] (kein Eintrag fuer {size})"
+        profile_source = f"{encoding} (SA-getunt, instanzunabhaengig)"
 
     if len(positional) > 1:
         profile["num_reads"] = int(positional[1])

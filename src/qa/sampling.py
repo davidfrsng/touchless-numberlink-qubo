@@ -8,6 +8,8 @@ Erwartet, dass src, src/qa und src/sa auf sys.path liegen (durch das
 aufrufende run.py gesetzt), damit `from qubo import ...` und
 `from sa_solver import find_cycles` aufgeloest werden.
 """
+import time
+
 import dimod
 import networkx as nx
 from minorminer import find_embedding
@@ -175,3 +177,28 @@ def solve_run_penalty(inst, encoding, A, B, M, allowed, base, init_embedding,
     res["first_iter_energies"] = first_energies
     res["first_iter_occurrences"] = first_occ
     return res
+
+
+def solve_run_penalty_resilient(*args, retries=4, backoff_s=10.0, **kwargs):
+    """solve_run_penalty mit Retry gegen transiente D-Wave-Cloud-Abbrueche
+    (RemoteDisconnected/ConnectionError u.ae.). Ein einzelner Netzwerk-Hiccup
+    soll einen langen Multi-Instanz-Lauf NICHT killen. Nur Verbindungs-/Timeout-
+    Fehler werden gefangen (kein blindes except), exponentielles Backoff; nach
+    `retries` Versuchen wird der Fehler durchgereicht. Verbrauchte QPU-Zeit eines
+    fehlgeschlagenen Calls ist auf D-Wave-Seite ohnehin nicht abgerechnet."""
+    import requests.exceptions as _rex
+    last = None
+    for attempt in range(1, retries + 1):
+        try:
+            return solve_run_penalty(*args, **kwargs)
+        except (_rex.ConnectionError, _rex.Timeout, _rex.ChunkedEncodingError,
+                ConnectionError, TimeoutError) as e:
+            last = e
+            if attempt == retries:
+                break
+            wait = backoff_s * attempt
+            print(f"      [!] D-Wave-Verbindung abgebrochen "
+                  f"({type(e).__name__}) - Retry {attempt}/{retries-1} "
+                  f"in {wait:.0f}s ...", flush=True)
+            time.sleep(wait)
+    raise last

@@ -28,25 +28,21 @@ def load_instance(arg):
     return mod
 
 
-def draw_instance(inst, solution=None, title=None, save=True, show=True,
-                  out_path=None):
-    """solution: dict (x,y) → farbe (optional)."""
+def _draw_on_ax(ax, inst, solution, title):
+    """Zeichnet eine Instanz (optional mit Loesung) auf eine vorhandene Achse.
+    Gemeinsamer Kern fuer Einzel- und Multi-Panel-Figuren."""
     WIDTH = inst.WIDTH
     HEIGHT = inst.HEIGHT
     COLOR_HEX = inst.COLOR_HEX
     get_endpoint_color = inst.get_endpoint_color
 
-    if title is None:
-        title = f"Flow Free {WIDTH}x{HEIGHT}"
-
-    fig, ax = plt.subplots(figsize=(WIDTH, HEIGHT))
     ax.set_xlim(0, WIDTH)
     ax.set_ylim(0, HEIGHT)
     ax.set_aspect('equal')
     ax.axis('off')
     ax.set_facecolor('#111111')
-    fig.patch.set_facecolor('#111111')
-    ax.set_title(title, color='white', fontsize=13, pad=10)
+    if title is not None:
+        ax.set_title(title, color='white', fontsize=13, pad=10)
 
     for y in range(HEIGHT):
         for x in range(WIDTH):
@@ -69,6 +65,28 @@ def draw_instance(inst, solution=None, title=None, save=True, show=True,
                     color=COLOR_HEX[c], zorder=5
                 )
                 ax.add_patch(circle)
+
+
+def draw_instance(inst, solution=None, title=None, save=True, show=True,
+                  out_path=None, ax=None):
+    """solution: dict (x,y) → farbe (optional).
+
+    ax: optional vorhandene matplotlib-Achse. Wenn gesetzt, wird nur auf diese
+    Achse gezeichnet (kein eigenes Figure, kein save/show) - fuer Multi-Panel-
+    Figuren. Ansonsten verhaelt sich die Funktion wie bisher."""
+    WIDTH = inst.WIDTH
+    HEIGHT = inst.HEIGHT
+
+    if title is None:
+        title = f"Flow Free {WIDTH}x{HEIGHT}"
+
+    if ax is not None:
+        _draw_on_ax(ax, inst, solution, title)
+        return ax
+
+    fig, ax = plt.subplots(figsize=(WIDTH, HEIGHT))
+    fig.patch.set_facecolor('#111111')
+    _draw_on_ax(ax, inst, solution, title)
 
     plt.tight_layout()
     if save:

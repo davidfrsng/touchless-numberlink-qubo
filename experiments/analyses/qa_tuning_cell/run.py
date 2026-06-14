@@ -12,8 +12,9 @@ KLASSISCH (0 QPU, staerkster Hebel): Embedding pro Instanz nach kleinstem
 emb_score = max_chain + 0.5*std(Kettenlaengen) (Einheitlichkeit). CEGAR-Kappe
 dynamisch: flach im Scan (Default 2), tief in der finalen Bestaetigung (Default 5)
 - bricht dank dynamischem CEGAR trotzdem frueh ab.
-Strafparameter sind instanzuebergreifend gleich und werden NICHT getunt
-(Default A=3,B=1,M=5; via --A/--B/--M aenderbar).
+Strafparameter sind instanzuebergreifend gleich und werden NICHT getunt - sie
+kommen aus dem Experiment penalty_tuning_cell (neuester Lauf in results/) oder
+via --A/--B/--M. Es gibt KEINEN Default.
 
 Algorithmus (dependency-frei): gestaffeltes Coordinate Descent. Reihenfolge ist
 fix und begruendet (siehe SEARCH_DIMS / summary.json). Gekoppelte Achsen
@@ -84,7 +85,7 @@ from benchmark_stats import categorize_violations, tts_99  # noqa: E402
 from preprocessing import (  # noqa: E402
     endpoint_color_filter, manhattan_distance_filter,
     degree_consistency_filter)
-from experiment_utils import parse_cli  # noqa: E402
+from experiment_utils import parse_cli, latest_best_penalty  # noqa: E402
 import qpu_budget  # noqa: E402
 
 ENCODING = "cell"
@@ -92,10 +93,8 @@ SOLVER_NAME = "Advantage2_system1"
 GS_EPS = 0.5
 
 # Strafparameter sind instanzuebergreifend gleich und werden in DIESEM Script
-# NICHT getunt. Die beste Skala kommt aus tune_penalties.py (best_penalty.json)
-# oder via --A/--B/--M; sonst dieser Default.
-DEFAULT_PENALTY = (3.0, 1.0, 5.0)
-BEST_PENALTY_FILE = Path(__file__).resolve().parent / "best_penalty.json"
+# NICHT getunt. Sie kommen aus dem Experiment penalty_tuning_cell (neuester Lauf
+# in results/penalty_tuning_cell/) oder via --A/--B/--M. Es gibt KEINEN Default.
 
 # Disjunkte Saetze: auf TRAIN wird getunt, auf TEST nur gemessen (Generalisierung).
 # Ausgewaehlt per instance_audit (max_chain primaer, SA-Erfolg sekundaer): jeder
@@ -441,24 +440,24 @@ def main():
     elif "anneal_std_us" in overrides:
         DEFAULT_PARAMS["anneal"] = {
             "pause": False, "annealing_time_us": int(overrides["anneal_std_us"])}
-    # Penalty-Quelle (Prioritaet): CLI-Override > best_penalty.json (aus
-    # tune_penalties.py) > DEFAULT_PENALTY. So nutzt run.py automatisch das
-    # Ergebnis der Penalty-Stufe, bleibt aber ohne sie lauffaehig.
-    pen = {"A": DEFAULT_PENALTY[0], "B": DEFAULT_PENALTY[1],
-           "M": DEFAULT_PENALTY[2], "src": "DEFAULT_PENALTY"}
-    if BEST_PENALTY_FILE.exists():
-        try:
-            _bp = json.loads(BEST_PENALTY_FILE.read_text(encoding="utf-8"))
-            best = _bp.get("best_penalty", _bp)
-            pen = {"A": float(best["A"]), "B": float(best["B"]),
-                   "M": float(best["M"]), "src": BEST_PENALTY_FILE.name}
-        except Exception as e:
-            print(f"[!] {BEST_PENALTY_FILE.name} unlesbar ({e}) - Default")
-    A = float(overrides.get("A", pen["A"]))
-    B = float(overrides.get("B", pen["B"]))
-    M = float(overrides.get("M", pen["M"]))
+    # Penalty-Quelle: CLI-Override > neuester penalty_tuning_<enc>-Lauf in
+    # results/. KEIN Default - ohne penalty_tuning-Ergebnis (oder vollstaendige
+    # --A/--B/--M) wird abgebrochen.
+    _best, _bp_src = latest_best_penalty(ROOT, ENCODING)
+    has_cli = all(k in overrides for k in ("A", "B", "M"))
+    if _best is None and not has_cli:
+        print(f"[X] Keine Penalty gefunden: weder ein penalty_tuning_{ENCODING}-"
+              "Lauf in results/ noch vollstaendige --A/--B/--M. Zuerst "
+              f"'python experiments/analyses/penalty_tuning_{ENCODING}/run.py' "
+              "ausfuehren.")
+        sys.exit(1)
+    base = _best or {}
+    A = float(overrides.get("A", base.get("A")))
+    B = float(overrides.get("B", base.get("B")))
+    M = float(overrides.get("M", base.get("M", 0.0)))
     penalty_source = ("CLI-Override" if any(k in overrides for k in ("A", "B", "M"))
-                      else pen["src"])
+                      else f"penalty_tuning_{ENCODING} "
+                           f"({Path(_bp_src).parent.name})")
     _A[0], _A[1], _A[2] = A, B, M
     BUDGET_US = budget_s * 1e6
     SCAN_BUDGET_US = BUDGET_US * 0.85

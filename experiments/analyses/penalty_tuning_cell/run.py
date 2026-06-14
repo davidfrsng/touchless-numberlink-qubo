@@ -1,4 +1,5 @@
-"""Penalty-Tuning fuer qa_tuning_cell (cell-Encoding) - rein klassisch, 0 QPU.
+"""Penalty-Tuning (cell-Encoding) - rein klassisch, 0 QPU. Eigenstaendiges
+Experiment (frueher qa_tuning_cell/tune_penalties.py).
 
 GRID-SWEEP mit Simulated Annealing. Der Penalty-Suchraum ist klein (A, B, M) und
 das Gap-Landscape flach + SA-verrauscht -> ein exhaustives Raster ist hier
@@ -8,7 +9,9 @@ zugleich ein direkter Beleg fuer die Schranke M>4B (alle M<4B-Combos scheitern).
 
 Die Penalty-Skala ist instanz-UNABHAENGIG (haengt nur am maximalen Nachbar-
 schaftsgrad, der im Gitter immer <=4 ist) -> wenige kleine Instanzen genuegen;
-hier 3 (klein -> mittel), gemittelt.
+hier 3 (klein -> mittel), gemittelt. Die ermittelte Penalty gilt encoding-weit
+fuer BEIDE Solver (QA und SA) - das Penalty-Tuning ist klassisch und
+solver-unabhaengig.
 
 Raster:
   A in {1, 2, 4, 6, 9, 12, 20}
@@ -18,26 +21,21 @@ Raster:
 
 Pro (A,B,M) und Instanz wird per SA gemessen:
   - hit_ground: findet SA eine ECHT GUELTIGE Loesung auf theo_min-Niveau?
-    (best_valid_e <= theo_min + eps). Robust gegen den M<4B-Aux-"Cheat":
-    bei zu kleinem M drueckt das Rosenberg-Aux die Energie KUENSTLICH unter
-    theo_min, ohne dass eine gueltige Loesung existiert - dann ist best_valid_e
-    None oder > theo_min und hit_ground=False.
-  - gap_rel = (E_beste_ungueltige - theo_min) / coupling_range  (skaleninvariant,
-    ICE-relevant): wie deutlich trennt die Landschaft gueltig von ungueltig.
+    (best_valid_e <= theo_min + eps). Robust gegen den M<4B-Aux-"Cheat".
+  - gap_rel = (E_beste_ungueltige - theo_min) / coupling_range  (skaleninvariant).
   - sa_success_rate: Anteil gueltiger reads.
 
 AUSWAHL:
-  1. nur Combos mit hit_ground=True auf ALLEN Instanzen (= gueltige Loesung ist
-     der Grundzustand; das schliesst bound-verletzende Combos wie M<4B aus),
+  1. nur Combos mit hit_ground=True auf ALLEN Instanzen,
   2. darunter der mit dem groessten mittleren normierten Gap.
-  Bound-Verletzer bleiben in der Tabelle (zeigen empirisch das Versagen),
-  gewinnen aber nie. Schreibt best_penalty.json (von run.py gelesen).
 
-F3 (cs/anneal-Tuning, QPU) ist run.py und liest best_penalty.json.
-run_all.py fuehrt Penalty-Stufe -> run.py aus.
+Outputs (results/penalty_tuning_cell/<timestamp>/):
+  - summary.json       (Metadaten, Grid-Tabelle, best_penalty)
+  - best_penalty.json  (kompakte best_penalty - von qa_tuning/sa_tuning/cell_vs_edge
+                        automatisch als NEUESTER Lauf gelesen)
 
 Aufruf:
-  python tune_penalties.py [--sa_reads=1000] [--sa_sweeps=1000] [--no-filter]
+  python run.py [--sa_reads=1000] [--sa_sweeps=1000] [--no-filter]
 """
 import sys
 import json
@@ -69,7 +67,6 @@ from experiment_utils import parse_cli  # noqa: E402
 
 ENCODING = "cell"
 GS_EPS = 0.5
-OUT_FILE = Path(__file__).resolve().parent / "best_penalty.json"
 
 # Festes Penalty-Raster (Grid-Sweep). Enthaelt BEWUSST bound-verletzende Werte
 # (z.B. M=1, M<4B), um das Versagen empirisch zu zeigen - sie werden gemessen,
@@ -267,11 +264,12 @@ def main():
 
     best, results = grid_sweep(ctx_list, sa_reads, sa_sweeps)
 
+    ts = datetime.now().isoformat(timespec="seconds")
     out = {
         "metadata": {
-            "experiment": "qa_tuning_cell / penalty stage (SA grid-sweep)",
+            "experiment": "penalty_tuning_cell (SA grid-sweep)",
             "date": str(date.today()),
-            "timestamp": datetime.now().isoformat(timespec="seconds"),
+            "timestamp": ts,
             "encoding": ENCODING, "method": "classical SA grid-sweep, 0 QPU",
             "selection": "hit_ground auf allen Instanzen -> groesster mittlerer "
                          "normierter Gap (Gap/coupling_range)",
@@ -283,10 +281,22 @@ def main():
         "best_penalty": {"A": best["A"], "B": best["B"], "M": best["M"]},
         "grid_results": results,
     }
-    OUT_FILE.write_text(json.dumps(out, indent=2), encoding="utf-8")
-    print(f"\nGeschrieben: {OUT_FILE}")
-    print(f"  -> run.py nutzt diese Penalty automatisch (A={best['A']:.0f} "
-          f"B={best['B']:.0f} M={best['M']:.0f}).")
+    # Ergebnis timestamped nach results/ (wie die anderen Experimente).
+    run_dir = (ROOT / "results" / "penalty_tuning_cell" /
+               datetime.now().strftime("%Y-%m-%d_%H-%M-%S"))
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "summary.json").write_text(
+        json.dumps(out, indent=2), encoding="utf-8")
+    # Kompakte best_penalty.json - von qa_tuning/sa_tuning/cell_vs_edge als
+    # NEUESTER penalty_tuning_cell-Lauf automatisch gelesen.
+    (run_dir / "best_penalty.json").write_text(json.dumps({
+        "best_penalty": out["best_penalty"],
+        "encoding": ENCODING, "timestamp": ts,
+        "source_experiment": "penalty_tuning_cell",
+    }, indent=2), encoding="utf-8")
+    print(f"\nGeschrieben: {run_dir}")
+    print(f"  -> qa_tuning/sa_tuning nutzen diese Penalty automatisch "
+          f"(A={best['A']:.0f} B={best['B']:.0f} M={best['M']:.0f}).")
 
 
 if __name__ == "__main__":

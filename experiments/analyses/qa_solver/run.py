@@ -82,7 +82,13 @@ from experiment_utils import (  # noqa: E402
 
 
 SOLVER_NAME = "Advantage2_system1"
-EMBEDDING_SEED = 42
+# Embedding wird KLASSISCH (0 QPU) ueber mehrere Seeds gesucht; gewaehlt wird das
+# mit kleinstem emb_score = max_chain + EMBED_STD_WEIGHT*std (max_chain ist laut
+# Doku der #1-Hebel fuer die Erfolgsrate, std bevorzugt einheitlichere Chains).
+# Identisch zur Tuning-Pipeline (qa_tuning) -> Solver nutzt dieselbe
+# Embedding-Qualitaet wie das Tuning.
+EMBEDDING_SEEDS = [42, 0, 1, 7, 13]
+EMBED_STD_WEIGHT = 0.5
 
 # Kurzform "WxH" als Instanz-Argument -> data/WxH/normal/<version>.py
 DEFAULT_INSTANCE_VERSION = {
@@ -293,31 +299,35 @@ def main():
     topology = base.properties.get("topology", {}).get("type", "?")
     print(f"  Solver: {qpu_solver_name}  (topology: {topology})")
 
-    print(f"  Suche Embedding (seed={EMBEDDING_SEED})...")
+    print(f"  Suche bestes Embedding ueber Seeds {EMBEDDING_SEEDS} "
+          f"(min max_chain + {EMBED_STD_WEIGHT}*std, 0 QPU)...")
     source = nx.Graph()
     source.add_nodes_from(bqm.variables)
     source.add_edges_from(bqm.quadratic.keys())
     t_emb = time.time()
-    embedding = find_embedding(
-        source, base.edgelist,
-        tries=20, chainlength_patience=10, random_seed=EMBEDDING_SEED)
+    embedding, embedding_seed, best_key = None, None, None
+    for seed in EMBEDDING_SEEDS:
+        emb = find_embedding(source, base.edgelist, tries=20,
+                             chainlength_patience=10, random_seed=seed)
+        if not emb or (set(bqm.variables) - set(emb)):
+            continue
+        lens = [len(v) for v in emb.values()]
+        std = statistics.pstdev(lens) if len(lens) > 1 else 0.0
+        key = (max(lens) + EMBED_STD_WEIGHT * std, sum(lens))
+        if best_key is None or key < best_key:
+            best_key, embedding, embedding_seed = key, emb, seed
     emb_wall = time.time() - t_emb
-    if not embedding:
-        print("[X] Embedding konnte nicht gefunden werden.")
-        sys.exit(1)
-    missing = set(bqm.variables) - set(embedding.keys())
-    if missing:
-        print(f"[X] {len(missing)} Variablen unembedded: "
-              f"{sorted(missing)[:10]}...")
+    if embedding is None:
+        print("[X] Kein gueltiges Embedding ueber alle Seeds gefunden.")
         sys.exit(1)
     chain_lengths = [len(v) for v in embedding.values()]
     emb_qubits = sum(chain_lengths)
     emb_chains = len(chain_lengths)
     emb_max_chain = max(chain_lengths)
     emb_mean_chain = emb_qubits / emb_chains
-    print(f"  Embedding: {emb_qubits} phys. Qubits, {emb_chains} Chains, "
-          f"max={emb_max_chain}, mean={emb_mean_chain:.2f}  "
-          f"({emb_wall*1000:.0f} ms)")
+    print(f"  Embedding: seed={embedding_seed}, {emb_qubits} phys. Qubits, "
+          f"{emb_chains} Chains, max={emb_max_chain}, "
+          f"mean={emb_mean_chain:.2f}  ({emb_wall*1000:.0f} ms)")
 
     sample_kwargs = {"num_reads": NUM_READS}
     if reverse_mode:
@@ -360,7 +370,7 @@ def main():
         if cycle_mode == "penalty":
             res = solve_run_penalty(
                 inst, encoding, A, B, M, allowed, base, embedding,
-                sample_kwargs, CYCLE_PENALTY, cycle_max_iter, EMBEDDING_SEED)
+                sample_kwargs, CYCLE_PENALTY, cycle_max_iter, embedding_seed)
         else:
             res = run_sample(sampler, bqm, inst, encoding, allowed,
                              sample_kwargs)
@@ -541,7 +551,8 @@ def main():
             "num_spin_reversal_transforms": num_srt,
             "solver_requested": SOLVER_NAME,
             "solver_used": qpu_solver_name,
-            "embedding_seed": EMBEDDING_SEED,
+            "embedding_seed": embedding_seed,
+            "embedding_seed_candidates": EMBEDDING_SEEDS,
             "cycle_mode": cycle_mode,
             "cycle_max_iter": (cycle_max_iter if cycle_mode != "none"
                                else None),
@@ -549,6 +560,8 @@ def main():
                               else None),
         },
         "embedding": {
+            "chosen_seed": embedding_seed,
+            "candidate_seeds": EMBEDDING_SEEDS,
             "qubits": emb_qubits,
             "chains": emb_chains,
             "max_chain_length": emb_max_chain,

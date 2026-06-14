@@ -1,28 +1,31 @@
 """Encoding-unabhaengiges Haerte-Ranking aller data/-Instanzen via SAT-Laufzeit.
 
-Die Haerte einer Instanz wird ueber die Laufzeit des klassischen SAT-Solvers
-(Glucose3 + CEGAR, src/sat/sat_solver.solve_sat) gemessen - BEWUSST auf dem
-ORIGINAL-Flow-Free-Problem, nicht auf einem QUBO. Dadurch ist das Mass
+Die Haerte einer Instanz wird ueber die SAT-Such-ANSTRENGUNG des klassischen
+SAT-Solvers (Glucose3 + CEGAR, src/sat/sat_solver.solve_sat) gemessen - BEWUSST
+auf dem ORIGINAL-Flow-Free-Problem, nicht auf einem QUBO. Dadurch ist das Mass
 ENCODING-UNABHAENGIG (identisch fuer cell und edge) und liefert eine gemeinsame
 Haerte-Achse fuer den Cell-vs-Edge-Vergleich (QUBO-Groesse/Chains waeren
 encoding-abhaengig und daher ungeeignet).
 
-Pro Instanz mehrere SAT-Laeufe -> Median (robust gegen Laufzeit-Jitter).
-Sortiert aufsteigend nach Median-Laufzeit; Tie-Break: CEGAR-Iterationen, dann
-Zellenzahl. Unloesbare Instanzen ans Ende.
+DETERMINISTISCH: gemessen wird NICHT die Wall-Zeit (schwankt mit CPU-Last,
+Scheduling -> nicht reproduzierbar), sondern die akkumulierten Glucose3-Zaehler
+(accum_stats: propagations/conflicts/decisions ueber alle CEGAR-Iterationen).
+Diese sind bei festen Klauseln und Default-Solver exakt reproduzierbar -> ein
+Lauf genuegt, jeder Aufruf liefert dieselben Zahlen.
 
-Importierbar: rank_instances(repeats, data_dir) -> sortierte Liste von Records.
+Sortiert aufsteigend nach SAT-Propagations (primaeres Aufwandsmass); Tie-Break:
+conflicts, CEGAR-Iterationen, dann Zellenzahl. Unloesbare Instanzen ans Ende.
+
+Importierbar: rank_instances(data_dir) -> sortierte Liste von Records.
 Standalone:
-  python hardness.py [--repeats=5] [--data_dir=...]
+  python hardness.py [--data_dir=...] [--table]
 Output:
   results/cell_vs_edge_qa/instance_hardness.json
 """
 import sys
 import io
 import json
-import time
 import glob
-import statistics
 import contextlib
 import importlib.util
 from datetime import datetime, date
@@ -67,35 +70,32 @@ def _is_instance(mod):
                 "is_endpoint"))
 
 
-def _measure(inst, repeats, allowed):
-    """repeats SAT-Laeufe auf dem (per Preprocessing gefilterten) Problem;
-    Median/Mean/Min/Std der Wall-Zeit + CEGAR-Iterationen. Wall-Zeit umfasst
-    Klausel-Aufbau + Loesen (instanzgroessen-abhaengig, fair). solve_sat-Ausgabe
-    wird unterdrueckt."""
-    times, iters, solvable = [], None, None
-    for _ in range(repeats):
-        t0 = time.perf_counter()
-        with contextlib.redirect_stdout(io.StringIO()):
-            sol, _elapsed, it = solve_sat(inst, allowed=allowed)
-        times.append(time.perf_counter() - t0)
-        iters = it
-        solvable = sol is not None
+def _measure(inst, allowed):
+    """EIN SAT-Lauf auf dem (per Preprocessing gefilterten) Problem. Liefert die
+    DETERMINISTISCHE Such-Anstrengung (Glucose3-accum_stats: propagations/
+    conflicts/decisions ueber alle CEGAR-Iterationen) + CEGAR-Iterationen. Da
+    die Zaehler reproduzierbar sind, genuegt ein Lauf. solve_sat-Ausgabe wird
+    unterdrueckt."""
+    with contextlib.redirect_stdout(io.StringIO()):
+        sol, _elapsed, it, stats = solve_sat(inst, allowed=allowed,
+                                             return_stats=True)
+    stats = stats or {}
     return {
-        "sat_solvable": solvable,
-        "sat_cegar_iterations": iters,
-        "sat_runtime_seconds": {
-            "median": statistics.median(times),
-            "mean": statistics.mean(times),
-            "min": min(times),
-            "std": statistics.pstdev(times) if len(times) > 1 else 0.0,
-            "repeats": repeats,
+        "sat_solvable": sol is not None,
+        "sat_cegar_iterations": it,
+        "sat_effort": {
+            "propagations": stats.get("propagations"),
+            "conflicts": stats.get("conflicts"),
+            "decisions": stats.get("decisions"),
+            "restarts": stats.get("restarts"),
         },
     }
 
 
-def rank_instances(repeats=5, data_dir=DATA):
+def rank_instances(data_dir=DATA):
     """Misst alle Instanzen unter data_dir und gibt die nach SAT-Haerte
-    sortierte Record-Liste zurueck (leichteste zuerst, unloesbare zuletzt)."""
+    sortierte Record-Liste zurueck (leichteste zuerst, unloesbare zuletzt).
+    Deterministisch (SAT-Such-Anstrengung statt Wall-Zeit)."""
     records = []
     for p in sorted(glob.glob(str(Path(data_dir) / "**" / "*.py"),
                               recursive=True)):
@@ -134,17 +134,19 @@ def rank_instances(repeats=5, data_dir=DATA):
             "num_endpoints": sum(len(v) for v in mod.ENDPOINTS.values()),
             "n_variables_after_filter": n_after,
         }
-        print(f"  SAT x{repeats}: {rec['name']:<14} ...", end="", flush=True)
-        rec.update(_measure(mod, repeats, allowed))
-        ms = rec["sat_runtime_seconds"]["median"] * 1000
-        print(f" {ms:8.2f} ms median, {rec['sat_cegar_iterations']} iter, "
+        print(f"  SAT: {rec['name']:<14} ...", end="", flush=True)
+        rec.update(_measure(mod, allowed))
+        prop = rec["sat_effort"]["propagations"]
+        print(f" {prop:>9} prop, {rec['sat_effort']['conflicts']} confl, "
+              f"{rec['sat_cegar_iterations']} iter, "
               f"{'loesbar' if rec['sat_solvable'] else 'UNLOESBAR'}")
         records.append(rec)
 
-    # leichteste zuerst; unloesbare ans Ende; Tie-Break iter, dann Zellen.
+    # leichteste zuerst; unloesbare ans Ende; Tie-Break conflicts, iter, Zellen.
     records.sort(key=lambda r: (
         0 if r["sat_solvable"] else 1,
-        r["sat_runtime_seconds"]["median"],
+        r["sat_effort"]["propagations"] or 0,
+        r["sat_effort"]["conflicts"] or 0,
         r["sat_cegar_iterations"] or 0,
         r["num_cells"]))
     for rank, r in enumerate(records):
@@ -161,16 +163,17 @@ def _version_label(rec):
 def print_table(records):
     """Minimale, nach Glucose3-Laufzeit sortierte Tabelle."""
     print(f"\n{'#':>2}  {'Version':<24} {'Groesse':>8} {'Farben':>7} "
-          f"{'Glucose3 [ms]':>14}")
-    print("-" * 60)
+          f"{'SAT-Prop.':>12} {'iter':>5}")
+    print("-" * 64)
     any_unsolvable = False
     for rec in records:
         size = f"{rec['grid_width']}x{rec['grid_height']}"
-        ms = rec["sat_runtime_seconds"]["median"] * 1000
+        prop = rec["sat_effort"]["propagations"]
         mark = "" if rec["sat_solvable"] else " !"
         any_unsolvable = any_unsolvable or not rec["sat_solvable"]
         print(f"{rec['hardness_rank']:>2}  {_version_label(rec):<24} "
-              f"{size:>8} {rec['num_colors']:>7} {ms:>12.2f}{mark}")
+              f"{size:>8} {rec['num_colors']:>7} {prop:>12} "
+              f"{rec['sat_cegar_iterations']:>5}{mark}")
     if any_unsolvable:
         print("\n  ! = SAT unloesbar (ans Ende sortiert)")
 
@@ -187,27 +190,28 @@ def main():
         print_table(load_records())
         return
 
-    repeats, data_dir = 5, DATA
+    data_dir = DATA
     for a in sys.argv[1:]:
-        if a.startswith("--repeats="):
-            repeats = int(a.split("=", 1)[1])
-        elif a.startswith("--data_dir="):
+        if a.startswith("--data_dir="):
             data_dir = Path(a.split("=", 1)[1])
 
-    print(f"Haerte-Ranking via SAT-Laufzeit (encoding-unabhaengig), "
-          f"repeats={repeats}")
-    records = rank_instances(repeats, data_dir)
+    print("Haerte-Ranking via SAT-Such-Anstrengung (Glucose3-Propagations, "
+          "deterministisch, encoding-unabhaengig)")
+    records = rank_instances(data_dir)
     out = {
         "metadata": {
             "experiment": "cell_vs_edge_qa / instance hardness ranking",
             "date": str(date.today()),
             "timestamp": datetime.now().isoformat(timespec="seconds"),
-            "measure": "SAT-Laufzeit (Glucose3 + CEGAR) NACH vollstaendigem "
-                       "Preprocessing (endpoint+manhattan+degree_consistency, "
-                       "wie in der QA/SA-Pipeline) - ENCODING-UNABHAENGIG "
-                       "(cell == edge); Filter ist sound (Loesbarkeit unveraendert)",
-            "sort": "aufsteigend nach Median-SAT-Laufzeit; unloesbare zuletzt",
-            "repeats": repeats,
+            "measure": "SAT-Such-Anstrengung (Glucose3 accum_stats: "
+                       "propagations/conflicts/decisions ueber alle CEGAR-"
+                       "Iterationen) NACH vollstaendigem Preprocessing "
+                       "(endpoint+manhattan+degree_consistency, wie in der "
+                       "QA/SA-Pipeline) - ENCODING-UNABHAENGIG (cell == edge), "
+                       "DETERMINISTISCH (reproduzierbar, keine Wall-Zeit); "
+                       "Filter ist sound (Loesbarkeit unveraendert)",
+            "sort": "aufsteigend nach SAT-Propagations; Tie: conflicts, iter, "
+                    "Zellen; unloesbare zuletzt",
             "num_instances": len(records),
             "source_module": "src/cell_vs_edge_qa/hardness.py",
         },
