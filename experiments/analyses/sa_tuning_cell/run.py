@@ -132,10 +132,10 @@ DEFAULT_PARAMS = {
     "sampling": {"num_reads": 2000, "num_sweeps": 1000},
     "cycle_max_iter": SCAN_CYCLE_MAX_ITER,
 }
-# Untuned Baseline: neal-typischer Default (num_sweeps=1000), reads passend auf
-# COMPUTE_REF -> iso-compute, damit der Vorher-Nachher-Vergleich NUR die
-# Aufteilung misst (nicht "mehr Compute"). Bei COMPUTE_REF=2e6 = Mittel-Split.
-BASELINE_SAMPLING = {"num_reads": 2000, "num_sweeps": 1000}
+# Untuned Baseline: EXAKT die Parameter des Baseline-Modells
+# (sat_sa_qa_cell_baseline) -> 1000 reads x 1000 sweeps. So misst der
+# Vorher-Nachher-Vergleich den Tuning-Gewinn gegen genau die berichtete Baseline.
+BASELINE_SAMPLING = {"num_reads": 1000, "num_sweeps": 1000}
 
 # Globale, durch main() gesetzte Penalties (kein Default - s.o.).
 _A = [None, None, None]

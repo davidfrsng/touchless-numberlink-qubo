@@ -2447,3 +2447,403 @@ Aktionsliste (kein Re-Tuning - SA/QA/Penalty alle bleiben wie sie sind)
 
 QPU-Verbrauch Session 18
 - 0 us. Reines Code-/Ergebnis-Review, keine Solver-Laeufe.
+
+
+
+==========================================================================
+Session 19 (15.06.2026) - Baseline-Modell auf theoretische Penalty-Schranke,
+qa_tuning-Baseline = exaktes Baseline-Modell, --baseline_only-Modus, Baseline-
+vs-Tuned-Vergleich (cell) gefahren, Reverse-Audit, Zitier-Quellen
+==========================================================================
+
+Ausgangslage: Tuning-Pipeline (penalty/sa/qa) + cell_vs_edge stehen. Heute:
+das Baseline-Modell sat_sa_qa_cell_baseline methodisch sauber definieren
+(theoretische Penalty-Schranke), die Tuning-internen Baselines exakt darauf
+angleichen, einen guenstigen --baseline_only-Modus bauen und den cell-Baseline-
+vs-Tuned-Vergleich tatsaechlich fahren. Plus Klaerungen (physical->logical
+Mapping, Reverse-Audit) und zitierfaehige Quellen fuer die Default-Werte.
+
+
+physical->logical Mapping (Unembedding) - geklaert, KEIN Code-Bedarf
+- Frage: wird das physical->logical Mapping irgendwo manuell gemacht? Antwort:
+  NEIN, und das ist korrekt. Der FixedEmbeddingComposite (src/qa/sampling.py:122)
+  uebernimmt BEIDE Richtungen automatisch: logical->physical (Embedding +
+  chain_strength) und physical->logical (Unembedding per Majority-Vote ueber die
+  Chains, Default chain_break_method). ss.first.sample / reconstruct() arbeiten
+  schon im logischen Variablenraum.
+- Beleg im Code: chain_break_fraction (sampling.py:79) existiert NUR nach dem
+  Unembedding - waeren es rohe physische Qubits, gaebe es das Feld nicht. Die
+  niedrigen cbf-Werte sind also direkt der Nachweis, dass das Mapping laeuft.
+- Manuelles Unembedding (dwave.embedding.unembed_sampleset) braeuchte man nur bei
+  direktem DWaveSampler-Aufruf mit embed_bqm - hier bewusst NICHT genutzt.
+- BA-Framing: "Chain-Unembedding (physical->logical) via FixedEmbeddingComposite
+  per Majority-Vote; chain_break_fraction quantifiziert die Qualitaet."
+
+
+Penalty-Schranke praezisiert: A > 20B (nicht A > 9B), M > 4B
+- Korrektur der zwischenzeitlich falschen Notiz "A>9B": die maximale lokale
+  Grad-Verletzung ist (4-1)^2=9 NICHT der ausschlaggebende Term; mit B=1 ist die
+  strikte, schranken-erfuellende kleinste Ganzzahl A=21 (A>20B) und M=5 (M>4B).
+- WICHTIG (konsistent mit Session 9/18): A/B-Verhaeltnis ist KEINE harte
+  Grundzustands-Bedingung, sondern Landschafts-/Anregungs-Bedingung. Die einzige
+  harte Korrektheits-Schranke bleibt M > 4B (Rosenberg-Exaktheit). Die 21/1/5
+  werden bewusst als "strikt schranken-erfuellende" Parametrisierung fuer das
+  BASELINE-Modell gewaehlt (nicht fuer Performance).
+
+
+Baseline-Modell sat_sa_qa_cell_baseline auf 21/1/5 fixiert
+- Penalties dort fest auf A=21/B=1/M=5 gesetzt (vorher aus penalty_tuning 2/1/4).
+  Gilt fuer SA UND QA (geteiltes cell-QUBO). Dokumentiert als "fix: theoretische
+  Schranke (A>20B, M>4B)". latest_best_penalty-Import entfernt; pen_src-String +
+  summary-Quelle angepasst. (Bewusster, begruendeter Fixwert - kein stiller
+  Default, konsistent mit der Regel "keine hardcodierte Default-Penalty".)
+- Baseline-Modell-Parameter komplett (cell, fix, nicht getunt, CEGAR=5):
+    SA: runs=3, num_reads=1000, num_sweeps=1000, seed_base=42
+    QA: runs=3, num_reads=1000, annealing_time=20us, anneal_mode=standard/forward,
+        chain_strength=D-Wave-Standard (kein uniform_torque), embedding_seed=42,
+        Solver=Advantage2_system1/Zephyr
+
+
+Tuning-interne Baselines an das Baseline-Modell angeglichen
+- SA-Tuning (cell + edge): BASELINE_SAMPLING 2000x1000 -> 1000x1000 (= exakt das
+  SA-Baseline-Modell). Kein Re-Tuning noetig (Gewinner unabhaengig von Baseline).
+- QA-Tuning (cell + edge): baseline-Pass num_reads 2000 -> 1000 (BASELINE_NUM_READS).
+- qa_tuning_cell: der Baseline-Pass repliziert jetzt VOLLSTAENDIG das QA-Baseline-
+  Modell. Neue Bausteine:
+  * BASELINE_PENALTY=(21,1,5), BASELINE_EMBEDDING_SEED=42 (Konstanten, dokumentiert).
+  * build_ctx baut zusaetzlich bqm_base + theo_min_baseline (21/1/5-Skala, fuer
+    p_gs/Residual des Baseline-Passes). 0 QPU.
+  * select_embedding erfasst beim Seed-42-Kandidaten zusaetzlich das Baseline-
+    Embedding (single shot, gleiche find_embedding-Parameter wie das Modell).
+  * build_sample_kwargs: cs_prefactor=None -> chain_strength NICHT setzen =
+    D-Wave-Standard (sonst uniform_torque(prefactor)).
+  * eval_instance: optionale Overrides penalty / theo_min_override /
+    embedding_override. confirm(baseline=True) setzt 21/1/5 + Seed-42-Embedding +
+    theo_min_baseline.
+- WICHTIG (Methodik, mit Nutzer geklaert): Baseline (21/1/5) und Getunt (2/1/4)
+  haben damit ein UNTERSCHIEDLICHES QUBO. Das ist ZULAESSIG, weil der Vergleich
+  ERGEBNISBASIERT laeuft (success_rate / TTS_99 via verify() - penalty-unabhaengig,
+  eine gueltige Flow-Free-Loesung ist gueltig egal mit welchen Penalties gefunden).
+  Rohe Energien / delta_resid sind NICHT vergleichbar (andere Skala) -> aus dem
+  tuning_gain entfernt; statt dessen delta_success_rate + delta_p_gs + TTS
+  baseline<->tuned.
+- Schoener Nebeneffekt: das Embedding ist zwischen verschiedenen Penalty-Werten
+  identisch (Penalties aendern nur Koeffizienten, nicht die QUBO-Topologie) ->
+  kein Re-Scan, kein neues Embedding noetig. Die Baseline nutzt aber BEWUSST das
+  Seed-42-Embedding statt best-of-5, weil die Embedding-Wahl selbst ein Tuning-
+  Hebel ist (gehoert auf die Getunt-Seite).
+- Getunt-Pfad bleibt voellig unveraendert (verifiziert: bei baseline_only=false
+  aendert sich nichts).
+
+
+Neuer --baseline_only-Modus (qa_tuning_cell)
+- baseline_only=true: misst NUR den Baseline-Pass ueber TRAIN+TEST, KEIN Scan,
+  KEIN Tuned-Re-Measure (die getunten Zahlen liegen eingefroren vor). Schreibt
+  baseline_results in eine eigene summary.json (metadata.baseline_only=true).
+  Spart QPU drastisch gegenueber einem vollen Lauf. (Begruendung gegen --skip_scan:
+  das wuerde den Tuned-Pass mit-messen, und die 285-reads/pause-Config laesst sich
+  per CLI nicht sauber durchreichen -> falsche "tuned"-Zahlen.)
+
+
+Lauf gefahren: cell Baseline (results/qa_tuning_cell/_generalization/2026-06-15_15-31-28)
+- baseline_only, 10 Instanzen (4 TRAIN + 6 TEST) x 5 Runs, 21/1/5, Seed-42-Embedding,
+  D-Wave-Standard-cs, forward 20us, 1000 reads. complete=true, Config in summary
+  verifiziert.
+- Vergleichsdatei results/qa_tuning_cell/baseline_vs_tuned_cell.md erstellt
+  (Parameter-Tabelle Baseline vs Getunt + Metrik-Tabelle pro Instanz, 0 QPU).
+  Getunt-Referenz = eingefrorener Lauf 2026-06-09_18-54-19 (cs=1.2, pause s0.3/100us,
+  reads=285, 2/1/4, best-of-5-Embedding).
+
+Ergebnis cell Baseline vs Getunt:
+  Instanz   succ B / T   p_gs B / T     TTS99(QPU) B / T
+  4x4_v1    100% / 100%  0.010 / 0.416  82.8s / 0.9s
+  6x6_v6    100% / 100%  0.011 / 0.152  69.8s / 3.1s
+  5x5_v5      0% / 100%  0.000 / 0.001  -     / 1907.3s
+  6x6_v5      0% /   0%  0.000 / 0.000  -     / -
+  5x5_v1    100% / 100%  0.014 / 0.100  55.1s / 4.7s
+  6x6_v4    100% / 100%  0.000 / 0.091  -     / 5.2s
+  5x5_v4     20% /  80%  0.000 / 0.010  -     / 92.2s
+  5x5_v3      0% / 100%  0.000 / 0.022  -     / 22.2s
+  6x6_v13     0% /  40%  0.000 / 0.000  -     / -
+  6x6_v3      0% /   0%  0.000 / 0.000  -     / -
+  Mittel     42% /  72%
+- ERFOLGSRATE: Mittel 42% -> 72%. Die Verschiebungen liegen bei MITTLEREN
+  Instanzen; die harten chain-8/9 (6x6_v5, 6x6_v3) bleiben bei beiden 0/0 ->
+  embedding-gebunden, NICHT penalty-/sampling-gebunden (bestaetigt erneut
+  Embedding > Anneal > Penalty).
+- EFFIZIENZ: wo TTS definiert ist (p_gs>0), ~1-2 Groessenordnungen Gewinn
+  (4x4 82.8s->0.9s, 6x6_v6 69.8->3.1, 5x5_v1 55.1->4.7). Haupthebel:
+  uniform_torque-cs + Pause-Schedule gegen D-Wave-Standard-cs/forward.
+- CAVEAT (wichtig): TTS_99 wird aus p_gs (read-level) berechnet -> bei p_gs=0
+  undefiniert, AUCH wenn success_rate=100% (z.B. 6x6_v4). Baseline-p_gs ist
+  generell winzig, weil die D-Wave-Standard chain_strength schwaecher ist als das
+  getunte uniform_torque -> wenige reads exakt im Grundzustand, obwohl pro Run
+  (bestes von 1000 reads, nach CEGAR) oft gueltig. -> success_rate ist die
+  primaere, robuste Vergleichsmetrik; TTS nur wo p_gs>0. (Ausreisser 5x5_v5
+  getunt TTS=1907s trotz 100% success: p_gs nur 0.001 -> TTS ~1/p_gs explodiert.)
+
+
+Scope-Entscheidung: Baseline-Vergleich NUR fuer cell
+- Das Baseline-vs-Tuned-Proof-of-Concept ("Tuning bringt was") muss nur EINMAL
+  belegt werden -> cell genuegt. EDGE wird NUR getunt, KEIN eigenes Baseline-
+  Modell: es gibt keine theoretische Penalty-Schranke fuer edge (kein Rosenberg/M),
+  und der Edge-Mehrwert wird ohnehin ueber cell_vs_edge_qa (getunt vs getunt)
+  gezeigt. -> als Limitation in der BA nennen: "Baseline-Vergleich exemplarisch
+  an cell; edge nur getunt + im cell-vs-edge-Vergleich".
+- Folge: die edge/SA-Tuning-Baselines wurden nur auf reads/sweeps=1000 angeglichen,
+  NICHT voll (keine 21/1/5-Penalty-Trennung). Nur noetig falls doch ein
+  edge-/SA-Baseline-Vergleich gewuenscht wird.
+
+
+Reverse-Annealing-Audit (Erinnerung widerlegt)
+- Pruefung, ob groessere s_target-Werte untersucht wurden: NEIN. In results/ liegt
+  nur EIN Reverse-Tuning-Lauf (reverse_tuning_edge/2026-06-13_15-14-46), Grid
+  {0.25..0.55}, Gewinner 0.55 mit boundary_warning=true (mean_score 0.98). Kein
+  cell-Reverse-Tuning, KEIN Re-Run mit erweitertem Grid. Die Boundary-Warnung
+  (Optimum evtl. >0.55) wurde nie nachverfolgt.
+- Reverse-Schedule fix: ramp=20us, pause=100us, quench=20us; num_reads + cs aus
+  QA-Profil; Seed = beste SA-Loesung (125x16000 + CEGAR); s_target-TRAIN
+  [6x6_v5, 7x7_v1]. (Befund weiterhin: RA-Negativresultat, der SA-Seed war immer
+  schon gueltig.)
+
+
+Zitierfaehige Quellen fuer die Baseline-Default-Werte (recherchiert)
+- SAT (Glucose3 + CEGAR): PySAT (Ignatiev, Morgado, Marques-Silva, SAT 2018) als
+  Glucose3-Binding; Glucose selbst (Audemard & Simon, "On the Glucose SAT Solver",
+  IJAIT 2018).
+- SA (num_sweeps=1000): echter dwave-samplers-Default (SimulatedAnnealingSampler.
+  sample - docs.dwavequantum.com).
+- QA (chain_strength=uniform_torque-Default; annealing_time/forward): D-Wave-Docs
+  (dwave.embedding.chain_strength.uniform_torque_compensation; QPU Solver Parameters
+  + Per-QPU Solver Properties).
+- EHRLICH: num_reads=1000, runs=3, seed=42, embedding_seed=42 sind EIGENE Wahl,
+  KEIN Library-Default -> in der BA als "bewusst gewaehlte minimale, ungetunte
+  Baseline" (gematchtes Sampling-Budget SA<->QA) formulieren, nicht als Default
+  zitieren.
+
+
+Offene Punkte / naechste Schritte
+- edge-/SA-Tuning-Baseline voll angleichen (21/1/5), falls dort ein Baseline-
+  Vergleich gewuenscht wird (derzeit bewusst nicht).
+- Reverse-Grid nach oben erweitern (>0.55) + edge-Reverse neu tunen, falls RA doch
+  verfolgt wird (echtes QPU).
+- scaling (best of all QA) ist weiterhin das letzte fehlende Experiment.
+
+
+QPU-Verbrauch Session 19
+- EIN QA-Lauf: baseline_only cell (2026-06-15_15-31-28), 10 Instanzen x 5 Runs.
+  Budget danach 73.1% (2632s / 3600s, Rest ~967s). Mehr als grob geschaetzt -
+  die harten/teils-gueltigen Instanzen laufen CEGAR bis cyc_iter=5 bei 1000 reads.
+- Alles uebrige (Code-Aenderungen, Vergleichsdatei, Reverse-Audit, Quellen-
+  Recherche) klassisch / 0 QPU.
+
+
+
+==========================================================================
+Session 20 (15.06.2026) - Embedding-Audit-Auswertung, groesste geloeste
+Instanz, Zyklus-Theorie (sauber vs schmutzig, infeasible-Beweis), neues
+list_embeddings-Tool, scaling-Vorbereitung, offene Experimente
+==========================================================================
+
+Ausgangslage: Analyse-/Klaerungs-Session (ueberwiegend 0 QPU) zur Vorbereitung
+des scaling- und limitations-Experiments. Schwerpunkt: Auswertung des edge-
+Audits, Bestimmung der groessten geloesten Instanz, und eine gruendliche
+Klaerung der Zyklus-/CEGAR-Mathematik (inkl. eines Beweises, dass saubere
+Zyklen real moeglich sind).
+
+
+Edge-Audit: Laufzeit + Pool-Stand
+- Der letzte edge-Audit (instance_audit_edge/2026-06-12_18-46-03) brauchte laut
+  metadata.wall_seconds 3032 s = ~50,5 min fuer 84 Instanzen (~36 s/Instanz),
+  0 QPU. Engpass ist die offline-Embedding-Suche (20s-Timeout/Seed), NICHT die
+  QPU. Cell-Audit ist die teure Variante (17,7 h, Session 15).
+- Pool ist seit dem Audit von 84 -> 94 Instanzen gewachsen (10 neue: 5x5_v20,
+  7x7_v13, 7x8_v3/v4, 8x8_v3..v8). Ein frischer edge-Audit liefe ~55-60 min.
+- Fuer scaling NICHT noetig: alle neuen sind entweder redundant (5x5_v20) oder
+  in NICHT-embeddbaren Groessen (7x8/8x8/10x10, 7x7_v13). Der 06-12-Audit deckt
+  jede embeddbare Groessenklasse bereits ab.
+
+
+7x8 komplett NICHT embeddbar (edge, Zephyr m=6)
+- Alle 4 7x8-Instanzen (v1-v4) geprueft mit der Audit-Logik (Filter -> edge-BQM
+  A=1/B=1/M=0 -> find_embedding Seeds 42/0/1, 20s): KEINE embeddbar.
+  bqm_vars 272-415, alle deutlich ueber der edge-Schwelle (~218 Vars). Selbst
+  die am staerksten filterbare (7x8_v4: 320->183 logische Vars) landet bei 272
+  bqm_vars -> nicht embeddbar. Bestaetigt: 7x7 (N=49) ist die obere Decke fuer
+  pure QA; 7x8 (N=56) und groesser fallen raus.
+
+
+Embeddbare edge-Instanzen: Spektrum + Extreme (aus 06-12-Audit)
+- 71 von 84 Instanzen embeddbar. Qubit-Spanne 35..818, max_chain 2..9.
+- MEISTE Qubits: 6x7_v3 (818 qubits, 218 bqm_vars, max_chain 7) - liegt an der
+  edge-Embeddbarkeits-Schwelle (~218 Vars).
+- GROESSTE max_chain: 6x6_v17 (max_chain 9, 714 qubits, 175 bqm_vars). Die
+  beiden Extreme fallen auseinander (qubit-reichste != chain-laengste).
+- Wichtig: Audit-Werte sind OFFLINE-Embeddings (3 Seeds [42,0,1], tries=10,
+  20s-Timeout) und damit ein leicht PESSIMISTISCHER Upper Bound. Die echten
+  QA-Laeufe suchen haerter (5 Seeds [42,0,1,7,13], tries=20, kein Timeout) und
+  finden meist kuerzere Ketten (z.B. 6x6_v17 Audit 714q/mc9 vs Experiment
+  638q/mc6). Fuer finale Plots die EXPERIMENT-Werte (qa.embedding) nehmen.
+
+
+Neues Tool: src/list_embeddings.py (0 QPU)
+- Listet die embeddbaren Instanzen aus dem neuesten instance_audit_<enc>-Lauf,
+  sortiert nach Qubits (Default) oder max_chain. Spalten: Instanz/Groesse/
+  Farben/bqm_vars/qubits/max_chain/mean_chain. Filtert nicht-embeddbare
+  (max_chain=None) automatisch raus.
+- Zusaetzliche Spalte "QA geloest": der beste bisher gemessene QA-Erfolg je
+  Instanz, zusammengetragen aus results/sa_vs_qa/* (passendes Encoding) UND
+  results/cell_vs_edge_qa/* (edge je Instanz). "-" = nie mit QA gefahren.
+  Helper qa_success_map(encoding), Druckfunktion print_audit_edge.
+- Aufruf: python src/list_embeddings.py [--encoding=edge|cell]
+  [--sort=qubits|chain] [--desc] [--run=<pfad>]. Importierbar:
+  list_embeddable(...) -> sortierte Audit-Zeilen (z.B. fuer scaling-Auswahl).
+- HINWEIS Inkonsistenz: qubits-Spalte = Audit-Offline-Werte, QA-geloest-Spalte
+  = Experiment-Werte (zwei Quellen). Fuer Zahlen in der BA Experiment-Werte.
+
+
+Groesste von QA(edge) geloeste Instanz - SCHWELLENABHAENGIG
+- Aggregiert ueber alle QA-Laeufe (sa_vs_qa + cell_vs_edge_qa), mit den echten
+  Experiment-Embeddings:
+    Schwelle >0% (1x geschafft):  groesste = 5x5_v14 (214q, mc4, nur 10%) bzw.
+       groesste Gittergroesse 6x6_v13 (N=36, 209q, mc4, 10%).
+    Schwelle >=50% / 100%:        6x6_v20 (155q, mc3, 100%).
+- EMPFEHLUNG fuer die BA: robuste Schwelle nehmen -> 6x6_v20 ist die "groesste
+  zuverlaessig geloeste Instanz", und zwar SAUBER, weil gleichzeitig Maximum
+  auf ALLEN drei Achsen (qubits 155, max_chain 3, Gittergroesse N=36). 10%-
+  Treffer (1/10 Runs) NICHT als "geloest" zaehlen. 5x5_v14/6x6_v13 = "Rand der
+  Loesbarkeit" (mc4 -> Erfolg bricht auf 10%).
+- Experiment-Werte verwenden: 6x6_v20 = 155 qubits (Audit sagte 149).
+
+
+155 Qubits einordnen - es wurde NICHTS falsch gemacht
+- Advantage2_system1 hat ~4400 Qubits -> 155 sind nur ~3,5% des Chips. Das ist
+  KEIN Fehler und KEINE verschwendete Hardware: man KANN fuer ein einzelnes
+  Problem nicht alle 4400 nutzen (Embedding-Overhead, Ketten brechen). Die
+  praktische Decke fuer dichte/mittlere QUBOs auf Advantage2 liegt bei ~200-230
+  logischen Variablen, nicht 4400.
+- Die ehrliche Vergleichsachse ist logische Vars vs Embeddbarkeits-Decke:
+  geloest = 86 log. Vars (6x6_v20, ~40% der Decke), groesstes embeddbar = 218
+  log. Vars (6x7_v3, ~100% der Decke). So gesehen ist die Arbeit AM Hardware-
+  Limit, nicht weit darunter.
+- Die ganze Pipeline (Edge statt Cell, Preprocessing-Filter, best-of-5-Seeds-
+  Embedding) MINIMIERT Qubits/Ketten bewusst -> wenige Qubits = Erfolg. Cell
+  ohne Filter braeuchte ~2x so viele Qubits und loeste weniger. Der Engpass ist
+  max_chain (Embedding-Qualitaet), nicht die Qubit-Zahl. BA-Framing: "Die
+  nutzbare Groesse ist durch den Embedding-Overhead begrenzt (~200-230 log.
+  Vars), nicht durch die 4400 Qubits; die Grenze ist die Kettenlaenge."
+
+
+WICHTIG - Fairness cell vs edge: BEIDE laufen mit CEGAR (kein Bug)
+- Sorge geprueft: laeuft edge die ganze Zeit OHNE und cell MIT Zyklus-Handling?
+  NEIN. Befund aus dem Code: WEDER cell NOCH edge hat einen statischen Cycle-
+  Term im QUBO (das 2x2-Block-Verbot in qubo_cell wurde in Session 4 entfernt).
+  Zyklen werden bei BEIDEN ausschliesslich dynamisch per CEGAR behandelt
+  (cegar.cycle_no_good_vars ist encoding-aware: cell -> Zell-Variablen, edge ->
+  Kanten-Variablen). Default cycle_mode=penalty fuer beide.
+- Harter Beleg aus den Experiment-Daten: cycle_iterations > 1 auf BEIDEN
+  Encodings (cell_vs_edge_qa 5x5_v13 cell [5x10] edge [2,5,5,1,2,3,5,3,2,3];
+  sa_vs_qa edge 5x7_v1 [5,5,5,5,5,5,5,3,5,5]). CEGAR lief also aktiv auf edge.
+  cell_vs_edge_qa und sa_vs_qa sind damit FAIRE Vergleiche.
+
+
+--cycles=none existiert bereits; edge-QUBO ist schon cycle-frei
+- Kein neuer QUBO-Fork noetig: das edge-QUBO (H_deg + H_col) hat KEINEN Cycle-
+  Term - ein "neuer Hamiltonian ohne cycle" waere byte-identisch.
+- Der Flag --cycles=none existiert schon in qa_solver/run.py (und sa_solver):
+  bei "none" wird statt der CEGAR-Schleife genau EINMAL gesampelt (run_sample),
+  kein No-Good, kein Repair -> Zyklen werden akzeptiert. Genau "ohne Cycle".
+- ACHTUNG Tippfehler: der Flag heisst --cycles=none (Plural). --cycle=none wird
+  ignoriert ("[!] Unbekannter Override-Key --cycle") -> laeuft dann MIT CEGAR.
+
+
+Zyklus-Theorie: sauberer vs schmutziger Zyklus
+- "Schmutziger" Zyklus = Zyklus PLUS andere Verstoesse (Coverage/Grad). Leicht
+  zu erzeugen (v14 edge --cycles=none: E=-73, 17 Verstoesse). E liegt ueber
+  theo_min.
+- "Sauberer" Zyklus = alle anderen Strafterme = 0 (cov=0/ep=0/deg=0), EINZIGER
+  Defekt ist eine disconnected Schleife -> E = theo_min, energetisch entartet
+  mit der gueltigen Loesung. Das ist das Lehrbuch-Beispiel fuer CEGAR.
+- Befund (0 QPU, 5 loesbare Instanzen x 3000 SA-Reads = 15000 Samples): NULL
+  saubere Zyklen. ALLE Zyklen kamen schmutzig.
+- Grund: ein echtes Flow-Free-Puzzle muss das ganze Gitter FUELLEN (Slack=0).
+  Eine Schleife klaut dann immer Zellen einer anderen Farbe -> Coverage/Grad-
+  Verstoss anderswo -> E ueber theo_min. Auf einem geFUELLTEN, loesbaren Puzzle
+  ist ein sauberer Zyklus also ENERGETISCH AUSGESCHLOSSEN.
+- PRAEZISIERUNG der Session-2-Aussage: "eine Schleife erfuellt H_cover+H_deg"
+  stimmt nur LOKAL (fuer die Schleifen-Zellen). GLOBAL (gefuelltes Gitter) hebt
+  die Verdraengung sie ueber den Grundzustand. Cycles sind also NICHT entartet
+  mit der gueltigen Loesung - sie kosten Energie ueber die verdraengten Zellen.
+- CEGAR-Reframing: auf gefuellten loesbaren Puzzles ist der EXAKTE Grundzustand
+  zyklenfrei (die anderen Terme schliessen Zyklen energetisch aus). CEGAR
+  repariert also die SAMPLING-Schwaeche des Annealers (billige schmutzige
+  Zyklen ~A ueber Grund, die haeufig gesampelt werden), KEINE Luecke im
+  Hamiltonian. Ein perfekter Solver braeuchte auf gefuellten Instanzen kein
+  CEGAR. Passt zur Hauptthese "Engpass ist Sampling/Embedding, nicht das QUBO".
+
+
+Saubere Zyklen SIND moeglich - bewiesen via infeasibler Instanz
+- WIR HABEN ANHAND EINES BEISPIELS GEZEIGT, DASS ZYKLEN MOEGLICH SIND: auf
+  data/4x4/mehrere_loesungen/v1.py (cell) liefert QA einen SAUBEREN Zyklus
+  [4V: cov=0 ep=0 deg=0 cyc=4] bei E=-30/-32 - der QUBO-Grundzustand IST eine
+  geschlossene 2x2-Schleife (Farbe 1, Zellen (0,0)(1,0)(0,1)(1,1)), koordinaten-
+  verifiziert.
+- ABER: diese Instanz ist INFEASIBLE. Brute-Force ueber alle 4096 Faerbungen ->
+  0 gueltige Loesungen; 5000 SA-Reads -> 0 gueltige; SAT -> keine Loesung. Es
+  existiert KEINE gueltige Flow-Free-Loesung. data/5x5/mehrere_loesungen/v4.py
+  ebenso (SAT keine Loesung, Slack=6). Die "mehrere_loesungen"-Instanzen haben
+  in Wahrheit NULL Loesungen - der Slack hat sie infeasible gemacht, nicht
+  mehrloesbar.
+- DARAUS das exakte Prinzip: ein sauberer Zyklus als QUBO-GRUNDZUSTAND tritt
+  genau dann auf, wenn die Instanz INFEASIBLE ist (keine gueltige Loesung, die
+  mit dem Zyklus konkurriert). Dann divergiert CEGAR zwangslaeufig (cyc_iter
+  bleibt am Maximum = 5). Auf einer LOESBAREN gefuellten Instanz ist der saubere
+  Zyklus dagegen energetisch ausgeschlossen.
+
+
+theo_min-Gotcha bei infeasiblen Instanzen
+- Symptom: best_E (-68/-30) liegt UNTER Ziel-E/theo_min (-44/-22) -> negativer
+  Gap. Ursache: reference_solution findet keine gueltige Loesung (SAT scheitert),
+  faellt still auf eine UNGUELTIGE SA-Konfig zurueck (12 Verstoesse) ->
+  theoretical_min_energy berechnet theo_min aus dieser ungueltigen Referenz ->
+  Muellwert. theo_min ist fuer infeasible Instanzen UNDEFINIERT.
+- Empfehlung: Feasibility-Guard in reference_solution (bei ungueltiger Referenz
+  abbrechen/"infeasible" melden statt still falschen theo_min loggen). Noch
+  NICHT umgesetzt.
+- Klaerung theo_min allgemein: --cycles=none aendert das QUBO NICHT -> theo_min
+  bleibt korrekt und vergleichbar (gueltige Loesung trifft theo_min, zyklische
+  liegt darueber). Unter CEGAR verschiebt der Aux-Offset die Energie -> dort ist
+  best_E nicht mit theo_min vom Basis-QUBO vergleichbar. Energien generell nur
+  bei identischen Penalties vergleichen; Metrik ist der Gap (best_E - theo_min).
+
+
+OFFENE EXPERIMENTE (noch zu machen)
+- LIMITATIONS / "Where is the wall": die groesste noch loesbare vs noch
+  embeddbare Instanz systematisch zeigen. Drei Regime: (1) zuverlaessig geloest
+  (<=155 qubits / mc<=3, z.B. 6x6_v20), (2) embeddbar aber QA chancenlos
+  (155..818 qubits / mc 4-9, z.B. 6x7_v3 818q, 6x6_v17 mc9), (3) nicht mehr
+  embeddbar (ab 7x8). max_chain (nicht Qubit-Zahl) in den Vordergrund stellen.
+  Optionaler einzelner QPU-Lauf: 6x7_v3 (818q, noch nie gefahren) als "groesste
+  embeddbare -> QA 0%"-Capstone.
+- PHASE TRANSITIONING (phase_transitioning_sa, RQ3) ist gebaut aber noch NICHT
+  als voller Lauf gefahren -> muss noch gemacht werden (0 QPU, CPU; ~3-5 h,
+  8x8 dominiert).
+- scaling (best of all QA) weiterhin offen. ERKENNTNIS: sa_vs_qa enthaelt den
+  scaling-Datensatz bereits (25 Instanzen, N/qubits/max_chain/TTS fuer SA+QA);
+  TTS gegen N statt max_chain plotten = scaling-Sicht, 0 QPU. ABER: bei festem
+  N=36 streut QA von 0% bis 100% (qubits 65..638) -> TTS-vs-N ist fuer QA
+  confounded; der saubere QA-Plot ist TTS-vs-qubits/max_chain. Das limitations-
+  Experiment kann die "where is the wall"-Aussage aus diesen Daten + dem Audit
+  ziehen.
+- INFRASTRUKTUR: evtl. eine GROESSERE/STAERKERE CPU noetig - der volle phase_
+  transitioning-Lauf (8x8) und Audits/SA-Sweeps sind CPU-gebunden und dauern
+  lange (cell-Audit 17,7 h, ein SA-Solve auf 290 Vars ~82 s bei 2000x8000).
+
+
+QPU-Verbrauch Session 20
+- Nur die kleinen QA-Testlaeufe des Nutzers auf den mehrere_loesungen-Instanzen
+  (4x4_v1, 5x5_v4; je 1-5 Runs --cycles-Tests) ~insgesamt ~34 s QPU. Budget-
+  Stand danach ~74,06% (2666 s / 3600 s, Rest ~934 s).
+- Die gesamte Analyse (Audit-Auswertung, 7x8-Embeddbarkeit, list_embeddings-
+  Tool, Zyklus-/Feasibility-Beweise via SA+SAT+Brute-Force, groesste-geloeste-
+  Bestimmung) war klassisch / 0 QPU.

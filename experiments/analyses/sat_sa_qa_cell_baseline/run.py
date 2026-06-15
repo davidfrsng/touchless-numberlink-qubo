@@ -6,9 +6,10 @@ Eine einzige Instanz (4x4) wird nacheinander geloest mit:
   2. SA   - solve_run_cegar_sa (Simulated Annealing + CEGAR)       -> 3 Laeufe
   3. QA   - solve_run_penalty (Quantum Annealing + CEGAR, QPU)     -> 3 Laeufe
 
-Alle drei nutzen DASSELBE cell-QUBO (gleiche Penalties aus penalty_tuning_cell,
-gleicher Preprocessing-Filter), damit der Vergleich fair ist. Es werden nur die
-vorhandenen Werkzeuge aus qa_solver/sa_solver/sat_solver wiederverwendet.
+Alle drei nutzen DASSELBE cell-QUBO (gleiche Penalties, fix auf die strikten
+theoretischen Schranken A=21/B=1/M=5 (A>20B, M>4B), gleicher Preprocessing-Filter),
+damit der Vergleich fair ist. Es werden nur die vorhandenen Werkzeuge aus
+qa_solver/sa_solver/sat_solver wiederverwendet.
 
 QA bewusst MINIMAL: forward Annealing 20us, num_reads=1000, Chain-Strength =
 D-Wave-Standard (kein uniform_torque) - die einfachste QA-Variante.
@@ -58,7 +59,7 @@ from preprocessing import (  # noqa: E402
     endpoint_color_filter, manhattan_distance_filter,
     degree_consistency_filter, filter_stats)
 from benchmark_stats import categorize_violations  # noqa: E402
-from experiment_utils import lib_version, latest_best_penalty  # noqa: E402
+from experiment_utils import lib_version  # noqa: E402
 import qpu_budget  # noqa: E402
 
 # Fixe Konfiguration (Baseline-Experiment, eine Instanz, minimaler Code).
@@ -110,14 +111,13 @@ def main():
     inst = load_instance(inst_arg)
     size = f"{inst.WIDTH}x{inst.HEIGHT}"
 
-    # Penalty fuer SA UND QA identisch aus penalty_tuning_cell (kein Default).
-    best_pen, pen_src = latest_best_penalty(ROOT, ENCODING)
-    if best_pen is None:
-        print("[X] Keine Penalty gefunden: penalty_tuning_cell-Lauf in results/ "
-              "fehlt. Zuerst 'python experiments/analyses/penalty_tuning_cell/"
-              "run.py' ausfuehren.")
-        sys.exit(1)
-    A, B, M = float(best_pen["A"]), float(best_pen["B"]), float(best_pen.get("M", 0.0))
+    # Penalty fuer SA UND QA identisch, FIX auf die strikten theoretischen
+    # Schranken gesetzt (A > 20B, M > 4B): A=21, B=1, M=5. Bewusst NICHT aus
+    # penalty_tuning_cell (das waehlt den Grenzfall A=2/B=1/M=4, der A>20B und
+    # M>4B verletzt) - das Baseline-Experiment soll die theoretisch korrekte,
+    # schranken-erfuellende Parametrisierung demonstrieren.
+    A, B, M = 21.0, 1.0, 5.0
+    pen_src = "fix: theoretische Schranke (A>20B, M>4B) -> 21/1/5"
 
     token = os.environ.get("DWAVE_API_TOKEN")
     if not token or token == "PUT_YOUR_TOKEN_HERE":
@@ -131,8 +131,7 @@ def main():
     print(f"Instanz:  {inst_arg} ({size}, {inst.NUM_COLORS} Farben)")
     print(f"Output:   {RUN_DIR}")
     print(f"Encoding: {ENCODING}")
-    print(f"Penalty:  A={A:.0f} B={B:.0f} M={M:.0f} (Quelle: penalty_tuning_"
-          f"{ENCODING} -> {Path(pen_src).parent.name})")
+    print(f"Penalty:  A={A:.0f} B={B:.0f} M={M:.0f} (Quelle: {pen_src})")
 
     # Preprocessing-Filter (identisch fuer alle drei Solver).
     allowed = endpoint_color_filter(inst)
@@ -285,9 +284,7 @@ def main():
             "num_endpoints": qstats["num_endpoints"],
             "num_free_cells": qstats["num_free_cells"],
         },
-        "penalties": {"A": A, "B": B, "M": M,
-                      "source": f"penalty_tuning_{ENCODING} "
-                                f"({Path(pen_src).parent.name})"},
+        "penalties": {"A": A, "B": B, "M": M, "source": pen_src},
         "qubo": qubo_block,
         "preprocessing": {
             "filter_used": True,

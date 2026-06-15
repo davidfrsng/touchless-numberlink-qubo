@@ -651,11 +651,15 @@ def main():
     # Baseline = untuned Referenz (naiver Default cs=1.6, forward standard 20us,
     # keine Gauges), unter IDENTISCHEN Bedingungen wie die getunte Config ->
     # fairer Vorher-Nachher-Vergleich (Tuning-Gewinn).
+    # num_reads=1000 EXAKT wie das Baseline-Modell (sat_sa_qa_cell_baseline:
+    # forward 20us, 1000 reads) -> der Tuning-Gewinn wird gegen genau die
+    # berichtete Baseline gemessen (nicht gegen FIXED_NUM_READS=2000).
+    BASELINE_NUM_READS = 1000
     baseline_params = {"cs_prefactor": 1.6,
                        "anneal": {"pause": False, "annealing_time_us": 20,
-                                  "num_reads": FIXED_NUM_READS},
+                                  "num_reads": BASELINE_NUM_READS},
                        "cycle_max_iter": final_cycle,
-                       "num_reads": FIXED_NUM_READS}
+                       "num_reads": BASELINE_NUM_READS}
 
     # Ergebnis-Container werden inkrementell befuellt; write_outputs() schreibt
     # JEDERZEIT den aktuellen Stand -> bei Crash/Abbruch geht nichts verloren.
