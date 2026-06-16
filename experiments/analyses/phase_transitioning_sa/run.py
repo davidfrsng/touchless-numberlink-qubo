@@ -10,8 +10,8 @@ Instanz angesetzt. Gemessen wird das volle Benchmark-Metrik-Set; die zentrale
 Groesse ist TTS_99 (wall-basiert, da SA klassisch). Das zeichnet die
 Phasenuebergangs-Kurve TTS vs. Terminal-Paare je Gittergroesse.
 
-Instanz-Satz (16 Instanzen, je EINE pro (Groesse, Farbzahl), SAT-loesbar):
-  5x5: 3,4,5 Farben | 6x6: 4,5,6,7 | 7x7: 5,6,7,8 | 8x8: 5,6,7,8,9
+Instanz-Satz (17 Instanzen, NUR 6x6, variierende Farbzahl, SAT-loesbar):
+  6x6: 1x 3 Farben | 4x 4 Farben | 4x 5 Farben | 4x 6 Farben | 4x 7 Farben
 
 Parameter:
   - SA getunt aus sa_tuning_<enc> (num_reads x num_sweeps), Penalties aus
@@ -55,6 +55,7 @@ from qubo import (  # noqa: E402
     qubo_stats, build_bqm_fixed, theoretical_min_energy, reference_solution,
     ENCODINGS)
 from solution_verifier import verify  # noqa: E402
+from sat_solver import solve_sat  # noqa: E402
 from analyze import analyze_runs  # noqa: E402
 from benchmark_stats import categorize_violations, tts_99  # noqa: E402
 from preprocessing import (  # noqa: E402
@@ -69,14 +70,12 @@ SEED_BASE = 42
 # Fallback-SA-Config (das getunte Ergebnis), falls keine sa_tuning-Summary da ist.
 SA_FALLBACK = {"num_reads": 125, "num_sweeps": 16000, "cycle_max_iter": 5}
 
-# Instanz-Spezifikation fuer RQ3: pro Gittergroesse die zu variierenden Farbzahlen
-# (= Terminal-Paare). Pro (Groesse, Farbzahl) wird die kleinste SAT-loesbare
-# Version aus data/<size>/normal/v*.py gewaehlt (deterministisch).
+# Instanz-Spezifikation fuer RQ3: pro Gittergroesse eine Quote {Farbzahl: Anzahl}.
+# Pro (Groesse, Farbzahl) werden die ANZAHL kleinsten SAT-loesbaren Versionen aus
+# data/<size>/normal/v*.py gewaehlt (deterministisch, aufsteigend nach v-Nummer).
+# Hier: ausschliesslich 6x6, 17 Instanzen ueber die Farbzahl gespreizt.
 SELECTION_SPEC = {
-    "5x5": [3, 4, 5],
-    "6x6": [4, 5, 6, 7],
-    "7x7": [5, 6, 7, 8],
-    "8x8": [5, 6, 7, 8, 9],
+    "6x6": {3: 1, 4: 4, 5: 4, 6: 4, 7: 4},
 }
 
 
@@ -89,11 +88,24 @@ def _version_num(stem):
     return int(m.group(1)) if m else 10 ** 9
 
 
+def _sat_feasible(inst):
+    """Echte SAT-Loesbarkeit. solve_sat gibt None bei infeasible zurueck;
+    reference_solution NICHT (faellt still auf eine ungueltige SA-Konfig
+    zurueck -> taugt nicht als Feasibility-Orakel)."""
+    try:
+        sol, _, _ = solve_sat(inst)
+        return sol is not None
+    except Exception:
+        return False
+
+
 def select_instances():
-    """[(name, path, size, num_colors)] gemaess SELECTION_SPEC. Pro Zelle die
-    kleinste SAT-loesbare Version. SAT-Check ueber reference_solution."""
+    """[(name, path, size, num_colors)] gemaess SELECTION_SPEC-Quote
+    {Farbzahl: Anzahl}. Pro (Groesse, Farbzahl) die ANZAHL kleinsten
+    SAT-loesbaren Versionen (aufsteigend nach v-Nummer). SAT-Check ueber
+    reference_solution."""
     chosen = []
-    for size, colors in SELECTION_SPEC.items():
+    for size, quota in SELECTION_SPEC.items():
         # alle vorhandenen Versionen dieser Groesse einlesen + nach Farbzahl
         # gruppieren
         by_nc = {}
@@ -104,18 +116,19 @@ def select_instances():
             except Exception:
                 continue
             by_nc.setdefault(inst.NUM_COLORS, []).append((f, inst))
-        for nc in colors:
-            picked = None
+        for nc, count in quota.items():
+            picked = 0
             for f, inst in by_nc.get(nc, []):
-                if reference_solution(inst) is not None:   # SAT-loesbar
-                    picked = (f.stem, str(f.relative_to(ROOT)).replace("\\", "/"),
-                              size, nc)
+                if picked >= count:
                     break
-            if picked is None:
-                print(f"[!] {size}/{nc} Farben: KEINE SAT-loesbare Instanz gefunden "
-                      f"-> uebersprungen")
-                continue
-            chosen.append(picked)
+                if _sat_feasible(inst):                    # echt SAT-loesbar
+                    chosen.append((f.stem,
+                                   str(f.relative_to(ROOT)).replace("\\", "/"),
+                                   size, nc))
+                    picked += 1
+            if picked < count:
+                print(f"[!] {size}/{nc} Farben: nur {picked} von {count} "
+                      f"SAT-loesbaren Instanzen gefunden")
     return chosen
 
 
@@ -207,6 +220,13 @@ def run_sa(inst, encoding, allowed, A, B, M, sa_cfg, theo_min, num_runs):
         viol = verify(inst, sol)
         cats = categorize_violations(viol)
         valid = len(viol) == 0
+        # Read-Level-Verteilung der ersten CEGAR-Iteration (fuer Energie-
+        # Histogramme + read-level p_gs). fe = distinkte Energien, fo = deren
+        # Haeufigkeiten.
+        fe, fo = res.get("first_iter_energies"), res.get("first_iter_occurrences")
+        run_reads_tot = sum(fo) if fo else 0
+        run_reads_gs = (sum(n for e, n in zip(fe, fo) if e <= theo_min + GS_EPS)
+                        if (fe and theo_min is not None) else 0)
         runs.append({
             "run_index": r + 1, "energy": res["energy"], "wall_seconds": wall,
             "qpu_access_us": 0.0, "chain_break_fraction_best": 0.0,
@@ -215,11 +235,16 @@ def run_sa(inst, encoding, allowed, A, B, M, sa_cfg, theo_min, num_runs):
             "n_violations": len(viol), "violation_categories": cats,
             "cycle_iterations": res.get("cycle_iterations"),
             "approximation_ratio": approximation_ratio(res["energy"], theo_min),
+            # vollstaendige Read-Verteilung + abgeleitete read-level Groessen
+            "read_energies": list(fe) if fe else [],
+            "read_occurrences": list(fo) if fo else [],
+            "p_gs_read": (run_reads_gs / run_reads_tot) if run_reads_tot else None,
+            "mean_read_energy": (sum(e * n for e, n in zip(fe, fo)) / run_reads_tot
+                                 if run_reads_tot else None),
         })
-        fe, fo = res.get("first_iter_energies"), res.get("first_iter_occurrences")
         if fe and theo_min is not None:
-            reads_tot += sum(fo)
-            reads_gs += sum(n for e, n in zip(fe, fo) if e <= theo_min + GS_EPS)
+            reads_tot += run_reads_tot
+            reads_gs += run_reads_gs
             e_weighted += sum(e * n for e, n in zip(fe, fo))
         if res["energy"] < best_energy:
             best_energy = res["energy"]
@@ -235,10 +260,22 @@ def run_sa(inst, encoding, allowed, A, B, M, sa_cfg, theo_min, num_runs):
     p_gs_read = reads_gs / reads_tot if reads_tot else None
     resid = ((e_weighted / reads_tot - theo_min) / abs(theo_min)
              if (reads_tot and theo_min not in (None, 0)) else None)
+    # Verstoss-Kategorien ueber alle Runs aufsummieren (fuer Stacked-Bar-Plots
+    # Farbzahl -> Verstoss-Typ).
+    viol_totals = {}
+    for r in runs:
+        for k, v in (r["violation_categories"] or {}).items():
+            viol_totals[k] = viol_totals.get(k, 0) + v
+    energies = [r["energy"] for r in runs]
+    cyc_iters = [r["cycle_iterations"] for r in runs
+                 if r["cycle_iterations"] is not None]
     analysis = analyze_runs(runs, best_energy)
     aggregate = {
         "best_energy": best_energy,
-        "mean_energy": statistics.mean(r["energy"] for r in runs),
+        "mean_energy": statistics.mean(energies),
+        "median_energy": statistics.median(energies),
+        "std_energy": statistics.pstdev(energies) if len(energies) > 1 else 0.0,
+        "worst_energy": max(energies),
         "theoretical_min_energy": theo_min,
         "energy_gap_to_min": (best_energy - theo_min
                               if theo_min is not None else None),
@@ -249,11 +286,17 @@ def run_sa(inst, encoding, allowed, A, B, M, sa_cfg, theo_min, num_runs):
         "ground_state_probability_run_level":
             analysis["energy"]["ground_state_probability"],
         "ground_state_probability_read_level": p_gs_read,
+        "reads_ground_state": reads_gs, "reads_total": reads_tot,
         "residual_energy_normalized": resid,
         "tts_99_to_solution_wall_seconds": tts_99(mean_wall_s, success_rate),
         "mean_wall_seconds": mean_wall_s,
         "median_wall_seconds": statistics.median(r["wall_seconds"] for r in runs),
         "total_wall_seconds": sum(r["wall_seconds"] for r in runs),
+        # Verstoss- + CEGAR-Statistik fuer weitere Plots
+        "mean_violations": statistics.mean(r["n_violations"] for r in runs),
+        "violation_category_totals": viol_totals,
+        "mean_cycle_iterations": (statistics.mean(cyc_iters) if cyc_iters else None),
+        "max_cycle_iterations": (max(cyc_iters) if cyc_iters else None),
     }
     return {"aggregate": aggregate, "per_run": runs, "analysis": analysis,
             "best_solution": ({f"{x},{y}": int(c)
@@ -267,7 +310,7 @@ def run_sa(inst, encoding, allowed, A, B, M, sa_cfg, theo_min, num_runs):
 # ----------------------------------------------------------------------------
 def main():
     use_filter, overrides, positional = parse_cli(sys.argv[1:])
-    num_runs = int(overrides.pop("num_runs", 20))
+    num_runs = int(overrides.pop("num_runs", 10))
     qubo = overrides.pop("qubo", "both")
     encodings = list(ENCODINGS) if qubo == "both" else [qubo]
     encodings = [e for e in encodings if e in ENCODINGS]
@@ -479,14 +522,26 @@ def write_phase_transition(run_dir, meta, results):
             inst = blk["instance"]
             agg = blk["aggregate"]
             by_size.setdefault(inst["grid_size"], []).append({
+                "instance": inst["name"],
                 "num_colors": inst["num_colors"],
                 "num_terminal_pairs": inst["num_terminal_pairs"],
                 "terminal_fill_ratio": inst["terminal_fill_ratio"],
                 "tts_99_wall": agg["tts_99_to_solution_wall_seconds"],
                 "success_rate": agg["success_rate"],
+                "success_rate_ci95_wilson": agg["success_rate_ci95_wilson"],
                 "mean_wall_seconds": agg["mean_wall_seconds"],
+                "median_wall_seconds": agg["median_wall_seconds"],
                 "p_gs_read": agg["ground_state_probability_read_level"],
+                "p_gs_run": agg["ground_state_probability_run_level"],
+                "best_energy": agg["best_energy"],
+                "mean_energy": agg["mean_energy"],
+                "energy_gap_to_min": agg["energy_gap_to_min"],
+                "residual_energy_normalized": agg["residual_energy_normalized"],
+                "approximation_ratio_best": agg["approximation_ratio_best"],
+                "mean_violations": agg["mean_violations"],
+                "mean_cycle_iterations": agg["mean_cycle_iterations"],
                 "vars_after_fixing": blk["qubo"]["num_variables_after_fixing"],
+                "quad_after_fixing": blk["qubo"]["num_quadratic_after_fixing"],
             })
         size_opt = {}
         for size, curve in by_size.items():

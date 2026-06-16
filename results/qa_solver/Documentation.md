@@ -2847,3 +2847,284 @@ QPU-Verbrauch Session 20
 - Die gesamte Analyse (Audit-Auswertung, 7x8-Embeddbarkeit, list_embeddings-
   Tool, Zyklus-/Feasibility-Beweise via SA+SAT+Brute-Force, groesste-geloeste-
   Bestimmung) war klassisch / 0 QPU.
+
+
+
+==========================================================================
+Nachtrag (16.06.2026) - RQ5-Schaerfung + Literatur-Beleg zur max/mean-
+Ketten-Divergenz (cell vs edge / Rosenberg-Aux), 0 QPU
+==========================================================================
+
+Kontext: Praezisierung der Forschungsfrage RQ5 (cell vs edge) und kurze
+Literatur-Recherche zur Verallgemeinerbarkeit des max/mean-Ketten-Befunds
+(vgl. Session 14/15). Reine Klaerung, kein Code, kein Lauf.
+
+RQ5-Formulierung (gewaehlt):
+- "Why does the cell-based encoding lead to shorter mean but higher maximum
+  chain lengths than the edge-based encoding, and what role does the
+  Rosenberg auxiliary reduction play in this effect?"
+- Trifft das eigentliche Phaenomen (die DIVERGENZ mean<->max), nicht nur eine
+  Einzelzahl. Bewusst NICHT auf "max statt mean" als Erfolgsprediktor gebaut
+  (within-encoding kollinear r~0,97, Session 15) - die cell-vs-edge-Inversion
+  ist der tragfaehige Aufhaenger.
+
+Faktenlage (aus Session 14/15): cell mean 1,64 / max 4,53; edge mean 1,86 /
+max 3,00. cell ist zugleich DUENNER (Dichte ~1-7%) aber variablenreicher
+(Rosenberg-Aux); edge ist DICHTER (~10-25%) aber variablenaermer. Paradox:
+die duennere QUBO (cell) bettet SCHLECHTER ein (laengeres max, Erfolg 60% vs
+66%).
+
+Mechanismus (Erklaerung der Divergenz):
+- Rosenberg-Aux quadratisieren cells kubischen Grad-Term -> viele
+  NIEDRIGGRADIGE Aux-Variablen -> betten als triviale Kurzketten ein ->
+  druecken Dichte UND Mittelwert. Die wenigen HOCHGRADIGEN Hub-Variablen
+  bleiben -> wenige sehr lange Ketten -> max-Spike. Ergebnis: schiefe,
+  zweigipflige Ketten-Verteilung (cell) statt gleichmaessig (edge).
+
+Literatur-Beleg zur Verallgemeinerbarkeit (recherchiert):
+- Kettenlaenge/chain_strength steigt mit dem KNOTENGRAD; Embeddbarkeit ist
+  durch TREEWIDTH und die MOMENTE DER GRADVERTEILUNG bestimmt, NICHT durch die
+  mittlere Dichte. -> mittlere Dichte und mean chain sind irrefuehrende Proxys;
+  der Tail der Gradverteilung (Hub-Variablen) bindet.
+- Quellen: minorminer-Heuristiken (arXiv 2004.03819); Ember-Benchmark, nennt
+  Gradverteilungs-Momente/Treewidth explizit als Embedding-Haerte-Prediktoren
+  (arXiv 2604.25433); Minor-Embedding I, chain_strength ~ Grad (arXiv 0804.4884);
+  Minor-Embedding II, Treewidth-Schranken (arXiv 1001.3116); D-Wave Embedding
+  Best Practices (docs.dwavequantum.com); Quadratisierungs-Uebersicht
+  Boros/Hammer + Ishikawa-/Rosenberg-Aux-Kosten (LSE Quadratization; arXiv
+  2511.19613).
+
+Ehrliche Grenze (Confound, konsistent mit Session 15): cell vs edge
+unterscheiden sich in MEHR als nur "Aux vs kein Aux". Der allgemeine, kausale
+Beleg der Rosenberg-These braeuchte einen isolierten Quadratisierungs-Vergleich
+(Rosenberg vs Ishikawa/Boros-Hammer auf DERSELBEN cell-Kodierung) ueber mehrere
+Problemklassen -> als Future Work nennen, nicht als bewiesen kausal verkaufen.
+
+QPU-Verbrauch Nachtrag: 0 us (reine Recherche/Klaerung).
+
+
+
+==========================================================================
+Session 21 (16.06.2026) - phase_transitioning auf 6x6 umgebaut + CI/Plots,
+NEUES Experiment limitations_edge (Wand + Future-Work-Konnektivitaet),
+Penalty-Theorie geklaert (keine Objective -> keine Verhaeltnis-Schranke),
+RQ-/BA-Struktur, Scaling-Check
+==========================================================================
+
+Reine Analyse-/Implementierungs-Session. Schwerpunkt: phase_transitioning_sa
+auf einen reinen 6x6-Farbzahl-Sweep umgebaut, das limitations_edge-Experiment
+neu gebaut (Embeddbarkeits-Wand + QA-Loesbarkeit + Konnektivitaets-Future-Work),
+und mehrere BA-Schreib-Entscheidungen (Penalty-Schranken, RQs, Leitfrage)
+geklaert. QPU nur ein 2-Instanzen-Smoke-Test.
+
+
+phase_transitioning_sa: Laufzeit-Realitaet (warum "nur 16 Instanzen" lange dauert)
+- Gemessene Per-Run-Zeit (getunt 125 reads x 16000 sweeps, CEGAR=5):
+  5x5 cell 2.1s / edge 1.5s; 8x8 cell 183s (!) / edge 50s. 8x8 cell ist der
+  Killer, weil CEGAR dort nie konvergiert (cyc_it=5 -> 5 volle SA-Solves/Run auf
+  ~1000-Var-QUBO). Der eigentliche Multiplikator ist NICHT "16 Instanzen",
+  sondern 16 x 2 Encodings x num_runs x bis 5 CEGAR = bis ~3200 SA-Solves.
+- Volle Schaetzung alter Satz (num_runs=20, both): ~8-12 h, ~80% davon 8x8 cell.
+
+
+phase_transitioning_sa auf reinen 6x6-Farbzahl-Sweep umgebaut (Nutzerwunsch)
+- SELECTION_SPEC ist jetzt eine Quote {Farbzahl: Anzahl} statt Liste; nur 6x6:
+  {3:1, 4:4, 5:4, 6:4, 7:4} = 17 Instanzen, deterministisch die kleinsten
+  SAT-loesbaren Versionen je Farbzahl. Gewaehlt: 3c v12 | 4c v9/v15/v23/v24 |
+  5c v3/v5/v7/v14 | 6c v4/v8/v10/v11 | 7c v6/v13/v28/v30.
+- BUGFIX (wichtig): select_instances pruefte Loesbarkeit mit
+  reference_solution(...) is not None - das ist FALSCH, weil reference_solution
+  bei SAT-infeasible still auf eine UNGUELTIGE SA-Konfig zurueckfaellt (gibt
+  non-None). Dadurch waere die SAT-infeasible 6x6/v1 (4 Farben) reingerutscht
+  (Muell-theo_min, nie loesbar). Fix: echter _sat_feasible() via solve_sat
+  (gibt None bei infeasible). Nur v1 war betroffen.
+- ALLE Daten in summary ergaenzt (fuer beliebige Plots): pro Run die komplette
+  Read-Level-Energieverteilung (read_energies + read_occurrences), p_gs_read,
+  mean_read_energy; im Aggregat median/std/worst-Energie, reads_ground_state/
+  -total, mean_violations, violation_category_totals, mean/max_cycle_iterations;
+  in phase_transition.json-Kurve zusaetzlich Wilson-CI, p_gs run+read, gap,
+  residual, approx-ratio, vars/quad.
+- num_runs-Default 20 -> 10. Laufzeit damit edge ~0.3 h, cell ~1.4 h.
+
+
+Auto-Plots (analyze.py + visualize.py) auf mehrere Instanzen je Farbzahl umgestellt
+- Da jetzt mehrere Instanzen pro Farbzahl: aggregate_by_color() (Helper in
+  analyze.py, von visualize mitgenutzt) -> pro Metrik mean/median/min/max/std + n
+  + n_solved + Roh-Einzelinstanzen. Kurvenform/Optimum laufen ueber die MITTLERE
+  TTS. comparison.json hat jetzt curve_by_color (aggregiert).
+- visualize: jede Kurve = Mittel-Linie + Streuband + transparente Einzelpunkte.
+- Signifikanz/CI: KEIN Signifikanztest (konsistent mit Session 18); Band wurde
+  von min/max auf 95%-Bootstrap-CI des MITTELWERTS ueber die Instanzen umgestellt
+  (verteilungsfrei, fester Seed). Bei n=1 (3 Farben) kein Band, nur Punkt.
+  Ehrlich: bei n<=4 illustrativ, nicht beweisend.
+
+Befund 6x6-Farbzahl-Sweep (edge, Lauf 2026-06-16_14-52-00, num_runs=10)
+- TTS_99 sinkt MONOTON mit mehr Farben: 3c 227s -> 4c 24.9 -> 5c 7.2 -> 6c 4.9
+  -> 7c 2.9; p_gs_read steigt parallel (0.002 -> 0.915, CPU-unabhaengig, bestaetigt
+  den Trend reproduzierbar). Mechanismus: mehr Farben = mehr Endpunkte fixiert =
+  kleineres QUBO (143 -> 70 Vars) = leichter. Erfolg: 3c 0.30, 4c 0.93, 5-7c 1.00.
+- WICHTIG fuers Schreiben: das ist "monoton fallend (viele Paare optimal)", KEIN
+  easy-hard-easy-Phasenuebergang (kein innerer Peak). Echten Peak erwartet man
+  erst bei groesseren Gittern, wo zu viele Farben wieder hart/infeasible werden.
+- Caveat: 3c ist n=1 (nur v12) mit success 0.30 -> die 227s sind durch
+  success aufgeblaeht (TTS ~ 1/success), nicht reine Rechenzeit.
+- Reproduzierbarkeit: success_rate/Energie/p_gs/cyc_iter sind seed-deterministisch
+  (CPU egal); NUR wall_seconds und damit TTS_99(wall)/mean_wall sind CPU-abhaengig.
+  Bei success=100% wird TTS~mean_wall -> als CPU-unabhaengigen Diskriminator
+  p_gs_read nehmen (oder sweeps senken, bis success<100%).
+
+
+Embeddbarkeit 7x8 / mehr Seeds: mehr Seeds helfen NICHT
+- Mehr Seeds finden nur KUERZERE Ketten, wenn ueberhaupt eine Einbettung
+  existiert - sie machen einen strukturell zu grossen Graphen nicht embeddbar.
+  7x8 (edge) hat 272-415 BQM-Vars > edge-Decke ~218 -> bleibt unembeddbar.
+  minorminer-Heuristik scheitert an Var-Zahl/Konnektivitaet, nicht an Seed-Glueck.
+- Fuer eine wasserdichte Wand-Aussage trotzdem 1x aggressiv (5 Seeds, laenger)
+  gegenpruefen - macht limitations_edge ohnehin.
+
+
+Cell vs Edge - Embeddbarkeit pro Instanz (aus den 06-12-Audits, je 84 Instanzen)
+- EDGE embeddbar, CELL NICHT: 2 Instanzen -> 6x7_v1 (cell 435 vs edge 201 Vars)
+  und 6x7_v3 (cell 440 vs edge 218, edge max_chain 7). Umgekehrt: 0 Instanzen.
+- Sauberer Beleg fuer RQ5: edge halbiert die Var-Zahl (kein Rosenberg-Aux) und
+  schiebt damit die Embeddbarkeits-Wand nach aussen. (Offline Zephyr m=6, 3 Seeds/
+  20s - fuer harte Aussage mit 5 Seeds gegenchecken.)
+- Klarstellung: ALLE Embeddings (Audits offline zephyr_graph + echte QA auf
+  Advantage2) liefen auf Zephyr mit GRAD 20. Andere Konnektivitaeten kommen NUR
+  im Future-Work-Teil von limitations_edge (Phase 3) vor.
+
+
+NEUES Experiment: limitations_edge (experiments/analyses/limitations_edge/run.py)
+"Where is the wall?" fuer edge, getuntes Modell. Drei Phasen:
+- PHASE 1 (0 QPU): jede data/<WxH>/normal/v*.py -> edge-Filter -> edge-QUBO ->
+  Embedding-Versuch auf der ECHTEN QPU-Topologie mit 5 Seeds (hartes Timeout/Seed,
+  Default 30s). Pro Instanz: embeddbar ja/nein, max_chain, phys. Qubits, mean/std,
+  BQM-Groesse, Gitter, Farben, theo_min, sat_solvable.
+- PHASE 2 (QPU): QA-Pipeline (forward, CEGAR, getunt cs=1.6/pause s0.4/200us/
+  reads=250/1-1-0, 10 Runs) auf ALLE embeddbaren UND SAT-loesbaren; Embedding aus
+  Phase 1 wiederverwendet. Volles Metrik-Set + Wilson-CI (Erfolg, p_gs run-level)
+  + BOOTSTRAP-CI (TTS_99 wall+qpu, mittlere Energie/Wall/QPU, p_gs read-level) +
+  ALLE Roh-Runs inkl. read_energies/read_occurrences.
+- PHASE 3 (0 QPU, Future Work): Multi-Topologie-Re-Embedding auf Host-Graphen
+  STEIGENDER Konnektivitaet bei ~GLEICHER Qubit-Zahl (Chimera m=24 ~4608/Grad6,
+  Pegasus m=14 ~4264/Grad15, Zephyr m=12 ~4800/Grad20) + analytischer Anker
+  vollvernetzt (Grad=N-1 -> max_chain 1). Zeigt: bei gleicher Instanz sinkt
+  max_chain monoton mit dem Grad (getestet 4x4_v1: Chimera6->mc6, Pegasus15->mc3,
+  Zephyr20->mc2, FullyConnected->mc1) -> nicht die Qubit-ZAHL, sondern die
+  KONNEKTIVITAET begrenzt die loesbare Instanzgroesse.
+- Auswertung src/limitations_edge/analyze.py: 4 REKORDE (groesstes Gitter /
+  groesste max_chain / meiste Qubits noch GELOEST [success >= --threshold, Default
+  0.5] + groesste embeddbare SAT-loesbare) + jeweils "geht-nicht-mehr"-Nachbar
+  (Wand). SAT-infeasible Instanzen werden separat gezaehlt und aus "QA chancenlos"
+  ausgeschlossen (sind kein fairer Limit-Punkt).
+- Plots src/limitations_edge/visualize.py: limitations_grid.png = 4x2-Panel
+  (x={Gitter, max_chain, phys. Qubits, BQM-Vars} x y={TTS_99(qpu,log), Erfolg}),
+  Rekord-Stern + beschriftete Wand-Linie + 3 Status-Farben (geloest / embeddbar-
+  chancenlos / nicht-embeddbar; infeasible werden nicht gezeichnet);
+  limitations_connectivity.png = max_chain vs Grad + Embeddbarkeits-Decke vs Grad.
+- Flags: --num_runs (Default 10), --emb_timeout, --emb_seeds, --multitopo_max
+  (Default 24), --no-multitopo, --max_instances, --resume. Inkrementelles
+  Speichern nach jeder Instanz, resilienter QPU-Wrapper, KeyboardInterrupt-Guard.
+- Verifiziert: alle 3 Dateien kompilieren; analyze+visualize end-to-end auf
+  synthetischen Daten (alle 4 Status-Faelle) OK; Phase 3 mit echtem Code offline
+  OK; QPU-Pfad LIVE getestet (2 Instanzen x 1 Run): 4x4_v1 E=-46/5x5_v1 E=-70,
+  beide geloest, summary enthaelt alle CI-/Read-Keys (Bootstrap-CIs ab n>=2). Test-
+  Ordner danach geloescht. Geschaetzte volle Laufzeit ~4-6 h (CPU-Embedding +
+  Netzwerk dominieren), echte QPU nur ~10-15 min.
+
+
+WICHTIG - Penalty-Theorie endgueltig geklaert (mit Nutzer): KEINE Objective
+- Das QUBO ist rein constraint-basiert: jeder Term >=0, eine gueltige Loesung
+  macht ALLE gleichzeitig =0 (Energie 0). Es gibt KEINE Zielfunktion, die mit den
+  Constraints konkurriert -> die gueltige Loesung ist fuer BELIEBIGE A,B,P>0 das
+  globale Minimum. Folge: es gibt KEINE Verhaeltnis-Schranke (A/B, A:B:P). Die
+  fruehere Notiz "A/B>20" ist als Korrektheits-Schranke FALSCH und gehoert raus -
+  Gewichte formen nur die Energie-Landschaft (Findbarkeit/Tuning), nicht WO das
+  Minimum liegt. Loest endgueltig den Widerspruch "Schranke 20 vs. genutztes 2/1".
+- Die EINZIGE echte theoretische Schranke ist der Rosenberg-Term (Cell): die Aux-
+  Variable y kann "cheaten", wenn M zu klein ist. Herleitung (Grad-Aux, y ersetzt
+  x_ui*x_uj, erscheint als +2B*x_v*y): Zustand alle=1 korrekt y=1 -> Kosten 2B;
+  cheat y=0 -> Kosten M. Cheat teurer iff M>2B. -> strikte Schranke M>2B pro
+  Gadget; gewaehlt M=4B (konservativ, Kaskaden-Sicherheit, M_ros=2P bei Zyklen).
+- EDGE hat KEINEN Rosenberg-Aux (M=0) -> GAR KEINE Schranke; jedes A,B>0 macht die
+  gueltige Loesung zum Grundzustand. Zyklus-P: nur P>0 noetig, keine obere Schranke.
+- Fuer das QUBO-Kapitel: Cell-"Lower Bound" = nur noch M>2B (gewaehlt 4B); Edge-
+  "Lower Bound" = explizit "es gibt keine".
+
+
+Forschungsfragen / BA-Struktur (Beratung, kein Code)
+- Empfohlene LEITFRAGE: "Unter welchen Bedingungen kann Quantum Annealing das
+  Flow-Free-Problem loesen - und welcher Faktor begrenzt seine Leistung
+  grundlegend?" Antwort durch alle Experimente: das Embedding (max_chain /
+  Konnektivitaet), nicht Formulierung/Penalty/Anneal/Sampling. RQ1-8 als Etappen.
+- RQ2 leicht erweitert: "... and does it improve which instances are solvable or
+  only how efficiently solvable ones are solved?" (Befund: nur Effizienz).
+- RQ3: ehrlich als "monoton, kein Phasenuebergang" + reines SA (0 QPU, Seitenast).
+- RQ4 (Haerte-Metrik) = Kern-Resultat (r(max_chain/qubits)~0.8, r(SAT)~0).
+- RQ5: NICHT auf "shorter mean / higher max chain" als Erfolgsprediktor stuetzen -
+  max/mean within-encoding kollinear (r~0.97, Session 15); die cell-vs-edge-
+  INVERSION (cell mean kleiner, max groesser) + Rosenberg-Mechanismus ist der
+  tragfaehige Aufhaenger (vgl. Nachtrag 16.06.).
+- RQ6 (SA vs QA) + RQ7 (Reverse) als bewusste NEGATIV-Resultate behalten - sie
+  stuetzen die These (Engpass = Embedding, nicht Sampling).
+- Leitfrage ist ueblich/gern gesehen, aber nicht Pflicht (Betreuer fragen).
+- RQs: in Results die Evidenz zeigen, in Discussion explizit beantworten.
+- chain-break fraction (cbf) = die vom Betreuer gemeinte Metrik "wie oft die Chain
+  bricht"; wird bereits ueberall gespeichert (cbf_best/mean/max pro Run, aggregiert
+  mean/max). Offen waere nur ein dedizierter cbf-vs-max_chain-Plot (Daten da).
+  Hinweis: cbf ist im Pool sehr niedrig (~0-1%) -> Beleg "Chains halten", nicht
+  "Brueche erklaeren Versagen" (das ist die max_chain-LAENGE).
+
+sa_vs_qa enthaelt die Scaling-Daten (Check)
+- Vorhanden pro Instanz fuer SA+QA: Groessen-Achsen (num_cells, num_total_variables,
+  num_variables_after_fixing), QA-Embedding (max_chain, phys_qubits), TTS_99
+  wall+qpu, success + Wilson-CI, p_gs run/read, per_run roh.
+- Zwei Luecken: (1) die saubere QA-Scaling-x-Achse ist max_chain/qubits/#vars,
+  NICHT die Gittergroesse N (der Satz ist nach max_chain-Spread gewaehlt, N
+  confounded - bei festem N=36 streut QA 0-100%). (2) Keine vorberechneten
+  Bootstrap-TTS-CIs in summary (nur Wilson auf success) - aus per_run offline
+  nachrechenbar, KEIN Re-Run noetig.
+
+src-Funktionen pro Methodik-/QUBO-Kapitel (Bestandsaufnahme, verifiziert per grep)
+- QUBO: qubo.build_qubo/build_bqm_fixed/qubo_stats/reconstruct (Dispatcher);
+  qubo_cell.build_qubo_cell/qubo_stats_cell/fix_endpoints_cell/reconstruct_cell/
+  add_cycle_penalty; qubo_edge.build_qubo_edge/enumerate_edge_vars/qubo_stats_edge/
+  fix_endpoints_edge/reconstruct_edge/num_grid_edges.
+- Preprocessing: preprocessing.endpoint_color_filter/manhattan_distance_filter/
+  degree_consistency_filter/filter_stats.
+- CEGAR: sa_solver.find_cycles (BFS); cegar.cycle_components/cycle_no_good_vars;
+  qubo_cell.add_cycle_penalty; eingesetzt in sampling.solve_run_penalty und
+  cegar_sa.solve_run_cegar_sa; Warm-Restart sampling.embed_warm.
+- Klassisch: sat_solver.solve_sat (Glucose3+CEGAR, allowed-/return_stats-Param);
+  solution_verifier.verify (+ find_cycles); cell_vs_edge_qa/hardness.rank_instances.
+  Offen: ein expliziter brute-force/check-all-Solver liegt NICHT in src
+  (verifizieren, wo das ist, falls in der BA zitiert).
+- SA/QA/RA/SQA: sa_solver_easy.solve, sa_solver.solve_sa, cegar_sa.
+  solve_run_cegar_sa; sampling.make_sampler/run_sample/solve_run_penalty/
+  solve_run_penalty_resilient/build_schedule/seed_initial_state; sqa.cegar_sqa.
+  build_sqa_schedule/solve_run_cegar_sqa; sa_vs_sqa.wsc.weak_strong_cluster_bqm.
+- Metriken: qa.analyze.analyze_runs (inkl. Wilson-CI); benchmark_stats.tts_99/
+  ci95/quantile/categorize_violations/classify_violation; ground_state.
+  theoretical_min_energy/reference_solution.
+- Reproduzierbarkeit: qpu_budget.load/update/format_summary; experiment_utils.
+  parse_cli/coerce/lib_version/resolve_instance_arg/latest_best_penalty/
+  curated_benchmark_instances.
+- Hinweis Designentscheidung: Tuning-Orchestrierung (Grid/Coordinate-Descent) +
+  select_best_embedding liegen BEWUSST experiment-lokal (Config = Daten, nicht
+  Werkzeug), nicht in src.
+
+
+Neue/geaenderte Dateien Session 21
+- experiments/analyses/phase_transitioning_sa/run.py (6x6-Quote, _sat_feasible,
+  all-data summary, num_runs-Default 10)
+- src/phase_transitioning_sa/analyze.py + visualize.py (per-Farbzahl-Aggregation,
+  Bootstrap-CI-Band)
+- NEU: experiments/analyses/limitations_edge/run.py
+- NEU: src/limitations_edge/{__init__,analyze,visualize}.py
+
+
+QPU-Verbrauch Session 21
+- Nur der limitations_edge-Smoke-Test (2 Instanzen x 1 Run) ~0.24 s QPU; Budget
+  weiter ~74% (~933 s Rest). Alles uebrige (phase_transitioning-Umbau + edge-Lauf
+  [num_runs=10, edge = SA, 0 QPU], Plots, limitations_edge-Bau + Offline-Tests,
+  Audit-Vergleiche, Penalty-Theorie, RQ-Beratung) klassisch / 0 QPU.

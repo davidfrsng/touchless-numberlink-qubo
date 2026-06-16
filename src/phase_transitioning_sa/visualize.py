@@ -1,21 +1,22 @@
 """Plots fuer phase_transitioning_sa (RQ3 Phase Transition).
 
-Erzeugt aussagekraeftige Visualisierungen der Phasenuebergangs-Kurven
-TTS_99 vs Terminal-Paare (Farben) je Gittergroesse:
+Pro Farbzahl liegen MEHRERE Instanzen vor -> jede Kurve zeigt die MITTLERE
+Metrik (Linie), das 95%-Konfidenzintervall des Mittelwerts (Bootstrap ueber die
+Instanzen, schattiertes Band) UND die Einzelinstanz-Punkte (transparent
+gestreut). Bei nur 1 Instanz (z.B. 3 Farben) gibt es kein CI-Band, nur den
+Punkt. Funktioniert mit einem oder beiden Encodings im Lauf.
 
   1) phase_transition_tts.png  - Hauptplot: TTS_99(wall, log-y) vs Farbzahl,
-     EINE Kurve je Gittergroesse, je Encoding ein Panel. Das Minimum jeder
-     Kurve (= optimale Terminal-Paar-Zahl, Antwort auf RQ3) ist mit Stern
-     markiert.
+     EINE Kurve je Gittergroesse, je Encoding ein Panel. Mittel + Streuband +
+     Einzelpunkte. Das Minimum der Mittelkurve (= optimale Terminal-Paar-Zahl,
+     Antwort auf RQ3) ist mit Stern markiert.
   2) phase_transition_panels.png - 2x2: TTS_99 / Erfolgsrate / mittlere
-     Wall-Zeit / Variablen, je vs Farbzahl, Kurve je Groesse (cell+edge
+     Wall-Zeit / p_gs(read), je vs Farbzahl, Kurve je Groesse (cell+edge
      ueberlagert per Linienstil).
   3) phase_transition_fillratio.png - TTS_99 vs Terminal-Fuellgrad
-     (2*Farben / Zellen): normierte x-Achse, ueber die sich Gittergroessen
-     ueberlagern -> zeigt, ob der Phasenuebergang bei einem gemeinsamen
-     Constraint-Dichte-Wert liegt.
-  4) phase_transition_heatmap.png - Heatmap Gittergroesse x Farbzahl -> TTS_99
-     (log), je Encoding.
+     (2*Farben / Zellen): normierte x-Achse.
+  4) phase_transition_heatmap.png - Heatmap Gittergroesse x Farbzahl -> mittlere
+     TTS_99 (log), je Encoding.
 
 Aufruf:
   python visualize.py [run_dir]
@@ -23,6 +24,7 @@ Aufruf:
 import sys
 import json
 import math
+import random
 from pathlib import Path
 
 import numpy as np
@@ -30,6 +32,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
+
+# Aggregation aus analyze.py wiederverwenden (gleiches Paket).
+from analyze import build_curve, aggregate_by_color, _finite
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 RESULTS = ROOT / "results" / "phase_transitioning_sa"
@@ -46,64 +51,89 @@ def latest_run_dir():
     return sorted(cands, key=lambda p: p.name)[-1] if cands else None
 
 
-def _curves(results):
-    """{encoding: {size: [(num_colors, blk), ...sortiert]}}."""
+def _aggregated(results):
+    """{encoding: {size: [aggregierte Records je Farbzahl]}}."""
     out = {}
     for enc, per in results.items():
-        by_size = {}
-        for name, blk in per.items():
-            by_size.setdefault(blk["instance"]["grid_size"], []).append(blk)
-        for size in by_size:
-            by_size[size].sort(key=lambda b: b["instance"]["num_colors"])
-        out[enc] = by_size
+        by_size = build_curve(per)
+        out[enc] = {size: aggregate_by_color(curve)
+                    for size, curve in by_size.items()}
     return out
 
 
-def _agg(blk, key):
-    return blk["aggregate"].get(key)
+def _ci95_mean(vals, n_boot=2000, seed=0):
+    """95%-Konfidenzintervall des MITTELWERTS ueber die Instanzen (Bootstrap,
+    verteilungsfrei). Bei n<2 kein CI (None, None)."""
+    vals = [v for v in vals if _finite(v)]
+    if len(vals) < 2:
+        return (None, None)
+    rng = random.Random(seed)
+    means = sorted(sum(rng.choice(vals) for _ in vals) / len(vals)
+                   for _ in range(n_boot))
+    return (means[int(0.025 * n_boot)], means[int(0.975 * n_boot)])
 
 
-def _finite(v):
-    return v is not None and isinstance(v, (int, float)) and math.isfinite(v)
+def _plot_metric(ax, agg, key, color, marker, style, label, xkey="num_colors"):
+    """Mittel-Linie + 95%-CI-Band (Bootstrap ueber Instanzen) + Einzelinstanz-
+    Punkte fuer eine Metrik. Gibt (xs, means) der endlichen Mittelwerte zurueck."""
+    xs, means, los, his = [], [], [], []
+    for r in agg:
+        m = r[key]["mean"]
+        x = r[xkey]
+        rv = [v for v in (d.get(key) for d in r["raw"]) if _finite(v)]
+        if rv:
+            ax.scatter([x] * len(rv), rv, color=color, s=22, alpha=0.35,
+                       edgecolor="none", zorder=2)
+        if not _finite(m):
+            continue
+        xs.append(x)
+        means.append(m)
+        lo, hi = _ci95_mean(rv)
+        los.append(lo if lo is not None else m)
+        his.append(hi if hi is not None else m)
+    if xs:
+        ax.plot(xs, means, style, marker=marker, color=color, label=label,
+                linewidth=1.8, markersize=7, markeredgecolor="black",
+                markeredgewidth=0.5, zorder=3)
+        ax.fill_between(xs, los, his, color=color, alpha=0.18, zorder=1)
+    return xs, means
+
+
+def _unsolved_x(agg, xkey="num_colors"):
+    """x-Werte (Farbzahl/Fuellgrad), bei denen KEINE Instanz geloest wurde."""
+    return [r[xkey] for r in agg if r["n_solved"] == 0]
 
 
 # ----------------------------------------------------------------------------
-def plot_main_tts(run_dir, results):
-    curves = _curves(results)
-    encs = list(curves.keys())
+def plot_main_tts(run_dir, aggr):
+    encs = list(aggr.keys())
     fig, axes = plt.subplots(1, len(encs), figsize=(6.5 * len(encs), 5.2),
                              squeeze=False)
     for ax, enc in zip(axes[0], encs):
-        for size, blks in sorted(curves[enc].items()):
-            xs = [b["instance"]["num_colors"] for b in blks]
-            ys = [_agg(b, "tts_99_to_solution_wall_seconds") for b in blks]
-            xf = [x for x, y in zip(xs, ys) if _finite(y)]
-            yf = [y for y in ys if _finite(y)]
+        for size, agg in sorted(aggr[enc].items()):
             col = SIZE_COLORS.get(size, "#444")
-            ax.plot(xf, yf, ENC_MARKER.get(enc, "o") + "-", color=col,
-                    label=f"{size}", linewidth=1.8, markersize=7,
-                    markeredgecolor="black", markeredgewidth=0.5)
-            # Optimum markieren (min TTS)
-            if yf:
-                bi = int(np.argmin(yf))
-                ax.scatter([xf[bi]], [yf[bi]], marker="*", s=320, color=col,
+            xs, means = _plot_metric(ax, agg, "tts_99_wall", col,
+                                     ENC_MARKER.get(enc, "o"), "-", f"{size}")
+            if means:
+                bi = int(np.argmin(means))
+                ax.scatter([xs[bi]], [means[bi]], marker="*", s=320, color=col,
                            edgecolor="black", linewidth=1.0, zorder=5)
-            # Instanzen ohne loesbare TTS (inf) als offene Marker am oberen Rand
-            xinf = [x for x, y in zip(xs, ys) if not _finite(y)]
-            if xinf and yf:
-                ytop = max(yf) * 3
-                ax.scatter(xinf, [ytop] * len(xinf), marker="x", color=col,
-                           s=60, zorder=4)
+                xinf = _unsolved_x(agg)
+                if xinf:
+                    ytop = max(means) * 3
+                    ax.scatter(xinf, [ytop] * len(xinf), marker="x", color=col,
+                               s=60, zorder=4)
         ax.set_yscale("log")
         ax.set_xlabel("Terminal-Paare (Farben)")
         ax.set_ylabel("TTS_99 zur Loesung, Wall-Zeit [s]")
         ax.set_title(f"Encoding: {enc}")
         ax.grid(True, which="both", alpha=0.3)
         ax.legend(title="Gittergroesse")
-    fig.suptitle("RQ3 Phase Transition - TTS_99 vs Terminal-Paare je "
-                 "Gittergroesse (Stern = Optimum)", fontsize=13)
-    fig.text(0.5, 0.005, "x = keine loesbare TTS (Erfolg 0)", ha="center",
-             fontsize=8, style="italic")
+    fig.suptitle("RQ3 Phase Transition - TTS_99 vs Terminal-Paare "
+                 "(Linie=Mittel, Band=95%-CI, Punkte=Instanzen, Stern=Optimum)",
+                 fontsize=12)
+    fig.text(0.5, 0.005, "x = keine Instanz dieser Farbzahl geloest (Erfolg 0)",
+             ha="center", fontsize=8, style="italic")
     fig.tight_layout(rect=[0, 0.02, 1, 0.96])
     out = run_dir / "phase_transition_tts.png"
     fig.savefig(out, dpi=140)
@@ -111,42 +141,33 @@ def plot_main_tts(run_dir, results):
     print(f"Plot: {out}")
 
 
-def plot_panels(run_dir, results):
-    curves = _curves(results)
-    panels = [("TTS_99 (wall) [s]", "tts_99_to_solution_wall_seconds", True),
+def plot_panels(run_dir, aggr):
+    panels = [("TTS_99 (wall) [s]", "tts_99_wall", True),
               ("Erfolgsrate", "success_rate", False),
               ("mittlere Wall-Zeit [s]", "mean_wall_seconds", True),
-              ("p_gs (read-level)", "ground_state_probability_read_level", False)]
+              ("p_gs (read-level)", "p_gs_read", False)]
     fig, axes = plt.subplots(2, 2, figsize=(13, 9))
     axes = axes.flatten()
     for ax, (title, key, logy) in zip(axes, panels):
-        for enc, by_size in curves.items():
-            for size, blks in sorted(by_size.items()):
-                xs = [b["instance"]["num_colors"] for b in blks]
-                ys = [_agg(b, key) for b in blks]
-                xf = [x for x, y in zip(xs, ys) if _finite(y)]
-                yf = [y for y in ys if _finite(y)]
-                if not xf:
-                    continue
-                ax.plot(xf, yf, ENC_STYLE.get(enc, "-"),
-                        marker=ENC_MARKER.get(enc, "o"),
-                        color=SIZE_COLORS.get(size, "#444"), linewidth=1.5,
-                        markersize=6, markeredgecolor="black",
-                        markeredgewidth=0.4, alpha=0.9)
+        for enc, by_size in aggr.items():
+            for size, agg in sorted(by_size.items()):
+                _plot_metric(ax, agg, key, SIZE_COLORS.get(size, "#444"),
+                             ENC_MARKER.get(enc, "o"), ENC_STYLE.get(enc, "-"),
+                             f"{size}/{enc}")
         ax.set_title(title)
         ax.set_xlabel("Terminal-Paare (Farben)")
         if logy:
             ax.set_yscale("log")
         ax.grid(True, which="both", alpha=0.3)
-    # gemeinsame Legende (Groesse=Farbe, Encoding=Linienstil)
     size_handles = [Line2D([0], [0], color=c, marker="o", label=s)
-                    for s, c in SIZE_COLORS.items()]
+                    for s, c in SIZE_COLORS.items() if any(s in by for by in aggr.values())]
     enc_handles = [Line2D([0], [0], color="#444", linestyle=ENC_STYLE[e],
-                          marker=ENC_MARKER[e], label=e) for e in curves]
+                          marker=ENC_MARKER[e], label=e) for e in aggr]
     fig.legend(handles=size_handles + enc_handles, loc="upper center",
-               ncol=len(SIZE_COLORS) + len(curves), fontsize=9)
+               ncol=max(1, len(size_handles) + len(enc_handles)), fontsize=9)
     fig.suptitle("RQ3 Phase Transition - Metriken vs Terminal-Paare "
-                 "(Farbe=Groesse, Stil=Encoding)", fontsize=13, y=0.99)
+                 "(Farbe=Groesse, Stil=Encoding; Band=95%-CI)", fontsize=13,
+                 y=0.99)
     fig.tight_layout(rect=[0, 0, 1, 0.93])
     out = run_dir / "phase_transition_panels.png"
     fig.savefig(out, dpi=140)
@@ -154,23 +175,17 @@ def plot_panels(run_dir, results):
     print(f"Plot: {out}")
 
 
-def plot_fillratio(run_dir, results):
+def plot_fillratio(run_dir, aggr):
     """TTS_99 vs Terminal-Fuellgrad (2*Farben/Zellen) - normierte Constraint-
-    Dichte, ueber die sich die Gittergroessen ueberlagern."""
-    curves = _curves(results)
-    encs = list(curves.keys())
+    Dichte."""
+    encs = list(aggr.keys())
     fig, axes = plt.subplots(1, len(encs), figsize=(6.5 * len(encs), 5.0),
                              squeeze=False)
     for ax, enc in zip(axes[0], encs):
-        for size, blks in sorted(curves[enc].items()):
-            xs = [b["instance"]["terminal_fill_ratio"] for b in blks]
-            ys = [_agg(b, "tts_99_to_solution_wall_seconds") for b in blks]
-            xf = [x for x, y in zip(xs, ys) if _finite(y)]
-            yf = [y for y in ys if _finite(y)]
-            ax.plot(xf, yf, ENC_MARKER.get(enc, "o") + "-",
-                    color=SIZE_COLORS.get(size, "#444"), label=size,
-                    linewidth=1.6, markersize=6, markeredgecolor="black",
-                    markeredgewidth=0.4)
+        for size, agg in sorted(aggr[enc].items()):
+            _plot_metric(ax, agg, "tts_99_wall", SIZE_COLORS.get(size, "#444"),
+                         ENC_MARKER.get(enc, "o"), "-", size,
+                         xkey="terminal_fill_ratio")
         ax.set_yscale("log")
         ax.set_xlabel("Terminal-Fuellgrad  (2*Farben / Zellen)")
         ax.set_ylabel("TTS_99 (wall) [s]")
@@ -186,21 +201,19 @@ def plot_fillratio(run_dir, results):
     print(f"Plot: {out}")
 
 
-def plot_heatmap(run_dir, results):
-    curves = _curves(results)
-    encs = list(curves.keys())
-    all_sizes = sorted({s for by in curves.values() for s in by})
-    all_colors = sorted({b["instance"]["num_colors"]
-                         for by in curves.values() for bl in by.values()
-                         for b in bl})
+def plot_heatmap(run_dir, aggr):
+    encs = list(aggr.keys())
+    all_sizes = sorted({s for by in aggr.values() for s in by})
+    all_colors = sorted({r["num_colors"] for by in aggr.values()
+                         for agg in by.values() for r in agg})
     fig, axes = plt.subplots(1, len(encs), figsize=(6.0 * len(encs), 4.6),
                              squeeze=False)
     for ax, enc in zip(axes[0], encs):
         grid = np.full((len(all_sizes), len(all_colors)), np.nan)
         for si, size in enumerate(all_sizes):
-            for b in curves[enc].get(size, []):
-                ci = all_colors.index(b["instance"]["num_colors"])
-                tts = _agg(b, "tts_99_to_solution_wall_seconds")
+            for r in aggr[enc].get(size, []):
+                ci = all_colors.index(r["num_colors"])
+                tts = r["tts_99_wall"]["mean"]
                 grid[si, ci] = (math.log10(tts) if _finite(tts) and tts > 0
                                 else np.nan)
         im = ax.imshow(grid, aspect="auto", cmap="viridis", origin="lower")
@@ -211,23 +224,21 @@ def plot_heatmap(run_dir, results):
         ax.set_xlabel("Terminal-Paare (Farben)")
         ax.set_ylabel("Gittergroesse")
         ax.set_title(f"Encoding: {enc}")
-        # Optimum je Zeile (min TTS) markieren
         for si in range(len(all_sizes)):
             row = grid[si]
             if np.any(~np.isnan(row)):
                 ci = int(np.nanargmin(row))
                 ax.scatter([ci], [si], marker="*", s=220, color="white",
                            edgecolor="black", linewidth=0.8)
-        # Werte annotieren
+        gmean = np.nanmean(grid) if np.any(~np.isnan(grid)) else 0.0
         for si in range(len(all_sizes)):
             for ci in range(len(all_colors)):
                 if not np.isnan(grid[si, ci]):
                     ax.text(ci, si, f"{10**grid[si,ci]:.2g}", ha="center",
                             va="center", fontsize=7,
-                            color="white" if grid[si, ci] > np.nanmean(grid)
-                            else "black")
-        fig.colorbar(im, ax=ax, label="log10 TTS_99 (wall) [s]")
-    fig.suptitle("RQ3 - TTS_99-Heatmap (Stern = Optimum je Gittergroesse)",
+                            color="white" if grid[si, ci] > gmean else "black")
+        fig.colorbar(im, ax=ax, label="log10 mittlere TTS_99 (wall) [s]")
+    fig.suptitle("RQ3 - mittlere TTS_99-Heatmap (Stern = Optimum je Groesse)",
                  fontsize=13)
     fig.tight_layout(rect=[0, 0, 1, 0.95])
     out = run_dir / "phase_transition_heatmap.png"
@@ -238,11 +249,11 @@ def plot_heatmap(run_dir, results):
 
 def visualize(run_dir):
     summary = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
-    results = summary["results"]
-    plot_main_tts(run_dir, results)
-    plot_panels(run_dir, results)
-    plot_fillratio(run_dir, results)
-    plot_heatmap(run_dir, results)
+    aggr = _aggregated(summary["results"])
+    plot_main_tts(run_dir, aggr)
+    plot_panels(run_dir, aggr)
+    plot_fillratio(run_dir, aggr)
+    plot_heatmap(run_dir, aggr)
 
 
 def main():
