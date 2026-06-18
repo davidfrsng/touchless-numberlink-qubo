@@ -1,0 +1,87 @@
+{
+  "energy": {
+    "n": 1,
+    "best": -38.0,
+    "worst": -38.0,
+    "mean": -38.0,
+    "median": -38.0,
+    "std": 0.0,
+    "variance": 0.0,
+    "range": 0.0,
+    "q25": -38.0,
+    "q75": -38.0,
+    "iqr": 0.0,
+    "ci95_mean": null,
+    "optimality_gap_mean": 0.0,
+    "optimality_gap_worst": 0.0,
+    "ground_state_count": 1,
+    "ground_state_probability": 1.0,
+    "histogram_energy_to_count": {
+      "-38.0": 1
+    },
+    "all_energies": [
+      -38.0
+    ]
+  },
+  "wall_time_seconds": {
+    "wall_seconds_mean": 12.554067850112915,
+    "wall_seconds_median": 12.554067850112915,
+    "wall_seconds_min": 12.554067850112915,
+    "wall_seconds_max": 12.554067850112915,
+    "wall_seconds_std": 0.0,
+    "wall_seconds_sum": 12.554067850112915,
+    "wall_seconds_ci95_mean": null
+  },
+  "qpu_time_us": {
+    "qpu_us_mean": 563425,
+    "qpu_us_median": 563425,
+    "qpu_us_min": 563425,
+    "qpu_us_max": 563425,
+    "qpu_us_std": 0.0,
+    "qpu_us_sum": 563425,
+    "qpu_us_ci95_mean": null
+  },
+  "success": {
+    "total_runs": 1,
+    "valid_runs": 0,
+    "invalid_runs": 1,
+    "success_rate": 0.0,
+    "success_rate_ci95_wilson": [
+      0.0,
+      0.7934567085261071
+    ],
+    "ground_state_probability": 1.0,
+    "tts_99_wall_seconds": 12.554067850112915
+  },
+  "chain_quality": {
+    "mean_chain_break_fraction_best": 0.00641025641025641,
+    "mean_chain_break_fraction_mean": 0.007931756958994313,
+    "mean_chain_break_fraction_max": 0.019230769230769232,
+    "max_chain_break_fraction_seen": 0.019230769230769232
+  },
+  "violations": {
+    "mean_violations_per_run": 11,
+    "total_violations": 11,
+    "by_category_total": {
+      "coverage": 1,
+      "endpoint": 2,
+      "degree": 2,
+      "cycle": 6,
+      "other": 0
+    },
+    "runs_with_category": {
+      "coverage": 1,
+      "endpoint": 1,
+      "degree": 1,
+      "cycle": 1,
+      "other": 0
+    },
+    "runs_with_category_fraction": {
+      "coverage": 1.0,
+      "endpoint": 1.0,
+      "degree": 1.0,
+      "cycle": 1.0,
+      "other": 0.0
+    }
+  }
+}

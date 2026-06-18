@@ -1,0 +1,719 @@
+{
+  "ba_budget_us": 3600000000,
+  "total_qpu_us": 3061001183,
+  "num_calls": 14815,
+  "first_call": "2026-05-16T21:44:46",
+  "last_call": "2026-06-18T16:08:23",
+  "per_solver": {
+    "Advantage_system4.1": {
+      "us": 192252,
+      "calls": 6
+    },
+    "Advantage2_system1": {
+      "us": 3060808931,
+      "calls": 14809
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-06-18T14:23:04",
+      "solver": "Advantage2_system1",
+      "qpu_us": 652394,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:23:21",
+      "solver": "Advantage2_system1",
+      "qpu_us": 652605,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:23:42",
+      "solver": "Advantage2_system1",
+      "qpu_us": 653034,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:24:10",
+      "solver": "Advantage2_system1",
+      "qpu_us": 653547,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:24:30",
+      "solver": "Advantage2_system1",
+      "qpu_us": 652747,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:24:46",
+      "solver": "Advantage2_system1",
+      "qpu_us": 652706,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:25:12",
+      "solver": "Advantage2_system1",
+      "qpu_us": 653240,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:25:26",
+      "solver": "Advantage2_system1",
+      "qpu_us": 653488,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:25:41",
+      "solver": "Advantage2_system1",
+      "qpu_us": 653231,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:25:56",
+      "solver": "Advantage2_system1",
+      "qpu_us": 652579,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:28:27",
+      "solver": "Advantage2_system1",
+      "qpu_us": 270056,
+      "num_calls": 2,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:28:39",
+      "solver": "Advantage2_system1",
+      "qpu_us": 270126,
+      "num_calls": 2,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:28:43",
+      "solver": "Advantage2_system1",
+      "qpu_us": 135028,
+      "num_calls": 1,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:28:44",
+      "solver": "Advantage2_system1",
+      "qpu_us": 135028,
+      "num_calls": 1,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:29:09",
+      "solver": "Advantage2_system1",
+      "qpu_us": 673540,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:29:17",
+      "solver": "Advantage2_system1",
+      "qpu_us": 270128,
+      "num_calls": 2,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:29:43",
+      "solver": "Advantage2_system1",
+      "qpu_us": 675137,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:29:45",
+      "solver": "Advantage2_system1",
+      "qpu_us": 135028,
+      "num_calls": 1,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:30:12",
+      "solver": "Advantage2_system1",
+      "qpu_us": 675138,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:30:39",
+      "solver": "Advantage2_system1",
+      "qpu_us": 675120,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:33:36",
+      "solver": "Advantage2_system1",
+      "qpu_us": 661065,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:34:11",
+      "solver": "Advantage2_system1",
+      "qpu_us": 661904,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:34:13",
+      "solver": "Advantage2_system1",
+      "qpu_us": 132281,
+      "num_calls": 1,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:34:14",
+      "solver": "Advantage2_system1",
+      "qpu_us": 132281,
+      "num_calls": 1,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:34:46",
+      "solver": "Advantage2_system1",
+      "qpu_us": 661064,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:35:07",
+      "solver": "Advantage2_system1",
+      "qpu_us": 661658,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:35:29",
+      "solver": "Advantage2_system1",
+      "qpu_us": 661507,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:35:54",
+      "solver": "Advantage2_system1",
+      "qpu_us": 662010,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:35:56",
+      "solver": "Advantage2_system1",
+      "qpu_us": 132281,
+      "num_calls": 1,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:36:16",
+      "solver": "Advantage2_system1",
+      "qpu_us": 661586,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:38:50",
+      "solver": "Advantage2_system1",
+      "qpu_us": 661855,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:39:26",
+      "solver": "Advantage2_system1",
+      "qpu_us": 662976,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:39:42",
+      "solver": "Advantage2_system1",
+      "qpu_us": 663972,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:39:58",
+      "solver": "Advantage2_system1",
+      "qpu_us": 663977,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:40:14",
+      "solver": "Advantage2_system1",
+      "qpu_us": 664184,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:40:35",
+      "solver": "Advantage2_system1",
+      "qpu_us": 663756,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:40:52",
+      "solver": "Advantage2_system1",
+      "qpu_us": 663781,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:41:20",
+      "solver": "Advantage2_system1",
+      "qpu_us": 663637,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:41:37",
+      "solver": "Advantage2_system1",
+      "qpu_us": 664520,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:42:07",
+      "solver": "Advantage2_system1",
+      "qpu_us": 663114,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:43:44",
+      "solver": "Advantage2_system1",
+      "qpu_us": 642228,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:44:02",
+      "solver": "Advantage2_system1",
+      "qpu_us": 642303,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:44:31",
+      "solver": "Advantage2_system1",
+      "qpu_us": 641598,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:44:50",
+      "solver": "Advantage2_system1",
+      "qpu_us": 641984,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:45:15",
+      "solver": "Advantage2_system1",
+      "qpu_us": 640516,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:45:34",
+      "solver": "Advantage2_system1",
+      "qpu_us": 641628,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:45:58",
+      "solver": "Advantage2_system1",
+      "qpu_us": 641475,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:46:18",
+      "solver": "Advantage2_system1",
+      "qpu_us": 642037,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:46:42",
+      "solver": "Advantage2_system1",
+      "qpu_us": 641459,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:47:01",
+      "solver": "Advantage2_system1",
+      "qpu_us": 641279,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:49:56",
+      "solver": "Advantage2_system1",
+      "qpu_us": 664059,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:50:38",
+      "solver": "Advantage2_system1",
+      "qpu_us": 664798,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:51:28",
+      "solver": "Advantage2_system1",
+      "qpu_us": 664558,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:51:52",
+      "solver": "Advantage2_system1",
+      "qpu_us": 665722,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:52:19",
+      "solver": "Advantage2_system1",
+      "qpu_us": 662393,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:52:57",
+      "solver": "Advantage2_system1",
+      "qpu_us": 664795,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:53:39",
+      "solver": "Advantage2_system1",
+      "qpu_us": 662716,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:54:14",
+      "solver": "Advantage2_system1",
+      "qpu_us": 664513,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:54:48",
+      "solver": "Advantage2_system1",
+      "qpu_us": 664393,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:55:13",
+      "solver": "Advantage2_system1",
+      "qpu_us": 665438,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T14:59:17",
+      "solver": "Advantage2_system1",
+      "qpu_us": 674313,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:00:32",
+      "solver": "Advantage2_system1",
+      "qpu_us": 672964,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:03:04",
+      "solver": "Advantage2_system1",
+      "qpu_us": 677175,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:04:16",
+      "solver": "Advantage2_system1",
+      "qpu_us": 672998,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:05:19",
+      "solver": "Advantage2_system1",
+      "qpu_us": 676732,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:06:11",
+      "solver": "Advantage2_system1",
+      "qpu_us": 677451,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:06:37",
+      "solver": "Advantage2_system1",
+      "qpu_us": 406576,
+      "num_calls": 3,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:07:47",
+      "solver": "Advantage2_system1",
+      "qpu_us": 671700,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:08:39",
+      "solver": "Advantage2_system1",
+      "qpu_us": 674461,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:09:42",
+      "solver": "Advantage2_system1",
+      "qpu_us": 674969,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:44:37",
+      "solver": "Advantage2_system1",
+      "qpu_us": 653717,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:44:55",
+      "solver": "Advantage2_system1",
+      "qpu_us": 653808,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:45:13",
+      "solver": "Advantage2_system1",
+      "qpu_us": 653599,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:45:29",
+      "solver": "Advantage2_system1",
+      "qpu_us": 654481,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:45:48",
+      "solver": "Advantage2_system1",
+      "qpu_us": 654840,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:46:03",
+      "solver": "Advantage2_system1",
+      "qpu_us": 654263,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:46:19",
+      "solver": "Advantage2_system1",
+      "qpu_us": 655351,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:46:34",
+      "solver": "Advantage2_system1",
+      "qpu_us": 654098,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:46:50",
+      "solver": "Advantage2_system1",
+      "qpu_us": 653872,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:47:13",
+      "solver": "Advantage2_system1",
+      "qpu_us": 653584,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:50:30",
+      "solver": "Advantage2_system1",
+      "qpu_us": 538549,
+      "num_calls": 4,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:51:01",
+      "solver": "Advantage2_system1",
+      "qpu_us": 676253,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:51:02",
+      "solver": "Advantage2_system1",
+      "qpu_us": 135498,
+      "num_calls": 1,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:51:34",
+      "solver": "Advantage2_system1",
+      "qpu_us": 676328,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:51:55",
+      "solver": "Advantage2_system1",
+      "qpu_us": 541462,
+      "num_calls": 4,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:52:14",
+      "solver": "Advantage2_system1",
+      "qpu_us": 406580,
+      "num_calls": 3,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:52:34",
+      "solver": "Advantage2_system1",
+      "qpu_us": 538361,
+      "num_calls": 4,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:52:36",
+      "solver": "Advantage2_system1",
+      "qpu_us": 135498,
+      "num_calls": 1,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:53:10",
+      "solver": "Advantage2_system1",
+      "qpu_us": 540140,
+      "num_calls": 4,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T15:53:49",
+      "solver": "Advantage2_system1",
+      "qpu_us": 675383,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T16:03:57",
+      "solver": "Advantage2_system1",
+      "qpu_us": 677886,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T16:04:19",
+      "solver": "Advantage2_system1",
+      "qpu_us": 678237,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T16:04:47",
+      "solver": "Advantage2_system1",
+      "qpu_us": 676275,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T16:05:32",
+      "solver": "Advantage2_system1",
+      "qpu_us": 677601,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T16:05:59",
+      "solver": "Advantage2_system1",
+      "qpu_us": 678156,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T16:06:33",
+      "solver": "Advantage2_system1",
+      "qpu_us": 677724,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T16:07:07",
+      "solver": "Advantage2_system1",
+      "qpu_us": 678460,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T16:07:32",
+      "solver": "Advantage2_system1",
+      "qpu_us": 678368,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T16:08:00",
+      "solver": "Advantage2_system1",
+      "qpu_us": 678037,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    },
+    {
+      "timestamp": "2026-06-18T16:08:23",
+      "solver": "Advantage2_system1",
+      "qpu_us": 675415,
+      "num_calls": 5,
+      "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48"
+    }
+  ]
+}

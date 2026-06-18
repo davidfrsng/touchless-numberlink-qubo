@@ -1,0 +1,109 @@
+{
+  "energy": {
+    "n": 10,
+    "best": -153.0,
+    "worst": -147.0,
+    "mean": -151.1,
+    "median": -152.0,
+    "std": 1.8529256146249728,
+    "variance": 3.433333333333333,
+    "range": 6.0,
+    "q25": -152.0,
+    "q75": -150.5,
+    "iqr": 1.5,
+    "ci95_mean": [
+      -152.24845519430812,
+      -149.95154480569187
+    ],
+    "optimality_gap_mean": 1.9000000000000057,
+    "optimality_gap_worst": 6.0,
+    "ground_state_count": 1,
+    "ground_state_probability": 0.1,
+    "histogram_energy_to_count": {
+      "-152.0": 6,
+      "-147.0": 1,
+      "-150.0": 1,
+      "-153.0": 1,
+      "-149.0": 1
+    },
+    "all_energies": [
+      -152.0,
+      -152.0,
+      -147.0,
+      -152.0,
+      -150.0,
+      -153.0,
+      -152.0,
+      -152.0,
+      -149.0,
+      -152.0
+    ]
+  },
+  "wall_time_seconds": {
+    "wall_seconds_mean": 3.5442081451416017,
+    "wall_seconds_median": 2.729210615158081,
+    "wall_seconds_min": 1.7585220336914062,
+    "wall_seconds_max": 7.184631109237671,
+    "wall_seconds_std": 1.7241850604626971,
+    "wall_seconds_sum": 35.442081451416016,
+    "wall_seconds_ci95_mean": [
+      2.47554717299694,
+      4.612869117286263
+    ]
+  },
+  "qpu_time_us": {
+    "qpu_us_mean": 381908.1,
+    "qpu_us_median": 369363.0,
+    "qpu_us_min": 123243,
+    "qpu_us_max": 616813,
+    "qpu_us_std": 178606.3256646677,
+    "qpu_us_sum": 3819081,
+    "qpu_us_ci95_mean": [
+      271206.75245162915,
+      492609.4475483708
+    ]
+  },
+  "success": {
+    "total_runs": 10,
+    "valid_runs": 7,
+    "invalid_runs": 3,
+    "success_rate": 0.7,
+    "success_rate_ci95_wilson": [
+      0.39677321997956516,
+      0.892210712513788
+    ],
+    "ground_state_probability": 0.1,
+    "tts_99_wall_seconds": 154.91269742784203
+  },
+  "chain_quality": {
+    "mean_chain_break_fraction_best": 0.001694915254237288,
+    "mean_chain_break_fraction_mean": 0.008825869678797182,
+    "mean_chain_break_fraction_max": 0.01234659260417192,
+    "max_chain_break_fraction_seen": 0.025423728813559324
+  },
+  "violations": {
+    "mean_violations_per_run": 3.7,
+    "total_violations": 37,
+    "by_category_total": {
+      "coverage": 5,
+      "endpoint": 8,
+      "degree": 11,
+      "cycle": 13,
+      "other": 0
+    },
+    "runs_with_category": {
+      "coverage": 3,
+      "endpoint": 3,
+      "degree": 3,
+      "cycle": 3,
+      "other": 0
+    },
+    "runs_with_category_fraction": {
+      "coverage": 0.3,
+      "endpoint": 0.3,
+      "degree": 0.3,
+      "cycle": 0.3,
+      "other": 0.0
+    }
+  }
+}

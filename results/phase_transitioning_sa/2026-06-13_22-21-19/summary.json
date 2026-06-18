@@ -1,0 +1,3981 @@
+{
+  "metadata": {
+    "experiment_name": "phase_transitioning_sa",
+    "research_question": "RQ3 Phase Transition - beste Terminal-Paar-Zahl (Farben) bei fester Gittergroesse fuer minimale TTS_99 (SA, klassisch).",
+    "date": "2026-06-14",
+    "timestamp": "2026-06-14T03:43:59",
+    "solver": "SimulatedAnnealing (dwave-samplers, CPU)",
+    "encodings": [
+      "cell",
+      "edge"
+    ],
+    "library": "dwave-samplers",
+    "library_version": "1.7.0",
+    "source_module": "experiments/analyses/phase_transitioning_sa/run.py",
+    "cycle_handling": "CEGAR (add_cycle_penalty), CPU",
+    "primary_metric": "tts_99_to_solution_wall_seconds",
+    "x_axis": "num_terminal_pairs (= num_colors)",
+    "selection_spec": {
+      "5x5": [
+        3,
+        4,
+        5
+      ],
+      "6x6": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "7x7": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "8x8": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "notes": "Je (Groesse, Farbzahl) genau EINE SAT-loesbare Instanz (kleinste Version). SA mit getunten Parametern, KEIN QPU/Embedding. TTS_99 wall-basiert (klassisch)."
+  },
+  "config": {
+    "num_runs": 20,
+    "filter_used": true,
+    "seed_base": 42,
+    "per_encoding": {
+      "cell": {
+        "num_reads": 125,
+        "num_sweeps": 16000,
+        "cycle_max_iter": 5,
+        "penalties": {
+          "A": 2.0,
+          "B": 1.0,
+          "M": 4.0
+        },
+        "param_source": "sa_tuning_cell summary (2026-06-10_18-42-00)",
+        "penalty_source": "penalty_tuning_cell (2026-06-09_18-54-13)"
+      },
+      "edge": {
+        "num_reads": 125,
+        "num_sweeps": 16000,
+        "cycle_max_iter": 5,
+        "penalties": {
+          "A": 1.0,
+          "B": 1.0,
+          "M": 0.0
+        },
+        "param_source": "sa_tuning_edge summary (2026-06-10_19-33-56)",
+        "penalty_source": "penalty_tuning_edge (2026-06-09_19-47-29)"
+      }
+    }
+  },
+  "instances": [
+    {
+      "name": "v20",
+      "source": "data/5x5/normal/v20.py",
+      "grid_size": "5x5",
+      "num_colors": 3
+    },
+    {
+      "name": "v2",
+      "source": "data/5x5/normal/v2.py",
+      "grid_size": "5x5",
+      "num_colors": 4
+    },
+    {
+      "name": "v1",
+      "source": "data/5x5/normal/v1.py",
+      "grid_size": "5x5",
+      "num_colors": 5
+    },
+    {
+      "name": "v1",
+      "source": "data/6x6/normal/v1.py",
+      "grid_size": "6x6",
+      "num_colors": 4
+    },
+    {
+      "name": "v3",
+      "source": "data/6x6/normal/v3.py",
+      "grid_size": "6x6",
+      "num_colors": 5
+    },
+    {
+      "name": "v4",
+      "source": "data/6x6/normal/v4.py",
+      "grid_size": "6x6",
+      "num_colors": 6
+    },
+    {
+      "name": "v6",
+      "source": "data/6x6/normal/v6.py",
+      "grid_size": "6x6",
+      "num_colors": 7
+    },
+    {
+      "name": "v11",
+      "source": "data/7x7/normal/v11.py",
+      "grid_size": "7x7",
+      "num_colors": 5
+    },
+    {
+      "name": "v4",
+      "source": "data/7x7/normal/v4.py",
+      "grid_size": "7x7",
+      "num_colors": 6
+    },
+    {
+      "name": "v1",
+      "source": "data/7x7/normal/v1.py",
+      "grid_size": "7x7",
+      "num_colors": 7
+    },
+    {
+      "name": "v6",
+      "source": "data/7x7/normal/v6.py",
+      "grid_size": "7x7",
+      "num_colors": 8
+    },
+    {
+      "name": "v3",
+      "source": "data/8x8/normal/v3.py",
+      "grid_size": "8x8",
+      "num_colors": 5
+    },
+    {
+      "name": "v4",
+      "source": "data/8x8/normal/v4.py",
+      "grid_size": "8x8",
+      "num_colors": 6
+    },
+    {
+      "name": "v7",
+      "source": "data/8x8/normal/v7.py",
+      "grid_size": "8x8",
+      "num_colors": 7
+    },
+    {
+      "name": "v8",
+      "source": "data/8x8/normal/v8.py",
+      "grid_size": "8x8",
+      "num_colors": 8
+    },
+    {
+      "name": "v1",
+      "source": "data/8x8/normal/v1.py",
+      "grid_size": "8x8",
+      "num_colors": 9
+    }
+  ],
+  "results": {
+    "cell": {
+      "v20": {
+        "instance": {
+          "name": "v20",
+          "source": "data/5x5/normal/v20.py",
+          "grid_size": "5x5",
+          "grid_width": 5,
+          "grid_height": 5,
+          "num_cells": 25,
+          "num_colors": 3,
+          "num_terminal_pairs": 3,
+          "num_endpoints": 6,
+          "terminal_fill_ratio": 0.24,
+          "sat_reference_found": true
+        },
+        "penalties": {
+          "A": 2.0,
+          "B": 1.0,
+          "M": 4.0
+        },
+        "config": {
+          "num_reads": 125,
+          "num_sweeps": 16000,
+          "cycle_max_iter": 5,
+          "param_source": "sa_tuning_cell summary (2026-06-10_18-42-00)",
+          "penalty_source": "penalty_tuning_cell (2026-06-09_18-54-13)"
+        },
+        "qubo": {
+          "num_total_variables": 187,
+          "num_aux_variables": 112,
+          "num_quadratic_terms": 629,
+          "qubo_density": 0.04573899192172033,
+          "num_variables_after_fixing": 169,
+          "num_quadratic_after_fixing": 543
+        },
+        "preprocessing": {
+          "filter_used": true,
+          "n_variables_before": 57,
+          "n_variables_after": 57,
+          "reduction_factor": 1.0
+        },
+        "aggregate": {
+          "best_energy": -50.0,
+          "mean_energy": -50.0,
+          "theoretical_min_energy": -50.0,
+          "energy_gap_to_min": 0.0,
+          "approximation_ratio_best": 1.0,
+          "valid_runs": 20,
+          "total_runs": 20,
+          "success_rate": 1.0,
+          "success_rate_ci95_wilson": [
+            0.8388698745050667,
+            1.0
+          ],
+          "ground_state_probability_run_level": 1.0,
+          "ground_state_probability_read_level": 0.0196,
+          "residual_energy_normalized": 0.09753600000000005,
+          "tts_99_to_solution_wall_seconds": 7.10974885225296,
+          "mean_wall_seconds": 7.10974885225296,
+          "median_wall_seconds": 6.509210467338562,
+          "total_wall_seconds": 142.1949770450592
+        },
+        "per_run": [
+          {
+            "run_index": 1,
+            "energy": -50.0,
+            "wall_seconds": 12.50268292427063,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 2,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 2,
+            "energy": -50.0,
+            "wall_seconds": 6.386735439300537,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 3,
+            "energy": -50.0,
+            "wall_seconds": 6.565891265869141,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 4,
+            "energy": -50.0,
+            "wall_seconds": 6.9012391567230225,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 5,
+            "energy": -50.0,
+            "wall_seconds": 6.560624122619629,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 6,
+            "energy": -50.0,
+            "wall_seconds": 6.457796812057495,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 7,
+            "energy": -50.0,
+            "wall_seconds": 6.693854808807373,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 8,
+            "energy": -50.0,
+            "wall_seconds": 6.689392566680908,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 9,
+            "energy": -50.0,
+            "wall_seconds": 6.618923664093018,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 10,
+            "energy": -50.0,
+            "wall_seconds": 6.791353940963745,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 11,
+            "energy": -50.0,
+            "wall_seconds": 6.851496458053589,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 12,
+            "energy": -50.0,
+            "wall_seconds": 6.359176874160767,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 13,
+            "energy": -50.0,
+            "wall_seconds": 6.3143150806427,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 14,
+            "energy": -50.0,
+            "wall_seconds": 13.518356323242188,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 2,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 15,
+            "energy": -50.0,
+            "wall_seconds": 6.268437623977661,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 16,
+            "energy": -50.0,
+            "wall_seconds": 6.295409679412842,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 17,
+            "energy": -50.0,
+            "wall_seconds": 6.153558731079102,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 18,
+            "energy": -50.0,
+            "wall_seconds": 6.13327169418335,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 19,
+            "energy": -50.0,
+            "wall_seconds": 6.081830024719238,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 20,
+            "energy": -50.0,
+            "wall_seconds": 6.0506298542022705,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          }
+        ],
+        "analysis": {
+          "energy": {
+            "n": 20,
+            "best": -50.0,
+            "worst": -50.0,
+            "mean": -50.0,
+            "median": -50.0,
+            "std": 0.0,
+            "variance": 0.0,
+            "range": 0.0,
+            "q25": -50.0,
+            "q75": -50.0,
+            "iqr": 0.0,
+            "ci95_mean": [
+              -50.0,
+              -50.0
+            ],
+            "optimality_gap_mean": 0.0,
+            "optimality_gap_worst": 0.0,
+            "ground_state_count": 20,
+            "ground_state_probability": 1.0,
+            "histogram_energy_to_count": {
+              "-50.0": 20
+            },
+            "all_energies": [
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0
+            ]
+          },
+          "wall_time_seconds": {
+            "wall_seconds_mean": 7.10974885225296,
+            "wall_seconds_median": 6.509210467338562,
+            "wall_seconds_min": 6.0506298542022705,
+            "wall_seconds_max": 13.518356323242188,
+            "wall_seconds_std": 2.0405675483639643,
+            "wall_seconds_sum": 142.1949770450592,
+            "wall_seconds_ci95_mean": [
+              6.215430693091865,
+              8.004067011414055
+            ]
+          },
+          "qpu_time_us": {
+            "qpu_us_mean": 0.0,
+            "qpu_us_median": 0.0,
+            "qpu_us_min": 0.0,
+            "qpu_us_max": 0.0,
+            "qpu_us_std": 0.0,
+            "qpu_us_sum": 0.0,
+            "qpu_us_ci95_mean": [
+              0.0,
+              0.0
+            ]
+          },
+          "success": {
+            "total_runs": 20,
+            "valid_runs": 20,
+            "invalid_runs": 0,
+            "success_rate": 1.0,
+            "success_rate_ci95_wilson": [
+              0.8388698745050667,
+              1.0
+            ],
+            "ground_state_probability": 1.0,
+            "tts_99_wall_seconds": 7.10974885225296
+          },
+          "chain_quality": {
+            "mean_chain_break_fraction_best": 0.0,
+            "mean_chain_break_fraction_mean": 0.0,
+            "mean_chain_break_fraction_max": 0.0,
+            "max_chain_break_fraction_seen": 0.0
+          },
+          "violations": {
+            "mean_violations_per_run": 0,
+            "total_violations": 0,
+            "by_category_total": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "runs_with_category": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "runs_with_category_fraction": {
+              "coverage": 0.0,
+              "endpoint": 0.0,
+              "degree": 0.0,
+              "cycle": 0.0,
+              "other": 0.0
+            }
+          }
+        },
+        "best_solution": {
+          "0,0": 0,
+          "1,0": 0,
+          "2,0": 0,
+          "3,0": 0,
+          "0,1": 0,
+          "1,1": 1,
+          "3,1": 0,
+          "4,1": 1,
+          "0,2": 0,
+          "1,2": 1,
+          "3,2": 0,
+          "4,2": 1,
+          "0,3": 0,
+          "1,3": 1,
+          "4,3": 1,
+          "1,4": 1,
+          "2,4": 1,
+          "3,4": 1,
+          "4,4": 1,
+          "2,2": 0,
+          "0,4": 0,
+          "4,0": 1,
+          "2,1": 1,
+          "3,3": 2,
+          "2,3": 2
+        },
+        "best_violations": []
+      },
+      "v2": {
+        "instance": {
+          "name": "v2",
+          "source": "data/5x5/normal/v2.py",
+          "grid_size": "5x5",
+          "grid_width": 5,
+          "grid_height": 5,
+          "num_cells": 25,
+          "num_colors": 4,
+          "num_terminal_pairs": 4,
+          "num_endpoints": 8,
+          "terminal_fill_ratio": 0.32,
+          "sat_reference_found": true
+        },
+        "penalties": {
+          "A": 2.0,
+          "B": 1.0,
+          "M": 4.0
+        },
+        "config": {
+          "num_reads": 125,
+          "num_sweeps": 16000,
+          "cycle_max_iter": 5,
+          "param_source": "sa_tuning_cell summary (2026-06-10_18-42-00)",
+          "penalty_source": "penalty_tuning_cell (2026-06-09_18-54-13)"
+        },
+        "qubo": {
+          "num_total_variables": 204,
+          "num_aux_variables": 104,
+          "num_quadratic_terms": 610,
+          "qubo_density": 0.037350549976088,
+          "num_variables_after_fixing": 163,
+          "num_quadratic_after_fixing": 535
+        },
+        "preprocessing": {
+          "filter_used": true,
+          "n_variables_before": 68,
+          "n_variables_after": 59,
+          "reduction_factor": 0.8676470588235294
+        },
+        "aggregate": {
+          "best_energy": -50.0,
+          "mean_energy": -50.0,
+          "theoretical_min_energy": -50.0,
+          "energy_gap_to_min": 0.0,
+          "approximation_ratio_best": 1.0,
+          "valid_runs": 20,
+          "total_runs": 20,
+          "success_rate": 1.0,
+          "success_rate_ci95_wilson": [
+            0.8388698745050667,
+            1.0
+          ],
+          "ground_state_probability_run_level": 1.0,
+          "ground_state_probability_read_level": 0.1252,
+          "residual_energy_normalized": 0.108352,
+          "tts_99_to_solution_wall_seconds": 5.669365394115448,
+          "mean_wall_seconds": 5.669365394115448,
+          "median_wall_seconds": 5.6002339124679565,
+          "total_wall_seconds": 113.38730788230896
+        },
+        "per_run": [
+          {
+            "run_index": 1,
+            "energy": -50.0,
+            "wall_seconds": 5.841904878616333,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 2,
+            "energy": -50.0,
+            "wall_seconds": 5.87618088722229,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 3,
+            "energy": -50.0,
+            "wall_seconds": 5.7111334800720215,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 4,
+            "energy": -50.0,
+            "wall_seconds": 5.6576926708221436,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 5,
+            "energy": -50.0,
+            "wall_seconds": 5.69300103187561,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 6,
+            "energy": -50.0,
+            "wall_seconds": 5.650448560714722,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 7,
+            "energy": -50.0,
+            "wall_seconds": 5.6376917362213135,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 8,
+            "energy": -50.0,
+            "wall_seconds": 5.597493648529053,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 9,
+            "energy": -50.0,
+            "wall_seconds": 5.60297417640686,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 10,
+            "energy": -50.0,
+            "wall_seconds": 5.573954105377197,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 11,
+            "energy": -50.0,
+            "wall_seconds": 5.521816730499268,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 12,
+            "energy": -50.0,
+            "wall_seconds": 5.5055623054504395,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 13,
+            "energy": -50.0,
+            "wall_seconds": 5.546112775802612,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 14,
+            "energy": -50.0,
+            "wall_seconds": 5.569023132324219,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 15,
+            "energy": -50.0,
+            "wall_seconds": 5.546093940734863,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 16,
+            "energy": -50.0,
+            "wall_seconds": 5.501793146133423,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 17,
+            "energy": -50.0,
+            "wall_seconds": 5.462877511978149,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 18,
+            "energy": -50.0,
+            "wall_seconds": 5.505527496337891,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 19,
+            "energy": -50.0,
+            "wall_seconds": 5.862022399902344,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 20,
+            "energy": -50.0,
+            "wall_seconds": 6.524003267288208,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          }
+        ],
+        "analysis": {
+          "energy": {
+            "n": 20,
+            "best": -50.0,
+            "worst": -50.0,
+            "mean": -50.0,
+            "median": -50.0,
+            "std": 0.0,
+            "variance": 0.0,
+            "range": 0.0,
+            "q25": -50.0,
+            "q75": -50.0,
+            "iqr": 0.0,
+            "ci95_mean": [
+              -50.0,
+              -50.0
+            ],
+            "optimality_gap_mean": 0.0,
+            "optimality_gap_worst": 0.0,
+            "ground_state_count": 20,
+            "ground_state_probability": 1.0,
+            "histogram_energy_to_count": {
+              "-50.0": 20
+            },
+            "all_energies": [
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0
+            ]
+          },
+          "wall_time_seconds": {
+            "wall_seconds_mean": 5.669365394115448,
+            "wall_seconds_median": 5.6002339124679565,
+            "wall_seconds_min": 5.462877511978149,
+            "wall_seconds_max": 6.524003267288208,
+            "wall_seconds_std": 0.2349871865310435,
+            "wall_seconds_sum": 113.38730788230896,
+            "wall_seconds_ci95_mean": [
+              5.56637771882218,
+              5.772353069408716
+            ]
+          },
+          "qpu_time_us": {
+            "qpu_us_mean": 0.0,
+            "qpu_us_median": 0.0,
+            "qpu_us_min": 0.0,
+            "qpu_us_max": 0.0,
+            "qpu_us_std": 0.0,
+            "qpu_us_sum": 0.0,
+            "qpu_us_ci95_mean": [
+              0.0,
+              0.0
+            ]
+          },
+          "success": {
+            "total_runs": 20,
+            "valid_runs": 20,
+            "invalid_runs": 0,
+            "success_rate": 1.0,
+            "success_rate_ci95_wilson": [
+              0.8388698745050667,
+              1.0
+            ],
+            "ground_state_probability": 1.0,
+            "tts_99_wall_seconds": 5.669365394115448
+          },
+          "chain_quality": {
+            "mean_chain_break_fraction_best": 0.0,
+            "mean_chain_break_fraction_mean": 0.0,
+            "mean_chain_break_fraction_max": 0.0,
+            "max_chain_break_fraction_seen": 0.0
+          },
+          "violations": {
+            "mean_violations_per_run": 0,
+            "total_violations": 0,
+            "by_category_total": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "runs_with_category": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "runs_with_category_fraction": {
+              "coverage": 0.0,
+              "endpoint": 0.0,
+              "degree": 0.0,
+              "cycle": 0.0,
+              "other": 0.0
+            }
+          }
+        },
+        "best_solution": {
+          "1,0": 0,
+          "1,1": 0,
+          "2,1": 1,
+          "3,1": 2,
+          "4,1": 3,
+          "0,2": 3,
+          "1,2": 0,
+          "3,2": 2,
+          "4,2": 3,
+          "0,3": 3,
+          "1,3": 0,
+          "4,3": 3,
+          "0,4": 3,
+          "1,4": 3,
+          "2,4": 3,
+          "3,4": 3,
+          "4,4": 3,
+          "0,0": 0,
+          "2,3": 0,
+          "2,0": 1,
+          "2,2": 1,
+          "3,0": 2,
+          "3,3": 2,
+          "4,0": 3,
+          "0,1": 3
+        },
+        "best_violations": []
+      },
+      "v1": {
+        "instance": {
+          "name": "v1",
+          "source": "data/5x5/normal/v1.py",
+          "grid_size": "5x5",
+          "grid_width": 5,
+          "grid_height": 5,
+          "num_cells": 25,
+          "num_colors": 5,
+          "num_terminal_pairs": 5,
+          "num_endpoints": 10,
+          "terminal_fill_ratio": 0.4,
+          "sat_reference_found": true
+        },
+        "penalties": {
+          "A": 2.0,
+          "B": 1.0,
+          "M": 4.0
+        },
+        "config": {
+          "num_reads": 125,
+          "num_sweeps": 16000,
+          "cycle_max_iter": 5,
+          "param_source": "sa_tuning_cell summary (2026-06-10_18-42-00)",
+          "penalty_source": "penalty_tuning_cell (2026-06-09_18-54-13)"
+        },
+        "qubo": {
+          "num_total_variables": 163,
+          "num_aux_variables": 38,
+          "num_quadratic_terms": 223,
+          "qubo_density": 0.02229537632799641,
+          "num_variables_after_fixing": 65,
+          "num_quadratic_after_fixing": 163
+        },
+        "preprocessing": {
+          "filter_used": true,
+          "n_variables_before": 75,
+          "n_variables_after": 27,
+          "reduction_factor": 0.36
+        },
+        "aggregate": {
+          "best_energy": -50.0,
+          "mean_energy": -50.0,
+          "theoretical_min_energy": -50.0,
+          "energy_gap_to_min": 0.0,
+          "approximation_ratio_best": 1.0,
+          "valid_runs": 20,
+          "total_runs": 20,
+          "success_rate": 1.0,
+          "success_rate_ci95_wilson": [
+            0.8388698745050667,
+            1.0
+          ],
+          "ground_state_probability_run_level": 1.0,
+          "ground_state_probability_read_level": 0.8232,
+          "residual_energy_normalized": 0.015040000000000048,
+          "tts_99_to_solution_wall_seconds": 2.2555495142936706,
+          "mean_wall_seconds": 2.2555495142936706,
+          "median_wall_seconds": 2.2448740005493164,
+          "total_wall_seconds": 45.11099028587341
+        },
+        "per_run": [
+          {
+            "run_index": 1,
+            "energy": -50.0,
+            "wall_seconds": 2.2825734615325928,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 2,
+            "energy": -50.0,
+            "wall_seconds": 2.2838592529296875,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 3,
+            "energy": -50.0,
+            "wall_seconds": 2.281404972076416,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 4,
+            "energy": -50.0,
+            "wall_seconds": 2.246887445449829,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 5,
+            "energy": -50.0,
+            "wall_seconds": 2.233760118484497,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 6,
+            "energy": -50.0,
+            "wall_seconds": 2.2406346797943115,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 7,
+            "energy": -50.0,
+            "wall_seconds": 2.2299962043762207,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 8,
+            "energy": -50.0,
+            "wall_seconds": 2.282336473464966,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 9,
+            "energy": -50.0,
+            "wall_seconds": 2.2428605556488037,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 10,
+            "energy": -50.0,
+            "wall_seconds": 2.231696367263794,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 11,
+            "energy": -50.0,
+            "wall_seconds": 2.258490800857544,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 12,
+            "energy": -50.0,
+            "wall_seconds": 2.238884687423706,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 13,
+            "energy": -50.0,
+            "wall_seconds": 2.2236642837524414,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 14,
+            "energy": -50.0,
+            "wall_seconds": 2.2321717739105225,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 15,
+            "energy": -50.0,
+            "wall_seconds": 2.2542269229888916,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 16,
+            "energy": -50.0,
+            "wall_seconds": 2.2767271995544434,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 17,
+            "energy": -50.0,
+            "wall_seconds": 2.3022708892822266,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 18,
+            "energy": -50.0,
+            "wall_seconds": 2.231029510498047,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 19,
+            "energy": -50.0,
+            "wall_seconds": 2.2381720542907715,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 20,
+            "energy": -50.0,
+            "wall_seconds": 2.299342632293701,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          }
+        ],
+        "analysis": {
+          "energy": {
+            "n": 20,
+            "best": -50.0,
+            "worst": -50.0,
+            "mean": -50.0,
+            "median": -50.0,
+            "std": 0.0,
+            "variance": 0.0,
+            "range": 0.0,
+            "q25": -50.0,
+            "q75": -50.0,
+            "iqr": 0.0,
+            "ci95_mean": [
+              -50.0,
+              -50.0
+            ],
+            "optimality_gap_mean": 0.0,
+            "optimality_gap_worst": 0.0,
+            "ground_state_count": 20,
+            "ground_state_probability": 1.0,
+            "histogram_energy_to_count": {
+              "-50.0": 20
+            },
+            "all_energies": [
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0,
+              -50.0
+            ]
+          },
+          "wall_time_seconds": {
+            "wall_seconds_mean": 2.2555495142936706,
+            "wall_seconds_median": 2.2448740005493164,
+            "wall_seconds_min": 2.2236642837524414,
+            "wall_seconds_max": 2.3022708892822266,
+            "wall_seconds_std": 0.02552266794664761,
+            "wall_seconds_sum": 45.11099028587341,
+            "wall_seconds_ci95_mean": [
+              2.244363711876482,
+              2.266735316710859
+            ]
+          },
+          "qpu_time_us": {
+            "qpu_us_mean": 0.0,
+            "qpu_us_median": 0.0,
+            "qpu_us_min": 0.0,
+            "qpu_us_max": 0.0,
+            "qpu_us_std": 0.0,
+            "qpu_us_sum": 0.0,
+            "qpu_us_ci95_mean": [
+              0.0,
+              0.0
+            ]
+          },
+          "success": {
+            "total_runs": 20,
+            "valid_runs": 20,
+            "invalid_runs": 0,
+            "success_rate": 1.0,
+            "success_rate_ci95_wilson": [
+              0.8388698745050667,
+              1.0
+            ],
+            "ground_state_probability": 1.0,
+            "tts_99_wall_seconds": 2.2555495142936706
+          },
+          "chain_quality": {
+            "mean_chain_break_fraction_best": 0.0,
+            "mean_chain_break_fraction_mean": 0.0,
+            "mean_chain_break_fraction_max": 0.0,
+            "max_chain_break_fraction_seen": 0.0
+          },
+          "violations": {
+            "mean_violations_per_run": 0,
+            "total_violations": 0,
+            "by_category_total": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "runs_with_category": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "runs_with_category_fraction": {
+              "coverage": 0.0,
+              "endpoint": 0.0,
+              "degree": 0.0,
+              "cycle": 0.0,
+              "other": 0.0
+            }
+          }
+        },
+        "best_solution": {
+          "0,0": 0,
+          "4,0": 2,
+          "0,1": 0,
+          "1,1": 1,
+          "2,1": 1,
+          "4,1": 2,
+          "0,2": 0,
+          "1,2": 1,
+          "3,2": 3,
+          "4,2": 2,
+          "1,3": 1,
+          "2,3": 4,
+          "4,3": 2,
+          "1,4": 1,
+          "4,4": 2,
+          "1,0": 0,
+          "0,3": 0,
+          "2,0": 1,
+          "0,4": 1,
+          "3,0": 2,
+          "3,4": 2,
+          "3,1": 3,
+          "2,2": 3,
+          "3,3": 4,
+          "2,4": 4
+        },
+        "best_violations": []
+      },
+      "v3": {
+        "instance": {
+          "name": "v3",
+          "source": "data/6x6/normal/v3.py",
+          "grid_size": "6x6",
+          "grid_width": 6,
+          "grid_height": 6,
+          "num_cells": 36,
+          "num_colors": 5,
+          "num_terminal_pairs": 5,
+          "num_endpoints": 10,
+          "terminal_fill_ratio": 0.2777777777777778,
+          "sat_reference_found": true
+        },
+        "penalties": {
+          "A": 2.0,
+          "B": 1.0,
+          "M": 4.0
+        },
+        "config": {
+          "num_reads": 125,
+          "num_sweeps": 16000,
+          "cycle_max_iter": 5,
+          "param_source": "sa_tuning_cell summary (2026-06-10_18-42-00)",
+          "penalty_source": "penalty_tuning_cell (2026-06-09_18-54-13)"
+        },
+        "qubo": {
+          "num_total_variables": 410,
+          "num_aux_variables": 230,
+          "num_quadratic_terms": 1409,
+          "qubo_density": 0.0210788677229838,
+          "num_variables_after_fixing": 357,
+          "num_quadratic_after_fixing": 1297
+        },
+        "preprocessing": {
+          "filter_used": true,
+          "n_variables_before": 130,
+          "n_variables_after": 127,
+          "reduction_factor": 0.9769230769230769
+        },
+        "aggregate": {
+          "best_energy": -72.0,
+          "mean_energy": -67.0,
+          "theoretical_min_energy": -72.0,
+          "energy_gap_to_min": 0.0,
+          "approximation_ratio_best": 1.0,
+          "valid_runs": 14,
+          "total_runs": 20,
+          "success_rate": 0.7,
+          "success_rate_ci95_wilson": [
+            0.4810232237710206,
+            0.854524726031006
+          ],
+          "ground_state_probability_run_level": 0.4,
+          "ground_state_probability_read_level": 0.0032,
+          "residual_energy_normalized": 0.1303666666666667,
+          "tts_99_to_solution_wall_seconds": 3627.7238175318435,
+          "mean_wall_seconds": 948.4298389673233,
+          "median_wall_seconds": 23.42644500732422,
+          "total_wall_seconds": 18968.596779346466
+        },
+        "per_run": [
+          {
+            "run_index": 1,
+            "energy": -72.0,
+            "wall_seconds": 12.125868797302246,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 2,
+            "energy": -70.0,
+            "wall_seconds": 24.219525814056396,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 2,
+            "approximation_ratio": 0.9722222222222222
+          },
+          {
+            "run_index": 3,
+            "energy": -72.0,
+            "wall_seconds": 11.832112312316895,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 4,
+            "energy": -64.0,
+            "wall_seconds": 48.950212717056274,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 4,
+            "approximation_ratio": 0.8888888888888888
+          },
+          {
+            "run_index": 5,
+            "energy": -72.0,
+            "wall_seconds": 11.462888956069946,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 6,
+            "energy": -72.0,
+            "wall_seconds": 11.419461488723755,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 7,
+            "energy": -72.0,
+            "wall_seconds": 11.654545068740845,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 8,
+            "energy": -60.0,
+            "wall_seconds": 59.89341425895691,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": false,
+            "n_violations": 15,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 4,
+              "cycle": 11,
+              "other": 0
+            },
+            "cycle_iterations": 5,
+            "approximation_ratio": 0.8333333333333334
+          },
+          {
+            "run_index": 9,
+            "energy": -72.0,
+            "wall_seconds": 11.390254735946655,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 10,
+            "energy": -68.0,
+            "wall_seconds": 34.984039545059204,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 3,
+            "approximation_ratio": 0.9444444444444444
+          },
+          {
+            "run_index": 11,
+            "energy": -64.0,
+            "wall_seconds": 59.2497501373291,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": false,
+            "n_violations": 15,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 1,
+              "degree": 3,
+              "cycle": 11,
+              "other": 0
+            },
+            "cycle_iterations": 5,
+            "approximation_ratio": 0.8888888888888888
+          },
+          {
+            "run_index": 12,
+            "energy": -70.0,
+            "wall_seconds": 22.63336420059204,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 2,
+            "approximation_ratio": 0.9722222222222222
+          },
+          {
+            "run_index": 13,
+            "energy": -62.0,
+            "wall_seconds": 18428.469529628754,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": false,
+            "n_violations": 14,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 4,
+              "cycle": 10,
+              "other": 0
+            },
+            "cycle_iterations": 5,
+            "approximation_ratio": 0.8611111111111112
+          },
+          {
+            "run_index": 14,
+            "energy": -72.0,
+            "wall_seconds": 8.987915754318237,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 15,
+            "energy": -60.0,
+            "wall_seconds": 47.80587935447693,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": false,
+            "n_violations": 11,
+            "violation_categories": {
+              "coverage": 1,
+              "endpoint": 2,
+              "degree": 2,
+              "cycle": 6,
+              "other": 0
+            },
+            "cycle_iterations": 5,
+            "approximation_ratio": 0.8333333333333334
+          },
+          {
+            "run_index": 16,
+            "energy": -70.0,
+            "wall_seconds": 18.508420944213867,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 2,
+            "approximation_ratio": 0.9722222222222222
+          },
+          {
+            "run_index": 17,
+            "energy": -72.0,
+            "wall_seconds": 9.168895959854126,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 18,
+            "energy": -64.0,
+            "wall_seconds": 38.02944827079773,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 4,
+            "approximation_ratio": 0.8888888888888888
+          },
+          {
+            "run_index": 19,
+            "energy": -52.0,
+            "wall_seconds": 48.86766839027405,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": false,
+            "n_violations": 11,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 1,
+              "degree": 3,
+              "cycle": 7,
+              "other": 0
+            },
+            "cycle_iterations": 5,
+            "approximation_ratio": 0.7222222222222222
+          },
+          {
+            "run_index": 20,
+            "energy": -60.0,
+            "wall_seconds": 48.9435830116272,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": false,
+            "n_violations": 11,
+            "violation_categories": {
+              "coverage": 1,
+              "endpoint": 2,
+              "degree": 2,
+              "cycle": 6,
+              "other": 0
+            },
+            "cycle_iterations": 5,
+            "approximation_ratio": 0.8333333333333334
+          }
+        ],
+        "analysis": {
+          "energy": {
+            "n": 20,
+            "best": -72.0,
+            "worst": -52.0,
+            "mean": -67.0,
+            "median": -70.0,
+            "std": 5.857968032832222,
+            "variance": 34.31578947368421,
+            "range": 20.0,
+            "q25": -72.0,
+            "q75": -63.5,
+            "iqr": 8.5,
+            "ci95_mean": [
+              -69.56736768736098,
+              -64.43263231263902
+            ],
+            "optimality_gap_mean": 5.0,
+            "optimality_gap_worst": 20.0,
+            "ground_state_count": 8,
+            "ground_state_probability": 0.4,
+            "histogram_energy_to_count": {
+              "-72.0": 8,
+              "-70.0": 3,
+              "-64.0": 3,
+              "-60.0": 3,
+              "-68.0": 1,
+              "-62.0": 1,
+              "-52.0": 1
+            },
+            "all_energies": [
+              -72.0,
+              -70.0,
+              -72.0,
+              -64.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -60.0,
+              -72.0,
+              -68.0,
+              -64.0,
+              -70.0,
+              -62.0,
+              -72.0,
+              -60.0,
+              -70.0,
+              -72.0,
+              -64.0,
+              -52.0,
+              -60.0
+            ]
+          },
+          "wall_time_seconds": {
+            "wall_seconds_mean": 948.4298389673233,
+            "wall_seconds_median": 23.42644500732422,
+            "wall_seconds_min": 8.987915754318237,
+            "wall_seconds_max": 18428.469529628754,
+            "wall_seconds_std": 4114.414709361664,
+            "wall_seconds_sum": 18968.596779346466,
+            "wall_seconds_ci95_mean": [
+              -854.7919126731897,
+              2751.6515906078366
+            ]
+          },
+          "qpu_time_us": {
+            "qpu_us_mean": 0.0,
+            "qpu_us_median": 0.0,
+            "qpu_us_min": 0.0,
+            "qpu_us_max": 0.0,
+            "qpu_us_std": 0.0,
+            "qpu_us_sum": 0.0,
+            "qpu_us_ci95_mean": [
+              0.0,
+              0.0
+            ]
+          },
+          "success": {
+            "total_runs": 20,
+            "valid_runs": 14,
+            "invalid_runs": 6,
+            "success_rate": 0.7,
+            "success_rate_ci95_wilson": [
+              0.4810232237710206,
+              0.854524726031006
+            ],
+            "ground_state_probability": 0.4,
+            "tts_99_wall_seconds": 8550.238309726292
+          },
+          "chain_quality": {
+            "mean_chain_break_fraction_best": 0.0,
+            "mean_chain_break_fraction_mean": 0.0,
+            "mean_chain_break_fraction_max": 0.0,
+            "max_chain_break_fraction_seen": 0.0
+          },
+          "violations": {
+            "mean_violations_per_run": 3.85,
+            "total_violations": 77,
+            "by_category_total": {
+              "coverage": 2,
+              "endpoint": 6,
+              "degree": 18,
+              "cycle": 51,
+              "other": 0
+            },
+            "runs_with_category": {
+              "coverage": 2,
+              "endpoint": 4,
+              "degree": 6,
+              "cycle": 6,
+              "other": 0
+            },
+            "runs_with_category_fraction": {
+              "coverage": 0.1,
+              "endpoint": 0.2,
+              "degree": 0.3,
+              "cycle": 0.3,
+              "other": 0.0
+            }
+          }
+        },
+        "best_solution": {
+          "0,0": 4,
+          "1,0": 4,
+          "2,0": 4,
+          "3,0": 4,
+          "4,0": 4,
+          "5,0": 4,
+          "0,1": 4,
+          "2,1": 0,
+          "5,1": 4,
+          "0,2": 4,
+          "2,2": 0,
+          "3,2": 1,
+          "4,2": 2,
+          "5,2": 4,
+          "0,3": 4,
+          "1,3": 3,
+          "2,3": 0,
+          "4,3": 2,
+          "5,3": 4,
+          "0,4": 4,
+          "1,4": 3,
+          "4,4": 2,
+          "5,4": 4,
+          "3,5": 4,
+          "4,5": 4,
+          "5,5": 4,
+          "1,1": 0,
+          "2,4": 0,
+          "3,1": 1,
+          "3,3": 1,
+          "4,1": 2,
+          "3,4": 2,
+          "1,2": 3,
+          "1,5": 3,
+          "0,5": 4,
+          "2,5": 4
+        },
+        "best_violations": []
+      },
+      "v4": {
+        "instance": {
+          "name": "v4",
+          "source": "data/6x6/normal/v4.py",
+          "grid_size": "6x6",
+          "grid_width": 6,
+          "grid_height": 6,
+          "num_cells": 36,
+          "num_colors": 6,
+          "num_terminal_pairs": 6,
+          "num_endpoints": 12,
+          "terminal_fill_ratio": 0.3333333333333333,
+          "sat_reference_found": true
+        },
+        "penalties": {
+          "A": 2.0,
+          "B": 1.0,
+          "M": 4.0
+        },
+        "config": {
+          "num_reads": 125,
+          "num_sweeps": 16000,
+          "cycle_max_iter": 5,
+          "param_source": "sa_tuning_cell summary (2026-06-10_18-42-00)",
+          "penalty_source": "penalty_tuning_cell (2026-06-09_18-54-13)"
+        },
+        "qubo": {
+          "num_total_variables": 268,
+          "num_aux_variables": 52,
+          "num_quadratic_terms": 289,
+          "qubo_density": 0.010791766076679797,
+          "num_variables_after_fixing": 88,
+          "num_quadratic_after_fixing": 235
+        },
+        "preprocessing": {
+          "filter_used": true,
+          "n_variables_before": 144,
+          "n_variables_after": 36,
+          "reduction_factor": 0.25
+        },
+        "aggregate": {
+          "best_energy": -72.0,
+          "mean_energy": -72.0,
+          "theoretical_min_energy": -72.0,
+          "energy_gap_to_min": 0.0,
+          "approximation_ratio_best": 1.0,
+          "valid_runs": 20,
+          "total_runs": 20,
+          "success_rate": 1.0,
+          "success_rate_ci95_wilson": [
+            0.8388698745050667,
+            1.0
+          ],
+          "ground_state_probability_run_level": 1.0,
+          "ground_state_probability_read_level": 0.8204,
+          "residual_energy_normalized": 0.011655555555555629,
+          "tts_99_to_solution_wall_seconds": 2.4232672691345214,
+          "mean_wall_seconds": 2.4232672691345214,
+          "median_wall_seconds": 2.415083408355713,
+          "total_wall_seconds": 48.46534538269043
+        },
+        "per_run": [
+          {
+            "run_index": 1,
+            "energy": -72.0,
+            "wall_seconds": 2.5045366287231445,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 2,
+            "energy": -72.0,
+            "wall_seconds": 2.467524766921997,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 3,
+            "energy": -72.0,
+            "wall_seconds": 2.4079411029815674,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 4,
+            "energy": -72.0,
+            "wall_seconds": 2.396188974380493,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 5,
+            "energy": -72.0,
+            "wall_seconds": 2.400165319442749,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 6,
+            "energy": -72.0,
+            "wall_seconds": 2.385568857192993,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 7,
+            "energy": -72.0,
+            "wall_seconds": 2.3936164379119873,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 8,
+            "energy": -72.0,
+            "wall_seconds": 2.40291166305542,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 9,
+            "energy": -72.0,
+            "wall_seconds": 2.3965847492218018,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 10,
+            "energy": -72.0,
+            "wall_seconds": 2.429859161376953,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 11,
+            "energy": -72.0,
+            "wall_seconds": 2.4109299182891846,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 12,
+            "energy": -72.0,
+            "wall_seconds": 2.419236898422241,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 13,
+            "energy": -72.0,
+            "wall_seconds": 2.4333407878875732,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 14,
+            "energy": -72.0,
+            "wall_seconds": 2.3900415897369385,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 15,
+            "energy": -72.0,
+            "wall_seconds": 2.429582118988037,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 16,
+            "energy": -72.0,
+            "wall_seconds": 2.4215939044952393,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 17,
+            "energy": -72.0,
+            "wall_seconds": 2.4043025970458984,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 18,
+            "energy": -72.0,
+            "wall_seconds": 2.4323151111602783,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 19,
+            "energy": -72.0,
+            "wall_seconds": 2.422914505004883,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 20,
+            "energy": -72.0,
+            "wall_seconds": 2.51619029045105,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          }
+        ],
+        "analysis": {
+          "energy": {
+            "n": 20,
+            "best": -72.0,
+            "worst": -72.0,
+            "mean": -72.0,
+            "median": -72.0,
+            "std": 0.0,
+            "variance": 0.0,
+            "range": 0.0,
+            "q25": -72.0,
+            "q75": -72.0,
+            "iqr": 0.0,
+            "ci95_mean": [
+              -72.0,
+              -72.0
+            ],
+            "optimality_gap_mean": 0.0,
+            "optimality_gap_worst": 0.0,
+            "ground_state_count": 20,
+            "ground_state_probability": 1.0,
+            "histogram_energy_to_count": {
+              "-72.0": 20
+            },
+            "all_energies": [
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0
+            ]
+          },
+          "wall_time_seconds": {
+            "wall_seconds_mean": 2.4232672691345214,
+            "wall_seconds_median": 2.415083408355713,
+            "wall_seconds_min": 2.385568857192993,
+            "wall_seconds_max": 2.51619029045105,
+            "wall_seconds_std": 0.03556184441744963,
+            "wall_seconds_sum": 48.46534538269043,
+            "wall_seconds_ci95_mean": [
+              2.407681603636074,
+              2.4388529346329686
+            ]
+          },
+          "qpu_time_us": {
+            "qpu_us_mean": 0.0,
+            "qpu_us_median": 0.0,
+            "qpu_us_min": 0.0,
+            "qpu_us_max": 0.0,
+            "qpu_us_std": 0.0,
+            "qpu_us_sum": 0.0,
+            "qpu_us_ci95_mean": [
+              0.0,
+              0.0
+            ]
+          },
+          "success": {
+            "total_runs": 20,
+            "valid_runs": 20,
+            "invalid_runs": 0,
+            "success_rate": 1.0,
+            "success_rate_ci95_wilson": [
+              0.8388698745050667,
+              1.0
+            ],
+            "ground_state_probability": 1.0,
+            "tts_99_wall_seconds": 2.4232672691345214
+          },
+          "chain_quality": {
+            "mean_chain_break_fraction_best": 0.0,
+            "mean_chain_break_fraction_mean": 0.0,
+            "mean_chain_break_fraction_max": 0.0,
+            "max_chain_break_fraction_seen": 0.0
+          },
+          "violations": {
+            "mean_violations_per_run": 0,
+            "total_violations": 0,
+            "by_category_total": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "runs_with_category": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "runs_with_category_fraction": {
+              "coverage": 0.0,
+              "endpoint": 0.0,
+              "degree": 0.0,
+              "cycle": 0.0,
+              "other": 0.0
+            }
+          }
+        },
+        "best_solution": {
+          "0,0": 0,
+          "1,0": 0,
+          "2,0": 0,
+          "0,1": 0,
+          "2,1": 1,
+          "3,1": 1,
+          "4,1": 1,
+          "5,1": 2,
+          "1,2": 3,
+          "3,2": 4,
+          "5,2": 2,
+          "1,3": 3,
+          "3,3": 4,
+          "4,3": 2,
+          "5,3": 2,
+          "1,4": 2,
+          "2,4": 2,
+          "3,4": 2,
+          "4,4": 2,
+          "1,5": 5,
+          "2,5": 5,
+          "3,5": 5,
+          "4,5": 5,
+          "5,5": 5,
+          "3,0": 0,
+          "0,2": 0,
+          "4,0": 1,
+          "2,2": 1,
+          "5,0": 2,
+          "0,4": 2,
+          "1,1": 3,
+          "0,3": 3,
+          "4,2": 4,
+          "2,3": 4,
+          "5,4": 5,
+          "0,5": 5
+        },
+        "best_violations": []
+      },
+      "v6": {
+        "instance": {
+          "name": "v6",
+          "source": "data/6x6/normal/v6.py",
+          "grid_size": "6x6",
+          "grid_width": 6,
+          "grid_height": 6,
+          "num_cells": 36,
+          "num_colors": 7,
+          "num_terminal_pairs": 7,
+          "num_endpoints": 14,
+          "terminal_fill_ratio": 0.3888888888888889,
+          "sat_reference_found": true
+        },
+        "penalties": {
+          "A": 2.0,
+          "B": 1.0,
+          "M": 4.0
+        },
+        "config": {
+          "num_reads": 125,
+          "num_sweeps": 16000,
+          "cycle_max_iter": 5,
+          "param_source": "sa_tuning_cell summary (2026-06-10_18-42-00)",
+          "penalty_source": "penalty_tuning_cell (2026-06-09_18-54-13)"
+        },
+        "qubo": {
+          "num_total_variables": 295,
+          "num_aux_variables": 43,
+          "num_quadratic_terms": 244,
+          "qubo_density": 0.007650022904260192,
+          "num_variables_after_fixing": 76,
+          "num_quadratic_after_fixing": 183
+        },
+        "preprocessing": {
+          "filter_used": true,
+          "n_variables_before": 154,
+          "n_variables_after": 33,
+          "reduction_factor": 0.21428571428571427
+        },
+        "aggregate": {
+          "best_energy": -72.0,
+          "mean_energy": -72.0,
+          "theoretical_min_energy": -72.0,
+          "energy_gap_to_min": 0.0,
+          "approximation_ratio_best": 1.0,
+          "valid_runs": 20,
+          "total_runs": 20,
+          "success_rate": 1.0,
+          "success_rate_ci95_wilson": [
+            0.8388698745050667,
+            1.0
+          ],
+          "ground_state_probability_run_level": 1.0,
+          "ground_state_probability_read_level": 0.876,
+          "residual_energy_normalized": 0.00766666666666676,
+          "tts_99_to_solution_wall_seconds": 2.1060355424880983,
+          "mean_wall_seconds": 2.1060355424880983,
+          "median_wall_seconds": 2.095475435256958,
+          "total_wall_seconds": 42.12071084976196
+        },
+        "per_run": [
+          {
+            "run_index": 1,
+            "energy": -72.0,
+            "wall_seconds": 2.0812880992889404,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 2,
+            "energy": -72.0,
+            "wall_seconds": 2.1037380695343018,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 3,
+            "energy": -72.0,
+            "wall_seconds": 2.1941559314727783,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 4,
+            "energy": -72.0,
+            "wall_seconds": 2.1749932765960693,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 5,
+            "energy": -72.0,
+            "wall_seconds": 2.1587460041046143,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 6,
+            "energy": -72.0,
+            "wall_seconds": 2.093193292617798,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 7,
+            "energy": -72.0,
+            "wall_seconds": 2.111572027206421,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 8,
+            "energy": -72.0,
+            "wall_seconds": 2.0937764644622803,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 9,
+            "energy": -72.0,
+            "wall_seconds": 2.0921971797943115,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 10,
+            "energy": -72.0,
+            "wall_seconds": 2.1205928325653076,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 11,
+            "energy": -72.0,
+            "wall_seconds": 2.0751709938049316,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 12,
+            "energy": -72.0,
+            "wall_seconds": 2.085930109024048,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 13,
+            "energy": -72.0,
+            "wall_seconds": 2.1191952228546143,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 14,
+            "energy": -72.0,
+            "wall_seconds": 2.1167023181915283,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 15,
+            "energy": -72.0,
+            "wall_seconds": 2.119489908218384,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 16,
+            "energy": -72.0,
+            "wall_seconds": 2.0971744060516357,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 17,
+            "energy": -72.0,
+            "wall_seconds": 2.0708508491516113,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 18,
+            "energy": -72.0,
+            "wall_seconds": 2.070230484008789,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 19,
+            "energy": -72.0,
+            "wall_seconds": 2.0764923095703125,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          },
+          {
+            "run_index": 20,
+            "energy": -72.0,
+            "wall_seconds": 2.065221071243286,
+            "qpu_access_us": 0.0,
+            "chain_break_fraction_best": 0.0,
+            "chain_break_fraction_mean": 0.0,
+            "chain_break_fraction_max": 0.0,
+            "num_reads_effective": 125,
+            "valid": true,
+            "n_violations": 0,
+            "violation_categories": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "cycle_iterations": 1,
+            "approximation_ratio": 1.0
+          }
+        ],
+        "analysis": {
+          "energy": {
+            "n": 20,
+            "best": -72.0,
+            "worst": -72.0,
+            "mean": -72.0,
+            "median": -72.0,
+            "std": 0.0,
+            "variance": 0.0,
+            "range": 0.0,
+            "q25": -72.0,
+            "q75": -72.0,
+            "iqr": 0.0,
+            "ci95_mean": [
+              -72.0,
+              -72.0
+            ],
+            "optimality_gap_mean": 0.0,
+            "optimality_gap_worst": 0.0,
+            "ground_state_count": 20,
+            "ground_state_probability": 1.0,
+            "histogram_energy_to_count": {
+              "-72.0": 20
+            },
+            "all_energies": [
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0,
+              -72.0
+            ]
+          },
+          "wall_time_seconds": {
+            "wall_seconds_mean": 2.1060355424880983,
+            "wall_seconds_median": 2.095475435256958,
+            "wall_seconds_min": 2.065221071243286,
+            "wall_seconds_max": 2.1941559314727783,
+            "wall_seconds_std": 0.035264183032300306,
+            "wall_seconds_sum": 42.12071084976196,
+            "wall_seconds_ci95_mean": [
+              2.0905803328435795,
+              2.121490752132617
+            ]
+          },
+          "qpu_time_us": {
+            "qpu_us_mean": 0.0,
+            "qpu_us_median": 0.0,
+            "qpu_us_min": 0.0,
+            "qpu_us_max": 0.0,
+            "qpu_us_std": 0.0,
+            "qpu_us_sum": 0.0,
+            "qpu_us_ci95_mean": [
+              0.0,
+              0.0
+            ]
+          },
+          "success": {
+            "total_runs": 20,
+            "valid_runs": 20,
+            "invalid_runs": 0,
+            "success_rate": 1.0,
+            "success_rate_ci95_wilson": [
+              0.8388698745050667,
+              1.0
+            ],
+            "ground_state_probability": 1.0,
+            "tts_99_wall_seconds": 2.1060355424880983
+          },
+          "chain_quality": {
+            "mean_chain_break_fraction_best": 0.0,
+            "mean_chain_break_fraction_mean": 0.0,
+            "mean_chain_break_fraction_max": 0.0,
+            "max_chain_break_fraction_seen": 0.0
+          },
+          "violations": {
+            "mean_violations_per_run": 0,
+            "total_violations": 0,
+            "by_category_total": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "runs_with_category": {
+              "coverage": 0,
+              "endpoint": 0,
+              "degree": 0,
+              "cycle": 0,
+              "other": 0
+            },
+            "runs_with_category_fraction": {
+              "coverage": 0.0,
+              "endpoint": 0.0,
+              "degree": 0.0,
+              "cycle": 0.0,
+              "other": 0.0
+            }
+          }
+        },
+        "best_solution": {
+          "1,0": 0,
+          "3,0": 1,
+          "4,0": 1,
+          "1,1": 0,
+          "3,1": 3,
+          "4,1": 3,
+          "5,1": 3,
+          "0,2": 2,
+          "1,2": 0,
+          "2,2": 0,
+          "3,2": 0,
+          "5,2": 3,
+          "0,3": 2,
+          "3,3": 5,
+          "0,4": 2,
+          "1,4": 4,
+          "2,4": 4,
+          "3,4": 5,
+          "4,4": 6,
+          "0,5": 2,
+          "3,5": 5,
+          "4,5": 5,
+          "0,0": 0,
+          "4,2": 0,
+          "2,0": 1,
+          "5,0": 1,
+          "0,1": 2,
+          "1,5": 2,
+          "2,1": 3,
+          "5,3": 3,
+          "1,3": 4,
+          "2,5": 4,
+          "2,3": 5,
+          "5,5": 5,
+          "4,3": 6,
+          "5,4": 6
+        },
+        "best_violations": []
+      }
+    },
+    "edge": {}
+  }
+}

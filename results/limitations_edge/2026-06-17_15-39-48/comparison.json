@@ -1,0 +1,3573 @@
+{
+  "run_dir": "results\\limitations_edge\\2026-06-17_15-39-48",
+  "encoding": "edge",
+  "threshold_solved": 0.5,
+  "n_instances": 98,
+  "n_embeddable": 88,
+  "n_solved": 25,
+  "n_failed_embeddable": 62,
+  "n_infeasible_embeddable": 1,
+  "n_not_embeddable": 10,
+  "records": {
+    "largest_grid_solved": {
+      "record": {
+        "instance": "7x7_v1",
+        "size": "7x7",
+        "area": 49,
+        "num_colors": 7,
+        "bqm_vars": 107,
+        "max_chain": 3,
+        "phys_qubits": 180,
+        "success_rate": 0.5,
+        "success_ci95": [
+          0.23658959361548731,
+          0.7634104063845126
+        ],
+        "tts_99_qpu": 2.8655257363883115,
+        "tts_99_qpu_ci95": [
+          0.9519893498607325,
+          10.68506512236168
+        ],
+        "embeddable": true
+      },
+      "boundary_neighbor": {
+        "instance": "7x7_v2",
+        "size": "7x7",
+        "area": 49,
+        "num_colors": 7,
+        "bqm_vars": 255,
+        "max_chain": 10,
+        "phys_qubits": 1153,
+        "success_rate": 0.0,
+        "success_ci95": [
+          0.0,
+          0.2775401687666166
+        ],
+        "tts_99_qpu": null,
+        "tts_99_qpu_ci95": [
+          null,
+          null
+        ],
+        "embeddable": true
+      }
+    },
+    "largest_maxchain_solved": {
+      "record": {
+        "instance": "5x5_v3",
+        "size": "5x5",
+        "area": 25,
+        "num_colors": 4,
+        "bqm_vars": 62,
+        "max_chain": 3,
+        "phys_qubits": 111,
+        "success_rate": 1.0,
+        "success_ci95": [
+          0.7224598312333834,
+          1.0
+        ],
+        "tts_99_qpu": 0.125608,
+        "tts_99_qpu_ci95": [
+          0.125608,
+          0.125608
+        ],
+        "embeddable": true
+      },
+      "boundary_neighbor": {
+        "instance": "5x5_v2",
+        "size": "5x5",
+        "area": 25,
+        "num_colors": 4,
+        "bqm_vars": 83,
+        "max_chain": 3,
+        "phys_qubits": 179,
+        "success_rate": 0.1,
+        "success_ci95": [
+          0.01787574951572113,
+          0.4041563854975721
+        ],
+        "tts_99_qpu": 12.636348560970319,
+        "tts_99_qpu_ci95": [
+          3.0849887247648904,
+          null
+        ],
+        "embeddable": true
+      }
+    },
+    "most_qubits_solved": {
+      "record": {
+        "instance": "7x7_v1",
+        "size": "7x7",
+        "area": 49,
+        "num_colors": 7,
+        "bqm_vars": 107,
+        "max_chain": 3,
+        "phys_qubits": 180,
+        "success_rate": 0.5,
+        "success_ci95": [
+          0.23658959361548731,
+          0.7634104063845126
+        ],
+        "tts_99_qpu": 2.8655257363883115,
+        "tts_99_qpu_ci95": [
+          0.9519893498607325,
+          10.68506512236168
+        ],
+        "embeddable": true
+      },
+      "boundary_neighbor": {
+        "instance": "5x6_v2",
+        "size": "5x6",
+        "area": 30,
+        "num_colors": 5,
+        "bqm_vars": 81,
+        "max_chain": 4,
+        "phys_qubits": 182,
+        "success_rate": 0.4,
+        "success_ci95": [
+          0.16817758120350967,
+          0.6873304525498135
+        ],
+        "tts_99_qpu": 2.9487044715431194,
+        "tts_99_qpu_ci95": [
+          0.769903928269578,
+          18.682226440421893
+        ],
+        "embeddable": true
+      }
+    },
+    "largest_embeddable": {
+      "record": {
+        "instance": "8x8_v3",
+        "size": "8x8",
+        "area": 64,
+        "num_colors": 5,
+        "bqm_vars": 423,
+        "max_chain": 13,
+        "phys_qubits": 2091,
+        "success_rate": 0.0,
+        "success_ci95": [
+          0.0,
+          0.2775401687666166
+        ],
+        "tts_99_qpu": null,
+        "tts_99_qpu_ci95": [
+          null,
+          null
+        ],
+        "embeddable": true
+      },
+      "boundary_neighbor": {
+        "instance": "7x8_v2",
+        "size": "7x8",
+        "area": 56,
+        "num_colors": 7,
+        "bqm_vars": 415,
+        "max_chain": null,
+        "phys_qubits": null,
+        "success_rate": null,
+        "success_ci95": null,
+        "tts_99_qpu": null,
+        "tts_99_qpu_ci95": null,
+        "embeddable": false
+      }
+    }
+  },
+  "table": [
+    {
+      "instance": "4x4_v1",
+      "size": "4x4",
+      "area": 16,
+      "width": 4,
+      "height": 4,
+      "num_colors": 3,
+      "bqm_vars": 32,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 2,
+      "phys_qubits": 50,
+      "mean_chain": 1.5625,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.121701,
+      "tts_99_qpu_ci95": [
+        0.121701,
+        0.121701
+      ],
+      "tts_99_wall": 1.7628898859024047,
+      "tts_99_wall_ci95": [
+        1.5186315298080444,
+        1.9804333686828612
+      ],
+      "p_gs_read": 0.392,
+      "p_gs_read_ci95": [
+        0.36799999999999994,
+        0.4164
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v1",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 5,
+      "bqm_vars": 40,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 2,
+      "phys_qubits": 54,
+      "mean_chain": 1.35,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.121838,
+      "tts_99_qpu_ci95": [
+        0.121838,
+        0.121838
+      ],
+      "tts_99_wall": 1.2104024410247802,
+      "tts_99_wall_ci95": [
+        1.131159520149231,
+        1.3109290599822998
+      ],
+      "p_gs_read": 0.8484,
+      "p_gs_read_ci95": [
+        0.8295999999999999,
+        0.866
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v2",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 4,
+      "bqm_vars": 83,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 3,
+      "phys_qubits": 179,
+      "mean_chain": 2.1566265060240966,
+      "success_rate": 0.1,
+      "success_ci95": [
+        0.01787574951572113,
+        0.4041563854975721
+      ],
+      "tts_99_qpu": 12.636348560970319,
+      "tts_99_qpu_ci95": [
+        3.0849887247648904,
+        null
+      ],
+      "tts_99_wall": 163.88393227858006,
+      "tts_99_wall_ci95": [
+        38.10377619263361,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v3",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 4,
+      "bqm_vars": 62,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 3,
+      "phys_qubits": 111,
+      "mean_chain": 1.7903225806451613,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.125608,
+      "tts_99_qpu_ci95": [
+        0.125608,
+        0.125608
+      ],
+      "tts_99_wall": 1.1952961206436157,
+      "tts_99_wall_ci95": [
+        1.1143739938735961,
+        1.2732043981552124
+      ],
+      "p_gs_read": 0.1684,
+      "p_gs_read_ci95": [
+        0.14920000000000003,
+        0.18839999999999998
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v4",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 4,
+      "bqm_vars": 55,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 3,
+      "phys_qubits": 92,
+      "mean_chain": 1.6727272727272726,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.122453,
+      "tts_99_qpu_ci95": [
+        0.122453,
+        0.122453
+      ],
+      "tts_99_wall": 1.3183277368545532,
+      "tts_99_wall_ci95": [
+        1.2029213905334473,
+        1.4552751064300538
+      ],
+      "p_gs_read": 0.04,
+      "p_gs_read_ci95": [
+        0.0284,
+        0.052000000000000005
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v5",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 4,
+      "bqm_vars": 62,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 3,
+      "phys_qubits": 114,
+      "mean_chain": 1.8387096774193548,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.125588,
+      "tts_99_qpu_ci95": [
+        0.125588,
+        0.125588
+      ],
+      "tts_99_wall": 1.2942954301834106,
+      "tts_99_wall_ci95": [
+        1.1797975301742554,
+        1.4315165996551513
+      ],
+      "p_gs_read": 0.0332,
+      "p_gs_read_ci95": [
+        0.0252,
+        0.04279999999999999
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v6",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 4,
+      "bqm_vars": 62,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 3,
+      "phys_qubits": 108,
+      "mean_chain": 1.7419354838709677,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.126328,
+      "tts_99_qpu_ci95": [
+        0.126328,
+        0.126328
+      ],
+      "tts_99_wall": 1.238584613800049,
+      "tts_99_wall_ci95": [
+        1.1626754522323608,
+        1.339108371734619
+      ],
+      "p_gs_read": 0.0312,
+      "p_gs_read_ci95": [
+        0.023200000000000002,
+        0.039599999999999996
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v7",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 5,
+      "bqm_vars": 31,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 2,
+      "phys_qubits": 34,
+      "mean_chain": 1.096774193548387,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.119932,
+      "tts_99_qpu_ci95": [
+        0.119932,
+        0.119932
+      ],
+      "tts_99_wall": 1.1984814643859862,
+      "tts_99_wall_ci95": [
+        1.1510791778564453,
+        1.2439972639083863
+      ],
+      "p_gs_read": 0.9936,
+      "p_gs_read_ci95": [
+        0.9907999999999999,
+        0.9964000000000001
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v8",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 4,
+      "bqm_vars": 75,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 3,
+      "phys_qubits": 146,
+      "mean_chain": 1.9466666666666668,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.124016,
+      "tts_99_qpu_ci95": [
+        0.124016,
+        0.124016
+      ],
+      "tts_99_wall": 1.2847430229187011,
+      "tts_99_wall_ci95": [
+        1.1706581354141234,
+        1.4463198900222778
+      ],
+      "p_gs_read": 0.034,
+      "p_gs_read_ci95": [
+        0.0284,
+        0.0404
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v9",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 4,
+      "bqm_vars": 78,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 3,
+      "phys_qubits": 155,
+      "mean_chain": 1.9871794871794872,
+      "success_rate": 0.8,
+      "success_ci95": [
+        0.49015684672072335,
+        0.9433190520193067
+      ],
+      "tts_99_qpu": 0.5050760373263241,
+      "tts_99_qpu_ci95": [
+        0.126104,
+        1.5914653253849236
+      ],
+      "tts_99_wall": 5.052600797980158,
+      "tts_99_wall_ci95": [
+        1.1937363624572754,
+        16.36324699108964
+      ],
+      "p_gs_read": 0.004,
+      "p_gs_read_ci95": [
+        0.0024000000000000002,
+        0.006
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v10",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 5,
+      "bqm_vars": 34,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 2,
+      "phys_qubits": 40,
+      "mean_chain": 1.1764705882352942,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.120978,
+      "tts_99_qpu_ci95": [
+        0.120978,
+        0.120978
+      ],
+      "tts_99_wall": 1.1616503477096558,
+      "tts_99_wall_ci95": [
+        1.1247299909591675,
+        1.200386905670166
+      ],
+      "p_gs_read": 0.9664,
+      "p_gs_read_ci95": [
+        0.9607999999999999,
+        0.9724
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v11",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 4,
+      "bqm_vars": 65,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 3,
+      "phys_qubits": 123,
+      "mean_chain": 1.8923076923076922,
+      "success_rate": 0.2,
+      "success_ci95": [
+        0.056680947980693314,
+        0.5098431532792765
+      ],
+      "tts_99_qpu": 4.840065390982937,
+      "tts_99_qpu_ci95": [
+        1.4760927694926285,
+        null
+      ],
+      "tts_99_wall": 52.4453826974398,
+      "tts_99_wall_ci95": [
+        16.825356266603904,
+        null
+      ],
+      "p_gs_read": 0.0004,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0012000000000000001
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v12",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 4,
+      "bqm_vars": 73,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 3,
+      "phys_qubits": 147,
+      "mean_chain": 2.0136986301369864,
+      "success_rate": 0.8,
+      "success_ci95": [
+        0.49015684672072335,
+        0.9433190520193067
+      ],
+      "tts_99_qpu": 0.6145096317946044,
+      "tts_99_qpu_ci95": [
+        0.1515976,
+        1.762009127462727
+      ],
+      "tts_99_wall": 6.603468876056608,
+      "tts_99_wall_ci95": [
+        1.551441502571106,
+        19.741674658851302
+      ],
+      "p_gs_read": 0.004,
+      "p_gs_read_ci95": [
+        0.0016,
+        0.007200000000000001
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v13",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 4,
+      "bqm_vars": 77,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 4,
+      "phys_qubits": 169,
+      "mean_chain": 2.1948051948051948,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 2.0,
+      "approx_ratio_best": 0.9736842105263158
+    },
+    {
+      "instance": "5x5_v14",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 4,
+      "bqm_vars": 89,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 4,
+      "phys_qubits": 214,
+      "mean_chain": 2.404494382022472,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 3.0,
+      "approx_ratio_best": 0.9605263157894737
+    },
+    {
+      "instance": "5x5_v15",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 4,
+      "bqm_vars": 67,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 3,
+      "phys_qubits": 131,
+      "mean_chain": 1.955223880597015,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.126938,
+      "tts_99_qpu_ci95": [
+        0.126938,
+        0.126938
+      ],
+      "tts_99_wall": 1.3094881296157836,
+      "tts_99_wall_ci95": [
+        1.206888246536255,
+        1.4426770448684691
+      ],
+      "p_gs_read": 0.0476,
+      "p_gs_read_ci95": [
+        0.04,
+        0.0548
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v16",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 5,
+      "bqm_vars": 40,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 2,
+      "phys_qubits": 53,
+      "mean_chain": 1.325,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.122622,
+      "tts_99_qpu_ci95": [
+        0.122622,
+        0.122622
+      ],
+      "tts_99_wall": 1.2435927391052246,
+      "tts_99_wall_ci95": [
+        1.1457850694656373,
+        1.3865185737609864
+      ],
+      "p_gs_read": 0.9712,
+      "p_gs_read_ci95": [
+        0.9667999999999999,
+        0.9759999999999998
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v17",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 5,
+      "bqm_vars": 45,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 2,
+      "phys_qubits": 65,
+      "mean_chain": 1.4444444444444444,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.124676,
+      "tts_99_qpu_ci95": [
+        0.124676,
+        0.124676
+      ],
+      "tts_99_wall": 1.1925903797149657,
+      "tts_99_wall_ci95": [
+        1.1192531824111938,
+        1.3020434141159059
+      ],
+      "p_gs_read": 0.8056,
+      "p_gs_read_ci95": [
+        0.792,
+        0.8188000000000001
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v18",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 5,
+      "bqm_vars": 41,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 2,
+      "phys_qubits": 58,
+      "mean_chain": 1.4146341463414633,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.124122,
+      "tts_99_qpu_ci95": [
+        0.124122,
+        0.124122
+      ],
+      "tts_99_wall": 1.2248761653900146,
+      "tts_99_wall_ci95": [
+        1.1389168977737427,
+        1.3182674169540405
+      ],
+      "p_gs_read": 0.8924,
+      "p_gs_read_ci95": [
+        0.8784000000000001,
+        0.9056000000000001
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v19",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 4,
+      "bqm_vars": 55,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 2,
+      "phys_qubits": 84,
+      "mean_chain": 1.5272727272727273,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.125841,
+      "tts_99_qpu_ci95": [
+        0.125841,
+        0.125841
+      ],
+      "tts_99_wall": 1.217155361175537,
+      "tts_99_wall_ci95": [
+        1.1616878747940063,
+        1.283310890197754
+      ],
+      "p_gs_read": 0.1648,
+      "p_gs_read_ci95": [
+        0.148,
+        0.18119999999999997
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x5_v20",
+      "size": "5x5",
+      "area": 25,
+      "width": 5,
+      "height": 5,
+      "num_colors": 3,
+      "bqm_vars": 84,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 3,
+      "phys_qubits": 172,
+      "mean_chain": 2.0476190476190474,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.01,
+      "p_gs_read_ci95": [
+        0.005200000000000001,
+        0.014800000000000002
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x6_v1",
+      "size": "5x6",
+      "area": 30,
+      "width": 5,
+      "height": 6,
+      "num_colors": 4,
+      "bqm_vars": 126,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 5,
+      "phys_qubits": 343,
+      "mean_chain": 2.7222222222222223,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 7.0,
+      "approx_ratio_best": 0.9270833333333334
+    },
+    {
+      "instance": "5x6_v2",
+      "size": "5x6",
+      "area": 30,
+      "width": 5,
+      "height": 6,
+      "num_colors": 5,
+      "bqm_vars": 81,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 4,
+      "phys_qubits": 182,
+      "mean_chain": 2.246913580246914,
+      "success_rate": 0.4,
+      "success_ci95": [
+        0.16817758120350967,
+        0.6873304525498135
+      ],
+      "tts_99_qpu": 2.9487044715431194,
+      "tts_99_qpu_ci95": [
+        0.769903928269578,
+        18.682226440421893
+      ],
+      "tts_99_wall": 35.116522563339856,
+      "tts_99_wall_ci95": [
+        8.466949934370872,
+        218.12855613660614
+      ],
+      "p_gs_read": 0.0016,
+      "p_gs_read_ci95": [
+        0.0004,
+        0.0028
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x6_v3",
+      "size": "5x6",
+      "area": 30,
+      "width": 5,
+      "height": 6,
+      "num_colors": 4,
+      "bqm_vars": 128,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 5,
+      "phys_qubits": 375,
+      "mean_chain": 2.9296875,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 9.0,
+      "approx_ratio_best": 0.90625
+    },
+    {
+      "instance": "5x6_v4",
+      "size": "5x6",
+      "area": 30,
+      "width": 5,
+      "height": 6,
+      "num_colors": 4,
+      "bqm_vars": 114,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 4,
+      "phys_qubits": 295,
+      "mean_chain": 2.587719298245614,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 6.0,
+      "approx_ratio_best": 0.9375
+    },
+    {
+      "instance": "5x6_v5",
+      "size": "5x6",
+      "area": 30,
+      "width": 5,
+      "height": 6,
+      "num_colors": 4,
+      "bqm_vars": 127,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 4,
+      "phys_qubits": 353,
+      "mean_chain": 2.779527559055118,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 8.0,
+      "approx_ratio_best": 0.9166666666666666
+    },
+    {
+      "instance": "5x7_v1",
+      "size": "5x7",
+      "area": 35,
+      "width": 5,
+      "height": 7,
+      "num_colors": 4,
+      "bqm_vars": 154,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 5,
+      "phys_qubits": 466,
+      "mean_chain": 3.0259740259740258,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 12.0,
+      "approx_ratio_best": 0.896551724137931
+    },
+    {
+      "instance": "5x7_v2",
+      "size": "5x7",
+      "area": 35,
+      "width": 5,
+      "height": 7,
+      "num_colors": 6,
+      "bqm_vars": 169,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 7,
+      "phys_qubits": 650,
+      "mean_chain": 3.8461538461538463,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 24.0,
+      "approx_ratio_best": 0.7692307692307693
+    },
+    {
+      "instance": "5x7_v3",
+      "size": "5x7",
+      "area": 35,
+      "width": 5,
+      "height": 7,
+      "num_colors": 6,
+      "bqm_vars": 55,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 3,
+      "phys_qubits": 80,
+      "mean_chain": 1.4545454545454546,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.123643,
+      "tts_99_qpu_ci95": [
+        0.123643,
+        0.123643
+      ],
+      "tts_99_wall": 1.3427545309066773,
+      "tts_99_wall_ci95": [
+        1.2274702548980714,
+        1.4750144243240357
+      ],
+      "p_gs_read": 0.7128,
+      "p_gs_read_ci95": [
+        0.6884,
+        0.732
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x7_v4",
+      "size": "5x7",
+      "area": 35,
+      "width": 5,
+      "height": 7,
+      "num_colors": 6,
+      "bqm_vars": 64,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 2,
+      "phys_qubits": 95,
+      "mean_chain": 1.484375,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.124062,
+      "tts_99_qpu_ci95": [
+        0.124062,
+        0.124062
+      ],
+      "tts_99_wall": 1.277991533279419,
+      "tts_99_wall_ci95": [
+        1.1688997983932494,
+        1.4086621522903442
+      ],
+      "p_gs_read": 0.7396,
+      "p_gs_read_ci95": [
+        0.7256000000000001,
+        0.7528
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "5x7_v5",
+      "size": "5x7",
+      "area": 35,
+      "width": 5,
+      "height": 7,
+      "num_colors": 3,
+      "bqm_vars": 134,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 4,
+      "phys_qubits": 322,
+      "mean_chain": 2.4029850746268657,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 4.0,
+      "approx_ratio_best": 0.9672131147540983
+    },
+    {
+      "instance": "6x6_v1",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 4,
+      "bqm_vars": 166,
+      "embeddable": true,
+      "sat_solvable": false,
+      "max_chain": 6,
+      "phys_qubits": 538,
+      "mean_chain": 3.2409638554216866,
+      "success_rate": null,
+      "success_ci95": null,
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": null,
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": null,
+      "p_gs_read": null,
+      "p_gs_read_ci95": null,
+      "energy_gap_to_min": null,
+      "approx_ratio_best": null
+    },
+    {
+      "instance": "6x6_v3",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 5,
+      "bqm_vars": 174,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 5,
+      "phys_qubits": 541,
+      "mean_chain": 3.1091954022988504,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 15.0,
+      "approx_ratio_best": 0.868421052631579
+    },
+    {
+      "instance": "6x6_v4",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 6,
+      "bqm_vars": 51,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 2,
+      "phys_qubits": 65,
+      "mean_chain": 1.2745098039215685,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.123531,
+      "tts_99_qpu_ci95": [
+        0.123531,
+        0.123531
+      ],
+      "tts_99_wall": 1.2972798347473145,
+      "tts_99_wall_ci95": [
+        1.1380162954330444,
+        1.4883263111114502
+      ],
+      "p_gs_read": 0.8572,
+      "p_gs_read_ci95": [
+        0.8388000000000002,
+        0.874
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "6x6_v5",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 5,
+      "bqm_vars": 145,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 5,
+      "phys_qubits": 429,
+      "mean_chain": 2.9586206896551723,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 11.0,
+      "approx_ratio_best": 0.9035087719298246
+    },
+    {
+      "instance": "6x6_v6",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 7,
+      "bqm_vars": 47,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 2,
+      "phys_qubits": 56,
+      "mean_chain": 1.1914893617021276,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.124117,
+      "tts_99_qpu_ci95": [
+        0.124117,
+        0.124117
+      ],
+      "tts_99_wall": 1.126926565170288,
+      "tts_99_wall_ci95": [
+        1.0641181945800782,
+        1.1853348731994628
+      ],
+      "p_gs_read": 0.882,
+      "p_gs_read_ci95": [
+        0.8699999999999999,
+        0.8940000000000001
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "6x6_v7",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 5,
+      "bqm_vars": 165,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 7,
+      "phys_qubits": 585,
+      "mean_chain": 3.5454545454545454,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 16.0,
+      "approx_ratio_best": 0.8596491228070176
+    },
+    {
+      "instance": "6x6_v8",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 6,
+      "bqm_vars": 120,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 4,
+      "phys_qubits": 307,
+      "mean_chain": 2.558333333333333,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 8.0,
+      "approx_ratio_best": 0.9259259259259259
+    },
+    {
+      "instance": "6x6_v9",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 4,
+      "bqm_vars": 165,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 5,
+      "phys_qubits": 485,
+      "mean_chain": 2.9393939393939394,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 14.0,
+      "approx_ratio_best": 0.8833333333333333
+    },
+    {
+      "instance": "6x6_v10",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 6,
+      "bqm_vars": 148,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 5,
+      "phys_qubits": 466,
+      "mean_chain": 3.1486486486486487,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 14.0,
+      "approx_ratio_best": 0.8703703703703703
+    },
+    {
+      "instance": "6x6_v11",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 6,
+      "bqm_vars": 116,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 4,
+      "phys_qubits": 291,
+      "mean_chain": 2.5086206896551726,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 8.0,
+      "approx_ratio_best": 0.9259259259259259
+    },
+    {
+      "instance": "6x6_v12",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 3,
+      "bqm_vars": 143,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 4,
+      "phys_qubits": 349,
+      "mean_chain": 2.4405594405594404,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 4.0,
+      "approx_ratio_best": 0.9682539682539683
+    },
+    {
+      "instance": "6x6_v13",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 7,
+      "bqm_vars": 94,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 4,
+      "phys_qubits": 209,
+      "mean_chain": 2.223404255319149,
+      "success_rate": 0.1,
+      "success_ci95": [
+        0.01787574951572113,
+        0.4041563854975721
+      ],
+      "tts_99_qpu": 19.80407554908164,
+      "tts_99_qpu_ci95": [
+        5.181620684940805,
+        null
+      ],
+      "tts_99_wall": 166.86915495019147,
+      "tts_99_wall_ci95": [
+        43.08680674275769,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 2.0,
+      "approx_ratio_best": 0.9803921568627451
+    },
+    {
+      "instance": "6x6_v14",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 5,
+      "bqm_vars": 157,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 6,
+      "phys_qubits": 533,
+      "mean_chain": 3.394904458598726,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 13.0,
+      "approx_ratio_best": 0.8859649122807017
+    },
+    {
+      "instance": "6x6_v15",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 4,
+      "bqm_vars": 153,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 5,
+      "phys_qubits": 453,
+      "mean_chain": 2.9607843137254903,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 8.0,
+      "approx_ratio_best": 0.9333333333333333
+    },
+    {
+      "instance": "6x6_v16",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 6,
+      "bqm_vars": 77,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 3,
+      "phys_qubits": 141,
+      "mean_chain": 1.8311688311688312,
+      "success_rate": 0.8,
+      "success_ci95": [
+        0.49015684672072335,
+        0.9433190520193067
+      ],
+      "tts_99_qpu": 0.6680781680232347,
+      "tts_99_qpu_ci95": [
+        0.15984099999999998,
+        1.9578786449503325
+      ],
+      "tts_99_wall": 7.0406334555940076,
+      "tts_99_wall_ci95": [
+        1.6337827682495116,
+        20.57892978835705
+      ],
+      "p_gs_read": 0.0032,
+      "p_gs_read_ci95": [
+        0.0012000000000000001,
+        0.0056
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "6x6_v17",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 5,
+      "bqm_vars": 175,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 6,
+      "phys_qubits": 638,
+      "mean_chain": 3.645714285714286,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 22.0,
+      "approx_ratio_best": 0.8070175438596491
+    },
+    {
+      "instance": "6x6_v18",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 5,
+      "bqm_vars": 150,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 6,
+      "phys_qubits": 501,
+      "mean_chain": 3.34,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 20.0,
+      "approx_ratio_best": 0.8245614035087719
+    },
+    {
+      "instance": "6x6_v19",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 6,
+      "bqm_vars": 86,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 3,
+      "phys_qubits": 143,
+      "mean_chain": 1.6627906976744187,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.125395,
+      "tts_99_qpu_ci95": [
+        0.125395,
+        0.125395
+      ],
+      "tts_99_wall": 1.3474189519882203,
+      "tts_99_wall_ci95": [
+        1.296355128288269,
+        1.3989659786224364
+      ],
+      "p_gs_read": 0.01,
+      "p_gs_read_ci95": [
+        0.008000000000000002,
+        0.012
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "6x6_v20",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 6,
+      "bqm_vars": 86,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 3,
+      "phys_qubits": 155,
+      "mean_chain": 1.802325581395349,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.123249,
+      "tts_99_qpu_ci95": [
+        0.123249,
+        0.123249
+      ],
+      "tts_99_wall": 1.3567943811416625,
+      "tts_99_wall_ci95": [
+        1.3196318387985229,
+        1.395171618461609
+      ],
+      "p_gs_read": 0.054,
+      "p_gs_read_ci95": [
+        0.046,
+        0.06239999999999999
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "6x6_v21",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 5,
+      "bqm_vars": 168,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 6,
+      "phys_qubits": 534,
+      "mean_chain": 3.1785714285714284,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 15.0,
+      "approx_ratio_best": 0.868421052631579
+    },
+    {
+      "instance": "6x6_v22",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 5,
+      "bqm_vars": 152,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 5,
+      "phys_qubits": 456,
+      "mean_chain": 3.0,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 14.0,
+      "approx_ratio_best": 0.8771929824561403
+    },
+    {
+      "instance": "6x6_v23",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 4,
+      "bqm_vars": 172,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 6,
+      "phys_qubits": 590,
+      "mean_chain": 3.4302325581395348,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 15.0,
+      "approx_ratio_best": 0.875
+    },
+    {
+      "instance": "6x6_v24",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 4,
+      "bqm_vars": 154,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 5,
+      "phys_qubits": 449,
+      "mean_chain": 2.9155844155844157,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 9.0,
+      "approx_ratio_best": 0.925
+    },
+    {
+      "instance": "6x6_v25",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 5,
+      "bqm_vars": 177,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 5,
+      "phys_qubits": 621,
+      "mean_chain": 3.5084745762711864,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 27.0,
+      "approx_ratio_best": 0.7631578947368421
+    },
+    {
+      "instance": "6x6_v26",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 4,
+      "bqm_vars": 169,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 5,
+      "phys_qubits": 543,
+      "mean_chain": 3.21301775147929,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 16.0,
+      "approx_ratio_best": 0.8666666666666667
+    },
+    {
+      "instance": "6x6_v27",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 5,
+      "bqm_vars": 162,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 6,
+      "phys_qubits": 520,
+      "mean_chain": 3.2098765432098766,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 15.0,
+      "approx_ratio_best": 0.868421052631579
+    },
+    {
+      "instance": "6x6_v28",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 7,
+      "bqm_vars": 51,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 2,
+      "phys_qubits": 64,
+      "mean_chain": 1.2549019607843137,
+      "success_rate": 1.0,
+      "success_ci95": [
+        0.7224598312333834,
+        1.0
+      ],
+      "tts_99_qpu": 0.124604,
+      "tts_99_qpu_ci95": [
+        0.124604,
+        0.124604
+      ],
+      "tts_99_wall": 1.3649069309234618,
+      "tts_99_wall_ci95": [
+        1.2866602182388305,
+        1.445341157913208
+      ],
+      "p_gs_read": 0.862,
+      "p_gs_read_ci95": [
+        0.8448,
+        0.8780000000000001
+      ],
+      "energy_gap_to_min": 0.0,
+      "approx_ratio_best": 1.0
+    },
+    {
+      "instance": "6x6_v29",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 3,
+      "bqm_vars": 146,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 4,
+      "phys_qubits": 358,
+      "mean_chain": 2.452054794520548,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 5.0,
+      "approx_ratio_best": 0.9603174603174603
+    },
+    {
+      "instance": "6x6_v30",
+      "size": "6x6",
+      "area": 36,
+      "width": 6,
+      "height": 6,
+      "num_colors": 7,
+      "bqm_vars": 88,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 5,
+      "phys_qubits": 227,
+      "mean_chain": 2.5795454545454546,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 4.0,
+      "approx_ratio_best": 0.9607843137254902
+    },
+    {
+      "instance": "5x8_v1",
+      "size": "5x8",
+      "area": 40,
+      "width": 5,
+      "height": 8,
+      "num_colors": 4,
+      "bqm_vars": 192,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 5,
+      "phys_qubits": 591,
+      "mean_chain": 3.078125,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 19.0,
+      "approx_ratio_best": 0.8602941176470589
+    },
+    {
+      "instance": "5x8_v2",
+      "size": "5x8",
+      "area": 40,
+      "width": 5,
+      "height": 8,
+      "num_colors": 5,
+      "bqm_vars": 163,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 5,
+      "phys_qubits": 493,
+      "mean_chain": 3.0245398773006134,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 16.0,
+      "approx_ratio_best": 0.8769230769230769
+    },
+    {
+      "instance": "5x8_v3",
+      "size": "5x8",
+      "area": 40,
+      "width": 5,
+      "height": 8,
+      "num_colors": 6,
+      "bqm_vars": 124,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 4,
+      "phys_qubits": 297,
+      "mean_chain": 2.3951612903225805,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 8.0,
+      "approx_ratio_best": 0.9354838709677419
+    },
+    {
+      "instance": "5x8_v4",
+      "size": "5x8",
+      "area": 40,
+      "width": 5,
+      "height": 8,
+      "num_colors": 4,
+      "bqm_vars": 176,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 5,
+      "phys_qubits": 552,
+      "mean_chain": 3.1363636363636362,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 16.0,
+      "approx_ratio_best": 0.8823529411764706
+    },
+    {
+      "instance": "5x8_v5",
+      "size": "5x8",
+      "area": 40,
+      "width": 5,
+      "height": 8,
+      "num_colors": 4,
+      "bqm_vars": 190,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 6,
+      "phys_qubits": 603,
+      "mean_chain": 3.1736842105263157,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 20.0,
+      "approx_ratio_best": 0.8529411764705882
+    },
+    {
+      "instance": "6x7_v1",
+      "size": "6x7",
+      "area": 42,
+      "width": 6,
+      "height": 7,
+      "num_colors": 4,
+      "bqm_vars": 201,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 6,
+      "phys_qubits": 708,
+      "mean_chain": 3.5223880597014925,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 23.0,
+      "approx_ratio_best": 0.8402777777777778
+    },
+    {
+      "instance": "6x7_v2",
+      "size": "6x7",
+      "area": 42,
+      "width": 6,
+      "height": 7,
+      "num_colors": 6,
+      "bqm_vars": 189,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 6,
+      "phys_qubits": 613,
+      "mean_chain": 3.2433862433862433,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 19.0,
+      "approx_ratio_best": 0.8560606060606061
+    },
+    {
+      "instance": "6x7_v3",
+      "size": "6x7",
+      "area": 42,
+      "width": 6,
+      "height": 7,
+      "num_colors": 6,
+      "bqm_vars": 218,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 6,
+      "phys_qubits": 811,
+      "mean_chain": 3.720183486238532,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 33.0,
+      "approx_ratio_best": 0.75
+    },
+    {
+      "instance": "6x7_v4",
+      "size": "6x7",
+      "area": 42,
+      "width": 6,
+      "height": 7,
+      "num_colors": 5,
+      "bqm_vars": 218,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 6,
+      "phys_qubits": 771,
+      "mean_chain": 3.536697247706422,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 24.0,
+      "approx_ratio_best": 0.8260869565217391
+    },
+    {
+      "instance": "6x7_v5",
+      "size": "6x7",
+      "area": 42,
+      "width": 6,
+      "height": 7,
+      "num_colors": 5,
+      "bqm_vars": 218,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 6,
+      "phys_qubits": 771,
+      "mean_chain": 3.536697247706422,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 25.0,
+      "approx_ratio_best": 0.8188405797101449
+    },
+    {
+      "instance": "6x7_v6",
+      "size": "6x7",
+      "area": 42,
+      "width": 6,
+      "height": 7,
+      "num_colors": 5,
+      "bqm_vars": 200,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 6,
+      "phys_qubits": 684,
+      "mean_chain": 3.42,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 25.0,
+      "approx_ratio_best": 0.8188405797101449
+    },
+    {
+      "instance": "7x7_v1",
+      "size": "7x7",
+      "area": 49,
+      "width": 7,
+      "height": 7,
+      "num_colors": 7,
+      "bqm_vars": 107,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 3,
+      "phys_qubits": 180,
+      "mean_chain": 1.6822429906542056,
+      "success_rate": 0.5,
+      "success_ci95": [
+        0.23658959361548731,
+        0.7634104063845126
+      ],
+      "tts_99_qpu": 2.8655257363883115,
+      "tts_99_qpu_ci95": [
+        0.9519893498607325,
+        10.68506512236168
+      ],
+      "tts_99_wall": 39.96953837108707,
+      "tts_99_wall_ci95": [
+        13.083882221143806,
+        153.8662969139665
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 1.0,
+      "approx_ratio_best": 0.9935064935064936
+    },
+    {
+      "instance": "7x7_v2",
+      "size": "7x7",
+      "area": 49,
+      "width": 7,
+      "height": 7,
+      "num_colors": 7,
+      "bqm_vars": 255,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 10,
+      "phys_qubits": 1153,
+      "mean_chain": 4.52156862745098,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 48.0,
+      "approx_ratio_best": 0.6883116883116883
+    },
+    {
+      "instance": "7x7_v3",
+      "size": "7x7",
+      "area": 49,
+      "width": 7,
+      "height": 7,
+      "num_colors": 7,
+      "bqm_vars": 255,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 8,
+      "phys_qubits": 1045,
+      "mean_chain": 4.098039215686274,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 43.0,
+      "approx_ratio_best": 0.7207792207792207
+    },
+    {
+      "instance": "7x7_v4",
+      "size": "7x7",
+      "area": 49,
+      "width": 7,
+      "height": 7,
+      "num_colors": 6,
+      "bqm_vars": 283,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 11,
+      "phys_qubits": 1392,
+      "mean_chain": 4.918727915194347,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 51.0,
+      "approx_ratio_best": 0.68125
+    },
+    {
+      "instance": "7x7_v5",
+      "size": "7x7",
+      "area": 49,
+      "width": 7,
+      "height": 7,
+      "num_colors": 7,
+      "bqm_vars": 271,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 9,
+      "phys_qubits": 1161,
+      "mean_chain": 4.284132841328414,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 50.0,
+      "approx_ratio_best": 0.6753246753246753
+    },
+    {
+      "instance": "7x7_v6",
+      "size": "7x7",
+      "area": 49,
+      "width": 7,
+      "height": 7,
+      "num_colors": 8,
+      "bqm_vars": 182,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 6,
+      "phys_qubits": 578,
+      "mean_chain": 3.1758241758241756,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 17.0,
+      "approx_ratio_best": 0.8851351351351351
+    },
+    {
+      "instance": "7x7_v7",
+      "size": "7x7",
+      "area": 49,
+      "width": 7,
+      "height": 7,
+      "num_colors": 7,
+      "bqm_vars": 358,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 10,
+      "phys_qubits": 1781,
+      "mean_chain": 4.9748603351955305,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 99.0,
+      "approx_ratio_best": 0.35714285714285715
+    },
+    {
+      "instance": "7x7_v8",
+      "size": "7x7",
+      "area": 49,
+      "width": 7,
+      "height": 7,
+      "num_colors": 8,
+      "bqm_vars": 212,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 6,
+      "phys_qubits": 732,
+      "mean_chain": 3.452830188679245,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 35.0,
+      "approx_ratio_best": 0.7635135135135135
+    },
+    {
+      "instance": "7x7_v9",
+      "size": "7x7",
+      "area": 49,
+      "width": 7,
+      "height": 7,
+      "num_colors": 7,
+      "bqm_vars": 317,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 10,
+      "phys_qubits": 1574,
+      "mean_chain": 4.965299684542587,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 79.0,
+      "approx_ratio_best": 0.487012987012987
+    },
+    {
+      "instance": "7x7_v10",
+      "size": "7x7",
+      "area": 49,
+      "width": 7,
+      "height": 7,
+      "num_colors": 7,
+      "bqm_vars": 266,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 9,
+      "phys_qubits": 1181,
+      "mean_chain": 4.43984962406015,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 60.0,
+      "approx_ratio_best": 0.6103896103896104
+    },
+    {
+      "instance": "7x7_v11",
+      "size": "7x7",
+      "area": 49,
+      "width": 7,
+      "height": 7,
+      "num_colors": 5,
+      "bqm_vars": 287,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 7,
+      "phys_qubits": 1114,
+      "mean_chain": 3.8815331010452963,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 41.0,
+      "approx_ratio_best": 0.7530120481927711
+    },
+    {
+      "instance": "7x7_v12",
+      "size": "7x7",
+      "area": 49,
+      "width": 7,
+      "height": 7,
+      "num_colors": 7,
+      "bqm_vars": 192,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 7,
+      "phys_qubits": 666,
+      "mean_chain": 3.46875,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 28.0,
+      "approx_ratio_best": 0.8181818181818182
+    },
+    {
+      "instance": "7x7_v13",
+      "size": "7x7",
+      "area": 49,
+      "width": 7,
+      "height": 7,
+      "num_colors": 8,
+      "bqm_vars": 255,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 9,
+      "phys_qubits": 1190,
+      "mean_chain": 4.666666666666667,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 60.0,
+      "approx_ratio_best": 0.5945945945945946
+    },
+    {
+      "instance": "7x8_v1",
+      "size": "7x8",
+      "area": 56,
+      "width": 7,
+      "height": 8,
+      "num_colors": 6,
+      "bqm_vars": 345,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 19,
+      "phys_qubits": 2269,
+      "mean_chain": 6.576811594202899,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 68.0,
+      "approx_ratio_best": 0.6382978723404256
+    },
+    {
+      "instance": "7x8_v2",
+      "size": "7x8",
+      "area": 56,
+      "width": 7,
+      "height": 8,
+      "num_colors": 7,
+      "bqm_vars": 415,
+      "embeddable": false,
+      "sat_solvable": true,
+      "max_chain": null,
+      "phys_qubits": null,
+      "mean_chain": null,
+      "success_rate": null,
+      "success_ci95": null,
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": null,
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": null,
+      "p_gs_read": null,
+      "p_gs_read_ci95": null,
+      "energy_gap_to_min": null,
+      "approx_ratio_best": null
+    },
+    {
+      "instance": "7x8_v3",
+      "size": "7x8",
+      "area": 56,
+      "width": 7,
+      "height": 8,
+      "num_colors": 7,
+      "bqm_vars": 415,
+      "embeddable": false,
+      "sat_solvable": true,
+      "max_chain": null,
+      "phys_qubits": null,
+      "mean_chain": null,
+      "success_rate": null,
+      "success_ci95": null,
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": null,
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": null,
+      "p_gs_read": null,
+      "p_gs_read_ci95": null,
+      "energy_gap_to_min": null,
+      "approx_ratio_best": null
+    },
+    {
+      "instance": "7x8_v4",
+      "size": "7x8",
+      "area": 56,
+      "width": 7,
+      "height": 8,
+      "num_colors": 8,
+      "bqm_vars": 272,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 9,
+      "phys_qubits": 1135,
+      "mean_chain": 4.172794117647059,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 51.0,
+      "approx_ratio_best": 0.7102272727272727
+    },
+    {
+      "instance": "7x8_v5",
+      "size": "7x8",
+      "area": 56,
+      "width": 7,
+      "height": 8,
+      "num_colors": 7,
+      "bqm_vars": 370,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 15,
+      "phys_qubits": 2018,
+      "mean_chain": 5.454054054054054,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 92.0,
+      "approx_ratio_best": 0.4945054945054945
+    },
+    {
+      "instance": "8x8_v1",
+      "size": "8x8",
+      "area": 64,
+      "width": 8,
+      "height": 8,
+      "num_colors": 9,
+      "bqm_vars": 494,
+      "embeddable": false,
+      "sat_solvable": true,
+      "max_chain": null,
+      "phys_qubits": null,
+      "mean_chain": null,
+      "success_rate": null,
+      "success_ci95": null,
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": null,
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": null,
+      "p_gs_read": null,
+      "p_gs_read_ci95": null,
+      "energy_gap_to_min": null,
+      "approx_ratio_best": null
+    },
+    {
+      "instance": "8x8_v2",
+      "size": "8x8",
+      "area": 64,
+      "width": 8,
+      "height": 8,
+      "num_colors": 9,
+      "bqm_vars": 494,
+      "embeddable": false,
+      "sat_solvable": true,
+      "max_chain": null,
+      "phys_qubits": null,
+      "mean_chain": null,
+      "success_rate": null,
+      "success_ci95": null,
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": null,
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": null,
+      "p_gs_read": null,
+      "p_gs_read_ci95": null,
+      "energy_gap_to_min": null,
+      "approx_ratio_best": null
+    },
+    {
+      "instance": "8x8_v3",
+      "size": "8x8",
+      "area": 64,
+      "width": 8,
+      "height": 8,
+      "num_colors": 5,
+      "bqm_vars": 423,
+      "embeddable": true,
+      "sat_solvable": true,
+      "max_chain": 13,
+      "phys_qubits": 2091,
+      "mean_chain": 4.943262411347518,
+      "success_rate": 0.0,
+      "success_ci95": [
+        0.0,
+        0.2775401687666166
+      ],
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": [
+        null,
+        null
+      ],
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": [
+        null,
+        null
+      ],
+      "p_gs_read": 0.0,
+      "p_gs_read_ci95": [
+        0.0,
+        0.0
+      ],
+      "energy_gap_to_min": 86.0,
+      "approx_ratio_best": 0.6194690265486725
+    },
+    {
+      "instance": "8x8_v4",
+      "size": "8x8",
+      "area": 64,
+      "width": 8,
+      "height": 8,
+      "num_colors": 6,
+      "bqm_vars": 465,
+      "embeddable": false,
+      "sat_solvable": true,
+      "max_chain": null,
+      "phys_qubits": null,
+      "mean_chain": null,
+      "success_rate": null,
+      "success_ci95": null,
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": null,
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": null,
+      "p_gs_read": null,
+      "p_gs_read_ci95": null,
+      "energy_gap_to_min": null,
+      "approx_ratio_best": null
+    },
+    {
+      "instance": "8x8_v5",
+      "size": "8x8",
+      "area": 64,
+      "width": 8,
+      "height": 8,
+      "num_colors": 9,
+      "bqm_vars": 555,
+      "embeddable": false,
+      "sat_solvable": true,
+      "max_chain": null,
+      "phys_qubits": null,
+      "mean_chain": null,
+      "success_rate": null,
+      "success_ci95": null,
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": null,
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": null,
+      "p_gs_read": null,
+      "p_gs_read_ci95": null,
+      "energy_gap_to_min": null,
+      "approx_ratio_best": null
+    },
+    {
+      "instance": "8x8_v6",
+      "size": "8x8",
+      "area": 64,
+      "width": 8,
+      "height": 8,
+      "num_colors": 9,
+      "bqm_vars": 482,
+      "embeddable": false,
+      "sat_solvable": true,
+      "max_chain": null,
+      "phys_qubits": null,
+      "mean_chain": null,
+      "success_rate": null,
+      "success_ci95": null,
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": null,
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": null,
+      "p_gs_read": null,
+      "p_gs_read_ci95": null,
+      "energy_gap_to_min": null,
+      "approx_ratio_best": null
+    },
+    {
+      "instance": "8x8_v7",
+      "size": "8x8",
+      "area": 64,
+      "width": 8,
+      "height": 8,
+      "num_colors": 7,
+      "bqm_vars": 463,
+      "embeddable": false,
+      "sat_solvable": true,
+      "max_chain": null,
+      "phys_qubits": null,
+      "mean_chain": null,
+      "success_rate": null,
+      "success_ci95": null,
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": null,
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": null,
+      "p_gs_read": null,
+      "p_gs_read_ci95": null,
+      "energy_gap_to_min": null,
+      "approx_ratio_best": null
+    },
+    {
+      "instance": "8x8_v8",
+      "size": "8x8",
+      "area": 64,
+      "width": 8,
+      "height": 8,
+      "num_colors": 8,
+      "bqm_vars": 487,
+      "embeddable": false,
+      "sat_solvable": true,
+      "max_chain": null,
+      "phys_qubits": null,
+      "mean_chain": null,
+      "success_rate": null,
+      "success_ci95": null,
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": null,
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": null,
+      "p_gs_read": null,
+      "p_gs_read_ci95": null,
+      "energy_gap_to_min": null,
+      "approx_ratio_best": null
+    },
+    {
+      "instance": "10x10_v1",
+      "size": "10x10",
+      "area": 100,
+      "width": 10,
+      "height": 10,
+      "num_colors": 10,
+      "bqm_vars": 1161,
+      "embeddable": false,
+      "sat_solvable": true,
+      "max_chain": null,
+      "phys_qubits": null,
+      "mean_chain": null,
+      "success_rate": null,
+      "success_ci95": null,
+      "tts_99_qpu": null,
+      "tts_99_qpu_ci95": null,
+      "tts_99_wall": null,
+      "tts_99_wall_ci95": null,
+      "p_gs_read": null,
+      "p_gs_read_ci95": null,
+      "energy_gap_to_min": null,
+      "approx_ratio_best": null
+    }
+  ]
+}
