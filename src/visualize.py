@@ -13,6 +13,9 @@ matplotlib.use("Agg")  # non-interaktives Backend: kein tkinter-Crash beim
 # weiter unten faellt damit weg.
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
+import theme as _theme
+
+_theme.apply()  # zentrales weisses BA-Theme global setzen
 
 IMAGES_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -40,31 +43,65 @@ def _draw_on_ax(ax, inst, solution, title):
     ax.set_ylim(0, HEIGHT)
     ax.set_aspect('equal')
     ax.axis('off')
-    ax.set_facecolor('#111111')
+    ax.set_facecolor(_theme.AXES_BG)
     if title is not None:
-        ax.set_title(title, color='white', fontsize=13, pad=10)
+        ax.set_title(title, color=_theme.TEXT_COLOR, fontsize=13, pad=10)
 
+    def gy(y):
+        return HEIGHT - 1 - y
+
+    # 1) Zell-Hintergrund: leere Zelle hellgrau, belegte Zelle leicht in ihrer
+    #    Farbe getoent (transparent) - der typische Flow-Free-Look.
     for y in range(HEIGHT):
         for x in range(WIDTH):
-            gy = HEIGHT - 1 - y
-
-            bg = '#1a1a1a'
             if solution and (x, y) in solution and solution[(x, y)] >= 0:
-                bg = COLOR_HEX[solution[(x, y)]]
-            rect = patches.FancyBboxPatch(
-                (x + 0.05, gy + 0.05), 0.90, 0.90,
-                boxstyle="round,pad=0.05",
-                facecolor=bg, edgecolor='#333333', linewidth=1
-            )
-            ax.add_patch(rect)
+                ax.add_patch(patches.Rectangle(
+                    (x, gy(y)), 1, 1, facecolor=COLOR_HEX[solution[(x, y)]],
+                    alpha=_theme.CELL_TINT_ALPHA, edgecolor='none', zorder=0))
+            else:
+                ax.add_patch(patches.Rectangle(
+                    (x, gy(y)), 1, 1, facecolor=_theme.EMPTY_CELL,
+                    edgecolor='none', zorder=0))
 
+    # 2) Gitterlinien (dezent)
+    for x in range(WIDTH + 1):
+        ax.plot([x, x], [0, HEIGHT], color=_theme.CELL_EDGE,
+                linewidth=_theme.GRID_LINE_WIDTH, zorder=1)
+    for y in range(HEIGHT + 1):
+        ax.plot([0, WIDTH], [y, y], color=_theme.CELL_EDGE,
+                linewidth=_theme.GRID_LINE_WIDTH, zorder=1)
+
+    # 3) Flow-Pfade: dicke runde Linie zwischen benachbarten gleichfarbigen
+    #    Zellen. So entsteht aus Zell-Zell-Segmenten der durchgehende "Schlauch".
+    if solution:
+        seen = set()
+        for (x, y), c in solution.items():
+            if c < 0:
+                continue
+            cx, cy = x + 0.5, gy(y) + 0.5
+            for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+                nb = (x + dx, y + dy)
+                if solution.get(nb) == c:
+                    key = frozenset(((x, y), nb))
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    ax.plot([cx, nb[0] + 0.5], [cy, gy(nb[1]) + 0.5],
+                            color=COLOR_HEX[c], linewidth=_theme.PATH_WIDTH_PT,
+                            solid_capstyle='round', solid_joinstyle='round',
+                            zorder=3)
+
+    # 4) Endpunkte: grosse, randlose Kreise
+    for y in range(HEIGHT):
+        for x in range(WIDTH):
             c = get_endpoint_color(x, y)
             if c is not None:
-                circle = plt.Circle(
-                    (x + 0.5, gy + 0.5), 0.32,
-                    color=COLOR_HEX[c], zorder=5
-                )
-                ax.add_patch(circle)
+                ax.add_patch(plt.Circle(
+                    (x + 0.5, gy(y) + 0.5), _theme.ENDPOINT_RADIUS,
+                    facecolor=COLOR_HEX[c], edgecolor='none', zorder=5))
+
+    # 5) schwarzer Rahmen um die ganze Instanz
+    _theme.draw_cell_frame(ax, WIDTH, HEIGHT)
 
 
 def draw_instance(inst, solution=None, title=None, save=True, show=True,
@@ -85,7 +122,7 @@ def draw_instance(inst, solution=None, title=None, save=True, show=True,
         return ax
 
     fig, ax = plt.subplots(figsize=(WIDTH, HEIGHT))
-    fig.patch.set_facecolor('#111111')
+    fig.patch.set_facecolor(_theme.FIG_BG)
     _draw_on_ax(ax, inst, solution, title)
 
     plt.tight_layout()

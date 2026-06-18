@@ -3128,3 +3128,86 @@ QPU-Verbrauch Session 21
   weiter ~74% (~933 s Rest). Alles uebrige (phase_transitioning-Umbau + edge-Lauf
   [num_runs=10, edge = SA, 0 QPU], Plots, limitations_edge-Bau + Offline-Tests,
   Audit-Vergleiche, Penalty-Theorie, RQ-Beratung) klassisch / 0 QPU.
+
+
+
+==========================================================================
+Session 22 (18.06.2026) - sat_sa_qa_cell_baseline-Review (Penalty 1/1/5,
+chain_strength-Label korrigiert), Preprocessing-Effekt quantifiziert,
+zentrales weisses Plot-Theme (Flow-Free-Look), BA-Results-Integration
+==========================================================================
+
+Ausgangslage: Durchgang aller Experimente zur Verifikation, beginnend mit dem
+Baseline-Experiment sat_sa_qa_cell_baseline. Plus Umstellung der Plots auf ein
+einheitliches weisses Theme fuer die Bachelorarbeit.
+
+chain_strength-Label korrigiert (run.py + summary)
+- BEFUND: das Baseline setzt bewusst KEIN chain_strength -> FixedEmbeddingComposite
+  nutzt dann per Default uniform_torque_compensation(prefactor=1.414), NICHT
+  "kein uniform_torque" (in der installierten dwave-system-Lib verifiziert:
+  Default-chain_strength = uniform_torque_compensation; deren Default-prefactor
+  = 1.414). Das alte Label "D-Wave-Standard (kein uniform_torque)" war FALSCH.
+- Korrigiert in Docstring/Konsole/summary zu "Library-Default: uniform_torque_
+  compensation (prefactor 1.414, ungetunt)". Wichtige Praezisierung: der
+  Unterschied Baseline<->Getunt ist NUR der prefactor (1.414 vs 1.2 cell), nicht
+  die An-/Abwesenheit von uniform_torque.
+
+Baseline-Penalty 21/1/5 -> 1/1/5 (mit Begruendung neu gefahren)
+- Die alte Begruendung "strikte Schranke A>20B, M>4B -> 21/1/5" ist widerlegt
+  (konsistent mit Session 21): das cell-QUBO ist rein constraint-basiert -> es
+  gibt KEINE A/B-Verhaeltnis-Schranke; die einzige echte Korrektheits-Schranke
+  ist M>4B (hier 5>4 strikt erfuellt). Kleine Penalty = kleine Coupling-Range =
+  besser fuer die QPU (weniger ICE). -> A=1/B=1/M=5 als minimale, bound-
+  erfuellende Baseline.
+- Neu gefahren (data/4x4/normal/v1.py, cell, 1/1/5): theo_min=-16. SAT gueltig
+  (1 CEGAR-Iter, <1ms). SA 3/3 gueltig, E=-16. QA 3/3 gueltig, E=-16 (forward
+  20us, 1000 reads, uniform_torque pf 1.414, Advantage2_system1/Zephyr,
+  embedding_seed 42). QA-Embedding: 75 Qubits, max_chain=3, mean_chain 1.32,
+  cbf max 1.75%, 173ms QPU/Run. Alle drei treffen den exakten Grundzustand.
+- Alten Ergebnis-Ordner (2026-06-10, lief noch mit 2/1/4) geloescht; nur der
+  neue Lauf (2026-06-18_12-37-00) bleibt.
+
+Preprocessing-Effekt auf 4x4 quantifiziert (cell, 1/1/5, mit vs ohne Filter)
+  Metrik                  | mit Filter | ohne Filter
+  Variablen (nach Fixing) |     57     |    132
+  Rosenberg-Aux           |     35     |    102
+  Quadratische Terme      |    146     |    324
+  QUBO-Dichte             |   7.49%    |   6.46%
+  Physische Qubits        |     75     |    204
+  max. Kettenlaenge       |      3     |      5
+  mittlere Kettenlaenge   |   1.32     |   1.55
+  Chain-Break-Fraction max|   1.75%    |   3.03%
+- Filter ~halbiert die Variablen und senkt max_chain 5->3. NB: die Dichte ist
+  OHNE Filter NIEDRIGER (mehr Variablen -> relativ duenner); die ABSOLUTE Groesse
+  (Vars/Aux/Qubits/Ketten) steigt aber deutlich - das ist die eigentliche Aussage.
+
+Zentrales weisses Plot-Theme (NEU src/theme.py) - fuer ALLE Instanz-Plots der BA
+- theme.apply() setzt globale matplotlib-rcParams (weisser Hintergrund, schwarzer
+  Text). Instanz-Farbkonstanten (EMPTY_CELL #f0f0f0, schwarzer Rahmen, randlose
+  Endpunkte) + draw_cell_frame(). Tuning-Konstanten: ENDPOINT_RADIUS=0.36,
+  PATH_WIDTH_PT=26, CELL_TINT_ALPHA=0.28.
+- src/visualize.py (draw_instance) auf echten Flow-Free-Look umgebaut: weiss,
+  belegte Zellen leicht in ihrer Farbe getoent (transparent), Pfade als dicke
+  runde Linien zwischen benachbarten gleichfarbigen Zellen, grosse RANDLOSE
+  Endpunkt-Kreise, schwarzer Rahmen, dezente Gitterlinien. Gilt automatisch fuer
+  ALLE Loesungs-Plots (Baseline, cell_vs_edge sol-Plots etc.).
+- src/visualize_multi.py + src/brute_force/check_all.py ebenfalls auf das Theme
+  umgestellt. Die Statistik-Plots (cell_vs_edge/sa_vs_qa/hybrid/limitations/
+  phase_transitioning) waren bereits weiss (matplotlib-Default) - nichts zu tun.
+- NEU src/sat_sa_qa_cell_baseline/{__init__,visualize}.py: save_instance_images()
+  speichert ZWEI separate Bilder OHNE Titel (<size>_instance.png = Aufgabe mit
+  Endpunkten, <size>_instance_solved.png = geloest) - Beschriftung erfolgt in
+  LaTeX. run.py ruft es auf; die alte Kombi-Grafik baseline_4x4.png entfaellt.
+
+BA-Results-Integration (bachelor_thesis)
+- 06_results.tex: Setup-Tabelle (SA vs QA), Ergebnis-Tabelle (Success/Best energy/
+  CEGAR-iter/Time), Preprocessing-Vergleichstabelle, Figure (subfigure, 2 Bilder).
+  Setup-Tabelle spaeter in 05_methodology.tex verschoben.
+- main.tex: subfig -> subcaption getauscht (Paket-Konflikt; subfig nur in nicht-
+  eingebundenen Beispieldateien genutzt). Hinweis babel: 'english' als LETZTE
+  Option noetig, damit Beschriftungen "Figure"/"Table" statt "Abbildung" lauten.
+
+QPU-Verbrauch Session 22
+- Baseline-Rerun (3 QA-Runs) + No-Filter-Vergleich (3 QA-Runs) auf 4x4 ~ wenige
+  Sekunden QPU. Rest (Theme, Plots, Tabellen, BA-Text, Lib-Verifikation)
+  klassisch / 0 QPU.

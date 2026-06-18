@@ -12,6 +12,9 @@ import random
 from pathlib import Path
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
+import theme as _theme
+
+_theme.apply()  # zentrales weisses BA-Theme global setzen
 
 DEFAULT_PALETTE = [
     "#F54242", "#4287F5", "#42F54E", "#F5A442", "#F5E642",
@@ -26,8 +29,8 @@ def draw_grid(ax, W, H, endpoints, grid2d, title):
     ax.set_ylim(0, H)
     ax.set_aspect('equal')
     ax.axis('off')
-    ax.set_facecolor('#111111')
-    ax.set_title(title, color='white', fontsize=10, pad=6)
+    ax.set_facecolor(_theme.AXES_BG)
+    ax.set_title(title, color=_theme.TEXT_COLOR, fontsize=10, pad=6)
 
     endpoint_color = {}
     for c, pair in enumerate(endpoints):
@@ -39,11 +42,12 @@ def draw_grid(ax, W, H, endpoints, grid2d, title):
             gy = H - 1 - y
             color_idx = grid2d[y][x] if grid2d is not None else None
             bg = (DEFAULT_PALETTE[color_idx % len(DEFAULT_PALETTE)]
-                  if color_idx is not None and color_idx >= 0 else '#1a1a1a')
+                  if color_idx is not None and color_idx >= 0
+                  else _theme.EMPTY_CELL)
             rect = patches.FancyBboxPatch(
                 (x + 0.05, gy + 0.05), 0.90, 0.90,
                 boxstyle="round,pad=0.05",
-                facecolor=bg, edgecolor='#333333', linewidth=1)
+                facecolor=bg, edgecolor=_theme.CELL_EDGE, linewidth=1)
             ax.add_patch(rect)
 
             if (x, y) in endpoint_color:
@@ -51,8 +55,11 @@ def draw_grid(ax, W, H, endpoints, grid2d, title):
                 circ = plt.Circle(
                     (x + 0.5, gy + 0.5), 0.32,
                     color=DEFAULT_PALETTE[c % len(DEFAULT_PALETTE)],
-                    zorder=5, ec='white', lw=1.5)
+                    zorder=5, ec=_theme.ENDPOINT_EDGE,
+                    lw=_theme.ENDPOINT_EDGE_WIDTH)
                 ax.add_patch(circ)
+
+    _theme.draw_cell_frame(ax, W, H)
 
 
 def main():
@@ -102,7 +109,7 @@ def main():
         n_rows, n_cols,
         figsize=(2.4 * n_cols, 2.4 * n_rows),
         squeeze=False)
-    fig.patch.set_facecolor('#111111')
+    fig.patch.set_facecolor(_theme.FIG_BG)
 
     for row, m in enumerate(sample):
         iid = m["id"]
@@ -118,7 +125,7 @@ def main():
                           f"Lösung {col}")
             else:
                 ax.axis('off')
-                ax.set_facecolor('#111111')
+                ax.set_facecolor(_theme.AXES_BG)
 
     plt.tight_layout()
     IMAGES_DIR.mkdir(exist_ok=True)

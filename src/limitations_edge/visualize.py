@@ -45,6 +45,18 @@ def _finite(v):
     return v is not None and isinstance(v, (int, float)) and math.isfinite(v)
 
 
+def _label_voffset(ax, y, logy):
+    """Vertikaler Text-Offset fuer die Stern-Beschriftung: liegt der Stern im
+    oberen Bereich, zeigt das Label nach UNTEN (sonst clippt es am Rand)."""
+    y0, y1 = ax.get_ylim()
+    if logy and y0 > 0 and y1 > 0:
+        lo, hi, v = math.log10(y0), math.log10(y1), math.log10(max(y, 1e-12))
+        top = v > lo + 0.6 * (hi - lo)
+    else:
+        top = y > y0 + 0.6 * (y1 - y0)
+    return (-10, "top") if top else (10, "bottom")
+
+
 def _status(r, thr):
     if not r["embeddable"]:
         return "noemb"
@@ -94,17 +106,27 @@ def plot_grid(run_dir, rows, records, thr):
                     ax.scatter([x], [ytop], color=col, marker="v", s=42,
                                alpha=0.7, edgecolor="black", linewidth=0.4,
                                zorder=3)
-            # Rekord-Stern + Wand-Linie
+            # Rekord-Stern (direkt am Datenpunkt beschriftet) + Wand-Linie
             rec = records.get(REC_OF_X[xkey], {})
             R, N = rec.get("record"), rec.get("boundary_neighbor")
-            has_label = False
             if R and _finite(R.get(xkey)):
                 ry = R.get(ykey)
                 if _finite(ry):
                     ax.scatter([R[xkey]], [ry], marker="*", s=420,
                                color=REC_COLORS, edgecolor="black", linewidth=1.0,
-                               zorder=6, label=f"Rekord: {R['instance']}")
-                    has_label = True
+                               zorder=6)
+                    # Label DIREKT am Stern (nicht schwebende Legende): adaptiver
+                    # Offset, damit der Name auch bei Randsternen im Panel bleibt.
+                    x0, x1 = ax.get_xlim()
+                    right = R[xkey] > x0 + 0.6 * (x1 - x0)
+                    dx, ha = (-10, "right") if right else (10, "left")
+                    dy, va = _label_voffset(ax, ry, logy)
+                    ax.annotate(R["instance"], (R[xkey], ry),
+                                textcoords="offset points", xytext=(dx, dy),
+                                fontsize=8, fontweight="bold", color=REC_COLORS,
+                                ha=ha, va=va, zorder=7, annotation_clip=False,
+                                bbox=dict(boxstyle="round,pad=0.15", fc="white",
+                                          ec=REC_COLORS, alpha=0.85))
             if N and _finite(N.get(xkey)):
                 ax.axvline(N[xkey], color=REC_COLORS, linestyle="--", linewidth=1.4,
                            alpha=0.8, zorder=2)
@@ -116,8 +138,6 @@ def plot_grid(run_dir, rows, records, thr):
             ax.set_xlabel(xlab)
             ax.set_ylabel(ylab)
             ax.grid(True, which="both", alpha=0.3)
-            if has_label:
-                ax.legend(loc="best", fontsize=8)
     handles = [Line2D([0], [0], marker="o", color="w", markerfacecolor=c,
                       markeredgecolor="black", markersize=9, label=l)
                for c, l in [(C_SOLVED, f"geloest (succ>= {thr})"),

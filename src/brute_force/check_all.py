@@ -162,7 +162,7 @@ def main():
             n, n_cols,
             figsize=(2.4 * n_cols, 2.4 * n),
             squeeze=False)
-        fig.patch.set_facecolor('#111111')
+        fig.patch.set_facecolor("white")
 
         for row, m in enumerate(sample):
             iid = m["id"]
@@ -177,7 +177,7 @@ def main():
                               f"Lösung {col}")
                 else:
                     ax.axis('off')
-                    ax.set_facecolor('#111111')
+                    ax.set_facecolor("white")
 
         plt.tight_layout()
         images_dir = Path(__file__).resolve().parent.parent.parent / "results"

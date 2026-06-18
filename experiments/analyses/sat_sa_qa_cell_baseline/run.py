@@ -6,13 +6,16 @@ Eine einzige Instanz (4x4) wird nacheinander geloest mit:
   2. SA   - solve_run_cegar_sa (Simulated Annealing + CEGAR)       -> 3 Laeufe
   3. QA   - solve_run_penalty (Quantum Annealing + CEGAR, QPU)     -> 3 Laeufe
 
-Alle drei nutzen DASSELBE cell-QUBO (gleiche Penalties, fix auf die strikten
-theoretischen Schranken A=21/B=1/M=5 (A>20B, M>4B), gleicher Preprocessing-Filter),
-damit der Vergleich fair ist. Es werden nur die vorhandenen Werkzeuge aus
-qa_solver/sa_solver/sat_solver wiederverwendet.
+Alle drei nutzen DASSELBE cell-QUBO (gleiche Penalties A=1/B=1/M=5, gleicher
+Preprocessing-Filter), damit der Vergleich fair ist. Penalty-Wahl: minimale
+Basis (B=1) mit der einzigen echten Korrektheits-Schranke M > 4B (5 > 4); das
+constraint-basierte QUBO hat KEINE A/B-Verhaeltnis-Schranke (jedes A,B>0 macht
+die gueltige Loesung zum Grundzustand). Es werden nur die vorhandenen Werkzeuge
+aus qa_solver/sa_solver/sat_solver wiederverwendet.
 
 QA bewusst MINIMAL: forward Annealing 20us, num_reads=1000, Chain-Strength =
-D-Wave-Standard (kein uniform_torque) - die einfachste QA-Variante.
+Library-Default (uniform_torque_compensation mit Default-prefactor 1.414,
+ungetunt; getunt waere prefactor 1.2) - die einfachste QA-Variante.
 
 Outputs (results/sat_sa_qa_cell_baseline/<timestamp>/):
   - summary.json   (ausfuehrlich: Instanz, QUBO, Filter, theo_min, pro Solver
@@ -53,7 +56,7 @@ from sampling import solve_run_penalty  # noqa: E402
 from qubo import (  # noqa: E402
     qubo_stats, build_bqm_fixed, theoretical_min_energy, reference_solution)
 from solution_verifier import verify  # noqa: E402
-from visualize import draw_instance  # noqa: E402
+from sat_sa_qa_cell_baseline.visualize import save_instance_images  # noqa: E402
 from analyze import analyze_runs  # noqa: E402
 from preprocessing import (  # noqa: E402
     endpoint_color_filter, manhattan_distance_filter,
@@ -111,13 +114,14 @@ def main():
     inst = load_instance(inst_arg)
     size = f"{inst.WIDTH}x{inst.HEIGHT}"
 
-    # Penalty fuer SA UND QA identisch, FIX auf die strikten theoretischen
-    # Schranken gesetzt (A > 20B, M > 4B): A=21, B=1, M=5. Bewusst NICHT aus
-    # penalty_tuning_cell (das waehlt den Grenzfall A=2/B=1/M=4, der A>20B und
-    # M>4B verletzt) - das Baseline-Experiment soll die theoretisch korrekte,
-    # schranken-erfuellende Parametrisierung demonstrieren.
-    A, B, M = 21.0, 1.0, 5.0
-    pen_src = "fix: theoretische Schranke (A>20B, M>4B) -> 21/1/5"
+    # Penalty fuer SA UND QA identisch, FIX auf eine minimale, bound-erfuellende
+    # Basis: A=1, B=1, M=5. Das cell-QUBO ist rein constraint-basiert -> es gibt
+    # KEINE A/B-Verhaeltnis-Schranke (jedes A,B>0 macht die gueltige Loesung zum
+    # Grundzustand). Die einzige echte Korrektheits-Schranke ist M > 4B (hier
+    # 5 > 4, strikt erfuellt; verhindert den Rosenberg-Aux-Cheat). Bewusst klein
+    # gehalten (kleine Coupling-Range, gut fuer die QPU), kein Tuning.
+    A, B, M = 1.0, 1.0, 5.0
+    pen_src = "fix: minimale bound-erfuellende Basis (M>4B) -> 1/1/5"
 
     token = os.environ.get("DWAVE_API_TOKEN")
     if not token or token == "PUT_YOUR_TOKEN_HERE":
@@ -181,7 +185,8 @@ def main():
 
     # ----------------------------------------------------------------- 3. QA
     print(f"\n[3/3] QA ({QA_RUNS} Laeufe, forward {QA_ANNEAL_US}us, "
-          f"reads={QA_READS}, Chain-Strength D-Wave-Standard)...")
+          f"reads={QA_READS}, Chain-Strength Library-Default "
+          f"uniform_torque pf=1.414)...")
     base = DWaveSampler(token=token, solver=SOLVER_NAME)
     qpu_solver_name = base.solver.name
     topology = base.properties.get("topology", {}).get("type", "?")
@@ -227,26 +232,7 @@ def main():
     sat_valid = not sat_viol
     sa_valid = sum(1 for r in sa_runs if r["valid"])
     qa_valid = sum(1 for r in qa_runs if r["valid"])
-    fig, axes = plt.subplots(1, 3, figsize=(inst.WIDTH * 3 + 2, inst.HEIGHT + 1))
-    fig.patch.set_facecolor("#111111")
-    panels = [
-        (axes[0], sat_sol, "SAT (Glucose3)",
-         f"{sat_iters} CEGAR-Iter, {sat_elapsed*1000:.0f}ms  "
-         f"[{'OK' if sat_valid else 'X'}]"),
-        (axes[1], sa_best_sol, "SA",
-         f"best E={sa_best_e:.0f}  {sa_valid}/{SA_RUNS} OK"),
-        (axes[2], qa_best_sol, "QA (forward)",
-         f"best E={qa_best_e:.0f}  {qa_valid}/{QA_RUNS} OK"),
-    ]
-    for ax, sol, name, sub in panels:
-        draw_instance(inst, solution=sol, title=f"{name}\n{sub}", ax=ax)
-    fig.suptitle(f"Baseline {size} (cell)  -  SAT / SA / QA",
-                 color="white", fontsize=15)
-    plt.tight_layout()
-    img = RUN_DIR / "baseline_4x4.png"
-    plt.savefig(str(img), dpi=150, facecolor=fig.get_facecolor(),
-                bbox_inches="tight")
-    plt.close(fig)
+    img_inst, img_solved = save_instance_images(inst, sat_sol, RUN_DIR, size)
 
     # --------------------------------------------------------------- Summary
     qubo_block = {
@@ -323,7 +309,8 @@ def main():
                 "num_runs": QA_RUNS, "num_reads": QA_READS,
                 "anneal_mode": "standard (forward)",
                 "annealing_time_us": QA_ANNEAL_US,
-                "chain_strength": "D-Wave-Standard (kein uniform_torque)",
+                "chain_strength": "Library-Default: uniform_torque_compensation "
+                                  "(prefactor 1.414, ungetunt)",
                 "solver_requested": SOLVER_NAME, "solver_used": qpu_solver_name,
                 "qpu_topology": topology, "embedding_seed": EMBEDDING_SEED,
             },
@@ -351,7 +338,7 @@ def main():
             "qa_best_energy": qa_best_e,
             "all_solvers_valid": bool(sat_valid and sa_valid and qa_valid),
         },
-        "image": img.name,
+        "images": [img_inst.name, img_solved.name],
     }
     (RUN_DIR / "summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8")
@@ -362,7 +349,8 @@ def main():
           f"QA: {qa_valid}/{QA_RUNS} (best E={qa_best_e:.0f})  | "
           f"Ziel-E={theo_min}")
     print(f"  {qpu_budget.format_summary(qpu_budget.load(ROOT))}")
-    print(f"\nBild:    {img}")
+    print(f"\nBilder:  {img_inst}")
+    print(f"         {img_solved}")
     print(f"Summary: {RUN_DIR / 'summary.json'}")
 
 
