@@ -82,7 +82,7 @@ from minorminer import find_embedding  # noqa: E402
 from sa_solver_easy import load_instance  # noqa: E402
 from qubo import (  # noqa: E402
     build_bqm_fixed, theoretical_min_energy, reference_solution)
-from sampling import solve_run_penalty, build_schedule  # noqa: E402
+from sampling import solve_run_penalty  # noqa: E402
 from solution_verifier import verify  # noqa: E402
 from visualize import draw_instance  # noqa: E402
 from analyze import analyze_runs  # noqa: E402
@@ -109,24 +109,36 @@ GS_EPS = 0.5
 # chain-9-Instanz -> schwer-Anker ist hier chain 5. Beide Saetze spannen
 # leicht/mittel/schwer ab, mischen Groessen, sind disjunkt.
 TRAIN_INSTANCES = [
-    ("6x6_v6", "data/6x6/normal/v6.py"),    # edge: chain 2, SA 96% (leicht)
-    ("5x5_v5", "data/5x5/normal/v5.py"),    # edge: chain 3, SA 57% (mittel)
-    ("5x5_v3", "data/5x5/normal/v3.py"),    # edge: chain 3, SA 32% (mittel)
-    ("6x6_v5", "data/6x6/normal/v5.py"),    # edge: chain 5, SA 2.1% (schwer-Anker)
+    ("6x6_v6", "data/6x6/normal/v6.py"),    # leicht                         (edge max_chain 2)
+    ("5x5_v3", "data/5x5/normal/v3.py"),    # mittel                         (edge max_chain 3)
+    ("5x5_v5", "data/5x5/normal/v5.py"),    # mittel, chain-break-anfaellig  (edge max_chain 3)
+    ("6x6_v5", "data/6x6/normal/v5.py"),    # hart-Anker                     (edge max_chain 5)
 ]
 TEST_INSTANCES = [
-    ("5x5_v1", "data/5x5/normal/v1.py"),    # edge: chain 3, SA 96% (leicht)
-    ("6x6_v4", "data/6x6/normal/v4.py"),    # edge: chain 2, SA 92% (leicht)
-    ("4x4_v1", "data/4x4/normal/v1.py"),    # edge: chain 2, SA 67% (mittel)
-    ("7x7_v1", "data/7x7/normal/v1.py"),    # edge: chain 3, SA 50% (mittel, 7x7)
-    ("6x6_v13", "data/6x6/normal/v13.py"),  # edge: chain 4, SA 24% (mittel-schwer)
-    ("6x6_v3", "data/6x6/normal/v3.py"),    # edge: chain 5, SA 0.4% (schwer)
+    ("5x5_v7",  "data/5x5/normal/v7.py"),   # max_chain 2
+    ("5x5_v10", "data/5x5/normal/v10.py"),  # max_chain 2
+    ("5x5_v16", "data/5x5/normal/v16.py"),  # max_chain 2
+    ("5x5_v1",  "data/5x5/normal/v1.py"),   # max_chain 3
+    ("5x5_v17", "data/5x5/normal/v17.py"),  # max_chain 3
+    ("5x5_v18", "data/5x5/normal/v18.py"),  # max_chain 3
+    ("5x7_v3",  "data/5x7/normal/v3.py"),   # max_chain 3
+    ("5x5_v4",  "data/5x5/normal/v4.py"),   # max_chain 4
+    ("5x5_v6",  "data/5x5/normal/v6.py"),   # max_chain 4
+    ("5x5_v15", "data/5x5/normal/v15.py"),  # max_chain 4
+    ("5x5_v19", "data/5x5/normal/v19.py"),  # max_chain 4
 ]
 
 # Embedding wird NICHT per QPU gescannt: Embedding-Qualitaet ist laut Doku der
 # #1-Hebel und KLASSISCH messbar (0 QPU). Pro Instanz wird aus diesen Seeds das
 # Embedding mit kleinstem emb_score (max_chain + std) gewaehlt.
 EMBEDDING_SEEDS = [42, 0, 1, 7, 13]
+# Baseline-Penalty (naives Modell, analog sat_sa_qa_cell_baseline): minimale
+# schranken-erfuellende Basis A=B (Edge hat kein M -> M=0). Instanzuebergreifend
+# fix, unabhaengig von der getunten Penalty.
+BASELINE_PENALTY = (1.0, 1.0, 0.0)
+# Seed des Baseline-Embeddings (single shot). Muss in EMBEDDING_SEEDS enthalten
+# sein, damit es im select_embedding-Scan mitberechnet wird.
+BASELINE_EMBEDDING_SEED = 42
 
 # CEGAR dynamisch (Obergrenze, bricht ab sobald zyklenfrei): flache Kappe im
 # Scan (Zyklen interagieren kaum mit cs/anneal -> spart QPU), tiefere Kappe in
@@ -158,38 +170,29 @@ EMBED_STD_WEIGHT = 0.5
 ANNEAL_TIME_BUDGET_US = 40000.0
 ANNEAL_READS_CANDIDATES = [
     # forward standard: (anneal_us, num_reads) entlang der Iso-Anneal-Zeit-Kurve.
-    {"pause": False, "annealing_time_us": 10,  "num_reads": 4000},
-    {"pause": False, "annealing_time_us": 20,  "num_reads": 2000},
-    {"pause": False, "annealing_time_us": 50,  "num_reads": 800},
-    {"pause": False, "annealing_time_us": 100, "num_reads": 400},
-    {"pause": False, "annealing_time_us": 200, "num_reads": 250},
-    # forward Pause-and-Quench (Verweilen am Spektral-Gap), reads passend skaliert.
-    {"pause": True, "anneal_s": 0.3, "pause_us": 100, "num_reads": 285},
-    {"pause": True, "anneal_s": 0.4, "pause_us": 100, "num_reads": 285},
-    {"pause": True, "anneal_s": 0.4, "pause_us": 200, "num_reads": 250},
+    {"annealing_time_us": 10,  "num_reads": 4000},
+    {"annealing_time_us": 20,  "num_reads": 2000},
+    {"annealing_time_us": 50,  "num_reads": 800},
+    {"annealing_time_us": 100, "num_reads": 400},
+    {"annealing_time_us": 200, "num_reads": 250},
 ]
 SEARCH_DIMS = [
-    ("cs_prefactor", [0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.2, 2.4, 2.6]),
+    ("cs_prefactor", [0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0]),
     ("anneal", ANNEAL_READS_CANDIDATES),
 ]
 DIM_RATIONALE = {
     "cs_prefactor": "Chain-Strength haelt die Chains zusammen; nicht-monotoner "
-                    "Sweet Spot. Empirisches Edge-Optimum (2026-06-09) ist 1.6 "
-                    "(Peak: 1.4 darunter, 1.8/2.0 darueber, alle schlechter). "
-                    "Grid SYMMETRISCH um dieses Optimum gelegt [0.6-2.6], 1.6 "
-                    "mittig -> Optimum im Inneren mit Abstand zu beiden Raendern "
-                    "belegt, kein Rand-Artefakt (Edge bevorzugt hohes cs; Cell "
-                    "genau umgekehrt). Vor der Anneal-Feinabstimmung grob "
-                    "lokalisieren.",
-    "anneal": "Gekoppelte Achse Anneal-Zeit x num_reads (Trade-off bei ~fester "
-              "Anneal-Zeit): langsam-wenige reads vs schnell-viele reads, plus "
-              "forward-Pause am Gap. Laut Doku problemabhaengig und mit "
-              "cs_prefactor gekoppelt -> gemeinsam, nicht monoton.",
+                    "Sweet Spot. Scan ueber den D-Wave-empfohlenen Bereich "
+                    "[0.6-2.0] um den Heuristik-Default (identisch zu cell). Vor "
+                    "der Anneal-Feinabstimmung grob lokalisieren.",
+    "anneal": "Gekoppelte Achse Anneal-Zeit x num_reads (Iso-Anneal-Zeit-"
+              "Budget): langsam-wenige reads vs schnell-viele reads. Laut Doku "
+              "problemabhaengig und mit cs_prefactor gekoppelt -> gemeinsam, "
+              "nicht monoton. Kein Pause-Schedule.",
 }
 DEFAULT_PARAMS = {
     "cs_prefactor": 1.6,
-    "anneal": {"pause": False, "annealing_time_us": 20,
-               "num_reads": FIXED_NUM_READS},
+    "anneal": {"annealing_time_us": 20, "num_reads": FIXED_NUM_READS},
     "cycle_max_iter": SCAN_CYCLE_MAX_ITER,  # Scan-Kappe; final wird hochgesetzt
     "num_reads": FIXED_NUM_READS,   # Fallback fuer Schaetzungen (Achse traegt eigene)
 }
@@ -204,8 +207,6 @@ def est_qpu_us(num_reads, anneal_us):
 
 
 def _anneal_us_of(anneal):
-    if anneal["pause"]:
-        return 40.0 + anneal["pause_us"]
     return float(anneal["annealing_time_us"])
 
 
@@ -222,24 +223,18 @@ def est_config_qpu_us(params, runs_per_trial, n_instances):
 
 
 def build_sample_kwargs(params):
-    sk = {}
-    anneal = params["anneal"]
-    if anneal["pause"]:
-        sk["anneal_schedule"] = build_schedule(False, anneal["anneal_s"],
-                                               anneal["pause_us"])
-    else:
-        sk["annealing_time"] = anneal["annealing_time_us"]
-    sk["chain_strength"] = partial(uniform_torque_compensation,
-                                   prefactor=params["cs_prefactor"])
+    sk = {"annealing_time": params["anneal"]["annealing_time_us"]}
+    # cs_prefactor=None -> chain_strength NICHT setzen = D-Wave-Standard
+    # (uniform_torque Default-prefactor 1.414, wie das naive Baseline-Modell).
+    if params.get("cs_prefactor") is not None:
+        sk["chain_strength"] = partial(uniform_torque_compensation,
+                                       prefactor=params["cs_prefactor"])
     sk["num_reads"] = _num_reads_of(params)
     return sk
 
 
 def params_key(params):
-    a = params["anneal"]
-    a_key = (("pause", a["anneal_s"], a["pause_us"]) if a["pause"]
-             else ("std", a["annealing_time_us"]))
-    return (params["cs_prefactor"], a_key,
+    return (params["cs_prefactor"], params["anneal"]["annealing_time_us"],
             params["cycle_max_iter"], _num_reads_of(params))
 
 
@@ -272,14 +267,23 @@ def build_ctx(name, rel_path, A, B, M, use_filter):
     ref = reference_solution(inst)
     theo_min = (theoretical_min_energy(bqm, inst, ENCODING, ref, allowed)
                 if ref is not None else None)
+    # theo_min des BASELINE-QUBOs (andere Penalty-Skala) - fuer p_gs/Residual des
+    # Baseline-Passes. Embedding wird NICHT neu gebaut (gleiche Topologie).
+    bA, bB, bM = BASELINE_PENALTY
+    bqm_base = build_bqm_fixed(inst, encoding=ENCODING, A=bA, B=bB, M=bM,
+                               allowed=allowed)
+    theo_min_baseline = (theoretical_min_energy(bqm_base, inst, ENCODING, ref,
+                                                allowed) if ref is not None else None)
     source = nx.Graph()
     source.add_nodes_from(bqm.variables)
     source.add_edges_from(bqm.quadratic.keys())
     return {
         "name": name, "path": path, "inst": inst, "allowed": allowed,
-        "bqm": bqm, "theo_min": theo_min, "ref_sol": ref, "source": source,
+        "bqm": bqm, "theo_min": theo_min, "theo_min_baseline": theo_min_baseline,
+        "ref_sol": ref, "source": source,
         "embedding": None, "embedding_seed": None, "max_chain": None,
         "chain_std": None, "emb_score": None, "emb_qubits": None,
+        "embedding_baseline": None, "max_chain_baseline": None,
     }
 
 
@@ -303,6 +307,9 @@ def select_embedding(ctx):
         score = max_chain + EMBED_STD_WEIGHT * std
         if best is None or (score, qubits) < (best[2], best[4]):
             best = (emb, seed, score, max_chain, qubits, std)
+        if seed == BASELINE_EMBEDDING_SEED:
+            ctx["embedding_baseline"] = emb
+            ctx["max_chain_baseline"] = max_chain
     if best is not None:
         ctx["embedding"], ctx["embedding_seed"] = best[0], best[1]
         ctx["emb_score"], ctx["max_chain"] = round(best[2], 3), best[3]
@@ -320,19 +327,22 @@ _RUN_SEEDS = {"train_base": 42, "final_base": 100}
 
 
 def eval_instance(ctx, params, runs_per_trial, seed_base, qpu_solver_name,
-                  run_dir, collect_solution=False):
+                  run_dir, collect_solution=False, penalty=None,
+                  theo_min_override=None, embedding_override=None):
     """RUNS_PER_TRIAL reine forward-QA-Laeufe auf EINER Instanz. Gibt Metriken
     (p_gs read-level, Residual-Energie, Erfolgsrate, Verstoesse) + optional
     Runs/Bestloesung zurueck. p_gs/Residual aus der READ-Verteilung der ersten
-    CEGAR-Iteration (Basis-QUBO)."""
-    A, B, M = _A
-    emb = ctx["embedding"]
+    CEGAR-Iteration (Basis-QUBO). penalty/theo_min_override/embedding_override
+    erlauben den Baseline-Pass mit ABWEICHENDEN Penalties + Seed-42-Embedding."""
+    A, B, M = penalty if penalty is not None else _A
+    emb = embedding_override if embedding_override is not None else ctx["embedding"]
     if emb is None:
         return {"score": -1e9, "p_gs": 0.0, "resid": None, "success_rate": 0.0,
                 "mean_violations": 1e9, "runs": [], "best_solution": None,
                 "best_energy": float("inf"), "embed_failed": True}
     sk = build_sample_kwargs(params)
-    inst, allowed, theo_min = ctx["inst"], ctx["allowed"], ctx["theo_min"]
+    inst, allowed = ctx["inst"], ctx["allowed"]
+    theo_min = theo_min_override if theo_min_override is not None else ctx["theo_min"]
     runs, reads_gs, reads_tot, e_weighted = [], 0, 0, 0.0
     best_e, best_sol = float("inf"), None
     for r in range(runs_per_trial):
@@ -444,16 +454,10 @@ def main():
         "true", "1", "yes")
     if "cs_prefactor" in overrides:
         DEFAULT_PARAMS["cs_prefactor"] = float(overrides["cs_prefactor"])
-    # Anneal-Start/Best-Config per CLI: --pause=true --anneal_s=.. --pause_us=..
-    # oder --anneal_std_us=.. (forward standard).
-    if str(overrides.get("pause", "")).lower() in ("true", "1", "yes"):
+    # Anneal-Start/Best-Config per CLI: --anneal_std_us=.. (forward standard).
+    if "anneal_std_us" in overrides:
         DEFAULT_PARAMS["anneal"] = {
-            "pause": True,
-            "anneal_s": float(overrides.get("anneal_s", 0.3)),
-            "pause_us": int(overrides.get("pause_us", 100))}
-    elif "anneal_std_us" in overrides:
-        DEFAULT_PARAMS["anneal"] = {
-            "pause": False, "annealing_time_us": int(overrides["anneal_std_us"])}
+            "annealing_time_us": int(overrides["anneal_std_us"])}
     # Penalty-Quelle: CLI-Override > neuester penalty_tuning_<enc>-Lauf in
     # results/. KEIN Default - ohne penalty_tuning-Ergebnis (oder vollstaendige
     # --A/--B/--M) wird abgebrochen.
@@ -634,7 +638,7 @@ def main():
             boundary_warn.append(
                 f"cs_prefactor={best_params['cs_prefactor']} am Rand von {cs_vals}")
         _baw = best_params["anneal"]
-        if not _baw["pause"] and _baw["annealing_time_us"] in (10, 200):
+        if _baw["annealing_time_us"] in (10, 200):
             boundary_warn.append(
                 f"annealing_time={_baw['annealing_time_us']}us am Rand der "
                 f"Std-Spanne [10,200] (num_reads={_num_reads_of(best_params)})")
@@ -655,8 +659,8 @@ def main():
     # forward 20us, 1000 reads) -> der Tuning-Gewinn wird gegen genau die
     # berichtete Baseline gemessen (nicht gegen FIXED_NUM_READS=2000).
     BASELINE_NUM_READS = 1000
-    baseline_params = {"cs_prefactor": 1.6,
-                       "anneal": {"pause": False, "annealing_time_us": 20,
+    baseline_params = {"cs_prefactor": None,
+                       "anneal": {"annealing_time_us": 20,
                                   "num_reads": BASELINE_NUM_READS},
                        "cycle_max_iter": final_cycle,
                        "num_reads": BASELINE_NUM_READS}
@@ -754,10 +758,8 @@ def main():
                 },
                 "best_config": {
                     "cs_prefactor": final_params["cs_prefactor"],
-                    "anneal_mode": "pause" if ba["pause"] else "standard",
-                    "annealing_time_us": (None if ba["pause"]
-                                          else ba["annealing_time_us"]),
-                    "anneal_s": ba.get("anneal_s"), "pause_us": ba.get("pause_us"),
+                    "anneal_mode": "standard",
+                    "annealing_time_us": ba["annealing_time_us"],
                     "cycle_max_iter_scan": scan_cycle,
                     "cycle_max_iter_final": final_cycle,
                     "num_reads": _num_reads_of(final_params),
@@ -768,21 +770,31 @@ def main():
                 "train_results": pack(train_final),
                 "test_results_generalization": pack(test_final),
                 "baseline_results": {
-                    "note": "untuned Referenz (cs=1.6, forward std 20us, "
-                            "keine Gauges) - identische Bedingungen wie tuned",
-                    "config": {"cs_prefactor": 1.6, "anneal_mode": "standard",
-                               "annealing_time_us": 20},
+                    "note": "naives Baseline-Modell (analog sat_sa_qa): Penalty "
+                            "1/1/0, Seed-42-Embedding (single shot), chain_strength "
+                            "D-Wave-Standard (uniform_torque Default 1.414), forward "
+                            "20us, 1000 reads. ANDERES QUBO als tuned -> Vergleich "
+                            "NUR ueber TTS_99/success_rate (ergebnisbasiert via "
+                            "verify()), NICHT ueber rohe Energien/resid.",
+                    "config": {"cs_prefactor": None,
+                               "chain_strength": "D-Wave-Standard (1.414)",
+                               "anneal_mode": "standard", "annealing_time_us": 20,
+                               "num_reads": BASELINE_NUM_READS,
+                               "penalties": {"A": BASELINE_PENALTY[0],
+                                             "B": BASELINE_PENALTY[1],
+                                             "M": BASELINE_PENALTY[2]},
+                               "embedding_seed": BASELINE_EMBEDDING_SEED},
                     "train": pack(train_baseline),
                     "test": pack(test_baseline),
                 } if measure_baseline else None,
                 "tuning_gain": ({
-                    n: {"delta_p_gs": round(
+                    n: {"delta_success_rate": round(
+                            train_final[n]["success_rate"]
+                            - train_baseline[n]["success_rate"], 4),
+                        "delta_p_gs": round(
                             train_final[n]["p_gs"] - train_baseline[n]["p_gs"], 4),
-                        "delta_resid": (
-                            round(train_baseline[n]["resid"]
-                                  - train_final[n]["resid"], 4)
-                            if train_final[n]["resid"] is not None
-                            and train_baseline[n]["resid"] is not None else None)}
+                        "tts99_qpu_baseline": train_baseline[n].get("tts_99_qpu_s"),
+                        "tts99_qpu_tuned": train_final[n].get("tts_99_qpu_s")}
                     for n in train_final if n in train_baseline}
                     if measure_baseline else None),
                 "search_history": history,
@@ -815,14 +827,26 @@ def main():
             print(f"    [!] Zeichnen {c['name']} fehlgeschlagen: "
                   f"{type(e).__name__}: {e}", flush=True)
 
-    def confirm(ctx_list, label, seed_base, results, params, tag, draw=True):
+    def confirm(ctx_list, label, seed_base, results, params, tag, draw=True,
+                baseline=False):
         for c in ctx_list:
+            # Baseline-Pass = naives Modell: Penalty 1/1/0, Seed-42-Embedding,
+            # eigenes theo_min, cs=None (D-Wave-Standard 1.414).
+            pen = BASELINE_PENALTY if baseline else None
+            tmo = c["theo_min_baseline"] if baseline else None
+            embo = c["embedding_baseline"] if baseline else None
+            if baseline and embo is None:
+                print(f"    [baseline] {label} {c['name']} uebersprungen "
+                      f"(kein Seed-{BASELINE_EMBEDDING_SEED}-Embedding)")
+                continue
             cost = est_config_qpu_us(params, NUM_FINAL, 1)
             if _QPU_EST[0] + cost > BUDGET_US:
                 print(f"    [Budget] {tag} {label} {c['name']} uebersprungen")
                 continue
             m = eval_instance(c, params, NUM_FINAL, seed_base,
-                              qpu_solver_name, RUN_DIR, collect_solution=True)
+                              qpu_solver_name, RUN_DIR, collect_solution=True,
+                              penalty=pen, theo_min_override=tmo,
+                              embedding_override=embo)
             _QPU_EST[0] += cost
             runs = m.get("runs", [])
             valid = sum(1 for r in runs if r["valid"])
@@ -831,7 +855,8 @@ def main():
             m["tts_99_qpu_s"] = tts_99(mean_qpu_s, m["p_gs"])
             m["valid_runs"], m["total_runs"] = valid, len(runs)
             results[c["name"]] = m
-            gap = (m["best_energy"] - c["theo_min"]
+            tmin = c["theo_min_baseline"] if baseline else c["theo_min"]
+            gap = (m["best_energy"] - tmin
                    if m["best_energy"] != float("inf") else float("nan"))
             print(f"    [{tag}] {label} {c['name']}: {valid}/{len(runs)} valid, "
                   f"p_gs={m['p_gs']:.3f}, bestE={m['best_energy']:.0f} "
@@ -851,11 +876,12 @@ def main():
     confirm(test_ctx, "TEST", _RUN_SEEDS["final_base"], test_final,
             final_params, "tuned")
     if measure_baseline:
-        print(f"\n[Phase 2] BASELINE (untuned: cs=1.6, std 20us) zum Vergleich")
+        print(f"\n[Phase 2] BASELINE (naiv: Penalty 1/1/0, Seed-42-Embedding, "
+              f"cs=Standard 1.414, std 20us, 1000 reads) zum Vergleich")
         confirm(train_ctx, "TRAIN", _RUN_SEEDS["final_base"], train_baseline,
-                baseline_params, "baseline", draw=False)
+                baseline_params, "baseline", draw=False, baseline=True)
         confirm(test_ctx, "TEST", _RUN_SEEDS["final_base"], test_baseline,
-                baseline_params, "baseline", draw=False)
+                baseline_params, "baseline", draw=False, baseline=True)
     _DONE[0] = True
 
     if _CALIB[0] is not None:

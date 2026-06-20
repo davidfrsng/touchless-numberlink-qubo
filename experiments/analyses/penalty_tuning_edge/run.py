@@ -66,8 +66,8 @@ ENCODING = "edge"
 GS_EPS = 0.5
 
 # Festes Penalty-Raster (Grid-Sweep). Edge hat KEIN M (kein Rosenberg).
-A_GRID = [0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0]
-B_GRID = [1.0, 2.0, 4.0]
+A_GRID = [1.0, 2.0, 3.0, 4.0, 8.0]
+B_GRID = [1.0, 2.0, 3.0, 4.0, 8.0]
 
 # Penalty ist instanz-UNABHAENGIG -> wenige kleine Instanzen genuegen, gemittelt.
 TUNE_INSTANCES = [

@@ -1,0 +1,10 @@
+{
+  "best_penalty": {
+    "A": 1.0,
+    "B": 1.0,
+    "M": 0.0
+  },
+  "encoding": "edge",
+  "timestamp": "2026-06-20T01:43:37",
+  "source_experiment": "penalty_tuning_edge"
+}

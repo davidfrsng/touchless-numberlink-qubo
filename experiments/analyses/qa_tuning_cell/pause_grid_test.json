@@ -1,0 +1,58 @@
+{
+  "fixed": {
+    "cs": 1.2,
+    "penalty": [
+      2.0,
+      1.0,
+      4.0
+    ],
+    "cycle_max_iter": 2,
+    "runs_per_trial": 5,
+    "seed_base": 42
+  },
+  "results": [
+    {
+      "anneal_s": 0.3,
+      "pause_us": 200,
+      "num_reads": 285,
+      "tag": "neu",
+      "mean_score": -0.09096569200779728
+    },
+    {
+      "anneal_s": 0.3,
+      "pause_us": 100,
+      "num_reads": 250,
+      "tag": "neu",
+      "mean_score": -0.1271486666666667
+    },
+    {
+      "anneal_s": 0.3,
+      "pause_us": 200,
+      "num_reads": 250,
+      "tag": "neu",
+      "mean_score": -0.13041716666666664
+    },
+    {
+      "anneal_s": 0.3,
+      "pause_us": 100,
+      "num_reads": 285,
+      "tag": "GEWINNER (Re-Messung)",
+      "mean_score": -0.13116242690058477
+    },
+    {
+      "anneal_s": 0.4,
+      "pause_us": 100,
+      "num_reads": 250,
+      "tag": "neu",
+      "mean_score": -0.20681961111111108
+    },
+    {
+      "anneal_s": 0.4,
+      "pause_us": 200,
+      "num_reads": 285,
+      "tag": "neu",
+      "mean_score": -0.21802772904483433
+    }
+  ],
+  "any_better_than_winner": true
+}

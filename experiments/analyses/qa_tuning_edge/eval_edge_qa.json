@@ -1,0 +1,145 @@
+{
+  "config": {
+    "cs": 1.2,
+    "anneal_us": 200,
+    "num_reads": 250,
+    "penalty": [
+      1.0,
+      1.0,
+      0.0
+    ],
+    "num_runs": 10
+  },
+  "results": [
+    {
+      "instance": "5x5_v7",
+      "valid_runs": 10,
+      "total_runs": 10,
+      "success_rate": 1.0,
+      "p_gs": 0.9904,
+      "best_energy": -70.0,
+      "max_chain": 2,
+      "tts_99_qpu_s": 0.10896112678771738
+    },
+    {
+      "instance": "5x5_v10",
+      "valid_runs": 10,
+      "total_runs": 10,
+      "success_rate": 1.0,
+      "p_gs": 0.9692,
+      "best_energy": -70.0,
+      "max_chain": 2,
+      "tts_99_qpu_s": 0.14684316729841854
+    },
+    {
+      "instance": "5x5_v16",
+      "valid_runs": 10,
+      "total_runs": 10,
+      "success_rate": 1.0,
+      "p_gs": 0.9604,
+      "best_energy": -70.0,
+      "max_chain": 2,
+      "tts_99_qpu_s": 0.1606170054751277
+    },
+    {
+      "instance": "6x6_v6",
+      "valid_runs": 10,
+      "total_runs": 10,
+      "success_rate": 1.0,
+      "p_gs": 0.8616,
+      "best_energy": -102.0,
+      "max_chain": 2,
+      "tts_99_qpu_s": 0.2657277798901617
+    },
+    {
+      "instance": "5x5_v1",
+      "valid_runs": 10,
+      "total_runs": 10,
+      "success_rate": 1.0,
+      "p_gs": 0.8688,
+      "best_energy": -70.0,
+      "max_chain": 2,
+      "tts_99_qpu_s": 0.25356827966533757
+    },
+    {
+      "instance": "5x5_v17",
+      "valid_runs": 10,
+      "total_runs": 10,
+      "success_rate": 1.0,
+      "p_gs": 0.8404,
+      "best_energy": -70.0,
+      "max_chain": 2,
+      "tts_99_qpu_s": 0.28777348056548135
+    },
+    {
+      "instance": "5x5_v18",
+      "valid_runs": 10,
+      "total_runs": 10,
+      "success_rate": 1.0,
+      "p_gs": 0.8784,
+      "best_energy": -70.0,
+      "max_chain": 2,
+      "tts_99_qpu_s": 0.24942014453673758
+    },
+    {
+      "instance": "5x7_v3",
+      "valid_runs": 10,
+      "total_runs": 10,
+      "success_rate": 1.0,
+      "p_gs": 0.2384,
+      "best_energy": -104.0,
+      "max_chain": 3,
+      "tts_99_qpu_s": 1.921604050113407
+    },
+    {
+      "instance": "5x5_v4",
+      "valid_runs": 1,
+      "total_runs": 10,
+      "success_rate": 0.1,
+      "p_gs": 0.0004,
+      "best_energy": -76.0,
+      "max_chain": 3,
+      "tts_99_qpu_s": 1423.7811547648905
+    },
+    {
+      "instance": "5x5_v5",
+      "valid_runs": 1,
+      "total_runs": 10,
+      "success_rate": 0.1,
+      "p_gs": 0.0,
+      "best_energy": -75.0,
+      "max_chain": 3,
+      "tts_99_qpu_s": null
+    },
+    {
+      "instance": "5x5_v6",
+      "valid_runs": 0,
+      "total_runs": 10,
+      "success_rate": 0.0,
+      "p_gs": 0.0,
+      "best_energy": -74.0,
+      "max_chain": 3,
+      "tts_99_qpu_s": null
+    },
+    {
+      "instance": "5x5_v15",
+      "valid_runs": 10,
+      "total_runs": 10,
+      "success_rate": 1.0,
+      "p_gs": 0.1008,
+      "best_energy": -76.0,
+      "max_chain": 3,
+      "tts_99_qpu_s": 5.0682106333877535
+    },
+    {
+      "instance": "5x5_v19",
+      "valid_runs": 10,
+      "total_runs": 10,
+      "success_rate": 1.0,
+      "p_gs": 0.0208,
+      "best_energy": -76.0,
+      "max_chain": 2,
+      "tts_99_qpu_s": 25.378713258937328
+    }
+  ]
+}

@@ -3211,3 +3211,464 @@ QPU-Verbrauch Session 22
 - Baseline-Rerun (3 QA-Runs) + No-Filter-Vergleich (3 QA-Runs) auf 4x4 ~ wenige
   Sekunden QPU. Rest (Theme, Plots, Tabellen, BA-Text, Lib-Verifikation)
   klassisch / 0 QPU.
+
+
+
+==========================================================================
+Session 23 (18.06.2026) - limitations_edge-Volllauf ausgewertet + Plot-Fix
+(Stern-Beschriftung direkt am Punkt), Penalty-Tuning-Heatmaps, Baseline-Penalty
+1/1/5 in qa_tuning_cell propagiert (--num_reads-Hook, voller Vergleichslauf),
+Tuning-Ergebnisse auf 6 Ordner reduziert
+==========================================================================
+
+Ausgangslage: der limitations_edge-Volllauf (2026-06-17_15-39-48, edge, 98
+Instanzen) ist endlich fertig (mehrfach abgestuerzt, per --resume vervollstaendigt).
+Auswertung, Plot-Korrektur, dann Penalty-Tuning fuer die BA aufbereitet und den
+Baseline-Wechsel aus Session 22 in den Tuning-Vergleich nachgezogen.
+
+
+limitations_edge-Volllauf ausgewertet (2026-06-17_15-39-48, edge, Threshold 0.5)
+- 98 Instanzen: 88 embeddbar, 25 geloest (success>=50%), 62 embeddbar-aber-
+  chancenlos (QA 0%), 1 infeasible (6x6_v1), 10 nicht embeddbar (8x8 mit 5-9
+  Farben, 10x10, 2x 7x8).
+- Vier Rekorde: groesstes Gitter geloest = 7x7_v1 (N=49, 107 Vars, mc3, 180q,
+  50%); groesste max_chain geloest = 5x5_v3 (mc3); meiste Qubits geloest =
+  7x7_v1 (180q); groesste embeddbar = 8x8_v3 (423 Vars, mc13, 2091q, 0%).
+- KERNBEFUND (aus den Rohdaten verifiziert): max_chain ist die Wand, NICHT
+  Qubit-Zahl/Gittergroesse/Farbzahl. Verteilung embeddbar+loesbar:
+  mc2 -> 12 geloest / 0 gescheitert; mc3 -> 13 / 3; mc4 -> 0 / 12; mc>=5 -> 0 / 60.
+  Also mc<=2 zuverlaessig, mc=3 Mischzone (meist loesbar), mc=4 Rand (nur 10-40%
+  Zufallstreffer), mc>=5 chancenlos. KEINE geloeste Instanz hat mc>=4.
+- N entkoppelt vom Erfolg: 7x7_v1 (N=49) wird mit mc3 geloest, waehrend zig
+  5x6/6x6 (N=30-36) mit mc>=4 scheitern -> N als QA-Haerteachse empirisch widerlegt;
+  der saubere Plot ist TTS/Erfolg vs max_chain (bzw. qubits), nicht vs N.
+- "~2000 Qubits embeddbar" ist KEIN Bug/Ausreisser: phys_qubits = #log.Vars x
+  mean_chain (bit-identisch in den Daten). 8x8_v3 = 423 x 4.94 = 2091; 7x8_v1 =
+  345 x 6.58 = 2269. Geloeste kleine Instanzen: mean_chain ~1.5-1.8 -> 50-180q.
+  Zwei Faktoren (mehr Vars UND laengere Ketten) multiplizieren sich -> ~Faktor 13.
+- Meiste eingebettete Qubits ueberhaupt = 7x8_v1 (2269q, mc19, 0%). Meiste
+  GELOESTE Qubits = 7x7_v1 (180q). Abstand "embeddbar vs loesbar" ~Faktor 12 IST
+  die Wand: Embeddbarkeit ist billig (bis ~415-423 Vars / ~2269 Qubits), kurze
+  Ketten sind teuer.
+- DOKU-KORREKTUR: die in Session 21 genannte Edge-Decke "~218 Vars" ist veraltet -
+  dieser Lauf (5 Seeds / 30s) bettet bis 423 Vars ein; nicht-embeddbar startet
+  erst bei 415/463+ Vars. Fuer die BA ~415-423 Vars nehmen.
+
+
+Plot-Fix limitations_grid.png (src/limitations_edge/visualize.py)
+- BEFUND: die Record-Labels lagen in einer schwebenden ax.legend(loc="best").
+  matplotlib platziert die Box im leersten Bereich, optisch weit weg vom Stern
+  (im phys_qubits-Panel nahe der 1700-2300q-Punkte, obwohl der Stern bei 180q
+  sitzt) -> wirkte wie ein falsches Datum.
+- FIX: Pro-Achsen-Legende entfernt, Instanzname jetzt per ax.annotate DIREKT am
+  Sternpunkt (weisse Box). Adaptive Platzierung: Stern in rechter Panelhaelfte ->
+  Label nach links; neuer Helper _label_voffset() schiebt das Label nach unten,
+  wenn der Stern oben liegt (z.B. success=1.0), sonst Clipping. annotation_clip=
+  False. Globale Symbol-Legende oben (Status-Farben + Stern + Wand-Linie) bleibt.
+- VERIFIZIERT: alle Sterne korrekt beschriftet (7x7_v1 bei 49 bzw. 180, 5x5_v3
+  bei mc3, 8x8_v3 bei 423 im Erfolgs-Panel).
+
+Noch OFFEN bei limitations_grid.png (diagnostiziert, NICHT gefixt)
+- Wand-Linie ueberlappt den Stern auf den Achsen "Gitter" (Nachbar 7x7_v2 area=49
+  = Record) und "max_chain" (Nachbar 5x5_v2 mc3 = Record), weil analyze.py den
+  Nachbarn mit ">=" statt ">" sucht und area/mc Mischzonen sind -> sieht aus wie
+  Widerspruch. Fix-Idee: ">" statt ">=" (Wand rueckt auf mc4 bzw. naechstgroesseres N).
+- bqm_vars-Achse: Wand-Linie (7x8_v2, 415 Vars) liegt LINKS vom Record-Stern
+  (8x8_v3, 423 Vars) -> Embeddbarkeit nicht monoton in der Variablenzahl (415
+  scheitert, 423 geht). Sachlich korrekt, optisch verwirrend.
+- Graue Kategorie "nicht embeddbar" steht in der Legende, wird aber NIE gezeichnet:
+  diese Instanzen haben kein success/tts -> in keinem Panel ein y-Wert. Fix-Idee:
+  Rug-Marker am oberen Rand der area-/bqm_vars-Panels.
+- Connectivity-Plot (b): Decke Pegasus=Zephyr=423 -> rechts-zensiert durch das
+  24er-Testset (groesste getestete embeddbare Instanz), unterschaetzt Zephyrs
+  Vorteil. "Decke steigt mit Grad" haelt nur Chimera(218)->Pegasus(423). Plot (a)
+  (max_chain sinkt mit Grad) ist sauber.
+
+summary.json von limitations_edge ist 9 MB (Ursache diagnostiziert, NICHT gefixt)
+- Inhalt komprimiert nur ~2.8 MB; Faktor ~3 ist die indent=2-Einrueckung (jede der
+  ~220k Read-Zahlen auf eigener Zeile). Read-Level-Rohdaten (read_energies +
+  read_occurrences, 250 Werte x 10 Runs x ~88 Instanzen) = 1.9 MB komprimiert.
+- Optionen (offen): A) indent weg -> 9MB -> ~2.8MB, Inhalt identisch; B) Read-Arrays
+  in separate raw_reads.json -> summary ~0.9MB & lesbar. run.py:448 schreibt indent=2.
+
+
+Penalty-Tuning fuer die BA aufbereitet (penalty_tuning_cell/-edge)
+- Methodology/Results-Stichpunkte (cell+edge) erstellt (separat geliefert).
+- Kernzahlen cell (105 Combos, Instanzen 4x4_v1/5x5_v1/6x6_v6, SA 1000x1000):
+  best A=2/B=1/M=4, mittlerer normierter Gap 27.38%, 43/105 valid_all. CAVEAT:
+  die reale untere M-Schranke ist M>2B (Rosenberg-Anti-Cheat), NICHT strikt 4B -
+  16 von 77 M<=4B-Combos waren valid; "alle M<4B scheitern" waere zu stark. Das
+  M>4B-Framing im run.py-Docstring mit dem QUBO-Kapitel (M>2B) vereinheitlichen.
+- Kernzahlen edge (24 Combos, kein M): best A=1/B=1/M=0, Gap 33.33%, ALLE 24/24
+  valid_all -> direkter Beleg der Penalty-Theorie (kein Rosenberg-Aux, keine
+  Schranke). Die A=B-Diagonale (1/1, 2/2, 4/4) liegt alle bei 33.33% -> nur das
+  VERHAELTNIS A:B zaehlt, die absolute Skala ist egal. Edge-Landschaft gutmuetiger
+  als cell (Gap 33 vs 27, SA-Erfolg 77% vs 35%).
+- NEU src/penalty_tuning_heatmap.py (0 QPU, liest grid_results): Heatmap des
+  normierten Gaps ueber dem Penalty-Raster. cell = 3 Panels je B, Achsen AxM;
+  edge = 1 Panel AxB. Ungueltige Combos grau + schraffiert (mit hit_ground-Quote
+  k/n), gewaehlter best_penalty als Stern, gemeinsame Farbskala NUR aus gueltigen
+  Combos (sonst verzerren die negativen Cheat-Gaps die Skala), constrained_layout.
+  PNG in results/penalty_tuning_{cell,edge}/<ts>/penalty_heatmap.png.
+
+
+Baseline-Wechsel 1/1/5 in qa_tuning_cell nachgezogen
+- Die Baseline-Modell-Penalty wurde in Session 22 auf 1/1/5 geaendert (war 21/1/5).
+  qa_tuning_cell hatte sie noch hart als BASELINE_PENALTY=(21,1,5) -> der "getunt
+  vs Baseline"-Vergleich war veraltet.
+- GEPRUEFT: NUR qa_tuning_cell referenziert die Baseline-Modell-Penalty. qa_tuning_
+  edge / sa_tuning_cell / sa_tuning_edge vergleichen untunte-vs-getunte HYPER-
+  PARAMETER bei FIXER (getunter) Penalty -> von der Penalty-Aenderung NICHT
+  betroffen. (chain_strength: qa_tuning-Baseline cs_prefactor=None == uniform_
+  torque 1.414 = neues Baseline-Modell -> funktional identisch, kein Fix noetig.)
+- FIX: BASELINE_PENALTY=(1,1,5) in qa_tuning_cell/run.py + Kommentar. Penalty-
+  aenderung = anderes QUBO -> Baseline MUSS auf QPU neu gemessen werden (nicht
+  klassisch nachrechenbar); Tuning bleibt eingefroren (kein Scan, kein Re-Tuning).
+- NEUER CLI-Hook --num_reads (qa_tuning_cell/run.py): noetig, weil --skip_scan die
+  getunte Pause-Config (cs1.2 / anneal_s0.3 / pause_us100 / num_reads285) exakt
+  reproduzieren muss, der Pause-CLI-Pfad sonst aber auf FIXED_NUM_READS=2000
+  zurueckfaellt. --num_reads spiegelt in die anneal-Achse UND top-level.
+- VOLLVERGLEICH gefahren (skip_scan, tuned + neue Baseline, KEIN Tuning):
+  results/qa_tuning_cell/_generalization/2026-06-18_21-48-39. Tuned-Config exakt
+  reproduziert, Baseline=1/1/5, train+test+tuning_gain vollstaendig. ~44s QPU
+  gemessen (BA-Budget danach ~87%, Rest ~465s).
+- BEFUND tuned > baseline (Auswahl): 5x5_v3 1.00 vs 0.00; 6x6_v13 0.20 vs 0.00;
+  5x5_v5 0.80 vs 0.20; 5x5_v4 0.80 vs 0.60; p_gs durchweg hoeher (4x4 0.355 vs
+  0.067; 6x6_v4 0.133 vs 0.005). Harte Anker 6x6_v5 / 6x6_v3 bei beiden 0/0
+  (Embedding-Limit, nicht Penalty).
+
+
+Tuning-Ergebnisse auf 6 Ordner reduziert (je 1 pro Experiment)
+- Behalten: penalty_tuning_cell/2026-06-09_18-54-13; penalty_tuning_edge/
+  2026-06-09_19-47-29; qa_tuning_cell/.../2026-06-18_21-48-39 (neu, voll);
+  qa_tuning_edge/.../2026-06-09_20-27-03; sa_tuning_cell/.../2026-06-10_18-42-00;
+  sa_tuning_edge/.../2026-06-10_19-33-56.
+- Geloescht: 9 veraltete Lauf-Ordner (6x qa_tuning_cell, darunter die baseline_only-
+  Laeufe mit 21/1/5 und 1/1/5-only; je 1 Dublette in qa_edge / sa_cell / sa_edge).
+
+
+QPU-Verbrauch Session 23
+- Nur der qa_tuning_cell-Vollvergleich (2026-06-18_21-48-39) ~44s QPU gemessen
+  (BA-Budget ~87%, Rest ~465s). Alles uebrige (limitations-Auswertung + Plot-Fix,
+  Heatmaps, Code-Fixes, Ordner-Cleanup) klassisch / 0 QPU.
+
+
+
+==========================================================================
+Session 24 (19.06.2026) - BA-Aufbereitung Penalty-/SA-/QA-Tuning: Plots
+ueberarbeitet + getrennt, neue Tuning-Plots (SA-TTS, QA-TTS, cs-Sweet-Spot),
+LaTeX-Eintraege fuer results/methodology, alles 0 QPU
+==========================================================================
+
+Ausgangslage: Penalty-Tuning und SA-Tuning sollten BA-fertig aufbereitet
+werden (Plots + Tabellen + Methodology/Results-Text); danach QA-Tuning.
+Alles in dieser Session klassisch (0 QPU) - die Tuning-LAEUFE selbst lagen
+schon vor (Session 9/11/12 penalty, sa_tuning Session 12, qa_tuning Session
+8/9 bzw. cell-Vollvergleich Session 23), hier nur Visualisierung/Doku.
+
+
+Penalty-Tuning-Heatmap ueberarbeitet (src/penalty_tuning_heatmap.py)
+- GETRENNTE Bilder statt 1 kombiniertem: cell -> 3 PNGs penalty_heatmap_B1/
+  B2/B4.png (1 Panel je B), edge -> 1 PNG penalty_heatmap.png. KEINE Titel
+  (Captions kommen im BA-Text).
+- Tie-Markierung: ALLE Kombis mit dem maximalen Gap bekommen einen goldenen
+  Rahmen (Optimum-Plateau), der gewaehlte zusaetzlich den Stern. Macht sichtbar,
+  dass der Gewinner ein Tie ist und per Tie-Break (kleinste Skala / hoechste
+  SA-Erfolgsrate) gewaehlt wurde - vorher sah es wie ein eindeutiges Optimum aus.
+- SA-Erfolgsrate je Zelle ergaenzt (zweite Zeile "SA xx%" unter dem Gap) ->
+  das volle Auswahlkriterium (Gap + Findbarkeit) steht im Bild.
+- Schraffur der ungueltigen Zellen von ROT auf GRAU (#9a9a9a-Streifen,
+  #ececec-Fuellung, #555-Text); Colorbar-Label auf Englisch
+  "mean normalized gap [%]"; Stern in die Zellenecke versetzt (ueberdeckte
+  vorher die Zahl); dpi 140 -> 160.
+- Edge HORIZONTAL gemacht (Achsen getauscht: A auf x, B auf y, quadratische
+  Zellen) statt hochkant; die goldene A=B-Diagonale (1/1, 2/2, 4/4) ist der
+  Plateau-Beleg "nur das Verhaeltnis A:B zaehlt".
+- Cell: Colorbar wird NUR auf dem letzten Panel (B=4) gezeichnet (gemeinsame
+  Skala -> Skala erscheint nur 1x statt 3x), gleiche figsize aller 3 Panels ->
+  saubere Ausrichtung nebeneinander.
+- Inhalt bestaetigt: cell-Gewinner 2/1/4 (mean_gap 27.38%, 43/105 valid; Tie mit
+  u.a. 4/1/4, 6/1/4, 4/2/8 -> 2/1/4 hat von den M=4-Ties die hoechste SA-Rate
+  35%); edge-Gewinner 1/1/0 (gap 33.33%, ALLE 24 valid, A=B-Diagonale).
+
+Auswahlverfahren gegen Best-Practice geprueft (Web-Recherche)
+- Das Verfahren (1. nur Kombis mit Grundzustand auf allen Instanzen, 2. davon
+  groesster normierter Gap, 3. Tie-Break kleinste Skala) entspricht der
+  Literatur: Machbarkeit-zuerst -> Spektral-Gap maximieren (Annealing-Erfolg)
+  -> kleinste ausreichende Penalty (begrenzte QPU-Praezision). Quellen: ACM
+  TQC 10.1145/3577202 (Penalty-Faktoren & Eigenspektrum), Lucas 2014
+  (Ising formulations), D-Wave Problem-Formulation-Guide. Fuer kleine Instanzen
+  waere ein exakter MILP "reiner", der SA-Grid-Sweep ist aber legitime Variante.
+- DOKU-/BA-Hinweis (konsistent Session 23): die reale untere M-Schranke ist
+  M>2B (Rosenberg-Exaktheit), NICHT strikt M>4B - im BA-Text so formulieren.
+
+
+Neuer Plot src/sa_tuning_plot.py (0 QPU, liest sa_tuning-summaries)
+- Grouped-Bar: baseline vs. getunt, TTS_99 [s] auf log-y, je Instanz,
+  sortiert nach getuntem TTS (aufsteigend). Train+Test zusammen. "no valid"
+  markiert Instanzen, die die Baseline nie loest (cell 6x6_v5).
+- GETRENNTE Bilder: results/sa_tuning_tts_cell.png + _edge.png.
+- Quelle: sa_tuning_cell/2026-06-10_18-42-00, sa_tuning_edge/2026-06-10_19-33-56.
+- Befund: Gewinner BEIDE reads=125/sweeps=16000 (tiefes Annealing schlaegt mehr
+  Reads bei fixem Compute, monoton); Baseline=2000x1000. Optimum am Gitterrand
+  (Limitation). Tuning verbessert TTS/p_gs, NICHT die Lösbarkeit harter
+  Instanzen. Edge << cell (z.B. 6x6_v3 ~50x schneller).
+
+Neuer Plot src/qa_tuning_plot.py (0 QPU, liest qa_tuning-summaries)
+- Grouped-Bar: baseline vs. getunt, TTS_99 [s] (QPU) log-y, je Instanz, sortiert
+  nach MAX_CHAIN (aufsteigend) - die fuer QA relevante Haerte-Metrik, fuer ALLE
+  Instanzen definiert (auch ungeloeste). Grauer x = Baseline fehlt, roter x =
+  tuned fehlt. GETRENNTE Bilder qa_tuning_tts_cell.png + _edge.png.
+- Quelle: qa_tuning_cell/2026-06-18_21-48-39, qa_tuning_edge/2026-06-09_20-27-03.
+- Gewinner: cell cs=1.2 / pause anneal_s=0.3 / pause_us=100 / reads=285;
+  edge cs=1.6 / pause anneal_s=0.4 / pause_us=200 / reads=250.
+- WICHTIGE Asymmetrie (fuer den BA-Text): cell-Baseline = naives Gesamtmodell
+  (Penalty 1/1/5, Single-Shot-Seed-42-Embedding, D-Wave-Default-cs, 20us, 1000
+  reads) -> ANDERES QUBO, Vergleich nur ergebnisbasiert (TTS/success via
+  verify()); edge-Baseline = untunte Hyperparameter bei GLEICHER Penalty.
+- Kernbefund: geloest <=> max_chain <= 4; Tuning verbessert TTS/p_gs, nicht die
+  Loesbarkeit; gegensaetzlicher cs-Sweet-Spot (cell niedrig ~1.2, edge hoch ~1.6).
+- Caveats fuer den Text: cell-best_config train_mean_score = NaN (skip_scan-
+  Artefakt); der baseline-note-String in der cell-summary sagt faelschlich
+  "21/1/5", die echte config ist 1/1/5.
+
+Neuer Plot src/cs_prefactor_plot.py (0 QPU, liest qa_tuning search_history)
+- cs_prefactor-Sweet-Spot: train_score vs cs, zwei Kurven (initial scan +
+  refine am getunten Pause-Schedule), Stern am gewaehlten cs. NUR EDGE moeglich -
+  die cell-summary lief mit --skip_scan (leere search_history). Edge-Peak klar
+  bei cs=1.6. results/cs_prefactor_sweetspot.png (in pictures als
+  cs_prefactor_sweetspot_edge.png).
+
+SA-Tuning-Methodik (fuer BA bestaetigt)
+- Nur EINE Achse getunt: reads x sweeps bei fixem Compute-Budget (Produkt ~2e6)
+  -> isoliert "mehr Samples vs tieferes Annealing" von "mehr Compute". beta =
+  neal-Default (automatisch aus dem BQM, kein Festwert), kein cs_prefactor bei
+  SA. Baseline fuer BEIDE Encodings = untunte 2000x1000 bei FIXER getunter
+  Penalty (cell 2/1/4, edge 1/1/0), identisches CEGAR. Single Split / keine
+  Cross-Validation = Limitation (QPU-Kostengrund), explizit nennen.
+
+
+LaTeX in bachelor_thesis/.../text/text/06_results.tex (Results)
+- Penalty-Tuning: cell als 3-Panel-Figure (fig:penalty_cell, B1/B2/B4 eng
+  nebeneinander), edge als eigene Figure darunter (fig:penalty_edge, horizontal,
+  volle Breite). Beide PNGs nach text/pictures/ kopiert.
+- Tabelle tab:all_tuning: EINE Tabelle mit allen getunten Parametern fuer cell
+  + edge, gruppiert nach Penalty / SA / QA (cmidrule-Spaltenkoepfe), Encodings
+  als Zeilen: Penalty A/B/M, SA reads/sweeps (125/16000), QA cs/anneal_s/pause/
+  reads (cell 1.2/0.3/100/285, edge 1.6/0.4/200/250).
+- SA-Tuning-Section: Figure (fig:sa_tuning_tts) mit beiden TTS-Bar-Plots als
+  Subfigures + englischer Caption; Methodik-/Ergebnistext (eine Achse, Optimum
+  am Rand, sortiert nach getuntem TTS).
+- 05_methodology.tex enthielt schon Penalty-/SA-Tuning-Methodik (Grid-Sweep,
+  Auswahlkriterium, Parameterbereiche-Tabellen, reads/sweeps-Split, Baseline
+  2000x1000). Offen ergaenzt: M-Schranke-Satz (M>2B), 3 Instanznamen, single-
+  split-Limitation.
+
+Hinweis Thesis-Build: scrbook.cls + subcaption fehlen in der lokalen TinyTeX-
+Shell -> die BA kompiliert hier nicht (Umgebungsproblem, nicht der Code). main.
+tex laedt subcaption + setzt graphicspath; in der echten Build-Umgebung (Overleaf
+o.ae.) laeuft es. Figure-Snippet isoliert nur deshalb nicht testbar.
+
+Neue/geaenderte Dateien Session 24
+- src/penalty_tuning_heatmap.py (ueberarbeitet: getrennt, Ties, SA-Rate, grau,
+  englisch, edge horizontal, Colorbar 1x).
+- src/sa_tuning_plot.py, src/qa_tuning_plot.py, src/cs_prefactor_plot.py (neu,
+  alle 0 QPU, lesen die jeweiligen summaries).
+- Bilder in results/ und nach bachelor_thesis/.../text/pictures/ kopiert
+  (penalty_cell_B1/B2/B4, penalty_edge, sa_tuning_tts_cell/edge,
+  qa_tuning_tts_cell/edge, cs_prefactor_sweetspot_edge).
+- 06_results.tex: Penalty-Figures, tab:all_tuning, SA-TTS-Figure.
+
+QPU-Verbrauch Session 24
+- 0 us. Alles klassisch (Plot-Rendering aus vorhandenen summaries, LaTeX, Doku).
+  Budget unveraendert (~Rest ~465s wie Ende Session 23).
+
+OFFEN (naechste Schritte)
+- QA-Tuning-Section in der BA schreiben (Tabelle tab:all_tuning deckt die
+  Parameter schon ab; es fehlt der QA-Results-Text + Einbindung der
+  qa_tuning_tts-Figure und der cs-Sweet-Spot-Figure).
+- cell-cs-Sweet-Spot: erfordert einen qa_tuning_cell-Lauf OHNE --skip_scan auf
+  QPU (~150-250s QPU, ~10-20 min wall), damit search_history den cs-Scan
+  enthaelt und cs_prefactor_plot.py auch fuer cell ein Bild erzeugen kann.
+  (edge-cs liegt vor und ist geplottet.) Lauf wurde in dieser Session
+  vorbereitet, aber NICHT ausgefuehrt.
+
+
+
+==========================================================================
+Session 25 (20.06.2026) - cell-cs-Sweet-Spot ausgefuehrt + KOMPLETTER
+Tuning-Umbau (Penalty/SA/QA neue Ranges, Pause-Schedule raus, neue
+Instanzen-Saetze, Edge-Baseline symmetrisch gemacht), QPU-Budget-Reset
+==========================================================================
+
+Ausgangslage: aus Session 24 war der cell-cs-Sweet-Spot-Plot offen (cell-
+qa_tuning lief mit --skip_scan, leere search_history). Daraus wurde eine
+groessere Ueberarbeitung der gesamten Tuning-Pipeline.
+
+
+cell-cs-Sweet-Spot nachgeholt (offener Punkt aus Session 24 erledigt)
+- qa_tuning_cell OHNE --skip_scan, MIT --refine ausgefuehrt (A=2/B=1/M=4,
+  Lauf results/qa_tuning_cell/_generalization/2026-06-19_21-55-10).
+- Ergebnis: search_history voll, cs-Scan + Refine-Kurve vorhanden.
+  Gewinner cs=1.2, INTERIOR (Scan-Peak -0.262 bei 1.2 vs -0.278 bei 1.4,
+  -0.319 bei 1.0), boundary_warning=[] (Optimum nicht am Rand),
+  train_mean_score=-0.140 (echt, kein NaN mehr), complete=True.
+- Plot via src/cs_prefactor_plot.py erzeugt -> results/cs_prefactor_
+  sweetspot_cell.png + Kopie nach bachelor_thesis/.../text/pictures/
+  cs_prefactor_sweetspot_cell.png. Damit liegt der gegensaetzliche
+  Sweet-Spot vor: cell niedrig (cs=1.2), edge hoch (cs=1.6), beide
+  scan-belegt und interior.
+- Damit auch der frueheren cell_vs_edge_qa-Vergleich rueckwirkend
+  abgesichert: cell lief dort mit cs=1.2/Pause 0.3/100/reads=285 - exakt
+  reproduziert (skip_scan-Lauf 06-18 und Scan-Lauf 06-19 liefern identische
+  best_config).
+
+
+Pause-Grid-Vollstaendigkeits-Test (Mini-Skript, Plateau-Befund)
+- Sorge: das Pause-Grid des cell-QA-Tunings hatte nur 3 Punkte, Gewinner
+  (s=0.3, pause=100us, reads=285) lag am Eck -> moegliches Rand-Artefakt.
+- Neues Skript experiments/analyses/qa_tuning_cell/extend_pause_grid_test.py
+  misst die fehlenden Pause-Kombis unter IDENTISCHEN Bedingungen
+  (cs=1.2, Penalty 2/1/4, gleiche TRAIN-Instanzen/Embedding/Score/Seed).
+- Teilergebnis: Gewinner re-gemessen -0.1312 (im Scan -0.1399 -> Run-to-Run-
+  Drift ~0.009), neuer Punkt (0.3,100,250) -0.1271 (nur 0.004 besser).
+  Erkenntnis: der "bessere" neue Punkt liegt INNERHALB des Mess-Rauschens
+  (Selbst-Drift 0.009 > 0.004 Differenz) -> flaches PLATEAU, die genaue
+  Wahl innerhalb der Pause-Region ist unkritisch. (Diese Erkenntnis wurde
+  durch den spaeteren Tuning-Umbau ueberholt - Pause kam ganz raus, s.u.)
+
+
+Baseline-Diagnose M=2/M=3 auf 4x4 (SA-Feasibility != QA-Feasibility)
+- Getunte cell-Params (cs=1.2, Pause 0.3/100, 285 reads, A=2/B=1) auf
+  4x4_v1, einmal M=2 einmal M=3, je 5 Runs auf QPU.
+- Beide 0/5 valide (M=2: best E=-30 gap+2; M=3: best E=-26 gap+6), Verstoesse
+  Endpoint(4)+Degree(2)+Cycle(1), cbf~0% -> KEIN Chain-Problem, sondern M
+  zu niedrig fuer die QPU. Getuntes M=4 loest dieselbe Instanz 100%.
+- WICHTIGE Erkenntnis: das spaetere Penalty-Tuning (SA) findet bei M=3
+  sehr wohl den Grundzustand - SA ist klassisch robust, QA scheitert bei
+  kleinem M an Koeffizienten-Normalisierung + ICE-Rauschen + Chain-Breaks.
+  -> SA-Feasibility ist NICHT gleich QA-Feasibility. Penalty wird auf SA
+  getunt, aber auf QA angewendet - im BA-Text als Vorbehalt nennen.
+- Test-Ergebnisordner wieder geloescht (Smoke-Test).
+
+
+Chain-Strength-Formel korrigiert (BA-relevant)
+- uniform_torque_compensation (D-Wave-Quellcode, chain_strength.py Z.106):
+  J_chain = prefactor * RMS * sqrt(avg_degree), also
+  J_chain = alpha * sqrt(d_quer) * sqrt( (1/|E|) * sum J_ij^2 ).
+- Die in der BA notierte Formel OHNE den sqrt(avg_degree)-Faktor war
+  UNVOLLSTAENDIG -> Faktor sqrt(mittlerer Knotengrad des QUBO-Graphen)
+  ergaenzen.
+
+
+==== KOMPLETTER TUNING-UMBAU (alle 6 Tuning-Skripte) ====
+
+Penalty-Tuning neue Ranges (penalty_tuning_cell/edge)
+- cell: A in {1,2,3,4,8}, B in {1,2,3,4,8}, M in {1,2,3,4,5,6} (5x5x6=150).
+  Niedrige M (1-3) verletzen bewusst M>2B -> zeigen das Versagen empirisch,
+  werden durch hit_ground-Filter nie gewaehlt.
+- edge: A in {1,2,3,4,8}, B in {1,2,3,4,8}, kein M.
+- Erster Lauf (06-20): cell-Gewinner 2/1/4 (mean_gap 27.38%, 3/3 valid).
+  Wichtig: 27.38% ist ein 4-fach-Tie {2,3,4,8}:1:4; Tie-Break (kleinste
+  Skala + hoechste SA-Rate) -> 2/1/4. SA-Erfolg war bei 2/1/3 hoeher
+  (42.8% vs 35.3%), aber AUSWAHL laeuft ueber den GAP (Spektral-Gap-Proxy,
+  solver-unabhaengig), nicht ueber SA-Erfolg - SA-Rate ist nur Tie-Break.
+
+SA-Tuning neue Achse (sa_tuning_cell/edge)
+- COMPUTE_REF von 2e6 auf 1e6 reduziert. Kandidaten (reads x sweeps,
+  Produkt 1e6): 2000x500, 1000x1000, 500x2000, 250x4000, 125x8000,
+  62x16000, 31x32000. Default-Startpunkt 1000x1000.
+
+QA-Tuning Umbau (qa_tuning_cell/edge)
+- cs_prefactor-Range fuer BEIDE Encodings IDENTISCH: [0.6,0.8,1.0,1.2,1.4,
+  1.6,1.8,2.0] (vorher cell [0.6-1.4], edge [0.6-2.6]).
+- PAUSE-SCHEDULE KOMPLETT ENTFERNT: Pause-Kandidaten aus ANNEAL_READS_
+  CANDIDATES raus (nur noch 5 Standard: 10/4000, 20/2000, 50/800, 100/400,
+  200/250), build_schedule-Import entfernt, CLI --pause/--anneal_s/--pause_us
+  entfernt, Pause-Branches in _anneal_us_of/build_sample_kwargs/params_key
+  entfernt, best_config-Felder anneal_s/pause_us raus (anneal_mode fix
+  "standard"). Begruendung: Pause schlug Standard nur marginal (cell-Plateau,
+  s.o.), wird nicht mehr getunt.
+- 2-Phasen Coordinate-Descent bleibt: Phase 1 cs_prefactor, Phase 2
+  anneal x reads (gekoppelt), dann Refine.
+
+Neue Instanz-Saetze (alle 4 qa/sa-Skripte, cell = edge IDENTISCH)
+- Auswahl per results/instance_audit_cell (max_chain als QA-Haerteprueder).
+- TRAIN (4): 4x4_v1 (mx2, leicht), 6x6_v4 (mx3, mittel), 5x7_v4 (mx4,
+  schwer-loesbar), 6x6_v5 (mx9, hart-Anker, i.d.R. unloesbar - traegt via
+  score bei, p_gs/resid bleiben definiert).
+- TEST (13): alle SAT-loesbar UND embeddbar in BEIDEN Encodings, cell
+  max_chain<=4: 5x5_v7, 5x5_v10, 5x5_v16, 6x6_v6 (mx2); 5x5_v1, 5x5_v17,
+  5x5_v18, 5x7_v3 (mx3); 5x5_v4, 5x5_v5, 5x5_v6, 5x5_v15, 5x5_v19 (mx4).
+- Begruendung: gleiche Instanzen -> fairer cell-vs-edge-Vergleich; 4 Train
+  quer ueber Schwierigkeit (kein Overfit auf eine); Test nur loesbar, damit
+  TTS_99 endlich/aussagekraeftig bleibt. Hard-Constraint: nur 16 Instanzen
+  mit max_chain<=4 existieren -> max 3+13 disjunkt + 1 Hart-Anker im Train.
+- Limitation (zu nennen): loesbares Set ist 5x5-lastig; groessere Instanzen
+  sind mit max_chain<=4 nicht loesbar.
+
+Neuer Orchestrator run_all_tuning.py (flowfree-qubo/)
+- Ein Befehl, 6 Stufen in Reihenfolge Penalty -> SA -> QA (cell+edge).
+  Reihenfolge zwingend: SA & QA lesen die beste Penalty automatisch aus dem
+  neuesten penalty_tuning_<enc>-Lauf. Penalty+SA klassisch (0 QPU), nur QA QPU.
+
+
+Edge-Baseline symmetrisch zur Cell-Baseline gemacht (qa_tuning_edge)
+- Vorher: edge-Baseline = untunte Hyperparameter bei GLEICHER Penalty
+  (cs=1.6). Cell-Baseline = naives Modell (Penalty 1/1/5, cs=Default 1.414,
+  Seed-42-Embedding). Asymmetrisch.
+- Jetzt edge identisch portiert: BASELINE_PENALTY=(1,1,0),
+  BASELINE_EMBEDDING_SEED=42, theo_min_baseline + embedding_baseline in
+  build_ctx/select_embedding, eval_instance-Overrides (penalty/theo_min_
+  override/embedding_override), build_sample_kwargs mit None-Guard
+  (cs_prefactor=None -> chain_strength NICHT gesetzt = D-Wave-Standard
+  1.414), baseline_params cs=None, confirm(baseline=True), tuning_gain
+  ergebnisbasiert (delta_success_rate/delta_p_gs/TTS statt delta_resid -
+  bei unterschiedlicher Penalty sind rohe Energien/resid nicht vergleichbar).
+- Damit ist die Baseline in BEIDEN Encodings das naive Modell (analog
+  sat_sa_qa_cell_baseline): Penalty A=1/B=1 (cell M=5, edge M=0), cs=1.414,
+  Seed-42-Embedding, forward 20us, 1000 reads. Vergleich ergebnisbasiert
+  (TTS_99/success via verify()). Der interne Baseline-Pass nutzt NUM_FINAL
+  (Default 5) Runs; das Standalone-Modell sat_sa_qa_cell_baseline nutzt 3.
+
+
+QPU-Budget zurueckgesetzt (neuer Monat)
+- results/qpu_budget.json auf 0 gesetzt (total_qpu_us=0, num_calls=0,
+  per_solver={}, history=[], ba_budget_us=3.6e9 bleibt). Vorstand war
+  3324.98 s / 3600 s. Struktur erhalten (load/update/format_summary ok).
+
+
+Methodik-Entscheidungen + Best-Practice-Recherche (bestaetigt)
+- Metrik: AUSWAHL/Tuning mit score = p_gs - resid (kontinuierlich, robust
+  auch bei p_gs=0); BEWERTUNG/Reporting mit TTS_99 auf dem Test-Set. TTS NUR
+  zur Evaluation, NICHT als Tuning-Ziel (TTS=inf bei p_gs=0 -> kein Gradient).
+- Penalty-Auswahl (machbar -> groesster NORMIERTER Gap -> Tie-Break kleinste
+  Skala/SA-Erfolg) per Web-Recherche als best-practice-konform bestaetigt:
+  Spektral-Gap-Maximierung verbessert QA-Loesungsqualitaet; kleinste
+  ausreichende Penalty wegen Hardware-Praezision. ZWEI Caveats fuer den Text:
+  (a) der gemessene Gap ist ein KLASSISCHER Proxy (Endpunkt s=1) fuer den
+  echten minimalen Spektral-Gap (waehrend des Annealings); (b) "Gap vor
+  Skala" ist eine bewusste Design-Entscheidung (Normierung entschaerft den
+  Konflikt mit "kleinste Penalty").
+- Train/Test: eine einzelne Train-Instanz waere Overfit-Risiko; mehrere
+  Train-Instanzen + groesseres Test-Set ist best practice (daher 4/13).
+
+
+LaTeX-Tabelle tab:all_tuning aktualisiert (06_results, englisch)
+- Penalty A/B {1,2,3,4,8}, cell M {1,2,3,4,5,6}; SA Budget 1e6
+  (reads 2000..31 x sweeps 500..32000); QA cs identisch [0.6-2.0],
+  anneal {10,20,50,100,200}/{4000,2000,800,400,250}; Pause-Zeilen entfernt.
+  Alte Gewinner-Caption gestrichen (gelten erst nach Re-Tune).
+
+
+Status Ende Session 25
+- run_all_tuning.py gestartet: penalty_tuning_cell + penalty_tuning_edge
+  fertig (06-20 01:42/01:43), sa_tuning_cell laeuft (Phase 2 Baseline),
+  sa_tuning_edge / qa_tuning_cell / qa_tuning_edge noch ausstehend.
+- Nach Abschluss: nachgelagerte Experimente (cell_vs_edge_qa, sa_vs_qa,
+  limitations_*, hybrid_reverse) muessen NEU laufen, da sie ihre Parameter
+  automatisch aus dem neuesten Tuning ziehen (Kettenreaktion).
+- Geaenderte/neue Dateien: penalty_tuning_cell/edge, sa_tuning_cell/edge,
+  qa_tuning_cell/edge (run.py), run_all_tuning.py (neu),
+  extend_pause_grid_test.py (neu), cs_prefactor_sweetspot_cell.png (neu),
+  qpu_budget.json (Reset).

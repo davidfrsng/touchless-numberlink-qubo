@@ -76,18 +76,23 @@ GS_EPS = 0.5
 # Vergleichbarkeit auf denselben Instanzen). Auf TRAIN wird getunt, auf TEST
 # nur gemessen (Generalisierung).
 TRAIN_INSTANCES = [
-    ("6x6_v6", "data/6x6/normal/v6.py"),
-    ("5x5_v5", "data/5x5/normal/v5.py"),
-    ("5x5_v3", "data/5x5/normal/v3.py"),
-    ("6x6_v5", "data/6x6/normal/v5.py"),
+    ("6x6_v6", "data/6x6/normal/v6.py"),    # leicht
+    ("5x5_v3", "data/5x5/normal/v3.py"),    # mittel
+    ("5x5_v5", "data/5x5/normal/v5.py"),    # mittel, chain-break-anfaellig
+    ("6x6_v5", "data/6x6/normal/v5.py"),    # hart-Anker
 ]
 TEST_INSTANCES = [
-    ("5x5_v1", "data/5x5/normal/v1.py"),
-    ("6x6_v4", "data/6x6/normal/v4.py"),
-    ("4x4_v1", "data/4x4/normal/v1.py"),
-    ("7x7_v1", "data/7x7/normal/v1.py"),
-    ("6x6_v13", "data/6x6/normal/v13.py"),
-    ("6x6_v3", "data/6x6/normal/v3.py"),
+    ("5x5_v7",  "data/5x5/normal/v7.py"),
+    ("5x5_v10", "data/5x5/normal/v10.py"),
+    ("5x5_v16", "data/5x5/normal/v16.py"),
+    ("5x5_v1",  "data/5x5/normal/v1.py"),
+    ("5x5_v17", "data/5x5/normal/v17.py"),
+    ("5x5_v18", "data/5x5/normal/v18.py"),
+    ("5x7_v3",  "data/5x7/normal/v3.py"),
+    ("5x5_v4",  "data/5x5/normal/v4.py"),
+    ("5x5_v6",  "data/5x5/normal/v6.py"),
+    ("5x5_v15", "data/5x5/normal/v15.py"),
+    ("5x5_v19", "data/5x5/normal/v19.py"),
 ]
 
 # CEGAR dynamisch (Obergrenze, bricht ab sobald zyklenfrei): flache Kappe im
@@ -100,32 +105,31 @@ RESID_ALPHA = 1.0
 
 # Gekoppelte Achse num_reads x num_sweeps entlang der ISO-COMPUTE-Kurve: jeder
 # Kandidat haelt num_reads*num_sweeps ~ COMPUTE_REF konstant und variiert nur
-# die Aufteilung. COMPUTE_REF = 2e6 ist eine moderate Tuning-Stufe (~8x
-# schneller pro Run als die 1.6e7-Doku-Baseline) - fuer einen Split-Sweep
-# ausreichend. Reihenfolge: viele-reads/wenige-sweeps -> umgekehrt.
-COMPUTE_REF = 2_000_000
+# die Aufteilung. COMPUTE_REF = 1e6 (festes Compute-Budget). Reihenfolge:
+# viele-reads/wenige-sweeps -> umgekehrt.
+COMPUTE_REF = 1_000_000
 SAMPLING_CANDIDATES = [
-    {"num_reads": 8000, "num_sweeps": 250},
-    {"num_reads": 4000, "num_sweeps": 500},
-    {"num_reads": 2000, "num_sweeps": 1000},
-    {"num_reads": 1000, "num_sweeps": 2000},
-    {"num_reads": 500,  "num_sweeps": 4000},
-    {"num_reads": 250,  "num_sweeps": 8000},
-    {"num_reads": 125,  "num_sweeps": 16000},
+    {"num_reads": 2000, "num_sweeps": 500},
+    {"num_reads": 1000, "num_sweeps": 1000},
+    {"num_reads": 500,  "num_sweeps": 2000},
+    {"num_reads": 250,  "num_sweeps": 4000},
+    {"num_reads": 125,  "num_sweeps": 8000},
+    {"num_reads": 62,   "num_sweeps": 16000},
+    {"num_reads": 31,   "num_sweeps": 32000},
 ]
 SEARCH_DIMS = [
     ("sampling", SAMPLING_CANDIDATES),
 ]
 DIM_RATIONALE = {
     "sampling": "Gekoppelte Achse num_reads x num_sweeps entlang der "
-                "Iso-Compute-Kurve (Produkt ~ 1.6e7 fix): viele-reads/wenige-"
+                "Iso-Compute-Kurve (Produkt 1e6 fix): viele-reads/wenige-"
                 "sweeps vs wenige-reads/viele-sweeps. Isoliert 'mehr Samples vs "
                 "tieferes Annealing' von 'einfach mehr Compute'. Einzige getunte "
                 "Achse - cs_prefactor entfaellt bei SA, beta bleibt neal-Default.",
 }
 # Startpunkt (Mittel-Split).
 DEFAULT_PARAMS = {
-    "sampling": {"num_reads": 2000, "num_sweeps": 1000},
+    "sampling": {"num_reads": 1000, "num_sweeps": 1000},
     "cycle_max_iter": SCAN_CYCLE_MAX_ITER,
 }
 # Untuned Baseline: EXAKT die Parameter des Baseline-Modells

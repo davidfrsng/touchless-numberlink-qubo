@@ -71,9 +71,9 @@ GS_EPS = 0.5
 # Festes Penalty-Raster (Grid-Sweep). Enthaelt BEWUSST bound-verletzende Werte
 # (z.B. M=1, M<4B), um das Versagen empirisch zu zeigen - sie werden gemessen,
 # aber durch die hit_ground-Filterung nie ausgewaehlt.
-A_GRID = [1.0, 2.0, 4.0, 6.0, 9.0, 12.0, 20.0]
-B_GRID = [1.0, 2.0, 4.0]
-M_GRID = [1.0, 4.0, 5.0, 8.0, 12.0]
+A_GRID = [1.0, 2.0, 3.0, 4.0, 8.0]
+B_GRID = [1.0, 2.0, 3.0, 4.0, 8.0]
+M_GRID = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 16.0]
 
 # Penalty ist instanz-UNABHAENGIG (max. Gittergrad <=4) -> wenige kleine
 # Instanzen genuegen, gemittelt.
