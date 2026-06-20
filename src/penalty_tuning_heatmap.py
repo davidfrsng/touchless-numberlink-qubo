@@ -132,7 +132,7 @@ def visualize(summary_path):
         # Horizontales Layout: A (8 Werte) auf der x-Achse, B (3 Werte) auf der
         # y-Achse -> breites statt hohes Bild.
         A_vals, B_vals = _grid_axis(rows, "A"), _grid_axis(rows, "B")
-        fig, ax = plt.subplots(figsize=(11, 4), constrained_layout=True)
+        fig, ax = plt.subplots(figsize=(6.5, 5.5), constrained_layout=True)
         im = _draw_panel(ax, rows, "B", B_vals, "A", A_vals, {"M": 0.0}, best,
                          best_gap, vmin, vmax, cmap, aspect="equal")
         fig.colorbar(im, ax=ax, label=cbar_label)
@@ -150,11 +150,10 @@ def visualize(summary_path):
         # in der BA, damit die Skala nicht 3x erscheint). Gleiche figsize fuer
         # alle -> identische Aussengroesse, saubere Ausrichtung in einer Reihe.
         for B in B_vals:
-            fig, ax = plt.subplots(figsize=(6.2, 6.8), constrained_layout=True)
+            fig, ax = plt.subplots(figsize=(6.5, 5.5), constrained_layout=True)
             im = _draw_panel(ax, rows, "A", A_vals, "M", M_vals, {"B": B}, best,
                              best_gap, vmin, vmax, cmap)
-            if B == B_vals[-1]:
-                fig.colorbar(im, ax=ax, label=cbar_label)
+            fig.colorbar(im, ax=ax, label=cbar_label)
             out = out_dir / f"penalty_heatmap_B{B:g}.png"
             fig.savefig(out, dpi=160)
             plt.close(fig)

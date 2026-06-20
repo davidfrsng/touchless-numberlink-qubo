@@ -99,41 +99,77 @@ EMBEDDING_SEEDS = [42, 0, 1, 7, 13]
 # curated_benchmark_instances): pro Groesse feste Anzahl, gleichmaessig ueber die
 # encoding-UNABHAENGIGE SAT-Haerte verteilt. Gemeinsam mit hybrid_reverse_solver.
 # Fallback: kleine eingebaute Liste, falls das SAT-Ranking fehlt.
-_FALLBACK_INSTANCES = [
-    ("4x4_v1", "data/4x4/normal/v1.py"),
-    ("5x5_v1", "data/5x5/normal/v1.py"),
-    ("6x6_v4", "data/6x6/normal/v4.py"),
-    ("6x6_v6", "data/6x6/normal/v6.py"),
-    ("5x5_v5", "data/5x5/normal/v5.py"),
-    ("6x6_v13", "data/6x6/normal/v13.py"),
-    ("7x7_v1", "data/7x7/normal/v1.py"),
-    ("6x6_v3", "data/6x6/normal/v3.py"),
-]
-
-# Die 5 LEICHTESTEN 6x6 (kleinste cell-max_chain, offline auf Zephyr(m=6)
-# bestimmt, 0 QPU; Penalty 2/1/4, Stand 2026-06-12). 6x6 ist sonst groesstenteils
-# embedding-tot - diese fuenf (max_chain 2-6) liefern echtes QA-Signal und
-# erweitern das Haerte-Spektrum nach oben, ohne den Satz mit toten Instanzen zu
-# fluten. Werden an den kuratierten 4x4/5x5/5x6-Satz angehaengt.
-_EASY_6X6_INSTANCES = [
-    ("6x6_v6", "data/6x6/normal/v6.py"),    # max_chain 2
-    ("6x6_v4", "data/6x6/normal/v4.py"),    # max_chain 3
-    ("6x6_v16", "data/6x6/normal/v16.py"),  # max_chain 5
-    ("6x6_v19", "data/6x6/normal/v19.py"),  # max_chain 5
-    ("6x6_v13", "data/6x6/normal/v13.py"),  # max_chain 6
+# HARDGECODETER 60-Instanz-Benchmark, breit gestreut ueber Groesse (4x4..10x10),
+# Farbanzahl (3-10), Embedding und max_chain. Stratifiziert ausgewaehlt aus dem
+# limitations_edge-Lauf (98 Instanzen). Kommentar: Groesse, #Farben, edge-max_chain
+# ("n/a" = edge nicht embeddbar -> zeigt die Wall).
+INSTANCES = [
+    ("4x4_v1", "data/4x4/normal/v1.py"),    # 4x4, 3c, mc2
+    ("5x5_v1", "data/5x5/normal/v1.py"),    # 5x5, 5c, mc2
+    ("5x5_v16", "data/5x5/normal/v16.py"),  # 5x5, 5c, mc2
+    ("5x5_v18", "data/5x5/normal/v18.py"),  # 5x5, 5c, mc2
+    ("5x5_v7", "data/5x5/normal/v7.py"),    # 5x5, 5c, mc2
+    ("5x5_v12", "data/5x5/normal/v12.py"),  # 5x5, 4c, mc3
+    ("5x5_v2", "data/5x5/normal/v2.py"),    # 5x5, 4c, mc3
+    ("5x5_v20", "data/5x5/normal/v20.py"),  # 5x5, 3c, mc3
+    ("5x5_v4", "data/5x5/normal/v4.py"),    # 5x5, 4c, mc3
+    ("5x5_v6", "data/5x5/normal/v6.py"),    # 5x5, 4c, mc3
+    ("5x5_v9", "data/5x5/normal/v9.py"),    # 5x5, 4c, mc3
+    ("5x5_v14", "data/5x5/normal/v14.py"),  # 5x5, 4c, mc4
+    ("5x6_v2", "data/5x6/normal/v2.py"),    # 5x6, 5c, mc4
+    ("5x6_v4", "data/5x6/normal/v4.py"),    # 5x6, 4c, mc4
+    ("5x6_v1", "data/5x6/normal/v1.py"),    # 5x6, 4c, mc5
+    ("5x6_v3", "data/5x6/normal/v3.py"),    # 5x6, 4c, mc5
+    ("5x7_v4", "data/5x7/normal/v4.py"),    # 5x7, 6c, mc2
+    ("5x7_v3", "data/5x7/normal/v3.py"),    # 5x7, 6c, mc3
+    ("5x7_v1", "data/5x7/normal/v1.py"),    # 5x7, 4c, mc5
+    ("5x7_v2", "data/5x7/normal/v2.py"),    # 5x7, 6c, mc7
+    ("5x8_v3", "data/5x8/normal/v3.py"),    # 5x8, 6c, mc4
+    ("5x8_v1", "data/5x8/normal/v1.py"),    # 5x8, 4c, mc5
+    ("5x8_v4", "data/5x8/normal/v4.py"),    # 5x8, 4c, mc5
+    ("5x8_v5", "data/5x8/normal/v5.py"),    # 5x8, 4c, mc6
+    ("6x6_v28", "data/6x6/normal/v28.py"),  # 6x6, 7c, mc2
+    ("6x6_v6", "data/6x6/normal/v6.py"),    # 6x6, 7c, mc2
+    ("6x6_v19", "data/6x6/normal/v19.py"),  # 6x6, 6c, mc3
+    ("6x6_v12", "data/6x6/normal/v12.py"),  # 6x6, 3c, mc4
+    ("6x6_v29", "data/6x6/normal/v29.py"),  # 6x6, 3c, mc4
+    ("6x6_v10", "data/6x6/normal/v10.py"),  # 6x6, 6c, mc5
+    ("6x6_v24", "data/6x6/normal/v24.py"),  # 6x6, 4c, mc5
+    ("6x6_v26", "data/6x6/normal/v26.py"),  # 6x6, 4c, mc5
+    ("6x6_v30", "data/6x6/normal/v30.py"),  # 6x6, 7c, mc5
+    ("6x6_v9", "data/6x6/normal/v9.py"),    # 6x6, 4c, mc5
+    ("6x6_v17", "data/6x6/normal/v17.py"),  # 6x6, 5c, mc6
+    ("6x6_v23", "data/6x6/normal/v23.py"),  # 6x6, 4c, mc6
+    ("6x6_v7", "data/6x6/normal/v7.py"),    # 6x6, 5c, mc7
+    ("6x7_v1", "data/6x7/normal/v1.py"),    # 6x7, 4c, mc6
+    ("6x7_v2", "data/6x7/normal/v2.py"),    # 6x7, 6c, mc6
+    ("6x7_v3", "data/6x7/normal/v3.py"),    # 6x7, 6c, mc6
+    ("6x7_v5", "data/6x7/normal/v5.py"),    # 6x7, 5c, mc6
+    ("6x7_v6", "data/6x7/normal/v6.py"),    # 6x7, 5c, mc6
+    ("7x7_v1", "data/7x7/normal/v1.py"),    # 7x7, 7c, mc3
+    ("7x7_v8", "data/7x7/normal/v8.py"),    # 7x7, 8c, mc6
+    ("7x7_v11", "data/7x7/normal/v11.py"),  # 7x7, 5c, mc7
+    ("7x7_v3", "data/7x7/normal/v3.py"),    # 7x7, 7c, mc8
+    ("7x7_v13", "data/7x7/normal/v13.py"),  # 7x7, 8c, mc9
+    ("7x7_v2", "data/7x7/normal/v2.py"),    # 7x7, 7c, mc10
+    ("7x7_v7", "data/7x7/normal/v7.py"),    # 7x7, 7c, mc10
+    ("7x7_v4", "data/7x7/normal/v4.py"),    # 7x7, 6c, mc11
+    ("7x8_v4", "data/7x8/normal/v4.py"),    # 7x8, 8c, mc9
+    ("7x8_v5", "data/7x8/normal/v5.py"),    # 7x8, 7c, mc15
+    ("7x8_v2", "data/7x8/normal/v2.py"),    # 7x8, 7c, edge n/a
+    ("7x8_v3", "data/7x8/normal/v3.py"),    # 7x8, 7c, edge n/a
+    ("8x8_v3", "data/8x8/normal/v3.py"),    # 8x8, 5c, mc13
+    ("8x8_v2", "data/8x8/normal/v2.py"),    # 8x8, 9c, edge n/a
+    ("8x8_v5", "data/8x8/normal/v5.py"),    # 8x8, 9c, edge n/a
+    ("8x8_v6", "data/8x8/normal/v6.py"),    # 8x8, 9c, edge n/a
+    ("8x8_v8", "data/8x8/normal/v8.py"),    # 8x8, 8c, edge n/a
+    ("10x10_v1", "data/10x10/normal/v1.py"),  # 10x10, 10c, edge n/a
 ]
 
 
 def default_instances():
-    """Kuratierter Benchmark-Satz: ALLE 4x4/5x5/5x6 (haertesortiert via
-    SAT-Effort) plus die 5 leichtesten 6x6 (kleinste max_chain). Fallback auf die
-    kleine eingebaute Liste, falls instance_hardness.json fehlt."""
-    di = curated_benchmark_instances(ROOT)
-    if not di:
-        return _FALLBACK_INSTANCES
-    have = {n for n, _ in di}
-    di.extend((n, p) for n, p in _EASY_6X6_INSTANCES if n not in have)
-    return di
+    """Fester, hardcodierter 60-Instanz-Benchmark (s.o. INSTANCES)."""
+    return INSTANCES
 
 # Kurzform "WxH" -> data/WxH/normal/<version>.py
 DEFAULT_INSTANCE_VERSION = {"4x4": "v1", "5x5": "v1", "6x6": "v4", "7x7": "v1",
@@ -150,6 +186,19 @@ FALLBACK = {
     "edge": {"cs_prefactor": 1.6,
              "anneal": {"mode": "standard", "annealing_time_us": 20},
              "num_reads": 1000, "cycle_max_iter": 5},
+}
+
+# HARDCODIERTE getunte Parameter (Ergebnis der Tuning-Pipeline, Stand 2026-06-20).
+# Bewusst NICHT aus der Tuning-Summary geladen, damit dieser Vergleich
+# reproduzierbar fest ist (forward standard, kein Pause). Per --A/--B/--M/... per
+# CLI ueberschreibbar.
+HARDCODED = {
+    "cell": {"A": 2.0, "B": 1.0, "M": 4.0, "cs_prefactor": 1.2,
+             "anneal": {"mode": "standard", "annealing_time_us": 200},
+             "num_reads": 250, "cycle_max_iter": 5},
+    "edge": {"A": 1.0, "B": 1.0, "M": 0.0, "cs_prefactor": 1.6,
+             "anneal": {"mode": "standard", "annealing_time_us": 200},
+             "num_reads": 250, "cycle_max_iter": 5},
 }
 
 
@@ -484,7 +533,9 @@ def main():
     # Parameter pro Encoding laden (Tuning-Ergebnis), globale Overrides anwenden.
     cfgs = {}
     for enc in encodings:
-        cfg, src = load_tuned_config(enc)
+        cfg = dict(HARDCODED[enc])
+        cfg["anneal"] = dict(HARDCODED[enc]["anneal"])
+        src = "hardcoded tuned config (2026-06-20)"
         for k, v in glob_over.items():
             if k in ("num_reads", "cycle_max_iter"):
                 cfg[k] = int(v)

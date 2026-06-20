@@ -1,0 +1,1081 @@
+{
+  "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\cell_vs_edge_qa\\2026-06-21_01-05-01",
+  "encodings": [
+    "cell",
+    "edge"
+  ],
+  "metrics": [
+    {
+      "label": "success_rate",
+      "direction": "max"
+    },
+    {
+      "label": "p_gs_read_level",
+      "direction": "max"
+    },
+    {
+      "label": "approx_ratio_best",
+      "direction": "max"
+    },
+    {
+      "label": "residual_energy",
+      "direction": "min"
+    },
+    {
+      "label": "tts99_qpu_s",
+      "direction": "min"
+    },
+    {
+      "label": "max_chain_length",
+      "direction": "min"
+    },
+    {
+      "label": "mean_chain_length",
+      "direction": "min"
+    },
+    {
+      "label": "chain_break_max",
+      "direction": "min"
+    },
+    {
+      "label": "physical_qubits",
+      "direction": "min"
+    },
+    {
+      "label": "vars_after_fixing",
+      "direction": "min"
+    }
+  ],
+  "per_instance": {
+    "v10": {
+      "success_rate": {
+        "values": {
+          "cell": 1.0,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "cell": 0.254,
+          "edge": 0.9528
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "cell": 1.0,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "cell": 0.08048000000000002,
+          "edge": 0.0014171428571428026
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "tts99_qpu_s": {
+        "values": {
+          "cell": 0.114854,
+          "edge": 0.110973
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "max_chain_length": {
+        "values": {
+          "cell": 2,
+          "edge": 2
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "mean_chain_length": {
+        "values": {
+          "cell": 1.1851851851851851,
+          "edge": 1.1764705882352942
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "chain_break_max": {
+        "values": {
+          "cell": 0.018518518518518517,
+          "edge": 0.0
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "physical_qubits": {
+        "values": {
+          "cell": 64,
+          "edge": 40
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "vars_after_fixing": {
+        "values": {
+          "cell": 54,
+          "edge": 34
+        },
+        "direction": "min",
+        "winner": "edge"
+      }
+    },
+    "v17": {
+      "success_rate": {
+        "values": {
+          "cell": 1.0,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "cell": 0.5396,
+          "edge": 0.7152
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "cell": 1.0,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "cell": 0.05462400000000003,
+          "edge": 0.009257142857142802
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "tts99_qpu_s": {
+        "values": {
+          "cell": 0.115303,
+          "edge": 0.114672
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "max_chain_length": {
+        "values": {
+          "cell": 2,
+          "edge": 2
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "mean_chain_length": {
+        "values": {
+          "cell": 1.2467532467532467,
+          "edge": 1.4444444444444444
+        },
+        "direction": "min",
+        "winner": "cell"
+      },
+      "chain_break_max": {
+        "values": {
+          "cell": 0.012987012987012988,
+          "edge": 0.0
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "physical_qubits": {
+        "values": {
+          "cell": 96,
+          "edge": 65
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "vars_after_fixing": {
+        "values": {
+          "cell": 77,
+          "edge": 45
+        },
+        "direction": "min",
+        "winner": "edge"
+      }
+    },
+    "v19": {
+      "success_rate": {
+        "values": {
+          "cell": 0.8,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "cell": 0.0036,
+          "edge": 0.0552
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "cell": 1.0,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "cell": 0.175312,
+          "edge": 0.042673684210526336
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "tts99_qpu_s": {
+        "values": {
+          "cell": 0.7368496456285764,
+          "edge": 0.115837
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "max_chain_length": {
+        "values": {
+          "cell": 3,
+          "edge": 2
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "mean_chain_length": {
+        "values": {
+          "cell": 1.4646464646464648,
+          "edge": 1.5272727272727273
+        },
+        "direction": "min",
+        "winner": "cell"
+      },
+      "chain_break_max": {
+        "values": {
+          "cell": 0.04218472331679879,
+          "edge": 0.0018181818181818182
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "physical_qubits": {
+        "values": {
+          "cell": 145,
+          "edge": 84
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "vars_after_fixing": {
+        "values": {
+          "cell": 99,
+          "edge": 55
+        },
+        "direction": "min",
+        "winner": "edge"
+      }
+    },
+    "v3": {
+      "success_rate": {
+        "values": {
+          "cell": 1.0,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "cell": 0.034,
+          "edge": 0.0432
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "cell": 1.0,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "cell": 0.162368,
+          "edge": 0.04546315789473691
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "tts99_qpu_s": {
+        "values": {
+          "cell": 0.1178801,
+          "edge": 0.115605
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "max_chain_length": {
+        "values": {
+          "cell": 4,
+          "edge": 3
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "mean_chain_length": {
+        "values": {
+          "cell": 1.5384615384615385,
+          "edge": 1.7903225806451613
+        },
+        "direction": "min",
+        "winner": "cell"
+      },
+      "chain_break_max": {
+        "values": {
+          "cell": 0.02393162393162393,
+          "edge": 0.0
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "physical_qubits": {
+        "values": {
+          "cell": 180,
+          "edge": 111
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "vars_after_fixing": {
+        "values": {
+          "cell": 117,
+          "edge": 62
+        },
+        "direction": "min",
+        "winner": "edge"
+      }
+    },
+    "v5": {
+      "success_rate": {
+        "values": {
+          "cell": 1.0,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "cell": 0.0008,
+          "edge": 0.0292
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "cell": 1.0,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "cell": 0.39433599999999996,
+          "edge": 0.06016842105263159
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "tts99_qpu_s": {
+        "values": {
+          "cell": 0.24626989999999999,
+          "edge": 0.115584
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "max_chain_length": {
+        "values": {
+          "cell": 4,
+          "edge": 3
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "mean_chain_length": {
+        "values": {
+          "cell": 1.5,
+          "edge": 1.8387096774193548
+        },
+        "direction": "min",
+        "winner": "cell"
+      },
+      "chain_break_max": {
+        "values": {
+          "cell": 0.015791119160071285,
+          "edge": 0.00967741935483871
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "physical_qubits": {
+        "values": {
+          "cell": 174,
+          "edge": 114
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "vars_after_fixing": {
+        "values": {
+          "cell": 116,
+          "edge": 62
+        },
+        "direction": "min",
+        "winner": "edge"
+      }
+    },
+    "v8": {
+      "success_rate": {
+        "values": {
+          "cell": 0.3,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "cell": 0.0,
+          "edge": 0.0108
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "cell": 0.92,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "residual_energy": {
+        "values": {
+          "cell": 0.322432,
+          "edge": 0.07582631578947367
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "tts99_qpu_s": {
+        "values": {
+          "cell": 7.150810745725541,
+          "edge": 0.114013
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "max_chain_length": {
+        "values": {
+          "cell": 5,
+          "edge": 3
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "mean_chain_length": {
+        "values": {
+          "cell": 1.7847222222222223,
+          "edge": 1.9466666666666668
+        },
+        "direction": "min",
+        "winner": "cell"
+      },
+      "chain_break_max": {
+        "values": {
+          "cell": 0.01985544714845077,
+          "edge": 0.002666666666666667
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "physical_qubits": {
+        "values": {
+          "cell": 257,
+          "edge": 146
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "vars_after_fixing": {
+        "values": {
+          "cell": 144,
+          "edge": 75
+        },
+        "direction": "min",
+        "winner": "edge"
+      }
+    },
+    "v11": {
+      "success_rate": {
+        "values": {
+          "cell": 0.9,
+          "edge": 0.1
+        },
+        "direction": "max",
+        "winner": "cell"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "cell": 0.0004,
+          "edge": 0.0
+        },
+        "direction": "max",
+        "winner": "cell"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "cell": 1.0,
+          "edge": 0.9868421052631579
+        },
+        "direction": "max",
+        "winner": "cell"
+      },
+      "residual_energy": {
+        "values": {
+          "cell": 0.29367999999999994,
+          "edge": 0.06045263157894728
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "tts99_qpu_s": {
+        "values": {
+          "cell": 0.6105025999999999,
+          "edge": 10.411576206703826
+        },
+        "direction": "min",
+        "winner": "cell"
+      },
+      "max_chain_length": {
+        "values": {
+          "cell": 4,
+          "edge": 3
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "mean_chain_length": {
+        "values": {
+          "cell": 1.5655737704918034,
+          "edge": 1.8923076923076922
+        },
+        "direction": "min",
+        "winner": "cell"
+      },
+      "chain_break_max": {
+        "values": {
+          "cell": 0.02417135559950992,
+          "edge": 0.004278701778701779
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "physical_qubits": {
+        "values": {
+          "cell": 191,
+          "edge": 123
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "vars_after_fixing": {
+        "values": {
+          "cell": 122,
+          "edge": 65
+        },
+        "direction": "min",
+        "winner": "edge"
+      }
+    },
+    "v15": {
+      "success_rate": {
+        "values": {
+          "cell": 1.0,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "cell": 0.0116,
+          "edge": 0.0212
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "cell": 1.0,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "cell": 0.20464,
+          "edge": 0.07697894736842097
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "tts99_qpu_s": {
+        "values": {
+          "cell": 0.116544,
+          "edge": 0.116933
+        },
+        "direction": "min",
+        "winner": "cell"
+      },
+      "max_chain_length": {
+        "values": {
+          "cell": 5,
+          "edge": 3
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "mean_chain_length": {
+        "values": {
+          "cell": 1.6893939393939394,
+          "edge": 1.955223880597015
+        },
+        "direction": "min",
+        "winner": "cell"
+      },
+      "chain_break_max": {
+        "values": {
+          "cell": 0.01590909090909091,
+          "edge": 0.0
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "physical_qubits": {
+        "values": {
+          "cell": 223,
+          "edge": 131
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "vars_after_fixing": {
+        "values": {
+          "cell": 132,
+          "edge": 67
+        },
+        "direction": "min",
+        "winner": "edge"
+      }
+    },
+    "v4": {
+      "success_rate": {
+        "values": {
+          "cell": 1.0,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "cell": 0.0752,
+          "edge": 0.7216
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "cell": 1.0,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "cell": 0.10571111111111106,
+          "edge": 0.006099999999999994
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "tts99_qpu_s": {
+        "values": {
+          "cell": 0.114623,
+          "edge": 0.113526
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "max_chain_length": {
+        "values": {
+          "cell": 3,
+          "edge": 2
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "mean_chain_length": {
+        "values": {
+          "cell": 1.2840909090909092,
+          "edge": 1.2745098039215685
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "chain_break_max": {
+        "values": {
+          "cell": 0.006818181818181819,
+          "edge": 0.0
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "physical_qubits": {
+        "values": {
+          "cell": 113,
+          "edge": 65
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "vars_after_fixing": {
+        "values": {
+          "cell": 88,
+          "edge": 51
+        },
+        "direction": "min",
+        "winner": "edge"
+      }
+    },
+    "v16": {
+      "success_rate": {
+        "values": {
+          "cell": 0.2,
+          "edge": 0.5
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "cell": 0.0,
+          "edge": 0.002
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "cell": 0.9444444444444444,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "residual_energy": {
+        "values": {
+          "cell": 0.29842222222222226,
+          "edge": 0.06228888888888885
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "tts99_qpu_s": {
+        "values": {
+          "cell": 11.218632278066233,
+          "edge": 1.052869828805313
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "max_chain_length": {
+        "values": {
+          "cell": 4,
+          "edge": 3
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "mean_chain_length": {
+        "values": {
+          "cell": 1.5410958904109588,
+          "edge": 1.8311688311688312
+        },
+        "direction": "min",
+        "winner": "cell"
+      },
+      "chain_break_max": {
+        "values": {
+          "cell": 0.02057714319925952,
+          "edge": 0.014084294471668934
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "physical_qubits": {
+        "values": {
+          "cell": 225,
+          "edge": 141
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "vars_after_fixing": {
+        "values": {
+          "cell": 146,
+          "edge": 77
+        },
+        "direction": "min",
+        "winner": "edge"
+      }
+    },
+    "v20": {
+      "success_rate": {
+        "values": {
+          "cell": 0.0,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "cell": 0.0,
+          "edge": 0.0376
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "cell": 0.8055555555555556,
+          "edge": 1.0
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "residual_energy": {
+        "values": {
+          "cell": 0.2679222222222222,
+          "edge": 0.04498148148148152
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "tts99_qpu_s": {
+        "values": {
+          "cell": null,
+          "edge": 0.113244
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "max_chain_length": {
+        "values": {
+          "cell": 5,
+          "edge": 3
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "mean_chain_length": {
+        "values": {
+          "cell": 1.6219512195121952,
+          "edge": 1.802325581395349
+        },
+        "direction": "min",
+        "winner": "cell"
+      },
+      "chain_break_max": {
+        "values": {
+          "cell": 0.018508533384827875,
+          "edge": 0.012790697674418604
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "physical_qubits": {
+        "values": {
+          "cell": 266,
+          "edge": 155
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "vars_after_fixing": {
+        "values": {
+          "cell": 164,
+          "edge": 86
+        },
+        "direction": "min",
+        "winner": "edge"
+      }
+    },
+    "v13": {
+      "success_rate": {
+        "values": {
+          "cell": 0.0,
+          "edge": 0.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "cell": 0.0,
+          "edge": 0.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "cell": 0.8611111111111112,
+          "edge": 0.9607843137254902
+        },
+        "direction": "max",
+        "winner": "edge"
+      },
+      "residual_energy": {
+        "values": {
+          "cell": 0.20473333333333332,
+          "edge": 0.09438823529411766
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "tts99_qpu_s": {
+        "values": {
+          "cell": null,
+          "edge": null
+        },
+        "direction": "min",
+        "winner": null
+      },
+      "max_chain_length": {
+        "values": {
+          "cell": 6,
+          "edge": 4
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "mean_chain_length": {
+        "values": {
+          "cell": 1.839080459770115,
+          "edge": 2.223404255319149
+        },
+        "direction": "min",
+        "winner": "cell"
+      },
+      "chain_break_max": {
+        "values": {
+          "cell": 0.019715472111532413,
+          "edge": 0.015858596876077095
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "physical_qubits": {
+        "values": {
+          "cell": 320,
+          "edge": 209
+        },
+        "direction": "min",
+        "winner": "edge"
+      },
+      "vars_after_fixing": {
+        "values": {
+          "cell": 174,
+          "edge": 94
+        },
+        "direction": "min",
+        "winner": "edge"
+      }
+    }
+  },
+  "aggregate_wins": {
+    "cell": 15,
+    "edge": 87
+  },
+  "wins_by_metric": {
+    "success_rate": {
+      "cell": 1,
+      "edge": 4
+    },
+    "p_gs_read_level": {
+      "cell": 1,
+      "edge": 10
+    },
+    "approx_ratio_best": {
+      "cell": 1,
+      "edge": 4
+    },
+    "residual_energy": {
+      "cell": 0,
+      "edge": 12
+    },
+    "tts99_qpu_s": {
+      "cell": 2,
+      "edge": 9
+    },
+    "max_chain_length": {
+      "cell": 0,
+      "edge": 10
+    },
+    "mean_chain_length": {
+      "cell": 10,
+      "edge": 2
+    },
+    "chain_break_max": {
+      "cell": 0,
+      "edge": 12
+    },
+    "physical_qubits": {
+      "cell": 0,
+      "edge": 12
+    },
+    "vars_after_fixing": {
+      "cell": 0,
+      "edge": 12
+    }
+  }
+}

@@ -126,7 +126,7 @@ def _print_table(order, per_instance, encodings, wins, run_dir):
         for label, entry in per_instance[name].items():
             vals = entry["values"]
             cells = " ".join(f"{_fmt(vals[e]):>12}" for e in encodings)
-            win = entry.get("winner", "-")
+            win = entry.get("winner") or "-"
             print(f"  {label:<20} {cells}  {win:>9}")
     print("\n" + "-" * 78)
     print(f"Gesamt-Gewinner (Metrik-Siege ueber alle Instanzen): {wins}")

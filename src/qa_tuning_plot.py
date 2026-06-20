@@ -43,9 +43,9 @@ def _collect(summary):
     emb = summary.get("seeds", {}).get("embedding_per_instance", {})
     mc = {i: emb.get(i, {}).get("max_chain_length") for i in tuned}
     insts = list(tuned)
-    # nach max_chain aufsteigend; Tie-Break getuntes TTS (None ans Ende).
-    insts.sort(key=lambda i: (mc[i] if mc[i] is not None else 1e9,
-                              tuned[i] is None, tuned[i] or 0.0))
+    # nach getuntem TTS aufsteigend (None = ungeloest ans Ende).
+    insts.sort(key=lambda i: (tuned[i] is None,
+                              tuned[i] if tuned[i] is not None else 0.0))
     return insts, base, tuned, mc
 
 
@@ -61,7 +61,6 @@ def _draw(ax, insts, base, tuned, mc):
     ax.set_xticklabels([f"{i}\n(mc {mc[i]})" for i in insts],
                        rotation=45, ha="right", fontsize=8)
     ax.set_ylabel(r"TTS$_{99}$ [s] (QPU)")
-    ax.set_xlabel("instance (ranked by max. chain length)")
     ax.grid(axis="y", which="both", ls=":", lw=0.5, alpha=0.5)
     ymin, _ = ax.get_ylim()
     for k, i in enumerate(insts):

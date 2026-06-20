@@ -3672,3 +3672,195 @@ Status Ende Session 25
   qa_tuning_cell/edge (run.py), run_all_tuning.py (neu),
   extend_pause_grid_test.py (neu), cs_prefactor_sweetspot_cell.png (neu),
   qpu_budget.json (Reset).
+
+
+
+==========================================================================
+Session 26 (20.-21.06.2026) - Komplettes Tuning abgeschlossen, cs-Robustheits-
+Fix (Train-Satz), Skalen-Invarianz-Erkenntnis, alle Plots, cell_vs_edge_qa
+vorbereitet+gestartet (54/60 + 12 Extra-Instanzen)
+==========================================================================
+
+Ausgangslage: run_all_tuning aus Session 25 lief. In dieser Session wurde die
+gesamte Tuning-Pipeline abgeschlossen, ein gravierender cs-Tuning-Fehler
+entdeckt+behoben, alle BA-Plots erzeugt und das cell_vs_edge_qa-Experiment
+aufgesetzt und (teilweise) gefahren.
+
+
+GRAVIERENDER BEFUND: cs wurde durch den Train-Satz verzerrt
+- Der erste vollstaendige Lauf (neuer Train: 4 leicht/loesbare + 1 hart, Test 13,
+  alle max_chain<=4) lieferte edge cs=1.2. Im cell_vs_edge-Vergleich zeigte sich:
+  bei 5x5_v5/v6 fand die naive BASELINE eine Loesung, das getunte Modell NICHT.
+- Diagnose (kontrollierter Test): cs=1.2 ist fuer edge ZU NIEDRIG -> cbf 5-6%
+  (Chains brechen) -> Coverage/Endpoint-Verstoesse. Baseline-cs=1.414 haelt die
+  Chains (cbf 3.2%) -> loest. KEIN Bug, KEIN Read-Budget-Problem (bei 5x5_v6
+  baseline p_gs=0.030 ueber 5000 Samples vs tuned 0 ueber 2500 -> echter
+  ~25x-Unterschied). Es war reine Chain-Strength.
+- ROOT CAUSE: der neue Train-Satz hatte die chain-break-anfaelligen Instanzen
+  (5x5_v5, 5x5_v3) ENTFERNT, die im urspruenglichen Tuning cs auf 1.6 gedrueckt
+  hatten. Beschraenkung des Trains auf "loesbar/kurze Chains" verzerrt cs nach
+  unten -> auf genau den chain-break-anfaelligen Test-Instanzen versagt es.
+  Lehre: cs muss auf einem Train getunt werden, der chain-break-anfaellige
+  Instanzen ENTHAELT (Generalisierung), sonst zu niedrig.
+
+
+FIX: Train-Satz zurueck auf den alten + alles vereinheitlicht
+- Train fuer ALLE Tuning-Skripte (qa+sa, cell+edge) IDENTISCH:
+  [6x6_v6, 5x5_v3, 5x5_v5, 6x6_v5] (enthaelt chain-break-anfaellige v3/v5),
+  Test 11 (disjunkt). Penalty-Tuning bleibt instanz-unabhaengig auf eigenem
+  3er-Satz (4x4_v1, 5x5_v1, 6x6_v6).
+- penalty_tuning_cell M_GRID auf {1,2,3,4,5,6,8,16} erweitert (M=8, M=16 dazu).
+- run_all_tuning.py: --skip_edge ergaenzt (nur cell-Stufen neu, edge bereits
+  getunt). Run-Count konsistent 5 (NUM_FINAL, = was das Tuning nutzt; die 10
+  Runs waren nur das separate eval_edge_qa-Diagnoseskript).
+- Edge-QA mit altem Train neu -> cs=1.6 (robust), alle Test-Instanzen loesen
+  (5x5_v6 sr=1.0). cell-QA neu -> cs=1.2 (auf demselben Train VALIDIERT robust:
+  5x5_v6 sr=1.0 trotz chain-break-Instanz im Train).
+
+
+FINALE GETUNTE GEWINNER (Stand 2026-06-20)
+  Encoding | Penalty A/B/M | SA reads x sweeps | QA cs | anneal | reads
+  cell     | 2 / 1 / 4     | 31 x 32000        | 1.2   | 200us  | 250
+  edge     | 1 / 1 / -     | 31 x 32000        | 1.6   | 200us  | 250
+- Penalty cell 44/200 gueltig, edge 25/25 gueltig.
+- SA-Gewinner am Gitterrand (31x32000 = wenige reads/viele sweeps); QA-anneal am
+  oberen Rand (200us) -> Boundary-Warnungen, als Limitation nennen.
+
+
+SKALEN-INVARIANZ (wichtige Erkenntnis fuer den Penalty-Teil)
+- Der normierte Gap haengt NUR vom Verhaeltnis A:B:M ab, nicht von der absoluten
+  Skala. Empirisch: 2:1:4 = 4:2:8 = 8:4:16 = 27.38% (identisch, inkl. SA-Rate).
+- Folge: die cell-Penalty-Heatmap wird nur bei B=1 (A x M) gezeigt - das ist die
+  VOLLSTAENDIGE Darstellung (groesseres B reproduziert dieselben Gaps bei
+  schlechterer Skala). Auswahl-Tie-Break = kleinste Skala (Hardware-Praezision).
+- SA-Feasibility != QA-Feasibility: SA (klassisch, kein Embedding) trifft den
+  Grundzustand schon bei kleinem M (z.B. M=3); QA scheitert dort (Koeffizienten-
+  Normalisierung + ICE-Rauschen). Penalty wird auf SA getunt, auf QA angewendet.
+
+
+cs-SWEET-SPOT IST ENCODING-ABHAENGIG (cell 1.2 < edge 1.6)
+- Kein Widerspruch: edge-QUBO ist ~2x dichter (mittlerer Knotengrad ~10-17 vs
+  cell ~6-7) -> mehr Drehmoment auf jede Chain -> braucht hoeheres cs, obwohl
+  edge KUERZERE Chains hat. uniform_torque rechnet sqrt(avg_degree) schon ein;
+  dass edge trotzdem hoeheres alpha braucht, heisst: die Heuristik unterschaetzt
+  beim dichten Edge-QUBO -> Rest-Prefaktor hoeher.
+
+
+cs-ROBUSTHEITS-CHECK (QPU-Test, raeumt cell-vs-edge-Zweifel aus)
+- Sorge: 4 Train-Instanzen koennten zu wenig fuer cs sein -> verzerrt
+  cell-vs-edge? Test (cell, getunte anneal, nur cs variiert):
+  * cell 5x5_v4: cs=1.2 -> 3/3 (100%), cs=1.6 -> 2/3 (67%). Hoeheres cs macht
+    cell SCHLECHTER -> cs=1.2 ist fuer cell optimal, KEIN Handicap.
+  * cell 7x7_v1: cs=1.2 UND 1.6 -> beide 0/3 (Gap +18/+22). Scheitern ist
+    STRUKTURELL (341 Qubits/206 Chains/max_chain 5), nicht cs.
+  * edge 7x7_v1: cs=1.6 -> loest (1/3, 180 Qubits/107 Chains/max_chain 3).
+- Fazit: der edge-Vorteil ist cs-bias-frei (strukturell: weniger Qubits/kuerzere
+  Chains), cells cs=1.2 ist nahe optimal.
+
+
+ALLE BA-PLOTS erzeugt (0 QPU) und nach text/pictures/ kopiert
+- penalty_cell.png (A x M bei B=1, eigene Colorbar, figsize 6.5x5.5) +
+  penalty_cell_B1..B8.png; penalty_edge.png (A x B, figsize 6.5x5.5 quadratisch -
+  vorher 11x4 -> riesiger weisser Rand bei 5x5-Gitter, gefixt).
+- sa_tuning_tts_cell/edge.png (TTS vs Instanz, sortiert nach getuntem TTS).
+- qa_tuning_tts_cell/edge.png (sortiert nach getuntem TTS, x-Label entfernt -
+  kommt im LaTeX; src/qa_tuning_plot.py: Sortierung max_chain -> tuned TTS).
+- cs_prefactor_sweetspot_cell/edge.png (cell 1.2, edge 1.6; Label "tuned anneal"
+  statt "pause", da Pause raus).
+- qa_tuning_anneal_score.png + sa_tuning_sampling_score.png (gekoppelte Achse vs
+  train-score; TTS war im Scan NICHT gespeichert -> Score statt TTS).
+- Neues Skript src/penalty_heatmap_cell_AB.py (A x B pro M), aber verworfen
+  zugunsten der B=1-A-x-M-Darstellung (Skalen-Invarianz).
+- Score-Metrik: score = p_gs - lambda*resid; gleiche Formel beide Encodings,
+  aber E_min (theo_min) encoding-spezifisch -> Absolutwerte NICHT cross-
+  vergleichbar -> Encoding-Vergleich ueber TTS/success.
+
+
+cell_vs_edge_qa AUFGESETZT (RQ2/RQ4)
+- run.py: getunte Parameter HARDCODIERT (HARDCODED dict, kein load_tuned_config
+  mehr - reproduzierbar fest), Instanz-Satz HARDCODIERT (INSTANCES, 60 Stueck,
+  stratifiziert aus limitations_edge (98 Instanzen): breit ueber Groesse
+  4x4..10x10, Farben 3-10, Embedding, max_chain 2-15+unembeddbar). num_runs=10.
+- Embedding: weiter 5 Seeds [42,0,1,7,13], bestes nach min max_chain, fix.
+- LAUFZEIT-PROBLEM: die grossen Instanzen (7x8/8x8/10x10) brauchen ENORME
+  klassische Embedding-Suchzeit (8x8_v3 cell: ~47 MINUTEN fuer EIN Embedding;
+  7x8 ~5-9 min) und liefern kein Signal (max_chain 16-23 -> alle Chains brechen,
+  60-90 Verstoesse, lösen nie). QPU pro Run nur ~0.6s. -> Lauf bei [55/60]
+  abgebrochen, 54 Instanzen fertig (inkrementell gespeichert, crash-sicher).
+  Die 6 nicht-erreichten Giganten waren ohnehin unloesbar.
+- Pipeline auf 54 Instanzen ausgefuehrt (analyze.py Bugfix: winner=None ->
+  Format-Crash, "win = entry.get('winner') or '-'"). comparison.json + 3 Plots.
+
+ERGEBNIS cell_vs_edge (54 Instanzen, NUANCIERT - nicht "edge gewinnt")
+- Performance (Loesen): cell loest 18/54, edge 15/54; Ø success ~Gleichstand
+  (cell 24.6%, edge 24.1%); edge auf gelösten zuverlaessiger (86.7% vs 73.9%);
+  TTS ~even (Metriksiege cell 8 / edge 11); success_rate-Siege cell 6 / edge 3.
+- Struktur: edge dominiert (per Konstruktion) - vars/qubits/residual/max_chain/
+  chain_break gewinnt edge auf fast allen Instanzen (mean_chain gewinnt cell).
+- WICHTIG: die Aggregat-Zahl "edge 326 vs cell 71 Metriksiege" ist IRREFUEHREND
+  - dominiert von strukturellen Metriken. Performance (success/TTS) ist ~even.
+  Richtige Aussage: edge strukturell ueberlegen, Loesefaehigkeit ~gleichauf.
+- Kein embedding_failed in den 54 (auch cell embeddet alle, mit riesigen Chains)
+  -> der "edge embeddet mehr"-Vorteil zeigt sich hier NICHT (Giganten fehlen).
+
+EXTRA-LAUF (laeuft)
+- 12 zusaetzliche QA-loesbare Instanzen (edge success>0 laut limitations, NICHT
+  in den 60): 5x5_v3/v5/v8/v10/v11/v15/v17/v19, 6x6_v4/v13/v16/v20.
+- run_extra.py (neu) faehrt sie mit denselben hardcodierten Params; danach mit
+  dem 54er-Lauf zu einem Datensatz (66, alle loesbaren) mergen + neu auswerten.
+
+
+BA-TEXT/LaTeX (Methodik+Results geprueft, Fehler gefunden - vom Nutzer zu fixen)
+- Doppeltes Label tab:all_tuning (Methodik Ranges + Results Winner) -> umbenennen.
+- Underscore in Fliesstext (uniform_torque_compensation Z.184) + "&" in
+  Section-Titel (Z.214) -> Compile-Fehler. Leeres \ref{fig:} (Results Z.156).
+- QA-TTS-Sortierung Text vs Caption inkonsistent. Penalty-Tie-Break (kleinste
+  Skala) fehlte in Methodik. QA-Baseline nutzt ANDERE Penalty als tuned
+  (results-basiert) - bei SA "same penalty", bei QA Hinweis ergaenzen.
+
+QPU-Budget Ende Session 26: ~1216s / 3600s (33.8%), Rest ~2384s (+ Extra-Lauf).
+
+
+ERGEBNIS cell_vs_edge_qa - GEMERGTER VOLLSTAENDIGER DATENSATZ (66 Instanzen)
+- 54er-Hauptlauf (2026-06-20_16-45-11) + 12er-Extra-Lauf (2026-06-21_01-05-01,
+  alle QA-loesbaren, die im 60er-Satz fehlten) gemergt ->
+  results/cell_vs_edge_qa/merged_54plus12/ (summary.json, comparison.json,
+  3 Plots). Kein Overlap, 66 Instanzen = alle QA-loesbaren abgedeckt.
+- Parameter HARDCODIERT (getunt): cell 2/1/4, cs1.2, 200us, 250 reads;
+  edge 1/1/0, cs1.6, 200us, 250 reads; je 10 Runs, Filter an, 5-Seed-Embedding.
+
+Performance (Loesen):
+  Encoding | geloest | Ø success (alle) | Ø success (nur geloest)
+  cell     | 28/66   | 32.6%            | 76.8%
+  edge     | 26/66   | 34.2%            | 86.9%
+- "Loest es ueberhaupt": ~Gleichstand (cell 28, edge 26).
+- "Wie GUT loest es": edge klar besser (zuverlaessiger auf gelösten 86.9 vs
+  76.8%, hoehere Ø-success).
+
+Metrik-Siege (66 Instanzen, comparison.json):
+  success_rate     cell  7 / edge  7   (Tie)
+  tts99_qpu        cell 10 / edge 20
+  p_gs_read_level  cell  3 / edge 22
+  approx_ratio     cell  1 / edge 45
+  residual_energy  cell  0 / edge 66
+  max_chain_length cell  0 / edge 57
+  chain_break_max  cell  4 / edge 59
+  physical_qubits  cell  0 / edge 66
+  vars_after_fixing cell 0 / edge 66
+  mean_chain_length cell 61 / edge  5
+  GESAMT           cell 86 / edge 413
+
+Interpretation (Deutung -> Diskussion):
+- "Loest es?" praktisch gleichauf; "wie gut?" edge klar besser (TTS 20:10,
+  p_gs 22:3, approx 45:1).
+- Struktur dominiert edge per Konstruktion (vars/qubits/residual/max_chain/
+  chain_break); cell gewinnt nur mean_chain_length.
+- Aggregat 413:86 ist struktur-lastig, aber edge fuehrt jetzt AUCH bei den
+  Performance-Metriken (TTS, p_gs) -> solider edge-Vorteil.
+- KEIN embedding_failed (beide embedden alle 66, cell mit laengeren Chains) ->
+  der "edge embeddet mehr"-Vorteil zeigt sich hier NICHT (Giganten fehlen
+  bewusst, da klassische Embedding-Suche dort ~47 min/Instanz kostet und kein
+  Signal liefert).
+- analyze.py-Bugfix: winner=None -> Format-Crash behoben
+  ("win = entry.get('winner') or '-'").
+- Neue Datei: run_extra.py (faehrt die 12 fehlenden loesbaren Instanzen).
