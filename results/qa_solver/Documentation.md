@@ -3864,3 +3864,237 @@ Interpretation (Deutung -> Diskussion):
 - analyze.py-Bugfix: winner=None -> Format-Crash behoben
   ("win = entry.get('winner') or '-'").
 - Neue Datei: run_extra.py (faehrt die 12 fehlenden loesbaren Instanzen).
+
+
+
+==========================================================================
+Session 27 (22.06.2026) - Anneal-Time-Sweep (cell vs edge), Rosenberg-Aux-
+Break-Mechanismus, cell-vs-edge-Plots/Tabellen/Signifikanztests (Wilcoxon/
+McNemar), ARPD, Embeddbarkeits-Plot, BA-Methodology/Results-Review
+==========================================================================
+
+Ausgangslage: cell_vs_edge_qa (merged_54plus12, 66 Instanzen) und die Tuning-
+Pipeline standen. Heute: dedizierte Anneal-Zeit-Studie, kausale Mechanismus-
+Analyse (Aux-Breaks), vollstaendige BA-taugliche Plots + Signifikanz-Tabelle,
+und ein Review der geschriebenen BA-Abschnitte. QPU nur Anneal-Sweeps + 1 Test.
+
+
+NEUES Experiment: anneal_time_sweep (experiments/analyses/cell_vs_edge_qa/anneal_time_sweep.py)
+- Ein-Faktor-Experiment auf EINER Instanz (Default 6x6_v19): nur die Annealing-
+  Zeit wird variiert, alle uebrigen Parameter = getuntes Modell. 16 Zeiten
+  5..2000 us (5/10/20/30/40/50/75/100/150/200/350/500/750/1000/1500/2000),
+  beide Encodings, 10 Runs/Punkt, CEGAR.
+- WICHTIG: Embedding wird pro Encoding EINMAL gewaehlt und ueber ALLE Anneal-
+  Zeiten wiederverwendet (Anneal-Zeit aendert das QUBO nicht -> kein Embedding-
+  Confound). 6x6_v19: cell mc4/253 Qubits, edge mc3/143 Qubits.
+- Instanz-Wahl 6x6_v19: beide kurze Chains, sensitiver Bereich (cell loest nur
+  teilweise) -> Effekt der Anneal-Zeit sichtbar. (NICHT "von beiden schwer
+  loesbar" - edge loest v19 ~90-100%, das war eine fehlerhafte Begruendung im
+  BA-Entwurf, s.u.)
+- ERGEBNIS (6x6_v19):
+  * edge: success 20% (5us) -> 100% (ab ~350us, Saettigung); TTS_99(QPU) U-
+    foermig, Minimum ~0.23s bei 350-500us, danach Anstieg; Residual monoton
+    runter (0.074->0.045), p_gs_read monoton hoch.
+  * cell: success FLACH ~0.1-0.2 ueber den GANZEN Bereich (5-2000us), cyc_it=5
+    immer, p_gs_read=0, Residual flach ~0.21-0.24.
+  * Verstoesse: cell degree ~5-6 + cycle ~3-4 flach hoch, coverage ~0; edge alle
+    Kategorien -> 0 (~350us).
+- Kernaussage: Anneal-Zeit ist NUR bei guter Encoding/Embedding-Qualitaet ein
+  Hebel. edge (quadratisch, mc3) reagiert lehrbuchhaft adiabatisch; cell
+  (kubisch->Aux, mc4) ist landschafts-/embedding-limitiert und ignoriert die
+  Anneal-Zeit. QPU-Schaetzung ~50-250s/Lauf (cell+edge), real ~1.5-2.5 min.
+
+
+NEUES Experiment: anneal_aux_sweep (.../anneal_aux_sweep.py) - kausaler Aux-Test
+- Identisches Setup wie anneal_time_sweep, misst aber statt Spielregel-Verstoessen
+  die ROSENBERG-AUX-BREAKS: Anteil der Aux y mit y != x_a AND x_b im besten
+  Sample (encoding-interner Defekt; edge per Konstruktion 0, kein QPU).
+- Dafuer enumerate_cell_aux(inst, allowed) in src/qubo/qubo_cell.py ergaenzt:
+  repliziert EXAKT die Aux-Erzeugung aus build_qubo_cell (gleiche Schleifen-
+  reihenfolge + get_aux) -> aux_id stimmen mit den BQM-Variablen-Labels ueberein.
+  Offline verifiziert (gueltige Loesung + korrekte Aux -> 0 Breaks; 3 Aux
+  geflippt -> 3 Breaks).
+- BEFUND (6x6_v19, cell, 101 Aux): Aux-Breaks ~0.7/101 (<1%) und FLACH ueber die
+  Anneal-Zeit; edge 0.
+- WICHTIGE Reinterpretation (nuanciert die fruehere Idee): cell scheitert NICHT
+  durch Aux-Cheating - die Aux sind erfuellt (M=4 haelt sie, cbf ~1-2%). Die
+  degree-Verstoesse sind ECHTE logische Fehlverkabelungen, die der billige
+  B=1-Term nicht wegdrueckt. Der Schaden der Aux ist INDIREKT/STRUKTURELL:
+  ~doppelte Variablenzahl -> laengere Ketten (mc4 vs mc3) -> groesserer/rauerer
+  eingebetteter Spektral-Gap. Das STUETZT die Embedding-Engpass-These und
+  WIDERLEGT die naive "Aux brechen"-Lesart.
+
+
+Hamiltonian-/Mechanismus-Klaerung (cell vs edge)
+- cell H_deg = B*x_v*(Sum_u x_u - d)^2 ist KUBISCH (x_v mal Quadrat der Nachbarn
+  -> Tripel-Produkte) -> Rosenberg-Aux noetig (Aux NUR im degree-Term, H_cover
+  ist rein quadratisch). edge H_deg = A*(S_v - d_v)^2 ist nativ QUADRATISCH ->
+  KEIN Aux, kein M.
+- Warum edge mit mehr Anneal-Zeit besser wird, cell nicht: nicht der Aux-WERT
+  (Breaks ~0), sondern die EXISTENZ der Aux blaeht Variablen/Ketten auf ->
+  winziger Spektral-Gap -> Anneal-Zeit kommt nicht drueber. Beweis "es ist das
+  Embedding" liefert der edge-Vergleich (gleicher degree-Constraint, mc3 -> 0
+  Verstoesse) + degree_vs_maxchain-Plot.
+
+
+Verstoss-Kategorien vs. Penalty-Terme (Klarstellung)
+- coverage/endpoint/degree/cycle sind VERIFIER-Kategorien (Spielregel-Defekte),
+  KEINE Strafterme. Mapping cell: coverage<->H_cover(A); endpoint<->H_deg mit
+  d=1 (Terminal); degree<->H_deg mit d=2 (innen); cycle<->P (CEGAR, post-hoc).
+  endpoint+degree sind DERSELBE H_deg-Term (nur d=1 vs d=2) -> im Anneal-Plot
+  zusammengefasst.
+- edge: H_deg(A) + H_col(B). KEIN dediziertes coverage. "bedeckt" (>=1 Kante)
+  faellt implizit aus H_deg; "<=1 Farbe" aus H_col. Also KEIN 1:1 "ein Term =
+  coverage, anderer = Nachbarschaft" wie bei cell. Die Verifier-Kategorien sind
+  aber encoding-neutral -> der Plot bleibt fair vergleichbar.
+
+
+Plot-/Auswertungs-Skripte (alle 0 QPU, in experiments/analyses/cell_vs_edge_qa/)
+- plot_sweep.py: aus anneal_time_sweep-summary -> success/tts/violations(total)/
+  violations-by-cat(coverage+degree)/violations-combined(total+coverage+degree)
+  vs Anneal-Zeit.
+- make_square_grid.py: quadratische 5.5x5.5-Varianten (_sq) fuer 2x2-Raster:
+  anneal success/tts/violations_total/violations_split (coverage+degree+cycle,
+  cell solid/edge dashed) + merged max_chain/qubits. WICHTIG: success/tts werden
+  hier NICHT mehr erzeugt (sonst ueberschreiben sie die Profile, s.u.).
+- plot_merged_metrics.py: per-Instanz success/tts/max_chain/qubits (cell rot/
+  edge blau).
+- plot_success_profile.py: success + TTS als PER-ENCODING monoton sortierte
+  Profile (Treppen-/Profilkurve, kein Zickzack) - ersetzt success_rate_vs_
+  instance(_sq) + tts_vs_instance(_sq). success: jede Kurve fuer sich nach Erfolg
+  absteigend; tts: nur geloeste Instanzen je Encoding nach TTS aufsteigend.
+- plot_violations_by_instance.py: gestapelte Balken (coverage/endpoint/degree/
+  cycle) je Instanz + Gesamt-Verstoesse-Linie cell vs edge.
+- plot_embeddability.py: aus instance_audit_cell+edge (84-Pool): Scatter BQM-Vars
+  (log) vs max_chain, nicht-embeddbare im "not embeddable"-Band. cell 69/84,
+  edge 71/84 embeddbar; NUR edge embeddbar (cell nicht): 6x7_v1, 6x7_v3;
+  umgekehrt keine.
+- plot_degree_vs_maxchain.py: degree-Verstoesse (=endpoint+degree) vs max_chain,
+  Scatter beide Encodings + Regression. r(cell)=0.88, r(edge)=0.78 -> Verstoesse
+  steigen mit max_chain, encoding-UNABHAENGIG. WICHTIG: bei FIXER max_chain hat
+  cell sogar WENIGER Verstoesse (edge dichter) -> der Plot beweist "max_chain ist
+  die Ursache", NICHT "edge besser"; edge-Vorteil = kuerzere max_chain pro
+  Instanz (max_chain_vs_instance).
+- plot_aux_vs_degree.py: degree-Verstoesse (hoch, flach) vs Aux-Breaks (~0, flach)
+  vs Anneal-Zeit, cell+edge -> Beweis "Restfehler im degree-Term, nicht in den
+  Aux". Helfer-Label-Naming-Fixes (Groessen-Praefix fuer Extra-Lauf-Instanzen
+  v3..v20 -> 5x5_/6x6_).
+- make_full_table.py: vollstaendige longtable (66 Instanzen x cell/edge, 19
+  Metriken), nur stdout (kein File-Write).
+- make_summary_table.py: KOMPAKTE Tabelle (Metriken als Zeilen, cell/edge als
+  Spalten) + p-Spalte (Sterne) + Fett-nur-bei-Signifikanz. Endgueltige Tabelle
+  s.u.
+
+
+Naming-Bug merged_54plus12 (nur kosmetisch)
+- Die 12 Extra-Lauf-Instanzen (run_extra.py) sind mit nacktem Stem gemergt
+  (v3/v5/v8/v10/v11/v15/v17/v19 -> alle 5x5; v4/v13/v16/v20 -> alle 6x6) statt
+  <groesse>_<version>. Daten korrekt, nur Plot-Labels. In den Plot-Skripten via
+  _display_name (Groesse aus instance-Metadaten) gefixt; summary.json-Keys
+  unveraendert.
+
+
+Gezielter QPU-Test v31/v32 (6x6, je 10 Runs, getunte Params)
+- 6x6_v31 (hart): cell 0/10 (mc6, 307 Qubits, bestE -46) / edge 1/10 (mc3, 149
+  Qubits, trifft theo_min -108). 6x6_v32 (leicht): beide 10/10 (cell mc2/54q
+  E=-72, edge mc1/30q E=-108). -> edge auf der harten strikt besser, auf der
+  leichten gleichauf mit halber Hardware. (Energien NICHT cross-vergleichen -
+  verschiedene Penalty-Skalen; theo_min-Treffer + success_rate sind massgeblich.)
+
+
+Signifikanztests cell vs edge (gepaart, 66 Instanzen) - klassisch, 0 QPU
+- Kontinuierliche Metriken: Wilcoxon signed-rank (zweiseitig). Binaere
+  "geloest ja/nein"-Zaehlzeilen: McNemar (exakt, binomtest). Fett = signifikant
+  besser (p<0.05).
+- LOESBARKEIT NICHT signifikant: #solved >0% 28/26 (McNemar p=0.69), >=50% 21/23
+  (0.63), 100% 16/19 (0.38), mean success rate 32.6/34.2 (Wilcoxon p=0.57). 52
+  von 66 Instanzen sind Gleichstand -> Loesbarkeit embedding-gebunden, fuer beide
+  gleich. (Wichtig: die fruehere ">0%: cell 28" war KEIN echter cell-Vorteil -
+  Einzeltreffer-Rauschen, n.s.)
+- SIGNIFIKANT zugunsten edge (alle p<0.001 ausser TTS): median TTS_qpu (24 von
+  beiden geloeste) 0.16/0.11 (p=0.021*); p_gs_read 0.064/0.144; approx 0.633/
+  0.886; residual 0.536/0.231; ARPD 36.7/11.4; chain-break 1.69%/0.82%;
+  max_chain 7.88/4.68; phys.qubits 717/480; vars 288/140; aux 193/0; emb-search
+  65.2s/57.0s. cell signifikant niedriger NUR bei mean_chain 2.07/2.68 und
+  quad-Terme 1057/1436 (beides edge-Dichte-Artefakte, kein echter Vorteil ->
+  Discussion). QUBO-Dichte 2.2%/14.7% (signifikant, aber Deskriptor/kein
+  Gewinner, daher unbold).
+
+
+ARPD (Average Relative Percentage Deviation) ergaenzt
+- ARPD = 100*(cost-best)/best, gemittelt. Deine normierte Residual-Energie =
+  ARPD/100 (read-mean-Variante): cell 53.6%/edge 23.1%. BEST-basiert (1:1
+  Paper-Formel, run-best Energie / |E_min|): cell 36.7% / edge 11.4% (Wilcoxon
+  p=3.8e-9 ***). Beide Versionen normiert -> encoding-vergleichbar (rohe
+  Energien sind es NICHT). Caveat: best-ARPD nutzt best_energy mit CEGAR-Aux-
+  Offset (auf harten Instanzen leicht verzerrt). Quelle ARPD-Metrik: arXiv
+  2206.11040.
+
+
+ENDGUELTIGE Zusammenfassungs-Tabelle (cell vs edge, 66 Instanzen, p + Fett)
+  Metric                         cell    edge    p
+  # instances solved (>0%)       28      26      0.688 n.s.
+  # instances solved (>=50%)     21      23      0.625 n.s.
+  # instances solved (100%)      16      19      0.375 n.s.
+  mean success rate [%] (all 66) 32.6    34.2    0.571 n.s.
+  median TTS99 qpu (solved) [s]  0.16    0.11*   0.021 *
+  mean p_gs (read)               0.064   0.144   <0.001 ***
+  mean approx. ratio             0.633   0.886   <0.001 ***
+  mean residual energy           0.536   0.231   <0.001 ***
+  mean ARPD [%]                  36.7    11.4    <0.001 ***
+  mean chain-break [%]           1.69    0.82    <0.001 ***
+  mean max chain length          7.88    4.68    <0.001 ***
+  mean chain length              2.07*   2.68    <0.001 ***  (cell niedriger)
+  mean phys. qubits              717     480     <0.001 ***
+  mean variables                 288     140     <0.001 ***
+  mean quadratic terms           1057*   1436    <0.001 ***  (cell niedriger)
+  mean aux. variables (Rosenberg)193     0       <0.001 ***
+  mean QUBO density [%]          2.2     14.7    <0.001 ***  (Deskriptor, kein Gewinner)
+  mean embedding search [s]      65.2    57.0    <0.001 ***
+- Alle Werte unabhaengig nachgerechnet, exakt korrekt. Datenquelle ausschliess-
+  lich results/cell_vs_edge_qa/merged_54plus12/summary.json. Aggregate (Mittel +
+  p) sind NICHT gespeichert, jederzeit via make_summary_table.py reproduzierbar.
+  HINWEIS: flowfree-qubo ist KEIN git-Repo -> summary.json liegt nur auf Platte
+  (ungebackupt); nur bachelor_thesis (LaTeX/pictures) ist versioniert.
+
+
+Best-Practice-Recherche (Quellen)
+- Benchmark-Fairness (4 Kriterien: passende Formulierung pro Solver, harte+
+  diverse Instanzen, holistische Metrik=TTS, gleichwertiges HP-Tuning): arXiv
+  2405.07624. -> dein Setup erfuellt alle 4.
+- Warum Anneal-Zeit-Sweep wichtig: optimale Anneal-Zeit existiert (Adiabatik vs
+  Dekohaerenz-Tradeoff, arXiv 2006.11190), TTS haengt von Anneal-Zeit ab (U-
+  Form, Roennow 1705.07452 / D-Wave time-to-target) -> Vergleich bei FESTER
+  Anneal-Zeit waere verzerrt; Sweep stellt Fairness her + lokalisiert das
+  Optimum pro Encoding.
+- Effektstaerke (rank-biserial/Cliff's delta) waere die einzige echte
+  methodische Luecke neben dem Signifikanztest (noch nicht ergaenzt).
+
+
+Review BA-Methodology/Results (cell-vs-edge) - gefundene Punkte
+- Tabelle/Zahlen alle korrekt, Bild-Descriptions korrekt, kein Ueber-Claim bei
+  success ("quite similar" = ehrlich, n.s.).
+- ZU FIXEN: (1) "quantum tunneling"-Claim in Methodology = Ueber-Claim (wird
+  nicht gemessen) -> als Hypothese/Motivation hedgen ("may/hypothesis/
+  intuitively", "does not measure tunneling directly"); Quelle Denchev 2016
+  moeglich. (2) v19-Begruendung "solved hardly with both" ist falsch (edge loest
+  v19 ~90-100%) -> "beide kurze Chains, sensitiver Bereich, cell nur teilweise".
+  (3) McNemar fehlt in Methodology (nur Wilcoxon genannt) -> ergaenzen. (4)
+  moeglicher Overlap Tuning-Instanzen (15) mit Eval-Satz (66) -> als Limitation
+  nennen. (5) Platzhalter "Quelle!" + stray Anfuehrungszeichen (Z.188/189);
+  veraltete Notiz "cell schneller wenn alle geloest" (jetzt edge schneller,
+  beide 200us).
+
+
+Nebenbei: git-Merge in bachelor_thesis aufgeloest
+- "MERGE_HEAD exists"/non-fast-forward: Konflikte waren schon aufgeloest+gestaged
+  (kein unmerged path) -> nur "git commit --no-edit" + "git push" fehlte.
+  Erledigt (Merge-Commit + push). Nur die 8 cell-vs-edge-Bilder in pictures/
+  behalten (Tuning/Baseline unberuehrt), Rest entfernt.
+
+
+QPU-Verbrauch Session 27
+- anneal_time_sweep (cell+edge, 16x10 Runs) + anneal_aux_sweep (cell, 14x10) +
+  v31/v32-Test (2x2x10). Grob ~3-5 min QPU gesamt. Alles uebrige (Plots,
+  Tabellen, Signifikanztests, Embeddbarkeits-Auswertung, Reviews) klassisch /
+  0 QPU. Genauer Stand in results/qpu_budget.json.
