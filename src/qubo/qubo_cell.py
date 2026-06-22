@@ -127,6 +127,49 @@ def build_qubo_cell(inst, A=50.0, B=20.0, M=300.0, allowed=None):
     return Q, next_aux
 
 
+def enumerate_cell_aux(inst, allowed=None):
+    """Rosenberg-Aux-Zuordnung {(a_idx, b_idx, c): aux_id} der Grad-Quadratisierung.
+
+    Repliziert EXAKT die Aux-Erzeugung aus build_qubo_cell (gleiche Schleifen-
+    reihenfolge + get_aux), damit die zurueckgegebenen aux_id mit den Variablen-
+    Labels des via build_qubo_cell/build_bqm_fixed gebauten BQM uebereinstimmen.
+    a_idx<b_idx sind Zellindizes (y*WIDTH+x); die Aux-Variable kodiert das Produkt
+    x_{a,c}*x_{b,c} (zwei Nachbarn von v im kubischen Grad-Term). Nur fuer das
+    Cell-Encoding; das Edge-Encoding hat keine Aux.
+    """
+    WIDTH = inst.WIDTH
+    HEIGHT = inst.HEIGHT
+    NUM_COLORS = inst.NUM_COLORS
+    neighbors = inst.neighbors
+    is_allowed = _make_allowed_check(allowed)
+    NUM_CELL_VARS = WIDTH * HEIGHT * NUM_COLORS
+
+    aux_id = {}
+    next_aux = [NUM_CELL_VARS]
+
+    def get_aux(a_idx, b_idx, c):
+        if a_idx > b_idx:
+            a_idx, b_idx = b_idx, a_idx
+        key = (a_idx, b_idx, c)
+        if key not in aux_id:
+            aux_id[key] = next_aux[0]
+            next_aux[0] += 1
+        return aux_id[key]
+
+    for c in range(NUM_COLORS):
+        for y in range(HEIGHT):
+            for x in range(WIDTH):
+                if not is_allowed(x, y, c):
+                    continue
+                nbrs = [(nx, ny) for (nx, ny) in neighbors(x, y)
+                        if is_allowed(nx, ny, c)]
+                nbr_cell_idx = [ny * WIDTH + nx for (nx, ny) in nbrs]
+                for i in range(len(nbrs)):
+                    for j in range(i + 1, len(nbrs)):
+                        get_aux(nbr_cell_idx[i], nbr_cell_idx[j], c)
+    return aux_id
+
+
 def add_cycle_penalty(Q, cell_vars, next_aux, M):
     """Verbiete: alle cell_vars gleichzeitig 1 (= entdeckter Zyklus
     oder Disconnect).
