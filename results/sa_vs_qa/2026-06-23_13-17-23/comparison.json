@@ -1,0 +1,2337 @@
+{
+  "run_dir": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\results\\sa_vs_qa\\2026-06-23_13-17-23",
+  "encoding": "edge",
+  "solvers": [
+    "sa",
+    "qa"
+  ],
+  "metrics": [
+    {
+      "label": "success_rate",
+      "direction": "max"
+    },
+    {
+      "label": "p_gs_read_level",
+      "direction": "max"
+    },
+    {
+      "label": "approx_ratio_best",
+      "direction": "max"
+    },
+    {
+      "label": "residual_energy",
+      "direction": "min"
+    },
+    {
+      "label": "energy_gap_to_min",
+      "direction": "min"
+    },
+    {
+      "label": "tts99_wall_s",
+      "direction": "min"
+    },
+    {
+      "label": "mean_wall_s",
+      "direction": "min"
+    }
+  ],
+  "per_instance": {
+    "5x5_v7": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.9888
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.00034857142857142823
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 0.5918673276901245,
+          "qa": 2.0337471961975098
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 0.5918673276901245,
+          "qa": 2.0337471961975098
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "4x4_v1": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.9741935483870968,
+          "qa": 0.2184
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0011220196353436793,
+          "qa": 0.03755652173913049
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 0.657159948348999,
+          "qa": 1.4348867416381836
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 0.657159948348999,
+          "qa": 1.4348867416381836
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x5_v10": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.9492
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.001554285714285746
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 0.6635520935058594,
+          "qa": 1.3463999271392821
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 0.6635520935058594,
+          "qa": 1.3463999271392821
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x5_v16": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.974
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0008057142857142351
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 0.8017343044281006,
+          "qa": 1.3788616895675658
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 0.8017343044281006,
+          "qa": 1.3788616895675658
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x5_v18": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.8776
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.00409714285714285
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 0.843031644821167,
+          "qa": 1.4149605751037597
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 0.843031644821167,
+          "qa": 1.4149605751037597
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x5_v17": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.9870967741935484,
+          "qa": 0.672
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0003686635944701168,
+          "qa": 0.010805714285714276
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 0.9472425699234008,
+          "qa": 1.3986850261688233
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 0.9472425699234008,
+          "qa": 1.3986850261688233
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "6x6_v6": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.836
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.003529411764705877
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 0.9202084302902221,
+          "qa": 1.352586555480957
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 0.9202084302902221,
+          "qa": 1.352586555480957
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "6x6_v4": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.7256
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.006122222222222164
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.0687772989273072,
+          "qa": 1.1876828908920287
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.0687772989273072,
+          "qa": 1.1876828908920287
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x5_v4": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.964516129032258,
+          "qa": 0.0212
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0009337860780985576,
+          "qa": 0.05728421052631579
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.1772136926651,
+          "qa": 1.306214189529419
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.1772136926651,
+          "qa": 1.306214189529419
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x5_v19": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.9774193548387097,
+          "qa": 0.0408
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.000679117147707923,
+          "qa": 0.042826315789473726
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.1490156412124635,
+          "qa": 1.2942897081375122
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.1490156412124635,
+          "qa": 1.2942897081375122
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x7_v3": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.6228
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.01162307692307689
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.196223521232605,
+          "qa": 1.2687063217163086
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.196223521232605,
+          "qa": 1.2687063217163086
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x5_v1": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.7504
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.008337142857142916
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 0.8772700548171997,
+          "qa": 1.2832860708236695
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 0.8772700548171997,
+          "qa": 1.2832860708236695
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x5_v3": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.8903225806451613,
+          "qa": 0.0768
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.002886247877758906,
+          "qa": 0.044605263157894745
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.5080706357955933,
+          "qa": 1.5148046493530274
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.5080706357955933,
+          "qa": 1.5148046493530274
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x5_v5": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.9903225806451613,
+          "qa": 0.0276
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.00025466893039044773,
+          "qa": 0.06183157894736848
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.4248913764953612,
+          "qa": 1.4031469583511353
+        },
+        "direction": "min",
+        "winner": "qa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.4248913764953612,
+          "qa": 1.4031469583511353
+        },
+        "direction": "min",
+        "winner": "qa"
+      }
+    },
+    "5x5_v6": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.9
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.9774193548387097,
+          "qa": 0.0112
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0005942275042445027,
+          "qa": 0.07067368421052633
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.4401550769805909,
+          "qa": 2.8482950687408444
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.4401550769805909,
+          "qa": 1.4241475343704224
+        },
+        "direction": "min",
+        "winner": "qa"
+      }
+    },
+    "5x7_v4": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.9741935483870968,
+          "qa": 0.63
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0005272952853598684,
+          "qa": 0.00963461538461534
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.4302804470062256,
+          "qa": 1.2862210035324098
+        },
+        "direction": "min",
+        "winner": "qa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.4302804470062256,
+          "qa": 1.2862210035324098
+        },
+        "direction": "min",
+        "winner": "qa"
+      }
+    },
+    "5x5_v11": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.1
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.8612903225806452,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.9868421052631579
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0036926994906621466,
+          "qa": 0.060468421052631637
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 1.0
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.5201717853546142,
+          "qa": 150.53441905713834
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.5201717853546142,
+          "qa": 3.4440386295318604
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x5_v15": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.9903225806451613,
+          "qa": 0.022
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.00025466893039044773,
+          "qa": 0.0780315789473685
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.479523205757141,
+          "qa": 1.333838200569153
+        },
+        "direction": "min",
+        "winner": "qa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.479523205757141,
+          "qa": 1.333838200569153
+        },
+        "direction": "min",
+        "winner": "qa"
+      }
+    },
+    "6x6_v16": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.6
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.9774193548387097,
+          "qa": 0.0024
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.00041816009557946486,
+          "qa": 0.06085555555555557
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.6935673475265502,
+          "qa": 9.272802199430945
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.6935673475265502,
+          "qa": 1.8450094938278199
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "6x6_v19": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.9
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.8709677419354839,
+          "qa": 0.002
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.002419354838709714,
+          "qa": 0.0508222222222222
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.9155182361602783,
+          "qa": 5.752136135101317
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.9155182361602783,
+          "qa": 2.8760680675506594
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "6x6_v20": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.9516129032258065,
+          "qa": 0.0364
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0009259259259258733,
+          "qa": 0.04627407407407413
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.8761543035507202,
+          "qa": 1.3879153966903686
+        },
+        "direction": "min",
+        "winner": "qa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.8761543035507202,
+          "qa": 1.3879153966903686
+        },
+        "direction": "min",
+        "winner": "qa"
+      }
+    },
+    "7x7_v1": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.5
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.9709677419354839,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.9935064935064936
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0004398826979471831,
+          "qa": 0.04679480519480521
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 1.0
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 2.399956297874451,
+          "qa": 34.55586947777413
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 2.399956297874451,
+          "qa": 5.201176619529724
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x5_v12": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.6
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.9096774193548387,
+          "qa": 0.002
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.002461799660441431,
+          "qa": 0.08511052631578951
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.5807864665985107,
+          "qa": 18.78144718462649
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.5807864665985107,
+          "qa": 3.736944627761841
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x5_v8": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.9709677419354839,
+          "qa": 0.018
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0008488964346349505,
+          "qa": 0.07162631578947373
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.6281319856643677,
+          "qa": 1.2747940063476562
+        },
+        "direction": "min",
+        "winner": "qa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.6281319856643677,
+          "qa": 1.2747940063476562
+        },
+        "direction": "min",
+        "winner": "qa"
+      }
+    },
+    "5x5_v13": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.7225806451612903,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.9736842105263158
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.007470288624787713,
+          "qa": 0.10426842105263165
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 2.0
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.6693094730377198,
+          "qa": null
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.6693094730377198,
+          "qa": 12.690400981903077
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x5_v9": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.2
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.9,
+          "qa": 0.0008
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 1.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0027589134125635888,
+          "qa": 0.08366842105263161
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "min",
+        "winner": "tie"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.7950454950332642,
+          "qa": 63.27435409076171
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.7950454950332642,
+          "qa": 3.0659592390060424
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x6_v2": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.1
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.9387096774193548,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.9777777777777777
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0015412186379928508,
+          "qa": 0.09977777777777783
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 2.0
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 1.926255202293396,
+          "qa": 258.7665461620065
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 1.926255202293396,
+          "qa": 5.920253896713257
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x5_v2": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.8870967741935484,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.9736842105263158
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.003140916808149354,
+          "qa": 0.11251578947368414
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 2.0
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 2.112264561653137,
+          "qa": null
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 2.112264561653137,
+          "qa": 5.264093589782715
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x5_v14": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.6129032258064516,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.9605263157894737
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.010865874363327702,
+          "qa": 0.13809473684210521
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 3.0
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 2.3875831365585327,
+          "qa": null
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 2.3875831365585327,
+          "qa": 7.602387166023254
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "6x6_v13": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.8096774193548387,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.9607843137254902
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.0038583175205565835,
+          "qa": 0.09370196078431366
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 4.0
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 2.6395707368850707,
+          "qa": null
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 2.6395707368850707,
+          "qa": 10.76689808368683
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x7_v5": {
+      "success_rate": {
+        "values": {
+          "sa": 0.4,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.0064516129032258064,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.9672131147540983
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.017979904812268598,
+          "qa": 0.10779344262295085
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 4.0
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 112.45559348068798,
+          "qa": null
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 12.474066400527954,
+          "qa": 10.525728511810303
+        },
+        "direction": "min",
+        "winner": "qa"
+      }
+    },
+    "6x6_v12": {
+      "success_rate": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.0,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "tie"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 0.9841269841269841,
+          "qa": 0.9682539682539683
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.018330773169482867,
+          "qa": 0.10928253968253966
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 2.0,
+          "qa": 4.0
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": null,
+          "qa": null
+        },
+        "direction": "min",
+        "winner": null
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 10.846112895011903,
+          "qa": 7.800755643844605
+        },
+        "direction": "min",
+        "winner": "qa"
+      }
+    },
+    "5x7_v1": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.08387096774193549,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.9051724137931034
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.018965517241379334,
+          "qa": 0.1959655172413793
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 11.0
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 4.45183219909668,
+          "qa": null
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 4.45183219909668,
+          "qa": 13.908988428115844
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x6_v4": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.4612903225806452,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.9375
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.012231182795698903,
+          "qa": 0.17237083333333336
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 6.0
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 3.1726890087127684,
+          "qa": null
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 3.1726890087127684,
+          "qa": 8.205736517906189
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "6x6_v11": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.9741935483870968,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.9166666666666666
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.00050776583034654,
+          "qa": 0.16358148148148144
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 9.0
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 3.4722001791000365,
+          "qa": null
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 3.4722001791000365,
+          "qa": 12.5968496799469
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "6x6_v8": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.7967741935483871,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.9259259259259259
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.004599761051373981,
+          "qa": 0.1626111111111111
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 8.0
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 3.6179953813552856,
+          "qa": null
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 3.6179953813552856,
+          "qa": 12.911464977264405
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "5x6_v3": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.19032258064516128,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.875
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.017540322580645196,
+          "qa": 0.2322666666666667
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 12.0
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 3.4682968139648436,
+          "qa": null
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 3.4682968139648436,
+          "qa": 14.215046453475953
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "6x6_v7": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.36129032258064514,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.8508771929824561
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.015393322014714167,
+          "qa": 0.2990456140350877
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 17.0
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 5.234533262252808,
+          "qa": null
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 5.234533262252808,
+          "qa": 26.38290512561798
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    },
+    "6x6_v14": {
+      "success_rate": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "p_gs_read_level": {
+        "values": {
+          "sa": 0.2,
+          "qa": 0.0
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "approx_ratio_best": {
+        "values": {
+          "sa": 1.0,
+          "qa": 0.8771929824561403
+        },
+        "direction": "max",
+        "winner": "sa"
+      },
+      "residual_energy": {
+        "values": {
+          "sa": 0.018647425014148268,
+          "qa": 0.28495789473684213
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "energy_gap_to_min": {
+        "values": {
+          "sa": 0.0,
+          "qa": 14.0
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "tts99_wall_s": {
+        "values": {
+          "sa": 4.5395255327224735,
+          "qa": null
+        },
+        "direction": "min",
+        "winner": "sa"
+      },
+      "mean_wall_s": {
+        "values": {
+          "sa": 4.5395255327224735,
+          "qa": 15.237502789497375
+        },
+        "direction": "min",
+        "winner": "sa"
+      }
+    }
+  },
+  "aggregate_wins": {
+    "sa": 193,
+    "qa": 13
+  },
+  "wins_by_metric": {
+    "success_rate": {
+      "sa": 20,
+      "qa": 0
+    },
+    "p_gs_read_level": {
+      "sa": 38,
+      "qa": 0
+    },
+    "approx_ratio_best": {
+      "sa": 16,
+      "qa": 0
+    },
+    "residual_energy": {
+      "sa": 39,
+      "qa": 0
+    },
+    "energy_gap_to_min": {
+      "sa": 16,
+      "qa": 0
+    },
+    "tts99_wall_s": {
+      "sa": 33,
+      "qa": 5
+    },
+    "mean_wall_s": {
+      "sa": 31,
+      "qa": 8
+    }
+  },
+  "qa_embedding_unsolved": []
+}

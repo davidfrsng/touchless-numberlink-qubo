@@ -63,12 +63,22 @@ from preprocessing import (  # noqa: E402
     degree_consistency_filter, filter_stats)
 from cegar_sa import solve_run_cegar_sa  # noqa: E402
 from experiment_utils import (  # noqa: E402
-    parse_cli, lib_version, latest_best_penalty)
+    parse_cli, lib_version)
 
 GS_EPS = 0.5
 SEED_BASE = 42
-# Fallback-SA-Config (das getunte Ergebnis), falls keine sa_tuning-Summary da ist.
-SA_FALLBACK = {"num_reads": 125, "num_sweeps": 16000, "cycle_max_iter": 5}
+
+# HARTKODIERTE, EINGEFRORENE getunte Parameter je Encoding (Stand 2026-06-20).
+# Bewusst NICHT aus den Tuning-Summaries geladen -> reproduzierbar fest (analog
+# sa_vs_qa). SA num_reads x num_sweeps aus sa_tuning_<enc> (06-20), Penalties aus
+# penalty_tuning_<enc>.
+HARDCODED = {
+    "cell": {"sa": {"num_reads": 31, "num_sweeps": 32000, "cycle_max_iter": 5},
+             "penalty": {"A": 2.0, "B": 1.0, "M": 4.0}},
+    "edge": {"sa": {"num_reads": 31, "num_sweeps": 32000, "cycle_max_iter": 5},
+             "penalty": {"A": 1.0, "B": 1.0, "M": 0.0}},
+}
+HARDCODED_SRC = "HARDCODED (eingefroren, getunt 2026-06-20)"
 
 # Instanz-Spezifikation fuer RQ3: pro Gittergroesse eine Quote {Farbzahl: Anzahl}.
 # Pro (Groesse, Farbzahl) werden die ANZAHL kleinsten SAT-loesbaren Versionen aus
@@ -136,39 +146,24 @@ def select_instances():
 # Config-Laden (SA getunt, Penalties)
 # ----------------------------------------------------------------------------
 def load_sa_config(encoding):
-    """Getunte SA-Parameter (num_reads x num_sweeps) aus der neuesten
-    sa_tuning_<enc>-Summary, sonst SA_FALLBACK. Gibt (cfg, src)."""
-    cfg = dict(SA_FALLBACK)
-    pattern = str(ROOT / "results" / f"sa_tuning_{encoding}" /
-                  "_generalization" / "*" / "summary.json")
-    for sp in reversed(sorted(glob.glob(pattern))):
-        try:
-            bc = json.loads(Path(sp).read_text(encoding="utf-8"))["best_config"]
-        except Exception:
-            continue
-        cfg["num_reads"] = int(bc.get("num_reads") or cfg["num_reads"])
-        cfg["num_sweeps"] = int(bc.get("num_sweeps") or cfg["num_sweeps"])
-        cfg["cycle_max_iter"] = int(bc.get("cycle_max_iter_final")
-                                    or cfg["cycle_max_iter"])
-        if "A" in bc and "B" in bc:
-            cfg["penalties_tuned"] = {"A": float(bc["A"]), "B": float(bc["B"]),
-                                      "M": float(bc.get("M", 0.0))}
-        return cfg, f"sa_tuning_{encoding} summary ({Path(sp).parent.name})"
-    return cfg, f"SA-Defaults ({SA_FALLBACK['num_reads']}x{SA_FALLBACK['num_sweeps']})"
+    """Hartkodierte getunte SA-Parameter (num_reads x num_sweeps, eingefroren -
+    KEIN Laden aus Tuning-Summaries). Gibt (cfg, src)."""
+    hc = HARDCODED[encoding]
+    cfg = {"num_reads": hc["sa"]["num_reads"],
+           "num_sweeps": hc["sa"]["num_sweeps"],
+           "cycle_max_iter": hc["sa"]["cycle_max_iter"],
+           "penalties_tuned": dict(hc["penalty"])}
+    return cfg, HARDCODED_SRC
 
 
 def load_penalties(encoding, pen_over):
-    """Penalties (A,B,M): CLI-Override > penalty_tuning_<enc> > Abbruch."""
-    best, src = latest_best_penalty(ROOT, encoding)
-    if best is None and not pen_over:
-        print(f"[X] keine Penalty (weder penalty_tuning_{encoding} noch --A/--B/--M). "
-              f"Zuerst penalty_tuning_{encoding}/run.py.")
-        sys.exit(1)
-    A = pen_over.get("A", float(best["A"]) if best else 0.0)
-    B = pen_over.get("B", float(best["B"]) if best else 0.0)
-    M = pen_over.get("M", float(best.get("M", 0.0)) if best else 0.0)
-    source = (f"penalty_tuning_{encoding} ({Path(src).parent.name})"
-              if best else "CLI") + (" (+CLI)" if pen_over and best else "")
+    """Hartkodierte getunte Penalties (A,B,M, eingefroren); CLI --A/--B/--M
+    ueberschreibt. Gibt ((A,B,M), src)."""
+    hc = HARDCODED[encoding]["penalty"]
+    A = pen_over.get("A", hc["A"])
+    B = pen_over.get("B", hc["B"])
+    M = pen_over.get("M", hc["M"])
+    source = HARDCODED_SRC + (" (+CLI)" if pen_over else "")
     return (A, B, M), source
 
 

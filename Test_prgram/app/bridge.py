@@ -1,0 +1,278 @@
+"""Bridge between the web demo and the existing flowfree-qubo `src/` modules.
+
+Reuses (does NOT reimplement) the project's own tools:
+  - preprocessing filters      src/heuristics/preprocessing.py
+  - QUBO build / stats         src/qubo/
+  - SA + CEGAR                 src/sa/cegar_sa.py
+  - QA forward sampling        src/qa/sampling.py
+  - SAT solver                 src/sat/sat_solver.py
+  - solution verifier          experiments/analyses/solution_verifier
+  - reference / ground state   src/qubo/ground_state.py
+  - metrics                    src/benchmark_stats.py
+
+The central entry point is `solve_events(...)`, a generator that yields the
+whole workflow as a stream of dict events (preprocessing -> qubo -> embedding ->
+runs -> verify -> solved) so the frontend can show it live.
+"""
+import sys
+import time
+import statistics
+from functools import partial
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent      # flowfree-qubo/
+SRC = ROOT / "src"
+for _p in ("sa", "sat", "qa", "heuristics", "qubo", "instance_creator"):
+    sys.path.insert(0, str(SRC / _p))
+sys.path.insert(0, str(SRC))
+sys.path.insert(0, str(ROOT / "experiments" / "analyses" / "solution_verifier"))
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv(ROOT / ".env")
+except Exception:
+    pass
+
+import os  # noqa: E402
+from sa_solver_easy import load_instance                       # noqa: E402
+from qubo import (build_bqm_fixed, qubo_stats,                 # noqa: E402
+                  reference_solution, theoretical_min_energy)
+from preprocessing import (endpoint_color_filter,              # noqa: E402
+                           manhattan_distance_filter,
+                           degree_consistency_filter, filter_stats)
+from cegar_sa import solve_run_cegar_sa                        # noqa: E402
+from solution_verifier import verify                           # noqa: E402
+from benchmark_stats import categorize_violations, tts_99      # noqa: E402
+
+GS_EPS = 0.5
+SOLVER_NAME = "Advantage2_system1"
+EMBEDDING_SEEDS = [42, 0, 1, 7, 13]
+
+# Hard-coded TUNED defaults per encoding (used when the user changes nothing).
+TUNED = {
+    "edge": {"A": 1.0, "B": 1.0, "M": 0.0, "cs": 1.6, "anneal_us": 200,
+             "qa_reads": 250, "sa_reads": 31, "sa_sweeps": 32000,
+             "num_runs": 10, "cycle_max_iter": 5},
+    "cell": {"A": 2.0, "B": 1.0, "M": 4.0, "cs": 1.2, "anneal_us": 200,
+             "qa_reads": 250, "sa_reads": 31, "sa_sweeps": 32000,
+             "num_runs": 10, "cycle_max_iter": 5},
+}
+
+
+def has_token():
+    t = os.environ.get("DWAVE_API_TOKEN")
+    return bool(t) and t != "PUT_YOUR_TOKEN_HERE"
+
+
+def merged_settings(encoding, overrides):
+    """Tuned defaults for the encoding, overlaid with any user overrides."""
+    s = dict(TUNED[encoding])
+    for k, v in (overrides or {}).items():
+        if v is not None and k in s:
+            s[k] = v
+    return s
+
+
+def _sol_to_list(sol):
+    return [{"x": x, "y": y, "color": int(c)} for (x, y), c in sol.items()] \
+        if sol else []
+
+
+def ev(stage, **kw):
+    d = {"stage": stage}
+    d.update(kw)
+    return d
+
+
+# ----------------------------------------------------------------------------
+# Embedding (QA only) - classical, reuses minorminer like the experiments
+# ----------------------------------------------------------------------------
+def _best_embedding(bqm, base):
+    import networkx as nx
+    from minorminer import find_embedding
+    source = nx.Graph()
+    source.add_nodes_from(bqm.variables)
+    source.add_edges_from(bqm.quadratic.keys())
+    best = None
+    for seed in EMBEDDING_SEEDS:
+        emb = find_embedding(source, base.edgelist, tries=20,
+                             chainlength_patience=10, random_seed=seed)
+        if not emb or (set(bqm.variables) - set(emb)):
+            continue
+        lens = [len(v) for v in emb.values()]
+        key = (max(lens), statistics.pstdev(lens) if len(lens) > 1 else 0,
+               sum(lens))
+        if best is None or key < best[0]:
+            best = (key, emb, {"physical_qubits": sum(lens),
+                               "max_chain_length": max(lens),
+                               "mean_chain_length": sum(lens) / len(lens),
+                               "num_chains": len(lens)})
+    return (None, None) if best is None else (best[1], best[2])
+
+
+# ----------------------------------------------------------------------------
+# Metrics
+# ----------------------------------------------------------------------------
+def _metrics(runs, best_energy, theo_min, solver, emb_metrics):
+    valid = sum(1 for r in runs if r["valid"])
+    n = len(runs)
+    sr = valid / n if n else 0.0
+    mean_wall = statistics.mean(r["wall"] for r in runs) if runs else 0.0
+    reads_gs = reads_tot = 0
+    for r in runs:
+        reads_tot += r.get("reads_tot", 0)
+        reads_gs += r.get("reads_gs", 0)
+    p_gs = (reads_gs / reads_tot) if reads_tot else None
+    gap = (best_energy - theo_min) if theo_min is not None else None
+    arpd = (100.0 * gap / abs(theo_min)
+            if (theo_min not in (None, 0) and gap is not None) else None)
+    m = {
+        "success_rate": round(sr, 3),
+        "valid_runs": valid, "total_runs": n,
+        "best_energy": None if best_energy == float("inf") else best_energy,
+        "mean_energy": round(statistics.mean(r["energy"] for r in runs), 2)
+        if runs else None,
+        "theoretical_min_energy": theo_min,
+        "energy_gap_to_min": gap,
+        "arpd_percent": round(arpd, 2) if arpd is not None else None,
+        "p_gs_read_level": round(p_gs, 4) if p_gs is not None else None,
+        "tts_99_wall_seconds": tts_99(mean_wall, sr),
+        "mean_wall_seconds": round(mean_wall, 3),
+        "mean_violations": round(
+            statistics.mean(r["n_viol"] for r in runs), 2) if runs else None,
+    }
+    if solver == "qa" and emb_metrics:
+        m["physical_qubits"] = emb_metrics["physical_qubits"]
+        m["max_chain_length"] = emb_metrics["max_chain_length"]
+        m["mean_chain_break_percent"] = round(
+            statistics.mean(r.get("cbf", 0) for r in runs) * 100, 2)
+        m["total_qpu_seconds"] = round(
+            sum(r.get("qpu_us", 0) for r in runs) / 1e6, 3)
+    return m
+
+
+# ----------------------------------------------------------------------------
+# Main workflow generator
+# ----------------------------------------------------------------------------
+def solve_events(inst_path, solver, encoding="edge", use_filter=True,
+                 overrides=None):
+    """Yield the whole solve workflow as dict events."""
+    s = merged_settings(encoding, overrides)
+    A, B, M = s["A"], s["B"], s["M"]
+    num_runs = int(s["num_runs"])
+    inst = load_instance(str(inst_path))
+    size = f"{inst.WIDTH}x{inst.HEIGHT}"
+    yield ev("start", solver=solver, encoding=encoding, filter=use_filter,
+             size=size, num_colors=inst.NUM_COLORS, settings=s)
+
+    # 1) preprocessing
+    allowed = None
+    if use_filter:
+        allowed = endpoint_color_filter(inst)
+        allowed = manhattan_distance_filter(inst, allowed)
+        allowed = degree_consistency_filter(inst, allowed)
+        fs = filter_stats(inst, allowed)
+        yield ev("preprocessing", used=True,
+                 vars_before=fs["n_variables_before"],
+                 vars_after=fs["n_variables_after"],
+                 reduction=round(100 * (1 - fs["n_variables_after"] /
+                                        max(fs["n_variables_before"], 1))))
+    else:
+        yield ev("preprocessing", used=False)
+
+    # SAT path: single classical solve, no QUBO
+    if solver == "sat":
+        from sat_solver import solve_sat
+        t0 = time.time()
+        out = solve_sat(inst, allowed)
+        sol = out[0] if isinstance(out, tuple) else out
+        wall = time.time() - t0
+        if not sol:
+            yield ev("error", reason="The SAT solver found no solution "
+                     "(instance is infeasible).")
+            return
+        viol = verify(inst, sol)
+        yield ev("solved", solver="sat", solution=_sol_to_list(sol),
+                 metrics={"valid": len(viol) == 0, "wall_seconds": round(wall, 3),
+                          "solver": "SAT (Glucose3 + CEGAR)"})
+        return
+
+    # 2) QUBO
+    qs = qubo_stats(inst, encoding=encoding, A=A, B=B, M=M, allowed=allowed)
+    bqm = build_bqm_fixed(inst, encoding=encoding, A=A, B=B, M=M, allowed=allowed)
+    yield ev("qubo", encoding=encoding,
+             variables=len(bqm.variables), quadratic=len(bqm.quadratic),
+             aux=qs["num_aux_variables"],
+             density=round(qs["qubo_density"] * 100, 1))
+
+    ref = reference_solution(inst)
+    theo = None
+    if ref is not None:
+        try:
+            theo = theoretical_min_energy(bqm, inst, encoding, ref, allowed)
+        except Exception:
+            theo = None
+
+    # 3) embedding (QA only)
+    base = emb = emb_metrics = sample_kwargs = None
+    if solver == "qa":
+        if not has_token():
+            yield ev("error", reason="No D-Wave token available for a live QA "
+                     "run on this configuration.")
+            return
+        from dwave.system import DWaveSampler
+        from dwave.embedding.chain_strength import uniform_torque_compensation
+        from qa.sampling import solve_run_penalty_resilient  # noqa
+        base = DWaveSampler(token=os.environ["DWAVE_API_TOKEN"],
+                            solver=SOLVER_NAME)
+        yield ev("embedding_search")
+        emb, emb_metrics = _best_embedding(bqm, base)
+        if emb is None:
+            yield ev("error", reason="This instance is too large to embed on "
+                     "the QPU (no valid embedding found). Use SA or SAT instead.")
+            return
+        sample_kwargs = {"num_reads": int(s["qa_reads"]),
+                         "annealing_time": int(s["anneal_us"]),
+                         "chain_strength": partial(uniform_torque_compensation,
+                                                   prefactor=float(s["cs"]))}
+        yield ev("embedding", physical_qubits=emb_metrics["physical_qubits"],
+                 max_chain_length=emb_metrics["max_chain_length"],
+                 mean_chain_length=round(emb_metrics["mean_chain_length"], 2))
+
+    # 4) runs
+    runs, best_energy, best_sol = [], float("inf"), None
+    for r in range(num_runs):
+        t0 = time.time()
+        if solver == "sa":
+            res = solve_run_cegar_sa(inst, encoding, A, B, M, allowed,
+                                     int(s["sa_reads"]), int(s["sa_sweeps"]),
+                                     42 + r, A, int(s["cycle_max_iter"]))
+        else:
+            from qa.sampling import solve_run_penalty_resilient
+            res = solve_run_penalty_resilient(
+                inst, encoding, A, B, M, allowed, base, emb, sample_kwargs,
+                A, int(s["cycle_max_iter"]), 42 + r)
+        wall = time.time() - t0
+        sol = res["solution"]
+        viol = verify(inst, sol)
+        valid = len(viol) == 0
+        cats = categorize_violations(viol)
+        fe = res.get("first_iter_energies")
+        fo = res.get("first_iter_occurrences")
+        reads_tot = sum(fo) if fe else 0
+        reads_gs = (sum(n for e, n in zip(fe, fo) if e <= (theo or -1e9) + GS_EPS)
+                    if (fe and theo is not None) else 0)
+        runs.append({"energy": res["energy"], "valid": valid, "wall": wall,
+                     "n_viol": len(viol), "cbf": res.get("cbf_mean", 0),
+                     "qpu_us": res.get("qpu_us", 0),
+                     "reads_tot": reads_tot, "reads_gs": reads_gs})
+        if res["energy"] < best_energy:
+            best_energy, best_sol, best_viol = res["energy"], sol, viol
+        yield ev("run", index=r + 1, total=num_runs,
+                 energy=round(res["energy"], 1), valid=valid,
+                 cegar_iter=res.get("cycle_iterations"),
+                 violations=cats)
+
+    metrics = _metrics(runs, best_energy, theo, solver, emb_metrics)
+    yield ev("solved", solver=solver, solution=_sol_to_list(best_sol),
+             solved=metrics["valid_runs"] > 0, metrics=metrics)

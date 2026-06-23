@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flow-Free QUBO Demo</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>Flow-Free <em>QUBO</em> Demo</h1>
+    </div>
+    <div id="tokenBadge" class="badge">checking…</div>
+  </header>
+
+  <main class="layout">
+
+    <!-- instructions -->
+    <section class="card area-instr">
+      <h2>How to build a puzzle</h2>
+      <ol class="howto">
+        <li>Pick a <b>grid size</b> and a <b>color</b> from the palette.</li>
+        <li><b>Click two cells</b> to place the two endpoints of that color.</li>
+        <li>Repeat for more colors (each color needs exactly two endpoints).</li>
+        <li>Hit <b>Validate &amp; Save</b> – it is accepted only if it is a real,
+            solvable Flow-Free puzzle (checked with the SAT solver Glucose3).</li>
+        <li>Your puzzle then appears under <b>Instances</b> – click it to solve it.</li>
+      </ol>
+      <p class="hint">No idea? Just pick one of the example instances on the left
+        and press Solve.</p>
+    </section>
+
+    <!-- looping animation -->
+    <section class="card area-anim">
+      <h2>What &ldquo;solved&rdquo; looks like</h2>
+      <div class="svgwrap"><svg id="animsvg" viewBox="0 0 100 100"></svg></div>
+      <p class="hint center">A 4×4 puzzle solving itself, on a loop.</p>
+    </section>
+
+    <!-- editor -->
+    <section class="card area-editor">
+      <h2>Instance editor</h2>
+      <div class="row">
+        <label>Size
+          <select id="sizeSel"></select>
+        </label>
+        <button id="clearBtn" class="ghost">Clear</button>
+      </div>
+      <div id="palette" class="palette"></div>
+      <div class="svgwrap"><svg id="editorsvg" viewBox="0 0 100 100"></svg></div>
+      <button id="saveBtn" class="primary">Validate &amp; Save</button>
+      <div id="editorMsg" class="msg"></div>
+    </section>
+
+    <!-- instance list -->
+    <section class="card area-instances">
+      <h2>Instances</h2>
+      <div class="sub">Examples</div>
+      <div id="exampleList" class="instlist"></div>
+      <div class="sub">Your puzzles</div>
+      <div id="userList" class="instlist"></div>
+    </section>
+
+    <!-- controls -->
+    <section class="card area-controls">
+      <h2>Solve</h2>
+      <div id="selName" class="selname">No instance selected</div>
+      <div class="svgwrap small"><svg id="selsvg" viewBox="0 0 100 100"></svg></div>
+
+      <div class="seg" id="solverSeg">
+        <button data-solver="sa" class="active">Simulated&nbsp;Annealer</button>
+        <button data-solver="qa">Quantum&nbsp;Annealer</button>
+        <button data-solver="sat">SAT&nbsp;Solver</button>
+      </div>
+
+      <div class="settings">
+        <label>Encoding
+          <select id="encSel"><option value="edge">edge</option>
+            <option value="cell">cell</option></select>
+        </label>
+        <label class="check"><input type="checkbox" id="filterChk" checked>
+          Preprocessing</label>
+        <label>Runs <input type="number" id="runsInp" min="1" max="50"></label>
+        <div id="saOnly" class="grp">
+          <label>Reads <input type="number" id="saReads" min="1"></label>
+          <label>Sweeps <input type="number" id="saSweeps" min="100"></label>
+        </div>
+        <div id="qaOnly" class="grp hidden">
+          <label>Reads <input type="number" id="qaReads" min="1"></label>
+          <label>Chain&nbsp;str. <input type="number" id="csInp" step="0.1"></label>
+        </div>
+      </div>
+
+      <button id="solveBtn" class="primary" disabled>Solve</button>
+      <div id="qaNote" class="msg"></div>
+    </section>
+
+    <!-- workflow -->
+    <section class="card area-workflow">
+      <h2>Workflow</h2>
+      <div id="steps" class="steps"><p class="hint">Select an instance and press
+        Solve to watch the full pipeline run live.</p></div>
+    </section>
+
+    <!-- result -->
+    <section class="card area-result">
+      <h2>Result</h2>
+      <div class="resultgrid">
+        <div class="svgwrap"><svg id="resultsvg" viewBox="0 0 100 100"></svg></div>
+        <div>
+          <div id="verdict" class="verdict"></div>
+          <table id="metrics" class="metrics"></table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -4,16 +4,16 @@ Vergleicht pro Instanz ZWEI Solver auf demselben QUBO, denselben Penalties, dem
 gleichen Preprocessing-Filter und dem gleichen CEGAR-Cycle-Handling - nur die
 Loesungs-Hardware unterscheidet sich:
 
-  sa  - getuntes Simulated Annealing (dwave.samplers, CPU), Konfiguration aus der
-        sa_tuning_<enc>-Pipeline (num_reads x num_sweeps).
-  qa  - getuntes pure forward Quantum Annealing (D-Wave QPU, Pause-Schedule),
-        Konfiguration aus der qa_tuning_<enc>-Pipeline (cs/anneal/num_reads).
+  sa  - getuntes Simulated Annealing (dwave.samplers, CPU), Konfiguration
+        HARTKODIERT (num_reads x num_sweeps, eingefroren 2026-06-20).
+  qa  - getuntes pure forward Quantum Annealing (D-Wave QPU, standard anneal),
+        Konfiguration HARTKODIERT (cs/anneal/num_reads, eingefroren 2026-06-20).
 
 Jeder Solver faehrt mit SEINER eigenen getunten Konfiguration ("best vs best"),
 aber die Penalties (A/B/M) sind IDENTISCH (gleiches QUBO -> gleiche Energie-
 Landschaft -> Energien direkt vergleichbar; SA und QA fixieren beide die
-Endpunkte, daher identischer Nullpunkt). Penalties kommen aus der QA-Config
-(= penalty_tuning_<enc>); ein Mismatch zur SA-Config wird gewarnt.
+Endpunkte, daher identischer Nullpunkt). Alle Parameter sind in HARDCODED fest
+verankert (reproduzierbar, kein Laden aus den Tuning-Summaries).
 
 Encoding: EIN Lauf = EIN Encoding (--qubo=cell ODER edge, Default edge).
 
@@ -86,7 +86,7 @@ from sampling import (  # noqa: E402
     solve_run_penalty_resilient as solve_run_penalty, build_schedule)
 from cegar_sa import solve_run_cegar_sa  # noqa: E402
 from experiment_utils import (  # noqa: E402
-    parse_cli, lib_version, resolve_instance_arg, latest_best_penalty)
+    parse_cli, lib_version, resolve_instance_arg)
 import qpu_budget  # noqa: E402
 
 SOLVER_NAME = "Advantage2_system1"
@@ -94,22 +94,86 @@ GS_EPS = 0.5
 EMBEDDING_SEEDS = [42, 0, 1, 7, 13]
 SA_SEED_BASE = 42
 
-# Default-Groesse des Instanz-Satzes: max_chain-Spread aus instance_audit_<enc>.
+# Default-Groesse des Instanz-Satzes: max_chain-Spread aus instance_audit_<enc>
+# (nur noch Fallback fuer Encodings ohne kuratierten Satz, z.B. cell).
 SA_VS_QA_NUM_INSTANCES = 25
 
-# Fallback-Defaults (NICHT-Penalty) je Encoding, falls keine qa_tuning-Summary
-# vorliegt. Penalties (A/B/M) haben KEINEN stillen Default -> aus Tuning bzw.
-# penalty_tuning_<enc>; fehlt beides, wird abgebrochen.
-QA_FALLBACK = {
-    "cell": {"cs_prefactor": 1.6,
-             "anneal": {"mode": "standard", "annealing_time_us": 20},
-             "num_reads": 1000, "cycle_max_iter": 5},
-    "edge": {"cs_prefactor": 1.6,
-             "anneal": {"mode": "standard", "annealing_time_us": 20},
-             "num_reads": 1000, "cycle_max_iter": 5},
+# KURATIERTER, EINGEFRORENER Instanz-Satz (edge), abgeleitet aus
+# instance_audit_edge (2026-06-12). Bewusst hart einkodiert statt
+# max_chain-Spread, weil der Crossover (QA bricht bei max_chain=4) am Pool-Pool
+# besser aufgeloest werden soll: ALLE embeddbaren+loesbaren mc2-4 (billige
+# Embeddings <=~450q, scharfer Uebergang + lange QA-Scaling-Kurve), plus je 2
+# qubit-guenstige Anker bei mc5/6/7 ("bestaetigt tot"). 7x7_v1 (mc3, N=49) ist
+# enthalten als N-Entkopplungs-Beleg (grosses Gitter, kurze Kette, QA loest).
+CURATED_INSTANCES = {
+    "edge": [
+        # --- mc2 (beide loesen ~100%, Baseline + Scaling-Stuetzstellen) ---
+        ("5x5_v7", "data/5x5/normal/v7.py"),
+        ("4x4_v1", "data/4x4/normal/v1.py"),
+        ("5x5_v10", "data/5x5/normal/v10.py"),
+        ("5x5_v16", "data/5x5/normal/v16.py"),
+        ("5x5_v18", "data/5x5/normal/v18.py"),
+        ("5x5_v17", "data/5x5/normal/v17.py"),
+        ("6x6_v6", "data/6x6/normal/v6.py"),
+        ("6x6_v4", "data/6x6/normal/v4.py"),
+        ("5x5_v4", "data/5x5/normal/v4.py"),
+        ("5x5_v19", "data/5x5/normal/v19.py"),
+        ("5x7_v3", "data/5x7/normal/v3.py"),
+        # --- mc3 (QA loest noch zuverlaessig; inkl. 7x7_v1 = grosses Gitter) ---
+        ("5x5_v1", "data/5x5/normal/v1.py"),
+        ("5x5_v3", "data/5x5/normal/v3.py"),
+        ("5x5_v5", "data/5x5/normal/v5.py"),
+        ("5x5_v6", "data/5x5/normal/v6.py"),
+        ("5x7_v4", "data/5x7/normal/v4.py"),
+        ("5x5_v11", "data/5x5/normal/v11.py"),
+        ("5x5_v15", "data/5x5/normal/v15.py"),
+        ("6x6_v16", "data/6x6/normal/v16.py"),
+        ("6x6_v19", "data/6x6/normal/v19.py"),
+        ("6x6_v20", "data/6x6/normal/v20.py"),
+        ("7x7_v1", "data/7x7/normal/v1.py"),
+        # --- mc4 (Crossover: QA bricht hier ein) ---
+        ("5x5_v12", "data/5x5/normal/v12.py"),
+        ("5x5_v8", "data/5x5/normal/v8.py"),
+        ("5x5_v13", "data/5x5/normal/v13.py"),
+        ("5x5_v9", "data/5x5/normal/v9.py"),
+        ("5x6_v2", "data/5x6/normal/v2.py"),
+        ("5x5_v2", "data/5x5/normal/v2.py"),
+        ("5x5_v14", "data/5x5/normal/v14.py"),
+        ("6x6_v13", "data/6x6/normal/v13.py"),
+        ("5x7_v5", "data/5x7/normal/v5.py"),
+        ("6x6_v12", "data/6x6/normal/v12.py"),
+        ("5x7_v1", "data/5x7/normal/v1.py"),
+        # --- mc5-7 Anker (QA tot, qubit-guenstige Vertreter je Level) ---
+        ("5x6_v4", "data/5x6/normal/v4.py"),    # mc5
+        ("6x6_v11", "data/6x6/normal/v11.py"),  # mc5
+        ("6x6_v8", "data/6x6/normal/v8.py"),    # mc6
+        ("5x6_v3", "data/5x6/normal/v3.py"),    # mc6
+        ("6x6_v7", "data/6x6/normal/v7.py"),    # mc7
+        ("6x6_v14", "data/6x6/normal/v14.py"),  # mc7
+    ],
 }
-# Fallback-SA-Config (das getunte Ergebnis, falls keine sa_tuning-Summary da ist).
-SA_FALLBACK = {"num_reads": 125, "num_sweeps": 16000, "cycle_max_iter": 5}
+
+# HARTKODIERTE, EINGEFRORENE getunte Parameter je Encoding (Stand 2026-06-20).
+# Bewusst NICHT aus den Tuning-Summaries geladen -> reproduzierbar fest (analog
+# cell_vs_edge_qa). Quellen: qa_tuning_<enc>/sa_tuning_<enc> (06-20), penalty
+# aus penalty_tuning_<enc>. Identische Penalties fuer SA und QA (gleiches QUBO).
+HARDCODED = {
+    "cell": {
+        "penalty": {"A": 2.0, "B": 1.0, "M": 4.0},
+        "qa": {"cs_prefactor": 1.2,
+               "anneal": {"mode": "standard", "annealing_time_us": 200},
+               "num_reads": 250, "cycle_max_iter": 5},
+        "sa": {"num_reads": 31, "num_sweeps": 32000, "cycle_max_iter": 5},
+    },
+    "edge": {
+        "penalty": {"A": 1.0, "B": 1.0, "M": 0.0},
+        "qa": {"cs_prefactor": 1.6,
+               "anneal": {"mode": "standard", "annealing_time_us": 200},
+               "num_reads": 250, "cycle_max_iter": 5},
+        "sa": {"num_reads": 31, "num_sweeps": 32000, "cycle_max_iter": 5},
+    },
+}
+HARDCODED_SRC = "HARDCODED (eingefroren, getunt 2026-06-20)"
 
 # Encoding-UNABHAENGIGE SAT-Achse (Fallback, falls noch kein Audit existiert).
 SAT_HARDNESS_JSON = ROOT / "results" / "cell_vs_edge_qa" / "instance_hardness.json"
@@ -145,68 +209,28 @@ def load_hardness(encoding):
 
 
 def load_qa_config(encoding):
-    """Getunte forward-QA-Parameter je Encoding: bevorzugt best_config aus der
-    neuesten qa_tuning_<enc>-Summary, sonst penalty_tuning_<enc> (+ Defaults).
-    Penalties OHNE stillen Default -> Abbruch falls nichts da. Gibt (cfg, src)."""
-    cfg = dict(QA_FALLBACK[encoding])
-    cfg["anneal"] = dict(QA_FALLBACK[encoding]["anneal"])
-
-    pattern = str(ROOT / "results" / f"qa_tuning_{encoding}" /
-                  "_generalization" / "*" / "summary.json")
-    for sp in reversed(sorted(glob.glob(pattern))):
-        try:
-            bc = json.loads(Path(sp).read_text(encoding="utf-8"))["best_config"]
-        except Exception:
-            continue
-        cfg["A"], cfg["B"], cfg["M"] = (float(bc["A"]), float(bc["B"]),
-                                        float(bc["M"]))
-        cfg["cs_prefactor"] = float(bc["cs_prefactor"])
-        cfg["num_reads"] = int(bc.get("num_reads") or cfg["num_reads"])
-        cfg["cycle_max_iter"] = int(bc.get("cycle_max_iter_final")
-                                    or cfg["cycle_max_iter"])
-        if bc.get("anneal_mode") == "pause":
-            cfg["anneal"] = {"mode": "pause",
-                             "anneal_s": float(bc.get("anneal_s") or 0.4),
-                             "pause_us": int(bc.get("pause_us") or 100)}
-        else:
-            cfg["anneal"] = {"mode": "standard",
-                             "annealing_time_us": int(
-                                 bc.get("annealing_time_us") or 20)}
-        return cfg, f"qa_tuning_{encoding} summary ({Path(sp).parent.name})"
-
-    best, src = latest_best_penalty(ROOT, encoding)
-    if best is not None:
-        cfg["A"], cfg["B"] = float(best["A"]), float(best["B"])
-        cfg["M"] = float(best.get("M", 0.0))
-        return cfg, f"penalty_tuning_{encoding} ({Path(src).parent.name}) + Defaults"
-    print(f"[X] {encoding}: keine Penalty gefunden (weder qa_tuning-Summary noch "
-          f"penalty_tuning_{encoding}). Zuerst penalty_tuning_{encoding}/run.py.")
-    sys.exit(1)
+    """Hartkodierte getunte forward-QA-Parameter je Encoding (eingefroren,
+    reproduzierbar - KEIN Laden aus Tuning-Summaries). Gibt (cfg, src)."""
+    hc = HARDCODED[encoding]
+    cfg = {"cs_prefactor": hc["qa"]["cs_prefactor"],
+           "anneal": dict(hc["qa"]["anneal"]),
+           "num_reads": hc["qa"]["num_reads"],
+           "cycle_max_iter": hc["qa"]["cycle_max_iter"],
+           "A": hc["penalty"]["A"], "B": hc["penalty"]["B"],
+           "M": hc["penalty"]["M"]}
+    return cfg, HARDCODED_SRC
 
 
 def load_sa_config(encoding):
-    """Getunte SA-Parameter je Encoding (num_reads x num_sweeps): aus der neuesten
-    sa_tuning_<enc>-Summary, sonst SA_FALLBACK. Liefert zusaetzlich die in der
-    SA-Summary getunten Penalties zurueck (zur Konsistenz-Pruefung gegen QA).
-    Gibt (cfg, src)."""
-    cfg = dict(SA_FALLBACK)
-    pattern = str(ROOT / "results" / f"sa_tuning_{encoding}" /
-                  "_generalization" / "*" / "summary.json")
-    for sp in reversed(sorted(glob.glob(pattern))):
-        try:
-            bc = json.loads(Path(sp).read_text(encoding="utf-8"))["best_config"]
-        except Exception:
-            continue
-        cfg["num_reads"] = int(bc.get("num_reads") or cfg["num_reads"])
-        cfg["num_sweeps"] = int(bc.get("num_sweeps") or cfg["num_sweeps"])
-        cfg["cycle_max_iter"] = int(bc.get("cycle_max_iter_final")
-                                    or cfg["cycle_max_iter"])
-        if "A" in bc and "B" in bc:
-            cfg["penalties_tuned"] = {"A": float(bc["A"]), "B": float(bc["B"]),
-                                      "M": float(bc.get("M", 0.0))}
-        return cfg, f"sa_tuning_{encoding} summary ({Path(sp).parent.name})"
-    return cfg, f"SA-Defaults ({SA_FALLBACK['num_reads']}x"\
-                f"{SA_FALLBACK['num_sweeps']})"
+    """Hartkodierte getunte SA-Parameter je Encoding (num_reads x num_sweeps,
+    eingefroren). Liefert die (identischen) Penalties zur Konsistenz-Pruefung
+    gegen QA mit. Gibt (cfg, src)."""
+    hc = HARDCODED[encoding]
+    cfg = {"num_reads": hc["sa"]["num_reads"],
+           "num_sweeps": hc["sa"]["num_sweeps"],
+           "cycle_max_iter": hc["sa"]["cycle_max_iter"],
+           "penalties_tuned": dict(hc["penalty"])}
+    return cfg, HARDCODED_SRC
 
 
 # ----------------------------------------------------------------------------
@@ -289,6 +313,14 @@ def aggregate_runs(runs, reads_gs, reads_tot, e_weighted, best_energy,
     p_gs_read = reads_gs / reads_tot if reads_tot else None
     resid = ((e_weighted / reads_tot - theo_min) / abs(theo_min)
              if (reads_tot and theo_min not in (None, 0)) else None)
+    # ARPD (Average Relative Percentage Deviation), exakt wie cell_vs_edge:
+    #   best-basiert  = 100*(best_energy - theo_min)/|theo_min|  (Paper-Formel)
+    #   read-mean     = residual*100  (gemittelt ueber die reads)
+    # Caveat (identisch zu cell_vs_edge): best_energy traegt unter CEGAR einen
+    # Aux-Offset -> arpd_best auf harten Instanzen leicht verzerrt.
+    arpd_best = (100.0 * (best_energy - theo_min) / abs(theo_min)
+                 if theo_min not in (None, 0) else None)
+    arpd_read_mean = resid * 100.0 if resid is not None else None
     analysis = analyze_runs(runs, best_energy)
     aggregate = {
         "best_energy": best_energy,
@@ -297,6 +329,8 @@ def aggregate_runs(runs, reads_gs, reads_tot, e_weighted, best_energy,
         "energy_gap_to_min": (best_energy - theo_min
                               if theo_min is not None else None),
         "approximation_ratio_best": approximation_ratio(best_energy, theo_min),
+        "arpd_best_percent": arpd_best,
+        "arpd_read_mean_percent": arpd_read_mean,
         "valid_runs": valid_runs,
         "total_runs": num_runs,
         "success_rate": success_rate,
@@ -518,6 +552,14 @@ def main():
             else:                                   # Pfad oder WxH-Kurzform
                 rp = resolve_instance_arg(p, {}, ROOT)
                 instances.append((Path(rp).stem, rp))
+    elif encoding in CURATED_INSTANCES:
+        # Hart einkodierter, eingefrorener Satz (Default fuer edge).
+        instances = list(CURATED_INSTANCES[encoding])
+        if max_instances is not None:
+            instances = instances[:int(max_instances)]
+        hardness_source = (f"CURATED (hardcoded, {len(instances)} Instanzen: "
+                           f"alle mc2-4 + mc5-7-Anker, eingefroren aus "
+                           f"instance_audit_{encoding})")
     elif audit_rows is not None:
         cand = select_instances(audit_rows, n)
         instances = [(r["instance"], r["path"]) for r in cand]

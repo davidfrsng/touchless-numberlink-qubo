@@ -4098,3 +4098,157 @@ QPU-Verbrauch Session 27
   v31/v32-Test (2x2x10). Grob ~3-5 min QPU gesamt. Alles uebrige (Plots,
   Tabellen, Signifikanztests, Embeddbarkeits-Auswertung, Reviews) klassisch /
   0 QPU. Genauer Stand in results/qpu_budget.json.
+
+
+==========================================================================
+Session 28 (23.06.2026) - sa_vs_qa final (getunte Hardcode-Params + kuratierter
+Satz GEFAHREN, Tabelle+Plots), Color Density Scaling (phase_transitioning)
+umgestellt auf p_gs/Var-Reduktion, limitations-Konnektivitaets-Plot,
+interaktives Web-Test-Programm fuer Betreuer gebaut
+==========================================================================
+
+Schwerpunkt: die Solver-Vergleichs- und RQ3-Experimente BA-fertig machen
+(getunte Parameter fest einkodieren, sauber fahren, Plots/Tabellen), die
+geschriebenen Methodology/Results-Abschnitte reviewen, und ein interaktives
+Demo-Programm fuer Betreuer/Professorin bauen.
+
+
+sa_vs_qa: getunte Parameter HART EINKODIERT (run.py)
+- load_qa_config/load_sa_config geben jetzt feste HARDCODED-Werte zurueck (kein
+  Laden mehr aus den Tuning-Summaries) - reproduzierbar eingefroren:
+    cell  Penalty 2/1/4, QA cs=1.2/standard 200us/250 reads, SA 31x32000, CEGAR<=5
+    edge  Penalty 1/1/0, QA cs=1.6/standard 200us/250 reads, SA 31x32000, CEGAR<=5
+  Quelle: qa_tuning_<enc>/sa_tuning_<enc> (06-20). CLI-Overrides ueberschreiben weiter.
+  Tote Fallback-Konstanten + ungenutzter latest_best_penalty-Import entfernt.
+- ARPD jetzt explizit in der aggregate gespeichert: arpd_best_percent =
+  100*(best_energy-theo_min)/|theo_min| (Paper-Formel, exakt wie cell_vs_edge) +
+  arpd_read_mean_percent (= residual*100). Vorher nur in der Tabelle abgeleitet.
+
+sa_vs_qa: KURATIERTER Instanz-Satz fest einkodiert (39 Instanzen)
+- Statt max_chain-Spread (n=25) jetzt CURATED_INSTANCES["edge"] = 39 fest:
+  ALLE embeddbaren+loesbaren mc2-4 (33) + je 2 qubit-guenstige Anker mc5/6/7 (6).
+  Begruendung: der QA-Cliff sitzt bei mc=4 -> Crossover-Zone mc2-4 voll aufloesen
+  (statt ~5 Punkte beim Spread), den teuren mc5-9-Tail (450-771q-Embeddings)
+  abschneiden. 7x7_v1 (mc3, N=49) bewusst dabei als N-Entkopplungs-Beleg.
+- main() nutzt fuer edge diesen Satz als Default; positionale Args + --max_instances
+  ueberschreiben; cell faellt auf Audit-Spread zurueck.
+
+sa_vs_qa GEFAHREN (2026-06-23_13-17-23, edge, 39 Instanzen, 10 Runs) - KERNERGEBNIS
+- Sauberer Crossover (Embedding-These bestaetigt): mc2 QA=1.00 (11/11), mc3 QA=0.72
+  (n=15, gut aufgeloeste Uebergangszone 0.0-1.0), mc4 QA=0.01, mc5-7 QA=0.00.
+  SA bleibt 1.0 ausser auf den 2 groessten (5x7_v5 mc4=0.4, 6x6_v12 mc4=0.0).
+- WICHTIG: echte Experiment-max_chains weichen vom Audit ab (haertere Suche, 5 Seeds
+  -> kuerzere Ketten), z.B. einige Audit-mc4 embedden im Experiment als mc3. Fuer
+  Plots IMMER die Experiment-Werte nehmen (konsistent mit Session 20).
+- LaTeX-Tabelle (make_summary_table.py, reproduzierbar): gepaart McNemar (solved-
+  Zeilen) + Wilcoxon (kontinuierlich), nur auf geteilten Metriken (QA-only-
+  Deskriptoren raus). Ergebnis: SA auf ALLEN Metriken signifikant besser (p<0.001),
+  einzige Ausnahme median TTS_99(wall) 1.43 vs 1.40 (fast gleich, netzwerk-confounded
+  -> nicht ueberinterpretieren). SA loest 38/39, QA 26/39; SA 95.9% vs QA 56.2% mean
+  success. Minimal-Tabelle: 6 Zeilen (#solved>0%/100%, mean success, TTS, p_gs, ARPD).
+- Ressourcen: ~57 min Wall (QA ~35 / SA ~16 / Embedding ~6 min), QPU nur ~103 s ueber
+  876 Calls (oe 0.26 s/Run). Wall netzwerk-/embedding-dominiert, NICHT QPU.
+
+sa_vs_qa: 4 BA-Plots (make_ba_plots.py) - nach Iteration auf 4 finalisiert
+- Erst Scatter mit Wilson-CI -> zu unruhig. Final: success_vs_maxchain als
+  AGGREGIERTE Linien pro max_chain (Mittel +/- Bootstrap-CI) -> sauberer Crossover.
+- paired scatter VERWORFEN (SA klebt bei 1.0 -> degeneriert), ersetzt durch
+  TTS_99_vs_vars (solver-NEUTRALE Groessenachse #Variablen - loest die "SA hat keine
+  Ketten"-Verwirrung; QA-Steigung steiler, QA endet bei ~107 vars, SA bis ~165).
+- Finale 4: success_vs_maxchain (+CI), tts_vs_maxchain (log-y, Regression),
+  tts_vs_vars (log-y), success_profile (sortiert). ARPD-vs-maxchain gebaut, aber
+  vom Nutzer NICHT aufgenommen (Datei bleibt liegen). Achsen englisch beschriftet,
+  quadratisch, kein Titel/Caption (kommt in LaTeX). Nach text/pictures/ kopiert
+  (savqa_*.png). Konzept-Klarstellung im Text: max_chain ist Instanz-Eigenschaft
+  (QA-Embedding), SA flach = Referenz, der Engpass ist QA-spezifisch.
+
+cell_vs_edge: Ressourcen-Zahlen verifiziert (fuer den Results-Einleitungsabsatz)
+- merged_54plus12 (66 Instanzen, beide Encodings): 0 embedding_failed; QPU gesamt
+  548.6 s ueber 4583 Calls (oe 0.42 s/Run); Embedding-Suche 134.4 min = 2.2 h
+  (deckt sich exakt mit Tabellen-Mittel cell 65.2 s / edge 57.0 s); Wall-Summe ~7.5 h.
+- Einleitungsabsatz fuer Results: all 66 embedded for both encodings (no exclusions);
+  QPU only 549 s over 4583 calls, embedding search ~2.2 h; wall dominated by embedding
+  + network, not the QPU. Die "7.5h"-Einzahl ist eine Summe (Merge aus 2 Laeufen)
+  -> nur die exakten Summen (QPU 549s, Embedding 2.2h) nennen.
+- cell-vs-edge Tabelle auf Nutzerwunsch von 18 auf ~14 Zeilen minimiert (redundante
+  approx-ratio/residual/quad-terms/density raus); Beschreibungs-Absatz nachgezogen.
+
+Color Density Scaling (= umbenanntes phase_transitioning_sa, RQ3)
+- Umbenannt, weil KEIN echter Phasenuebergang: bei fester Gittergroesse sinkt die
+  Schwierigkeit MONOTON mit der Farbzahl. Theorie geklaert: zwei konkurrierende
+  Effekte - QUBO-Groessen-/Determiniertheits-Effekt (monoton Richtung leicht) vs
+  Loesungsdichte (haette Peak nahe Infeasibility-Schwelle). Bei Flow Free dominiert
+  der Groessen-/Constraint-Effekt -> monoton, kein easy-hard-easy. "Phasenuebergang"
+  NICHT behaupten. Bei sehr grossen Gittern KOENNTE ein Bump nahe der Schwelle
+  (rechter Rand, kurz vor infeasible) auftreten, aber maskiert.
+- Parameter hart einkodiert (HARDCODED je Encoding, edge 1/1/0 31x32000, cell 2/1/4),
+  load_sa_config/load_penalties geben feste Werte. Alte 06-16-Laeufe nutzten noch
+  veraltete 125x16000 (06-10-Tuning) -> mit getunten 31x32000 neu gefahren.
+- Zwei edge-Laeufe (run_edge_both.py: mit + ohne Filter), 6x6-Sweep {3:1,4:4,5:4,6:4,
+  7:4} = 17 Instanzen, je kleinste SAT-loesbare Version (v12|v9/v15/v23/v24|...).
+- WICHTIG - wall-TTS war SCHLECHT: bei wenigen Farben durch 1-2 low-success-Ausreisser
+  (v23 4c ohne Filter success 0.10 -> TTS 1022s) aufgeblaeht; n=1 bei 3 Farben;
+  edge-Variablen STEIGEN sogar mit Farbzahl (144->196 ohne Filter) -> "mehr Farben =
+  kleineres QUBO" ist fuer edge falsch. -> Primaermetrik auf p_gs_read umgestellt
+  (CPU-unabhaengig, deterministisch, monoton): mit Filter 0->0.05->0.28->0.84->0.95,
+  ohne 0->0.04->0.20->0.52->0.85.
+- Finale 2 Plots (make_ba_plots.py, quadratisch, EN-Achsen, nach pictures/):
+  cds_pgs_vs_colors (mehr Farben = leichter, mit-Filter durchweg ueber ohne) +
+  cds_varreduction_vs_colors (Preprocessing-Var-Reduktion waechst MONOTON mit der
+  Farbzahl 1%->3%->11%->43%->63% - der robuste Befund). TTS-/success-Plots verworfen.
+- Vergleichstabelle (with/without Preprocessing) GESTRICHEN auf Nutzerwunsch:
+  redundant zu den Plots, BA bewusst minimal.
+- Ehrliche Limitationen (zu nennen): nur eine Gittergroesse; wenige/ungleiche n pro
+  Farbzahl (n=1 bei 3 Farben); Instanz-Confound (jede Farbzahl andere Instanzen ->
+  Farben-Effekt mischt sich mit instanz-spezifischer Haerte). Verkauf: bescheidene
+  klassische (0 QPU) Zusatzstudie - "Preprocessing skaliert mit Constraint-Dichte" +
+  "mehr Terminal-Paare -> leichter", explorativ/illustrativ, NICHT als Hauptresultat.
+
+limitations_edge: Konnektivitaets-Plot (make_connectivity_success.py)
+- projizierter QA-Erfolg vs Host-Konnektivitaet (Chimera 6 / Pegasus 15 / Zephyr 20),
+  SA als flache Referenz, fully-connected-Limit=1.0. QA-Erfolg PROJIZIERT (multitopo
+  hat nur offline max_chain pro Host, KEINEN gemessenen QA-Erfolg) via der gemessenen
+  success(max_chain)-Kurve aus sa_vs_qa: Chimera 0.03 -> Pegasus 0.12 -> Zephyr 0.26.
+- Befund (mit Nutzer): als RESULTAT schwach - doppelt modelliert (Projektion auf
+  Offline-Re-Embedding), tautologisch (verkettet "mehr Grad -> kuerzere Ketten" +
+  "kuerzere Ketten -> mehr Erfolg", beides schon gezeigt). Plot in results/limitations_
+  edge/ gespeichert, aber NICHT geloescht; ehrlicher waere max_chain-vs-Konnektivitaet
+  (rein gemessen) + ein Satz. Liegt zur Entscheidung.
+
+Methodology/Results-Review (sa_vs_qa + Color Density) - gefundene Fixes
+- sa_vs_qa Results: ein GROBER Fehler war ein faelschlich aus cell_vs_edge kopierter
+  Ressourcen-Absatz (549s/4583/2.2h) - widersprach den korrekten sa_vs_qa-Zahlen
+  (103s/876/57min); entfernt. Platzhalter-URL (arxiv 1401.2910) -> \cite oder raus.
+  "verified by the SAT verifier" fuer Embedding falsch (SAT prueft Loesbarkeit, nicht
+  Embedding); solution-verifier-Satz korrekt formuliert.
+- Color Density: dangling \ref auf die geloeschte Tabelle entfernen; Streu-Bullet
+  vor \begin{figure}; "isntance"-Typo; Metrik-Satz auf p_gs+Var-Reduktion;
+  Limitations um n=1/Instanz-Confound erweitert; Results-Einleitungssatz ergaenzt.
+
+NEUES interaktives Test-Programm fuer Betreuer/Professorin (Test_prgram/)
+- Web-App (Flask + dark-modern HTML/CSS/JS), die AUSSCHLIESSLICH die bestehenden
+  src/-Module wiederverwendet (preprocessing, qubo, cegar_sa, qa.sampling, sat_solver,
+  solution_verifier, ground_state, benchmark_stats, instance_creator). Alles in EINER
+  UI. Start: python run.py (oeffnet Browser, requirements.txt).
+- Features: Instanz-Editor (Klick-Endpunkte, Save nur wenn SAT-Glucose3 sie als valides
+  Flow-Free-Puzzle bestaetigt), Beispiel-Instanzen (4x4/5x5/7x7/10x10), Solver-Wahl
+  SA/QA/SAT + Einstellungen (encoding, Preprocessing on/off, runs, reads, sweeps,
+  chain strength) mit GETUNTEN Defaults (cell 2/1/4 cs1.2; edge 1/1/0 cs1.6, je
+  31x32000 SA / 250 reads QA), LIVE-Workflow-Stream per SSE (preprocessing -> QUBO ->
+  Embedding -> Runs -> CEGAR -> verify -> solved), Ergebnis als Flow-Free-Viz + volle
+  Metriktabelle. Oben links Editor-Anleitung (EN), oben rechts 4x4-Dauerschleifen-
+  Loesungsanimation (skriptiert aus fester SAT-Loesung, Pfade wachsen gleichzeitig).
+- QA ohne Token (Entscheidung Nutzer): nur fuer die Beispiel-Instanzen bei Default-
+  Settings via gecachtem Lauf (generate_qa_cache.py einmal mit Token -> app/cache/),
+  sonst QA-Button deaktiviert. 10x10+QA: ehrliche "too large to embed"-Meldung
+  (spiegelt die Embedding-Wand der Thesis).
+- End-to-end getestet (Token war vorhanden): Server/Routen, /api/state, /api/animation,
+  SSE-SA-Solve (4x4 edge: preprocessing 30->22, geloest, success 1.0), SAT-Pfad,
+  Instanz-Erstellung (valides Puzzle gespeichert, unloesbares korrekt abgelehnt).
+  QA live NICHT ausgefuehrt (QPU-Budget) - nutzt aber den bewaehrten sa_vs_qa-Pfad.
+
+QPU-Verbrauch Session 28
+- EIN QA-Lauf: sa_vs_qa 39 Instanzen x 10 Runs (2026-06-23_13-17-23) ~103 s QPU.
+  Alles uebrige (Plots, Tabellen, Signifikanztests, Color-Density-SA-Laeufe [0 QPU],
+  Konnektivitaets-Projektion, Test-Programm-Build+Smoke-Tests, Reviews) klassisch.
+  Genauer Stand in results/qpu_budget.json.
