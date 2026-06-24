@@ -26,7 +26,8 @@ _ANIM = None
 def _overrides_from(args):
     """Read user setting overrides; missing = use tuned default."""
     keys = {"num_runs": int, "sa_reads": int, "sa_sweeps": int,
-            "qa_reads": int, "cs": float, "A": float, "B": float, "M": float}
+            "qa_reads": int, "cs": float, "A": float, "B": float, "M": float,
+            "anneal_us": int, "cycle_max_iter": int}
     out = {}
     for k, cast in keys.items():
         v = args.get(k)
@@ -54,6 +55,18 @@ def state():
                   for e in instances.EXAMPLES
                   for enc in ("edge", "cell")},
     })
+
+
+@app.route("/api/set_token", methods=["POST"])
+def set_token():
+    """Accept a user-entered D-Wave token (kept in RAM for this session only)."""
+    try:
+        tok = (request.get_json(force=True) or {}).get("token", "")
+        ok = bridge.set_session_token(tok)
+        return jsonify({"ok": ok, "has_token": bridge.has_token()})
+    except Exception as e:
+        return jsonify({"ok": False, "has_token": bridge.has_token(),
+                        "error": str(e)})
 
 
 @app.route("/api/create", methods=["POST"])

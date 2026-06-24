@@ -37,7 +37,6 @@ import os
 import json
 import math
 import time
-import glob
 import random
 import statistics
 import subprocess
@@ -78,7 +77,7 @@ from preprocessing import (  # noqa: E402
 from sampling import (  # noqa: E402
     solve_run_penalty_resilient as solve_run_penalty, build_schedule)
 from experiment_utils import (  # noqa: E402
-    parse_cli, lib_version, latest_best_penalty)
+    parse_cli, lib_version)
 import qpu_budget  # noqa: E402
 
 ENCODING = "edge"
@@ -220,42 +219,25 @@ def approx_ratio(e, theo):
 
 
 # ----------------------------------------------------------------------------
-# Config (getuntes edge-Modell)
+# Config: getuntes edge-Modell - HARTKODIERT (eingefroren).
+# Penalty/cs/reads aus qa_tuning_edge/2026-06-20 + penalty_tuning_edge/2026-06-20.
+# ABWEICHUNG bewusst: annealing_time = 400us (NICHT der getunte 200us-Wert).
+# Begruendung: das Tuning-Grid hatte 200us als oberste Kandidatenzeit -> Optimum
+# am Rand, nicht gebracketet. Kontrolltest auf 7x7_v1 (2026-06-24): 400us schlaegt
+# 200us (success 0.5 vs 0.3, trifft theo_min, halbe TTS). Fuer eine LIMITATIONS-
+# Studie (Obergrenze der QA-Faehigkeit) ist Unter-Annealing irrefuehrend; der
+# laengere Schedule ist konsistent mit dem cell_vs_edge-Anneal-Befund (roter Faden).
 # ----------------------------------------------------------------------------
-FALLBACK = {"cs_prefactor": 1.6, "anneal": {"mode": "standard",
-            "annealing_time_us": 20}, "num_reads": 1000, "cycle_max_iter": 5}
+HARDCODED = {"A": 1.0, "B": 1.0, "M": 0.0, "cs_prefactor": 1.6,
+             "anneal": {"mode": "standard", "annealing_time_us": 400},
+             "num_reads": 250, "cycle_max_iter": 5}
+HARDCODED_SRC = "HARDCODED (penalty/cs/reads getunt 2026-06-20, anneal=400us bewusst)"
 
 
 def load_tuned_config():
-    cfg = dict(FALLBACK)
-    cfg["anneal"] = dict(FALLBACK["anneal"])
-    pattern = str(ROOT / "results" / f"qa_tuning_{ENCODING}" / "_generalization"
-                  / "*" / "summary.json")
-    for sp in reversed(sorted(glob.glob(pattern))):
-        try:
-            bc = json.loads(Path(sp).read_text(encoding="utf-8"))["best_config"]
-        except Exception:
-            continue
-        cfg["A"], cfg["B"], cfg["M"] = float(bc["A"]), float(bc["B"]), float(bc["M"])
-        cfg["cs_prefactor"] = float(bc["cs_prefactor"])
-        cfg["num_reads"] = int(bc.get("num_reads") or cfg["num_reads"])
-        cfg["cycle_max_iter"] = int(bc.get("cycle_max_iter_final")
-                                    or cfg["cycle_max_iter"])
-        if bc.get("anneal_mode") == "pause":
-            cfg["anneal"] = {"mode": "pause",
-                             "anneal_s": float(bc.get("anneal_s") or 0.4),
-                             "pause_us": int(bc.get("pause_us") or 200)}
-        else:
-            cfg["anneal"] = {"mode": "standard",
-                             "annealing_time_us": int(bc.get("annealing_time_us") or 20)}
-        return cfg, f"qa_tuning_{ENCODING} summary ({Path(sp).parent.name})"
-    best, src = latest_best_penalty(ROOT, ENCODING)
-    if best is not None:
-        cfg["A"], cfg["B"], cfg["M"] = (float(best["A"]), float(best["B"]),
-                                        float(best.get("M", 0.0)))
-        return cfg, f"penalty_tuning_{ENCODING} ({Path(src).parent.name}) + Defaults"
-    print(f"[X] keine Penalty (qa_tuning/penalty_tuning_{ENCODING} fehlt).")
-    sys.exit(1)
+    cfg = dict(HARDCODED)
+    cfg["anneal"] = dict(HARDCODED["anneal"])
+    return cfg, HARDCODED_SRC
 
 
 def sample_kwargs_of(cfg):

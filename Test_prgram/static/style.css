@@ -7,27 +7,52 @@
 body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1b2030,transparent),var(--bg);
   color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
 h1,h2{margin:0;font-weight:650}
-header{display:flex;justify-content:space-between;align-items:center;
-  padding:14px 22px;border-bottom:1px solid var(--line);
-  background:rgba(15,17,24,.7);backdrop-filter:blur(6px);position:sticky;top:0;z-index:5}
-.brand{display:flex;align-items:center;gap:10px}
-.brand h1{font-size:18px}.brand em{color:var(--accent);font-style:normal}
-.dot{width:12px;height:12px;border-radius:50%;
+
+/* ---------- header with transparent background instance ---------- */
+header{position:relative;overflow:hidden;display:flex;align-items:center;
+  min-height:160px;padding:22px 30px;border-bottom:1px solid var(--line);
+  background:#0e1016}
+/* full 15x15 puzzle scrolling vertically behind the fixed header "window" */
+.hdr-bg{position:absolute;inset:0;overflow:hidden;
+  opacity:.45;filter:saturate(1.2);pointer-events:none}
+.hdr-bg img{position:absolute;top:0;left:0;width:100%;height:auto;display:block;
+  will-change:transform;animation:scrollv 22s linear infinite alternate}
+/* image is square (~header width tall) -> scroll from top edge to bottom edge */
+@keyframes scrollv{from{transform:translateY(0)}
+  to{transform:translateY(calc(-100% + 160px))}}
+@media(prefers-reduced-motion:reduce){.hdr-bg img{animation:none}}
+/* darken the left so the title/token stay readable on top of the bands */
+.hdr-shade{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(14,16,22,.92) 0,rgba(14,16,22,.55) 45%,rgba(14,16,22,.25) 100%)}
+.hdr-left{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand h1{font-size:32px;line-height:1.1;letter-spacing:.3px}
+.brand em{color:var(--accent);font-style:normal}
+.tagline{margin:4px 0 0;color:var(--mut);font-size:13px}
+.dot{width:18px;height:18px;border-radius:50%;flex:none;
   background:conic-gradient(from 0deg,var(--accent),var(--accent2),var(--accent));
   box-shadow:0 0 14px var(--accent)}
+.token-area{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .badge{font-size:12px;padding:5px 11px;border-radius:20px;border:1px solid var(--line);
-  background:var(--card);color:var(--mut)}
+  background:var(--card);color:var(--mut);cursor:pointer;white-space:nowrap}
 .badge.on{color:var(--ok);border-color:#1f4d3d;background:#10261f}
 .badge.off{color:var(--warn);border-color:#4d3f1f;background:#241f10}
+.token-entry{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.token-entry input{width:230px}
+@media(max-width:1000px){.hdr-bg{opacity:.16}}
 
-.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:18px;
-  align-items:start;max-width:1280px;margin:0 auto;
-  grid-template-areas:"instr anim" "editor controls" "instances controls"
-    "workflow workflow" "result result"}
-.area-instr{grid-area:instr}.area-anim{grid-area:anim}
-.area-editor{grid-area:editor}.area-instances{grid-area:instances}
-.area-controls{grid-area:controls}.area-workflow{grid-area:workflow}
-.area-result{grid-area:result}
+/* ---------- two-column layout: left narrow, right wide ---------- */
+.layout{display:grid;grid-template-columns:minmax(280px,0.62fr) 1fr;gap:18px;
+  padding:18px;align-items:start;max-width:1500px;margin:0 auto}
+.left,.right{display:flex;flex-direction:column;gap:16px;min-width:0}
+.left{position:sticky;top:18px;align-self:start}
+@media(max-width:1000px){.left{position:static}}
+
+/* numbered step badge in section headers */
+.stepno{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;
+  margin-right:9px;font-size:12px;font-weight:700;color:#0c1018;vertical-align:middle;
+  background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.card h2{display:flex;align-items:center}
 
 .card{background:linear-gradient(180deg,var(--card),var(--bg2));
   border:1px solid var(--line);border-radius:16px;padding:16px 18px;
@@ -39,13 +64,26 @@ header{display:flex;justify-content:space-between;align-items:center;
 .msg{font-size:12.5px;margin-top:8px;min-height:16px}
 .msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.warn{color:var(--warn)}
 
+/* ---------- collapsible knowledge TOC ---------- */
+.toc{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.toc details{border:1px solid var(--line);border-radius:10px;background:var(--card2);
+  overflow:hidden}
+.toc summary{cursor:pointer;padding:9px 12px;font-weight:600;color:#dfe4f3;
+  list-style:none;display:flex;align-items:center;gap:8px}
+.toc summary::-webkit-details-marker{display:none}
+.toc summary::before{content:"▸";color:var(--accent);font-size:11px;transition:.15s}
+.toc details[open] summary::before{transform:rotate(90deg)}
+.toc summary:hover{background:#1a2030}
+.toc .body{padding:2px 14px 12px;color:var(--mut);font-size:12.8px;line-height:1.6}
+.toc .body b{color:var(--text)}
+
 .howto{margin:0;padding-left:18px}.howto li{margin:5px 0}
-.row{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
 label{font-size:12.5px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
 label.check{flex-direction:row;align-items:center;gap:7px;color:var(--text)}
-select,input[type=number]{background:var(--card2);color:var(--text);
+select,input[type=number],input[type=password]{background:var(--card2);color:var(--text);
   border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;width:100%}
-input[type=number]{width:84px}
+input[type=number]{width:78px}
 
 button{cursor:pointer;font:inherit;border-radius:9px;border:1px solid var(--line);
   background:var(--card2);color:var(--text);padding:8px 12px;transition:.15s}
@@ -53,7 +91,16 @@ button:hover{border-color:var(--accent)}
 button:disabled{opacity:.4;cursor:not-allowed}
 .primary{width:100%;margin-top:10px;border:none;font-weight:650;
   background:linear-gradient(90deg,var(--accent),var(--accent2));color:#0c1018}
+.primary.small{width:auto;margin:0;padding:7px 14px}
 .primary:hover{filter:brightness(1.08)}
+#solveBtn{display:flex;align-items:center;justify-content:center;gap:9px;
+  width:auto;min-width:220px;max-width:300px;margin:14px auto 0}
+#solveBtn.loading{filter:brightness(.95)}
+#solveBtn .spin{width:15px;height:15px;border-top-color:#0c1018;border-color:rgba(12,16,24,.35)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(94,234,212,.5)}50%{box-shadow:0 0 0 8px rgba(94,234,212,0)}}
+#solveBtn.loading{animation:pulse 1.3s infinite}
+.legal p{font-size:12px;color:var(--mut);margin:7px 0}
+.legal p b{color:var(--text)}
 .ghost{background:transparent;color:var(--mut)}
 
 .palette{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
@@ -63,7 +110,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .svgwrap{display:flex;justify-content:center;background:#0c0e15;border-radius:12px;
   padding:10px;border:1px solid var(--line)}
 .svgwrap.small svg{max-width:150px}
-svg{width:100%;max-width:320px;height:auto;display:block}
+svg{width:100%;max-width:340px;height:auto;display:block}
 
 .instlist{display:flex;flex-direction:column;gap:6px}
 .inst{display:flex;justify-content:space-between;align-items:center;gap:8px;
@@ -72,17 +119,23 @@ svg{width:100%;max-width:320px;height:auto;display:block}
 .inst:hover{border-color:var(--accent2)}
 .inst.sel{border-color:var(--accent);background:#16261f}
 .inst .tag{font-size:10.5px;color:var(--mut);border:1px solid var(--line);
-  padding:1px 7px;border-radius:20px}
+  padding:1px 7px;border-radius:20px;white-space:nowrap}
 
 .selname{font-weight:600;margin-bottom:8px;color:#cdd3e8}
-.seg{display:flex;gap:6px;margin:12px 0}
+.seg{display:flex;gap:6px;margin:6px 0 12px}
 .seg button{flex:1;font-size:12px;padding:8px 4px}
 .seg button.active{border:none;background:linear-gradient(90deg,var(--accent),var(--accent2));
   color:#0c1018;font-weight:650}
-.settings{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
-.grp{display:flex;gap:12px}.hidden{display:none}
+.settings{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.grp{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.hidden{display:none}
+.setrow{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.setgroup{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#12151f}
+.setlabel{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);
+  margin-bottom:8px}
+.setfields{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.setfields label,.setrow label{min-width:64px}
 
-.steps{display:flex;flex-direction:column;gap:8px}
+.steps{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto}
 .step{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:10px;
   border:1px solid var(--line);background:var(--card2);opacity:0;transform:translateY(6px);
   animation:rise .3s forwards}
@@ -97,14 +150,20 @@ svg{width:100%;max-width:320px;height:auto;display:block}
   border-top-color:var(--accent);animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 
-.resultgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.resultgrid{display:grid;grid-template-columns:1fr 1.1fr;gap:16px;align-items:start}
 .verdict{font-weight:700;font-size:16px;margin-bottom:10px}
 .verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
-.metrics{width:100%;border-collapse:collapse;font-size:13px}
-.metrics td{padding:6px 8px;border-bottom:1px solid var(--line)}
-.metrics td:first-child{color:var(--mut)}
-.metrics td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:#e9ecf7}
 
-@media(max-width:880px){.layout{grid-template-columns:1fr;
-  grid-template-areas:"instr" "anim" "editor" "instances" "controls" "workflow" "result"}
+/* grouped metrics */
+.metrics-groups{display:flex;flex-direction:column;gap:12px}
+.mgroup{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.mgroup>.mh{font-size:11px;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--accent);background:#10161f;padding:6px 10px;border-bottom:1px solid var(--line)}
+.mgroup table{width:100%;border-collapse:collapse;font-size:12.8px}
+.mgroup td{padding:5px 10px;border-bottom:1px solid #232838}
+.mgroup tr:last-child td{border-bottom:none}
+.mgroup td:first-child{color:var(--mut)}
+.mgroup td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:#e9ecf7}
+
+@media(max-width:1000px){.layout{grid-template-columns:1fr}
   .resultgrid{grid-template-columns:1fr}}

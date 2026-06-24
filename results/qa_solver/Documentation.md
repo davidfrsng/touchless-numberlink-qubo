@@ -4252,3 +4252,178 @@ QPU-Verbrauch Session 28
   Alles uebrige (Plots, Tabellen, Signifikanztests, Color-Density-SA-Laeufe [0 QPU],
   Konnektivitaets-Projektion, Test-Programm-Build+Smoke-Tests, Reviews) klassisch.
   Genauer Stand in results/qpu_budget.json.
+
+
+
+==========================================================================
+Session 29 (24.06.2026) - limitations_edge finalisiert (Params hartkodiert,
+Anneal-400us-Befund, >-Fix, Connectivity nur Panel a), ARPD auf EXAKTE
+Paper-Formel umgestellt (sa_vs_qa + cell_vs_edge), Reverse-Annealing-
+Entscheidung, Methodology-Review, Test-Programm-Redesign
+==========================================================================
+
+Schwerpunkt: das limitations_edge-Experiment ("Where is the wall?") einfrier-/
+lauffertig machen, die ARPD-Metrik auf die exakte Paper-Definition korrigieren,
+und das interaktive Test-Programm (Test_prgram) fuer Betreuer ueberarbeiten.
+
+
+limitations_edge - Parameter HARTKODIERT (analog sa_vs_qa / cell_vs_edge)
+- run.py lud die getunten Parameter bisher dynamisch (load_tuned_config aus den
+  neuesten qa_tuning-Summaries) -> nicht reproduzierbar. Ersetzt durch ein festes
+  HARDCODED-Dict: edge A=1/B=1/M=0, cs=1.6, num_reads=250, cycle_max_iter=5.
+- Ungenutzte Imports (glob, latest_best_penalty) entfernt.
+
+Anneal = 400us statt getunter 200us (bewusste, BELEGTE Abweichung)
+- Das QA-Tuning-Grid hatte 200us als OBERSTE Kandidatenzeit -> Optimum am Rand,
+  nicht gebracketet. Kontrolltest auf 7x7_v1 (edge, IDENTISCHES Embedding mc3/180q,
+  theo_min=-154, 10 Runs je 200/400us, sonst getunte Params):
+    200us: success 0.30, best_E=-153 (Gap +1), TTS99_qpu 5.70s, p_gs_read 0.0000
+    400us: success 0.50, best_E=-154 (=theo_min!), TTS99_qpu 3.04s, p_gs_read 4e-4
+  400us schlaegt 200us auf ALLEN Achsen (n=10 -> Differenz nicht signifikant, aber
+  konsistent). Fuer eine LIMITATIONS-Studie (Obergrenze der QA-Faehigkeit) ist
+  Unter-Annealing irrefuehrend -> 400us bewusst gewaehlt; roter Faden zum
+  cell_vs_edge-Anneal-Befund (mehr Anneal-Zeit hilft). Im Code-Kommentar als
+  bewusste Abweichung (nicht der getunte Wert) dokumentiert.
+
+Weitere Korrekturen limitations_edge
+- analyze.py: Wand-Nachbar-Suche von ">=" auf ">" (strikt groesser als der Rekord)
+  bei area/max_chain/qubits -> die Wand-Linie landet nicht mehr auf dem Rekord-
+  Stern (offener Session-23-Plot-Bug behoben).
+- make_connectivity_success.py GELOESCHT: der projizierte QA-Erfolg vs Konnektivitaet
+  war tautologisch/doppelt modelliert (Session 28 schon geflaggt).
+- visualize.py plot_connectivity: nur noch Panel (a) max_chain-vs-Grad (offline,
+  real gemessen) + fully-connected-Anker. Das rechts-zensierte Decken-Panel (b)
+  (Pegasus=Zephyr=423, weil 423 die groesste GETESTETE Instanz war) ENTFERNT.
+
+Entscheidungen (mit Nutzer) fuer den limitations-Lauf
+- Embedding: 5 Seeds [42,0,1,7,13], 30s/Seed -> Standard belassen.
+- 10 Runs/Instanz beibehalten.
+- Alter Lauf 2026-06-17 (lief mit Pause-Schedule, stale) vorerst behalten; loeschen
+  sobald der neue 400us-Lauf erfolgreich ist.
+- Connectivity NUR offline (kein echter Pegasus-Lauf). Account-Check der QPUs:
+  verfuegbar sind Advantage_system4 + Advantage_system6 (Pegasus) und
+  Advantage2_system1 (Zephyr); Chimera (2000Q) ist retired -> ein echter
+  Generationen-Trend ginge nur Pegasus+Zephyr (2 Punkte), wurde bewusst NICHT
+  gemacht (offline max_chain-vs-Grad reicht als Future-Work-Stuetze).
+
+Was das Experiment WIRKLICH zeigt (Review + Literatur-Recherche)
+- Nicht nur die 4 Rekorde/Wand-Darstellung; die inhaltlichen Kernaussagen sind:
+  (1) N (Gittergroesse) ist NICHT der Praediktor: 7x7_v1 (N=49) wird geloest,
+      waehrend viele 5x6/6x6 (N=30-36) scheitern -> Loesbarkeit von der Groesse
+      ENTKOPPELT.
+  (2) max_chain-Cliff: mc<=2 zuverlaessig geloest, mc3 Mischzone, mc4 Rand,
+      mc>=5 chancenlos.
+  (3) ZWEI getrennte Waende: Embeddbarkeit (bis ~415-423 logische Vars / ~2000
+      Qubits) vs Loesbarkeit (~180 Qubits / mc<=3) -> "embeddbar" != "loesbar",
+      Faktor ~12 dazwischen (Embeddbarkeit billig, kurze Ketten teuer).
+  (4) Drei Regime: geloest / embeddbar-aber-chancenlos / nicht-embeddbar.
+  (5) Phase 3: max_chain sinkt mit Hardware-Grad (Chimera6 -> Pegasus15 ->
+      Zephyr20 -> fully-connected mc=1) -> Konnektivitaet, nicht Qubit-Zahl, ist
+      die Wurzel-Ursache.
+- HYPOTHESE (formuliert): der Engpass ist die Hardware-KONNEKTIVITAET, manifestiert
+  in der Embedding-Kettenlaenge (max_chain) - NICHT die Qubit-Zahl. (Phase 3 ist
+  der einzige Teil, der die Konnektivitaets-Ursache direkt testet; ohne Phase 3
+  muss die Hypothese auf "max_chain" umformuliert werden.)
+- Ehrliche Caveats: "nicht embeddbar" ist minorminer-HEURISTISCH (kein Beweis,
+  besonders wenn Source-Grad > Target-Grad); emb_timeout-Sensitivitaet (zu kurz ->
+  falsch "nicht embeddbar"); CEGAR-Aux-Offset auf Energie (empirisch unkritisch,
+  s.u.); n=10 -> breite CIs in der Mischzone; TTS(wall) netzwerk-confounded ->
+  TTS(QPU) primaer.
+- Best-Practice-Quellen: Roennow 2014 (TTS/Speedup); minor-embedding/Chain-Laenge
+  (arXiv 2405.01378, PRX Quantum 2.040322, arXiv 2504.13376); D-Wave Docs.
+
+Gegenmassnahmen gegen die Wand (diskutiert, Future Work)
+- ECHTE Hebel (verschieben die Wand): weniger logische Variablen (Preprocessing,
+  Encoding edge, Decomposition=hybrid) ODER mehr Konnektivitaet (= bessere HW,
+  Zephyr ist schon das Beste).
+- Ketten-spezifisch, UNGETESTET: Clique-Embedding (minorminer.busclique ->
+  gleichmaessige/kuerzere Ketten, kostet aber MEHR Qubits -> Decke frueher) und
+  Anneal-Offsets (lange Ketten synchron einfrieren). Parameter wie cs/Anneal/SRT
+  holen nur Prozentpunkte, nicht Groessenordnungen -> die Wand bleibt strukturell.
+
+
+ARPD auf die EXAKTE Paper-Formel umgestellt (sa_vs_qa + cell_vs_edge)
+- Befund: der Code berichtete bisher arpd_best_percent = 100*(EINZIGER Gesamt-Best
+  - theo_min)/|theo_min| - das ist NICHT die Paper-Formel.
+- Exakte Formel (Mei et al., arXiv:2206.11040, Eq. 20):
+    ARPD = (1/r) * sum_{i=1}^r (E_best,i - E_min)/|E_min| * 100
+  Mittel UEBER DIE r RUNS (E_best,i = beste Energie in Run i, r = #Runs). |E_min|
+  im Nenner, weil die Energien hier NEGATIV sind (im Paper ist Optimal>0 -> dann
+  identisch). Das |.| ist NICHT nur unkritisch, sondern noetig fuer den
+  cell-vs-edge-Vergleich (cell/edge haben verschiedene theo_min-Skalen ->
+  Normierung pro Encoding macht ARPD erst vergleichbar).
+- Verifikation (0 QPU): in ALLEN 2100 Runs (cell/edge je 660, sa/qa je 390) liegt
+  KEIN Run unter theo_min -> Zaehler immer >=0, ARPD>=0; keine theo_min=0/None.
+  Der CEGAR-Aux-Offset materialisiert sich in den Daten NICHT.
+- Korrigierte Werte (gepaarter Wilcoxon signed-rank):
+    cell_vs_edge (merged_54plus12, n=66): cell 46.5% / edge 13.5%, p=2.5e-10 ***
+    sa_vs_qa     (2026-06-23_13-17-23, n=39): sa 0.1% / qa 3.4%, p=6.0e-5 ***
+  (Die alten Single-Best-Werte waren cell 36.7/edge 11.4 bzw. sa 0.0/qa 2.4 - die
+  Paper-Formel liegt erwartungsgemaess etwas hoeher, weil sie ueber alle Runs
+  mittelt statt nur den Gesamt-Best.)
+- Code: arpd_paper-Helper in BEIDEN make_summary_table.py (liest per_run+theo_min,
+  0 QPU, reproduzierbar aus jeder vorhandenen summary.json); run.py-Aggregat
+  speichert kuenftig arpd_percent (Paper-Formel); arpd_best_percent bleibt als
+  Legacy daneben. Geaendert: sa_vs_qa/run.py + make_summary_table.py,
+  cell_vs_edge_qa/run.py + make_summary_table.py.
+- Nebenbefund: der SA-Ausreisser in sa_vs_qa ist 6x6_v12 (success 0.0) + 5x7_v5
+  (0.4) - NICHT 6x6_v1 (das ist die infeasible Instanz in limitations_edge).
+- LaTeX-Tabellenzeilen (ersetzen):
+    cell_vs_edge:  mean ARPD [\%] & 46.5 & \textbf{13.5} & $<$0.001*** \\
+    sa_vs_qa:      mean ARPD [\%] & \textbf{0.1} & 3.4 & $<$0.001*** \\
+- ARPD-Methodology-Eintrag (eq:arpd) im BA-Text mit der Run-gemittelten Formel +
+  |E_min|-Begruendung formuliert.
+
+
+Reverse Annealing - Entscheidung
+- hybrid_reverse_solver NICHT neu fahren und NICHT loeschen: als KURZES
+  Negativ-Resultat behalten (vorhandene Daten). RA traegt auf diesem Pool nichts
+  bei (der SA-Seed ist immer schon gueltig) und ist NICHT redundant zu sa_vs_qa -
+  es beantwortet die andere Frage "kann der Standard-Hybrid-Hebel die forward-QA-
+  Versager retten?" -> nein. Stuetzt die These "Engpass = Embedding, nicht
+  Sampling" und beantwortet praeventiv "habt ihr RA probiert?".
+
+
+Methodology-Review (limitations-Abschnitt der BA) - nur Pruefung, nichts geschrieben
+- Z.257 sachlich falsch: nicht alle 98 Instanzen sind SAT-loesbar (6x6_v1 ist
+  infeasible, ~10 nicht embeddbar); QA laeuft NUR auf embeddbar UND SAT-loesbar.
+- Fehlt im Text: Definition von "solved" (Schwellen >0% / >=50% / 100%), das
+  Rekord-/Wand-Verfahren (4 Rekorde + boundary-neighbor), und die Phase-3-
+  Connectivity-Methode (Hypothese genannt, Test nicht beschrieben).
+- Die "Evaluation Metrics"-Section ist noch Rohentwurf (Bullet-Notizen, Platzhalter
+  -URL). Pool bestaetigt: 98 Instanzen, 4x4..10x10, 3-10 Farben.
+
+
+Test-Programm (Test_prgram) - groesseres Redesign
+- Session-Token (NUR RAM, nie auf Platte): /api/set_token validiert per echtem
+  QPU-Connect -> QA auch ohne .env-Token nutzbar (manuell eingeben; auch AENDERBAR
+  wenn schon verbunden, Badge togglet das Eingabefeld).
+- Editor: nicht-quadratisch (Breite x Hoehe unabhaengig 3-12); erst Groesse +
+  Farbanzahl waehlen, DANN erscheint die Palette mit genau so vielen Farben.
+- Metriken im Result: ALLE, gruppiert (Result / Energy / Violations / QUBO /
+  Embedding / Timing) inkl. Wilson-CI, p_gs run+read, TTS wall+qpu, ARPD
+  (Paper-Formel), Violation-Kategorien. Neue Pipeline-Schritte: SAT-Referenz +
+  theo_min, expliziter Verify-Schritt, QPU-Budget-Anzeige.
+- QA-Flags freigeschaltet: Anneal-Zeit, reads, cs, CEGAR-iter, A/B/M, num_runs
+  (KEINE reverse/SRT - im Demo irrefuehrend/hybrid). SA hat ebenfalls A/B/M +
+  CEGAR-iter (geteilte Penalty-Gruppe). SAT: Glucose3-Label, keine Runs, kein
+  Encoding (arbeitet aufs Originalproblem).
+- Layout: transparentes Header-Banner (gerendertes 15x15, gewundene FETTE Roehren
+  ueber die volle Breite; Hamilton-Pfad-Konstruktion via Warnsdorff, in farbige
+  Segmente geschnitten - kein SAT, da 15x15 zu langsam; gueltige Vollabdeckung
+  per Konstruktion). Links schmaler: aufklappbares Wissens-TOC (EN, 7 Themen) +
+  Anleitung (neuer Flow) + About/Rechtliches (David Fersing). Rechts breiter:
+  Animation -> Instance (Auswahl/Creator-Tabs) -> Solve -> Live-Pipeline ->
+  Results; nummerierte Schritte (1-4), sticky linke Spalte.
+- Kleinkram: Solve-Button mit Lade-Feedback (Spinner + Auto-Scroll zur Pipeline),
+  TTS-Werte gerundet, 4x4-Beispiel = "(easiest)", Preprocessing-Text "sound aber
+  bleibt NP-hard". Alles end-to-end getestet (SA/SAT-Stream, non-square Save 5x3,
+  Token-Reject). HINWEIS: ein alter Server-Prozess auf Port 5000 (vor den Edits)
+  kann die Aenderungen verdecken -> neu starten.
+
+
+QPU-Verbrauch Session 29
+- Nur der 200-vs-400us-Kontrolltest auf 7x7_v1 (2x10 Runs) ~wenige Sekunden QPU.
+  ARPD-Neuberechnung, alle Code-Aenderungen, Header-Render und das Test-Programm
+  sind 0 QPU. Der eigentliche limitations_edge-Volllauf (400us, ~98 Instanzen)
+  wurde noch NICHT gefahren.

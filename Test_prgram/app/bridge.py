@@ -59,9 +59,38 @@ TUNED = {
 }
 
 
-def has_token():
+# Session token entered through the UI (kept in RAM only, never written to disk).
+_SESSION_TOKEN = None
+
+
+def set_session_token(token):
+    """Store a user-entered token for this server process only. Returns True if
+    the token is accepted (a connection to the QPU can be opened)."""
+    global _SESSION_TOKEN
+    token = (token or "").strip()
+    if not token:
+        _SESSION_TOKEN = None
+        return False
+    # validate by actually opening a sampler (cheap, no QPU sampling)
+    try:
+        from dwave.system import DWaveSampler
+        DWaveSampler(token=token, solver=SOLVER_NAME)
+    except Exception as e:
+        raise RuntimeError(f"Token rejected: {e}")
+    _SESSION_TOKEN = token
+    return True
+
+
+def get_token():
+    """Session token (UI) takes precedence over the .env token."""
+    if _SESSION_TOKEN:
+        return _SESSION_TOKEN
     t = os.environ.get("DWAVE_API_TOKEN")
-    return bool(t) and t != "PUT_YOUR_TOKEN_HERE"
+    return t if (t and t != "PUT_YOUR_TOKEN_HERE") else None
+
+
+def has_token():
+    return bool(get_token())
 
 
 def merged_settings(encoding, overrides):
@@ -113,41 +142,92 @@ def _best_embedding(bqm, base):
 # ----------------------------------------------------------------------------
 # Metrics
 # ----------------------------------------------------------------------------
-def _metrics(runs, best_energy, theo_min, solver, emb_metrics):
-    valid = sum(1 for r in runs if r["valid"])
+def _wilson(k, n, z=1.96):
+    if not n:
+        return None
+    import math
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [round(max(0.0, c - h), 3), round(min(1.0, c + h), 3)]
+
+
+def _metrics(runs, best_energy, theo_min, solver, emb_metrics, qubo_stats=None,
+             emb_wall=None):
+    """Full grouped metric set. ARPD follows the exact paper formula (Mei et al.,
+    arXiv:2206.11040): mean OVER THE RUNS of 100*(E_best,i - E_min)/|E_min|."""
     n = len(runs)
+    valid = sum(1 for r in runs if r["valid"])
     sr = valid / n if n else 0.0
+    energies = [r["energy"] for r in runs] if runs else []
     mean_wall = statistics.mean(r["wall"] for r in runs) if runs else 0.0
-    reads_gs = reads_tot = 0
+    mean_qpu = (sum(r.get("qpu_us", 0) for r in runs) / 1e6 / n) if n else 0.0
+    reads_gs = sum(r.get("reads_gs", 0) for r in runs)
+    reads_tot = sum(r.get("reads_tot", 0) for r in runs)
+    p_gs_read = (reads_gs / reads_tot) if reads_tot else None
+    # run-level p_gs: share of runs that reached the ground state
+    gs_runs = (sum(1 for r in runs if theo_min is not None
+                   and r["energy"] <= theo_min + GS_EPS)) if theo_min is not None else 0
+    p_gs_run = gs_runs / n if n else None
+    gap = (best_energy - theo_min) if (theo_min is not None and energies) else None
+    # ARPD - exact paper formula (mean over runs of run-best deviation)
+    arpd = (statistics.mean(100.0 * (e - theo_min) / abs(theo_min)
+                            for e in energies)
+            if (theo_min not in (None, 0) and energies) else None)
+    approx = (best_energy / theo_min) if theo_min not in (None, 0) else None
+    # read-mean residual (normalized)
+    resid = None
+    # aggregate violation categories
+    cats = {"coverage": 0, "endpoint": 0, "degree": 0, "cycle": 0}
     for r in runs:
-        reads_tot += r.get("reads_tot", 0)
-        reads_gs += r.get("reads_gs", 0)
-    p_gs = (reads_gs / reads_tot) if reads_tot else None
-    gap = (best_energy - theo_min) if theo_min is not None else None
-    arpd = (100.0 * gap / abs(theo_min)
-            if (theo_min not in (None, 0) and gap is not None) else None)
+        for k in cats:
+            cats[k] += r.get("cats", {}).get(k, 0)
+    cats = {k: round(v / n, 2) for k, v in cats.items()} if n else cats
+
     m = {
+        # --- Result ---
         "success_rate": round(sr, 3),
+        "success_rate_ci95": _wilson(valid, n),
         "valid_runs": valid, "total_runs": n,
+        "p_gs_run_level": round(p_gs_run, 3) if p_gs_run is not None else None,
+        "p_gs_read_level": round(p_gs_read, 4) if p_gs_read is not None else None,
+        "tts_99_wall_seconds": tts_99(mean_wall, sr),
+        "mean_cegar_iterations": round(
+            statistics.mean(r.get("cegar", 0) or 0 for r in runs), 2) if runs else None,
+        # --- Energy ---
         "best_energy": None if best_energy == float("inf") else best_energy,
-        "mean_energy": round(statistics.mean(r["energy"] for r in runs), 2)
-        if runs else None,
+        "mean_energy": round(statistics.mean(energies), 2) if energies else None,
+        "median_energy": round(statistics.median(energies), 2) if energies else None,
+        "std_energy": round(statistics.pstdev(energies), 2) if len(energies) > 1 else 0.0,
         "theoretical_min_energy": theo_min,
         "energy_gap_to_min": gap,
+        "approximation_ratio_best": round(approx, 3) if approx is not None else None,
         "arpd_percent": round(arpd, 2) if arpd is not None else None,
-        "p_gs_read_level": round(p_gs, 4) if p_gs is not None else None,
-        "tts_99_wall_seconds": tts_99(mean_wall, sr),
+        # --- Violations (mean per run) ---
+        "mean_violations": round(statistics.mean(r["n_viol"] for r in runs), 2)
+        if runs else None,
+        "violations_by_category": cats,
+        # --- Timing ---
         "mean_wall_seconds": round(mean_wall, 3),
-        "mean_violations": round(
-            statistics.mean(r["n_viol"] for r in runs), 2) if runs else None,
     }
+    if qubo_stats:
+        m["qubo_variables"] = qubo_stats.get("variables")
+        m["qubo_quadratic"] = qubo_stats.get("quadratic")
+        m["qubo_aux"] = qubo_stats.get("aux")
+        m["qubo_density_percent"] = qubo_stats.get("density")
     if solver == "qa" and emb_metrics:
+        m["tts_99_qpu_seconds"] = tts_99(mean_qpu, sr)
         m["physical_qubits"] = emb_metrics["physical_qubits"]
         m["max_chain_length"] = emb_metrics["max_chain_length"]
+        m["mean_chain_length"] = round(emb_metrics["mean_chain_length"], 2)
         m["mean_chain_break_percent"] = round(
             statistics.mean(r.get("cbf", 0) for r in runs) * 100, 2)
         m["total_qpu_seconds"] = round(
             sum(r.get("qpu_us", 0) for r in runs) / 1e6, 3)
+        m["mean_qpu_seconds"] = round(mean_qpu, 4)
+        if emb_wall is not None:
+            m["embedding_search_seconds"] = round(emb_wall, 2)
     return m
 
 
@@ -200,11 +280,12 @@ def solve_events(inst_path, solver, encoding="edge", use_filter=True,
     # 2) QUBO
     qs = qubo_stats(inst, encoding=encoding, A=A, B=B, M=M, allowed=allowed)
     bqm = build_bqm_fixed(inst, encoding=encoding, A=A, B=B, M=M, allowed=allowed)
-    yield ev("qubo", encoding=encoding,
-             variables=len(bqm.variables), quadratic=len(bqm.quadratic),
-             aux=qs["num_aux_variables"],
-             density=round(qs["qubo_density"] * 100, 1))
+    qstats_dict = {"variables": len(bqm.variables), "quadratic": len(bqm.quadratic),
+                   "aux": qs["num_aux_variables"],
+                   "density": round(qs["qubo_density"] * 100, 1)}
+    yield ev("qubo", encoding=encoding, **qstats_dict)
 
+    # 2b) classical ground-state reference (SAT) -> theoretical minimum energy
     ref = reference_solution(inst)
     theo = None
     if ref is not None:
@@ -212,9 +293,15 @@ def solve_events(inst_path, solver, encoding="edge", use_filter=True,
             theo = theoretical_min_energy(bqm, inst, encoding, ref, allowed)
         except Exception:
             theo = None
+    yield ev("reference", found=ref is not None,
+             theoretical_min_energy=theo,
+             note=("ground-state reference via SAT (Glucose3); the energy a valid "
+                   "solution reaches" if ref is not None else
+                   "no valid reference (instance may be infeasible)"))
 
     # 3) embedding (QA only)
     base = emb = emb_metrics = sample_kwargs = None
+    emb_wall = None
     if solver == "qa":
         if not has_token():
             yield ev("error", reason="No D-Wave token available for a live QA "
@@ -223,10 +310,11 @@ def solve_events(inst_path, solver, encoding="edge", use_filter=True,
         from dwave.system import DWaveSampler
         from dwave.embedding.chain_strength import uniform_torque_compensation
         from qa.sampling import solve_run_penalty_resilient  # noqa
-        base = DWaveSampler(token=os.environ["DWAVE_API_TOKEN"],
-                            solver=SOLVER_NAME)
+        base = DWaveSampler(token=get_token(), solver=SOLVER_NAME)
         yield ev("embedding_search")
+        _t_emb = time.time()
         emb, emb_metrics = _best_embedding(bqm, base)
+        emb_wall = time.time() - _t_emb
         if emb is None:
             yield ev("error", reason="This instance is too large to embed on "
                      "the QPU (no valid embedding found). Use SA or SAT instead.")
@@ -265,14 +353,29 @@ def solve_events(inst_path, solver, encoding="edge", use_filter=True,
         runs.append({"energy": res["energy"], "valid": valid, "wall": wall,
                      "n_viol": len(viol), "cbf": res.get("cbf_mean", 0),
                      "qpu_us": res.get("qpu_us", 0),
-                     "reads_tot": reads_tot, "reads_gs": reads_gs})
+                     "reads_tot": reads_tot, "reads_gs": reads_gs,
+                     "cats": cats, "cegar": res.get("cycle_iterations")})
         if res["energy"] < best_energy:
             best_energy, best_sol, best_viol = res["energy"], sol, viol
         yield ev("run", index=r + 1, total=num_runs,
                  energy=round(res["energy"], 1), valid=valid,
                  cegar_iter=res.get("cycle_iterations"),
-                 violations=cats)
+                 violations=cats,
+                 qpu_seconds=round(res.get("qpu_us", 0) / 1e6, 3))
 
-    metrics = _metrics(runs, best_energy, theo, solver, emb_metrics)
+    # 5) verify (explicit step) + optional QPU budget
+    n_valid = sum(1 for r in runs if r["valid"])
+    yield ev("verify", valid_runs=n_valid, total_runs=num_runs,
+             note="every run checked against the Flow-Free rules (coverage, "
+                  "endpoints, degree, no disconnected cycles)")
+    if solver == "qa":
+        yield ev("qpu_budget",
+                 total_qpu_seconds=round(sum(r.get("qpu_us", 0) for r in runs) / 1e6, 3),
+                 mean_qpu_seconds=round(
+                     statistics.mean(r.get("qpu_us", 0) for r in runs) / 1e6, 4)
+                 if runs else 0.0)
+
+    metrics = _metrics(runs, best_energy, theo, solver, emb_metrics,
+                       qubo_stats=qstats_dict, emb_wall=emb_wall)
     yield ev("solved", solver=solver, solution=_sol_to_list(best_sol),
              solved=metrics["valid_runs"] > 0, metrics=metrics)

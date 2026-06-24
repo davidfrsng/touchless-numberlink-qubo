@@ -100,6 +100,18 @@ def main():
     QB = lambda key: (lambda b: g(b, "qubo", key))
     W = lambda getter, bs=False: (lambda: paired(getter, bs))  # Wilcoxon
     M = lambda thr: (lambda: mcnemar(thr))                     # McNemar
+
+    def arpd_paper(b):
+        """ARPD exakt nach Mei et al. (arXiv:2206.11040):
+           ARPD = (100/r) * sum_i (E_best,i - E_min)/|E_min|,
+        Mittel UEBER DIE RUNS (E_best,i = beste Energie in Run i), NICHT der
+        eine Gesamt-Best. Aus per_run + theo_min -> 0 QPU, reproduzierbar."""
+        theo = g(b, "aggregate", "theoretical_min_energy")
+        if theo in (None, 0):
+            return None
+        vals = [100.0 * (r["energy"] - theo) / abs(theo)
+                for r in (b.get("per_run") or []) if r.get("energy") is not None]
+        return st.mean(vals) if vals else None
     # (Label, getter, Formatter, pfunc|None -> p, besser="high"|"low"|None)
     # Nur Zeilen, die ein gueltiger gepaarter Test ueber BEIDE Encodings sind
     # (gleiche Instanzbasis). N + reine Zaehl-/Teilmengen-Zeilen gehoeren ins Caption.
@@ -112,6 +124,7 @@ def main():
         ("mean $p_\\text{gs}$ (read)", lambda e: mean(col(e, AGG("ground_state_probability_read_level"))), "%.3f", W(AGG("ground_state_probability_read_level")), "high"),
         ("mean approx. ratio", lambda e: mean(col(e, AGG("approximation_ratio_best"))), "%.3f", W(AGG("approximation_ratio_best")), "high"),
         ("mean residual energy", lambda e: mean(col(e, AGG("residual_energy_normalized"))), "%.3f", W(AGG("residual_energy_normalized")), "low"),
+        ("mean ARPD [\\%]", lambda e: mean(col(e, arpd_paper)), "%.1f", W(arpd_paper), "low"),
         ("mean chain-break [\\%]", lambda e: 100 * mean(col(e, AGG("mean_chain_break_fraction_max"))), "%.2f", W(AGG("mean_chain_break_fraction_max")), "low"),
         ("mean max chain length", lambda e: mean(col(e, EMB("max_chain_length"))), "%.2f", W(EMB("max_chain_length")), "low"),
         ("mean chain length", lambda e: mean(col(e, EMB("mean_chain_length"))), "%.2f", W(EMB("mean_chain_length")), "low"),

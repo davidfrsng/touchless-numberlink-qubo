@@ -5,25 +5,73 @@ const PALETTE = ["#F54242","#4287F5","#42F54E","#F5A742","#C342F5",
 const $ = s => document.querySelector(s);
 let STATE = {has_token:false, examples:[], user:[], defaults:{}, cache:{}};
 let SELECTED = null, SOLVER = "sa";
-let ED = {w:4, h:4, color:0, endpoints:[]};
+let ED = {w:4, h:4, nc:3, color:0, endpoints:[]};
 
 function el(tag, attrs){const e=document.createElementNS(SVGNS,tag);
   for(const k in attrs) e.setAttribute(k, attrs[k]); return e;}
+
+// ============ background knowledge (left TOC) ============
+const KNOWLEDGE = [
+  ["The Flow Free puzzle",
+   `On a grid, every color has two <b>endpoints</b>. The goal is to draw a path
+    between each pair so that paths never cross and <b>every cell is filled</b>.
+    It is a connectivity-constrained tiling problem — NP-hard in general.`],
+  ["QUBO formulation",
+   `Solvers here work on a <b>QUBO</b> (Quadratic Unconstrained Binary
+    Optimization): binary variables whose quadratic energy is minimal exactly at a
+    valid solution. Two encodings exist. <b>cell</b>: one variable per (cell,color);
+    its degree constraint is cubic and needs extra <b>Rosenberg auxiliary</b>
+    variables. <b>edge</b>: variables on grid edges; the degree constraint is
+    natively quadratic, so it needs no auxiliaries — fewer variables and shorter
+    chains.`],
+  ["Preprocessing",
+   `Three classical filters shrink the problem before the QUBO is built:
+    endpoint-color, Manhattan-distance and degree-consistency. They remove
+    impossible (cell,color) pairs — the single biggest lever for making instances
+    solvable on the QPU. They are <b>sound</b> (they never remove a real solution),
+    but the problem stays <b>NP-hard</b>: filtering only prunes the search space,
+    it does not change the complexity class.`],
+  ["Simulated Annealing (SA)",
+   `A classical heuristic: start hot (random), cool down, accepting worse moves
+    less and less often. Runs on the CPU, no embedding needed. It is the strong
+    baseline the quantum annealer is measured against.`],
+  ["Quantum Annealing & embedding",
+   `A D-Wave QPU finds low-energy states physically. But its qubits are only
+    sparsely connected, so each logical variable must be represented by a
+    <b>chain</b> of physical qubits (<b>minor-embedding</b>). The
+    <b>maximum chain length</b> is the key bottleneck: long chains break and
+    distort the problem — this, not the qubit count, is the wall.`],
+  ["Cycle handling (CEGAR)",
+   `Coverage + degree alone allow disconnected loops of one color. CEGAR
+    (counterexample-guided refinement) detects such cycles after sampling, adds a
+    "no-good" penalty for each, and re-samples — until the solution is cycle-free.`],
+  ["Evaluation metrics",
+   `<b>Success rate</b> (+ Wilson CI), <b>p_gs</b> (ground-state hit rate, run- and
+    read-level), <b>TTS₉₉</b> (time to reach a solution with 99% confidence),
+    <b>ARPD</b> (average relative % deviation from the optimum, over the runs), the
+    energy gap, and chain-break fraction. Energies are only comparable at identical
+    penalties; ARPD/gap normalize that away.`],
+];
+function buildTOC(){
+  const t=$("#toc"); t.innerHTML="";
+  KNOWLEDGE.forEach(([title,body],i)=>{
+    const d=document.createElement("details"); if(i===0) d.open=true;
+    d.innerHTML=`<summary>${title}</summary><div class="body">${body}</div>`;
+    t.appendChild(d);
+  });
+}
 
 // ---------- grid drawing ----------
 function drawGrid(svg, inst, opts={}){
   const w=inst.width, h=inst.height;
   svg.setAttribute("viewBox", `0 0 ${w*U} ${h*U}`);
   svg.innerHTML="";
-  // cells
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)
     svg.appendChild(el("rect",{x:x*U+.4,y:y*U+.4,width:U-.8,height:U-.8,
       rx:1.4,fill:"#0c0e15",stroke:"#222838","stroke-width":.3}));
-  }
-  // solution paths
   if(opts.paths){
     for(const p of opts.paths){
-      for(const c of p.cells) // tint
+      for(const c of p.cells)
         svg.appendChild(el("rect",{x:c.x*U+.4,y:c.y*U+.4,width:U-.8,height:U-.8,
           rx:1.4,fill:p.hex,opacity:.18}));
       if(p.cells.length>1){
@@ -35,11 +83,9 @@ function drawGrid(svg, inst, opts={}){
       }
     }
   }
-  // endpoints
-  for(const e of inst.endpoints){
+  for(const e of inst.endpoints)
     svg.appendChild(el("circle",{cx:e.x*U+U/2,cy:e.y*U+U/2,r:U*0.33,
       fill:inst.colors[e.color],stroke:"#0c0e15","stroke-width":.6}));
-  }
   return svg;
 }
 
@@ -62,26 +108,40 @@ function orderPaths(inst, cells){
   return out;
 }
 
-// ---------- editor ----------
-function buildSizeSel(){
-  const s=$("#sizeSel");
-  for(let n=3;n<=10;n++) s.add(new Option(`${n}×${n}`, n));
-  s.value=4; s.onchange=()=>{ED.w=ED.h=+s.value; ED.endpoints=[]; renderEditor();};
+// ---------- editor (size + color count first, then palette) ----------
+function fillSel(sel, lo, hi, val){
+  sel.innerHTML="";
+  for(let n=lo;n<=hi;n++) sel.add(new Option(n, n));
+  sel.value=val;
+}
+function maxColors(){ return Math.min(PALETTE.length, Math.floor(ED.w*ED.h/2)); }
+function buildEditorControls(){
+  fillSel($("#wSel"),3,12,ED.w); fillSel($("#hSel"),3,12,ED.h);
+  fillSel($("#ncSel"),2,maxColors(),Math.min(ED.nc,maxColors()));
+  $("#wSel").onchange=$("#hSel").onchange=()=>{
+    ED.w=+$("#wSel").value; ED.h=+$("#hSel").value; ED.endpoints=[];
+    fillSel($("#ncSel"),2,maxColors(),Math.min(ED.nc,maxColors()));
+    ED.nc=+$("#ncSel").value; if(ED.color>=ED.nc)ED.color=0;
+    buildPalette(); renderEditor();
+  };
+  $("#ncSel").onchange=()=>{ED.nc=+$("#ncSel").value;
+    if(ED.color>=ED.nc)ED.color=0;
+    ED.endpoints=ED.endpoints.filter(e=>e.color<ED.nc);
+    buildPalette(); renderEditor();};
 }
 function buildPalette(){
   const p=$("#palette"); p.innerHTML="";
-  PALETTE.forEach((hex,i)=>{
+  for(let i=0;i<ED.nc;i++){
     const d=document.createElement("div");
-    d.className="swatch"+(i===ED.color?" sel":""); d.style.background=hex;
+    d.className="swatch"+(i===ED.color?" sel":""); d.style.background=PALETTE[i];
     d.onclick=()=>{ED.color=i; buildPalette();};
     p.appendChild(d);
-  });
+  }
 }
 function renderEditor(){
-  const inst={width:ED.w,height:ED.h,num_colors:PALETTE.length,colors:PALETTE,
+  const inst={width:ED.w,height:ED.h,num_colors:ED.nc,colors:PALETTE,
     endpoints:ED.endpoints};
   const svg=drawGrid($("#editorsvg"), inst);
-  // overlay clickable cells
   for(let y=0;y<ED.h;y++)for(let x=0;x<ED.w;x++){
     const r=el("rect",{x:x*U,y:y*U,width:U,height:U,fill:"transparent",
       style:"cursor:pointer"});
@@ -98,18 +158,22 @@ function cellClick(x,y){
 async function saveInstance(){
   msg("#editorMsg","","Validating with the SAT solver…");
   const r=await fetch("/api/create",{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({width:ED.w,height:ED.h,colors:PALETTE,endpoints:ED.endpoints})});
+    body:JSON.stringify({width:ED.w,height:ED.h,colors:PALETTE.slice(0,ED.nc),
+      endpoints:ED.endpoints})});
   const j=await r.json();
   if(!j.ok){msg("#editorMsg","bad",j.error||"Could not save."); return;}
   msg("#editorMsg","ok","Saved – valid Flow-Free puzzle ✔");
-  await loadState(); selectInstance(STATE.user.find(u=>u.path===j.path)||j);
+  await loadState();
+  switchInstTab("pick");
+  selectInstance(STATE.user.find(u=>u.path===j.path)||j);
 }
 
-// ---------- instance list ----------
+// ---------- instance lists ----------
 function instCard(inst){
   const d=document.createElement("div");
   d.className="inst"+(SELECTED&&SELECTED.path===inst.path?" sel":"");
-  d.innerHTML=`<span>${inst.name}</span><span class="tag">${inst.num_colors} colors</span>`;
+  const emb=inst.qa_embeddable?"":' · <span style="color:var(--warn)">SA/SAT</span>';
+  d.innerHTML=`<span>${inst.name}</span><span class="tag">${inst.num_colors} colors${emb}</span>`;
   d.onclick=()=>selectInstance(inst); return d;
 }
 function renderLists(){
@@ -121,42 +185,57 @@ function renderLists(){
 }
 function selectInstance(inst){
   SELECTED=inst; renderLists();
-  $("#selName").textContent=inst.name;
+  $("#selName").textContent=inst.name+" · "+inst.width+"×"+inst.height;
   drawGrid($("#selsvg"), inst);
   $("#verdict").textContent=""; $("#metrics").innerHTML="";
   $("#resultsvg").innerHTML="";
   updateSolveState();
 }
+function switchInstTab(tab){
+  document.querySelectorAll("#instSeg button").forEach(b=>
+    b.classList.toggle("active", b.dataset.tab===tab));
+  $("#pickPanel").classList.toggle("hidden", tab!=="pick");
+  $("#createPanel").classList.toggle("hidden", tab!=="create");
+}
 
 // ---------- settings ----------
 function applyDefaults(){
-  const enc=$("#encSel").value, d=STATE.defaults[enc]||{};
+  const d=STATE.defaults[$("#encSel").value]||{};
   $("#runsInp").value=d.num_runs; $("#saReads").value=d.sa_reads;
   $("#saSweeps").value=d.sa_sweeps; $("#qaReads").value=d.qa_reads;
-  $("#csInp").value=d.cs; $("#filterChk").checked=true;
+  $("#annealInp").value=d.anneal_us; $("#csInp").value=d.cs;
+  $("#cycInp").value=d.cycle_max_iter;
+  $("#aInp").value=d.A; $("#bInp").value=d.B; $("#mInp").value=d.M;
+  $("#filterChk").checked=true;
 }
 function settingsDefault(){
-  const enc=$("#encSel").value, d=STATE.defaults[enc]||{};
+  const d=STATE.defaults[$("#encSel").value]||{};
   return $("#filterChk").checked && +$("#runsInp").value===d.num_runs
     && +$("#saReads").value===d.sa_reads && +$("#saSweeps").value===d.sa_sweeps
-    && +$("#qaReads").value===d.qa_reads && +$("#csInp").value===d.cs;
+    && +$("#qaReads").value===d.qa_reads && +$("#annealInp").value===d.anneal_us
+    && +$("#csInp").value===d.cs && +$("#cycInp").value===d.cycle_max_iter
+    && +$("#aInp").value===d.A && +$("#bInp").value===d.B && +$("#mInp").value===d.M;
 }
 function qaAllowed(){
   if(!SELECTED) return false;
-  if(STATE.has_token) return true;                       // live QA
+  if(STATE.has_token) return true;
   const key=SELECTED.id+"|"+$("#encSel").value;
   return SELECTED.kind==="example" && STATE.cache[key] && settingsDefault();
 }
 function updateSolveState(){
   $("#saOnly").classList.toggle("hidden", SOLVER!=="sa");
   $("#qaOnly").classList.toggle("hidden", SOLVER!=="qa");
+  $("#satOnly").classList.toggle("hidden", SOLVER!=="sat");
+  $("#penaltyGrp").classList.toggle("hidden", SOLVER==="sat"); // SA+QA share A/B/M+CEGAR
+  $("#runsWrap").classList.toggle("hidden", SOLVER==="sat");   // SAT: no runs
+  $("#encWrap").classList.toggle("hidden", SOLVER==="sat");    // SAT: no encoding
   let ok=!!SELECTED, note="";
   if(SOLVER==="qa"){
-    if(!STATE.has_token && !(SELECTED&&SELECTED.qa_embeddable)) {ok=false;
-      note="QA can only embed grids up to 7×7 on the QPU.";}
+    if(!STATE.has_token && !(SELECTED&&SELECTED.qa_embeddable)){ok=false;
+      note="QA can only embed grids up to ~7×7 on the QPU.";}
     else if(!qaAllowed()){ok=false;
-      note=STATE.has_token?"":"Live QA needs a D-Wave token. Without one, QA is "+
-        "available only on the example instances at default settings.";}
+      note=STATE.has_token?"":"Live QA needs a D-Wave token (connect it top-right). "+
+        "Without one, QA runs only on the example instances at default settings.";}
     else if(!STATE.has_token) note="Showing a cached QA result (no token).";
   }
   $("#solveBtn").disabled=!ok;
@@ -181,12 +260,23 @@ function solve(){
   if(!settingsDefault()){
     p.set("num_runs",$("#runsInp").value);
     p.set("sa_reads",$("#saReads").value); p.set("sa_sweeps",$("#saSweeps").value);
-    p.set("qa_reads",$("#qaReads").value); p.set("cs",$("#csInp").value);
+    p.set("qa_reads",$("#qaReads").value); p.set("anneal_us",$("#annealInp").value);
+    p.set("cs",$("#csInp").value); p.set("cycle_max_iter",$("#cycInp").value);
+    p.set("A",$("#aInp").value); p.set("B",$("#bInp").value); p.set("M",$("#mInp").value);
   }
+  setSolving(true);
   step("run",'<div class="spin"></div>',"Starting…","");
+  $("#steps").scrollIntoView({behavior:"smooth", block:"nearest"});
   ES=new EventSource("/api/solve_stream?"+p.toString());
   ES.onmessage=e=>handle(JSON.parse(e.data));
-  ES.onerror=()=>{if(ES) ES.close();};
+  ES.onerror=()=>{if(ES) ES.close(); setSolving(false);};
+}
+function setSolving(on){
+  const b=$("#solveBtn");
+  b.classList.toggle("loading", on);
+  if(on){ b.disabled=true;
+    b.innerHTML='<div class="spin"></div> Solving…'; }
+  else{ b.textContent="Solve"; updateSolveState(); }
 }
 function handle(e){
   switch(e.stage){
@@ -199,7 +289,13 @@ function handle(e){
         e.used?`${e.vars_before} → ${e.vars_after} variables (−${e.reduction}%)`:""); break;
     case "qubo":
       step("ok","Σ","QUBO built",
-        `${e.variables} variables · ${e.quadratic} couplings · ${e.aux} aux`); break;
+        `${e.variables} variables · ${e.quadratic} couplings · ${e.aux} aux · `+
+        `${e.density}% dense`); break;
+    case "reference":
+      step(e.found?"ok":"bad", e.found?"◎":"!",
+        e.found?"Ground-state reference (SAT)":"No reference",
+        e.found?`theoretical min energy E=${e.theoretical_min_energy} · ${e.note}`:e.note);
+      break;
     case "embedding_search":
       RUNSTEP=step("run",'<div class="spin"></div>',"Searching QPU embedding…",""); break;
     case "embedding":
@@ -208,7 +304,8 @@ function handle(e){
         RUNSTEP.querySelector("b").textContent="Embedded on QPU";
         RUNSTEP.querySelector(".meta")?.remove();
         RUNSTEP.querySelector(".t").insertAdjacentHTML("beforeend",
-          `<div class="meta">${e.physical_qubits} qubits · max chain ${e.max_chain_length}</div>`);}
+          `<div class="meta">${e.physical_qubits} qubits · max chain `+
+          `${e.max_chain_length} · mean ${e.mean_chain_length}</div>`);}
       RUNSTEP=null; break;
     case "run":
       RUNAGG.n=e.index; if(e.valid)RUNAGG.valid++;
@@ -218,18 +315,26 @@ function handle(e){
       let m=RUNSTEP.querySelector(".meta")||(()=>{const d=document.createElement("div");
         d.className="meta"; RUNSTEP.querySelector(".t").appendChild(d); return d;})();
       m.textContent=`valid ${RUNAGG.valid}/${e.index} · best E=${RUNAGG.best}`+
-        (e.cegar_iter?` · CEGAR ${e.cegar_iter}`:"");
+        (e.cegar_iter?` · CEGAR ${e.cegar_iter}`:"")+
+        (e.qpu_seconds?` · ${e.qpu_seconds}s QPU`:"");
       break;
+    case "verify":
+      if(RUNSTEP){RUNSTEP.className="step ok";
+        RUNSTEP.querySelector(".ic").textContent="✓"; RUNSTEP=null;}
+      step("ok","✔","Verified against the rules",
+        `${e.valid_runs}/${e.total_runs} runs valid · ${e.note}`); break;
+    case "qpu_budget":
+      step("ok","⏱","QPU time",
+        `${e.total_qpu_seconds}s total · ${e.mean_qpu_seconds}s mean / run`); break;
     case "cached_note":
       step("ok","💾","Cached QA result","no token – replayed from a stored run"); break;
     case "error":
-      if(ES)ES.close();
+      if(ES)ES.close(); setSolving(false);
       if(RUNSTEP){RUNSTEP.className="step bad";RUNSTEP.querySelector(".ic").textContent="!";}
       step("bad","✕","Stopped", e.reason); break;
     case "solved":
-      if(ES)ES.close();
-      if(RUNSTEP){RUNSTEP.className="step ok";RUNSTEP.querySelector(".ic").textContent="✓";}
-      step("ok","✓","Done","verified against the Flow-Free rules");
+      if(ES)ES.close(); setSolving(false);
+      step("ok","✓","Done","full pipeline complete");
       renderResult(e); break;
   }
 }
@@ -238,26 +343,78 @@ function renderResult(e){
   const solved = e.solved!==undefined ? e.solved : m.valid;
   $("#verdict").className="verdict "+(solved?"ok":"bad");
   $("#verdict").textContent=solved?"Solved ✔":"Not solved";
-  if(e.solution&&e.solution.length){
+  if(e.solution&&e.solution.length)
     drawGrid($("#resultsvg"), SELECTED, {paths:orderPaths(SELECTED, e.solution)});
-  }
-  const rows=[];
-  const add=(k,v)=>{if(v!==undefined&&v!==null)rows.push([k,v]);};
+
   if(e.solver==="sat"){
-    add("Solver","SAT (Glucose3 + CEGAR)"); add("Valid", m.valid?"yes":"no");
-    add("Wall time", m.wall_seconds+" s");
-  }else{
-    add("Success rate",(m.success_rate*100).toFixed(0)+"%  ("+m.valid_runs+"/"+m.total_runs+")");
-    add("Best energy", m.best_energy); add("Theoretical min", m.theoretical_min_energy);
-    add("ARPD", m.arpd_percent!=null?m.arpd_percent+" %":null);
-    add("p_gs (read-level)", m.p_gs_read_level);
-    add("TTS₉₉ (wall)", m.tts_99_wall_seconds!=null?m.tts_99_wall_seconds.toFixed(2)+" s":"–");
-    add("Mean violations", m.mean_violations);
-    add("Physical qubits", m.physical_qubits); add("Max chain length", m.max_chain_length);
-    add("Chain-break", m.mean_chain_break_percent!=null?m.mean_chain_break_percent+" %":null);
-    add("QPU time", m.total_qpu_seconds!=null?m.total_qpu_seconds+" s":null);
+    renderGroups([["SAT result",[
+      ["Solver","SAT (Glucose3 + CEGAR)"],
+      ["Valid", m.valid?"yes":"no"],
+      ["Wall time", fmt(m.wall_seconds,"s")]]]]);
+    return;
   }
-  $("#metrics").innerHTML=rows.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join("");
+  const ci=m.success_rate_ci95?` [${(m.success_rate_ci95[0]*100).toFixed(0)}–${(m.success_rate_ci95[1]*100).toFixed(0)}%]`:"";
+  const groups=[
+    ["Result",[
+      ["Success rate",(m.success_rate*100).toFixed(0)+"%"+ci+`  (${m.valid_runs}/${m.total_runs})`],
+      ["p_gs (run-level)", m.p_gs_run_level],
+      ["p_gs (read-level)", m.p_gs_read_level],
+      ["TTS₉₉ (wall)", fmt(m.tts_99_wall_seconds,"s")],
+      ["TTS₉₉ (QPU)", fmt(m.tts_99_qpu_seconds,"s")],
+      ["Mean CEGAR iter", m.mean_cegar_iterations]]],
+    ["Energy",[
+      ["Best energy", m.best_energy],
+      ["Mean energy", m.mean_energy],
+      ["Median energy", m.median_energy],
+      ["Std energy", m.std_energy],
+      ["Theoretical min", m.theoretical_min_energy],
+      ["Energy gap", m.energy_gap_to_min],
+      ["Approx. ratio", m.approximation_ratio_best],
+      ["ARPD", fmt(m.arpd_percent,"%")]]],
+    ["Violations (mean / run)",[
+      ["Total", m.mean_violations],
+      ["Coverage", m.violations_by_category?.coverage],
+      ["Endpoint", m.violations_by_category?.endpoint],
+      ["Degree", m.violations_by_category?.degree],
+      ["Cycle", m.violations_by_category?.cycle]]],
+    ["QUBO",[
+      ["Variables", m.qubo_variables],
+      ["Quadratic terms", m.qubo_quadratic],
+      ["Aux (Rosenberg)", m.qubo_aux],
+      ["Density", fmt(m.qubo_density_percent,"%")]]],
+  ];
+  if(e.solver==="qa"){
+    groups.push(["Embedding",[
+      ["Physical qubits", m.physical_qubits],
+      ["Max chain length", m.max_chain_length],
+      ["Mean chain length", m.mean_chain_length],
+      ["Chain-break", fmt(m.mean_chain_break_percent,"%")],
+      ["Embedding search", fmt(m.embedding_search_seconds,"s")]]]);
+    groups.push(["Timing (QPU)",[
+      ["Total QPU", fmt(m.total_qpu_seconds,"s")],
+      ["Mean QPU / run", fmt(m.mean_qpu_seconds,"s")],
+      ["Mean wall / run", fmt(m.mean_wall_seconds,"s")]]]);
+  }else{
+    groups.push(["Timing",[["Mean wall / run", fmt(m.mean_wall_seconds,"s")]]]);
+  }
+  renderGroups(groups);
+}
+function fmt(v,unit){
+  if(v===undefined||v===null) return null;
+  if(typeof v==="number" && !Number.isInteger(v))
+    v = Math.abs(v)>=100 ? +v.toFixed(1) : +v.toFixed(3);
+  return v+(unit?" "+unit:"");
+}
+function renderGroups(groups){
+  const wrap=$("#metrics"); wrap.innerHTML="";
+  for(const [title,rows] of groups){
+    const r=rows.filter(([,v])=>v!==undefined&&v!==null);
+    if(!r.length) continue;
+    const g=document.createElement("div"); g.className="mgroup";
+    g.innerHTML=`<div class="mh">${title}</div><table>`+
+      r.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join("")+`</table>`;
+    wrap.appendChild(g);
+  }
 }
 
 // ---------- looping animation ----------
@@ -277,28 +434,53 @@ async function startAnimation(){
   requestAnimationFrame(frame);
 }
 
+// ---------- token ----------
+async function connectToken(){
+  const tok=$("#tokenInput").value.trim();
+  if(!tok){msg("#tokenMsg","bad","Paste a token first."); return;}
+  msg("#tokenMsg","","Connecting…");
+  try{
+    const r=await fetch("/api/set_token",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify({token:tok})});
+    const j=await r.json();
+    if(j.ok){msg("#tokenMsg","ok","Connected ✔"); $("#tokenInput").value="";
+      await loadState(); updateSolveState();
+      setTimeout(()=>$("#tokenEntry").classList.add("hidden"), 900);}
+    else msg("#tokenMsg","bad", j.error||"Token rejected.");
+  }catch(err){msg("#tokenMsg","bad","Connection failed.");}
+}
+
 // ---------- misc ----------
-function msg(sel,cls,t){const e=$(sel); e.className="msg "+(cls||""); e.textContent=t||"";}
+function msg(sel,cls,t){const e=$(sel); if(!e)return; e.className="msg "+(cls||""); e.textContent=t||"";}
 async function loadState(){
   STATE=Object.assign(STATE, await (await fetch("/api/state")).json());
   STATE.user=STATE.user_instances||[];
   const b=$("#tokenBadge");
   b.className="badge "+(STATE.has_token?"on":"off");
-  b.textContent=STATE.has_token?"QPU token connected":"No token · QA cached only";
+  b.textContent=STATE.has_token?"QPU token connected · click to change":"No token · click to add";
+  // entry stays collapsed by default; the badge toggles it (also when connected)
+  $("#tokenEntry").classList.add("hidden");
   renderLists();
 }
 function init(){
-  buildSizeSel(); buildPalette(); renderEditor();
+  buildTOC();
+  const yr=$("#year"); if(yr) yr.textContent=new Date().getFullYear();
+  buildEditorControls(); buildPalette(); renderEditor();
   $("#clearBtn").onclick=()=>{ED.endpoints=[]; renderEditor();};
   $("#saveBtn").onclick=saveInstance;
   $("#encSel").onchange=()=>{applyDefaults(); updateSolveState();};
   $("#filterChk").onchange=updateSolveState;
-  ["runsInp","saReads","saSweeps","qaReads","csInp"].forEach(id=>
-    $("#"+id).oninput=updateSolveState);
+  ["runsInp","saReads","saSweeps","qaReads","annealInp","csInp","cycInp",
+   "aInp","bInp","mInp"].forEach(id=>$("#"+id).oninput=updateSolveState);
+  document.querySelectorAll("#instSeg button").forEach(b=>
+    b.onclick=()=>switchInstTab(b.dataset.tab));
   document.querySelectorAll("#solverSeg button").forEach(b=>b.onclick=()=>{
     document.querySelectorAll("#solverSeg button").forEach(x=>x.classList.remove("active"));
     b.classList.add("active"); SOLVER=b.dataset.solver; updateSolveState();});
   $("#solveBtn").onclick=solve;
+  $("#tokenBtn").onclick=connectToken;
+  $("#tokenBadge").onclick=()=>$("#tokenEntry").classList.toggle("hidden");
+  $("#tokenInput").addEventListener("keydown",e=>{if(e.key==="Enter")connectToken();});
   loadState().then(()=>{applyDefaults(); if(STATE.examples[0])selectInstance(STATE.examples[0]);});
   startAnimation();
 }

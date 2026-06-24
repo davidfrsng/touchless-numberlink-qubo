@@ -313,11 +313,17 @@ def aggregate_runs(runs, reads_gs, reads_tot, e_weighted, best_energy,
     p_gs_read = reads_gs / reads_tot if reads_tot else None
     resid = ((e_weighted / reads_tot - theo_min) / abs(theo_min)
              if (reads_tot and theo_min not in (None, 0)) else None)
-    # ARPD (Average Relative Percentage Deviation), exakt wie cell_vs_edge:
-    #   best-basiert  = 100*(best_energy - theo_min)/|theo_min|  (Paper-Formel)
-    #   read-mean     = residual*100  (gemittelt ueber die reads)
-    # Caveat (identisch zu cell_vs_edge): best_energy traegt unter CEGAR einen
-    # Aux-Offset -> arpd_best auf harten Instanzen leicht verzerrt.
+    # ARPD (Average Relative Percentage Deviation):
+    #   arpd_percent = (100/r) * sum_i (E_best,i - E_min)/|E_min|  -> EXAKTE
+    #     Paper-Formel (Mei et al., arXiv:2206.11040): Mittel UEBER DIE RUNS,
+    #     E_best,i = beste Energie in Run i. Das ist die berichtete ARPD.
+    #   arpd_best_percent = 100*(Gesamt-Best - E_min)/|E_min|  (nur 1 Run, legacy)
+    #   arpd_read_mean_percent = residual*100  (gemittelt ueber die reads)
+    # Caveat: E_best traegt unter CEGAR einen Aux-Offset -> auf harten Instanzen
+    # leicht verzerrt (gilt fuer alle drei Varianten).
+    arpd_percent = (statistics.mean(100.0 * (r["energy"] - theo_min)
+                                    / abs(theo_min) for r in runs)
+                    if theo_min not in (None, 0) else None)
     arpd_best = (100.0 * (best_energy - theo_min) / abs(theo_min)
                  if theo_min not in (None, 0) else None)
     arpd_read_mean = resid * 100.0 if resid is not None else None
@@ -329,6 +335,7 @@ def aggregate_runs(runs, reads_gs, reads_tot, e_weighted, best_energy,
         "energy_gap_to_min": (best_energy - theo_min
                               if theo_min is not None else None),
         "approximation_ratio_best": approximation_ratio(best_energy, theo_min),
+        "arpd_percent": arpd_percent,
         "arpd_best_percent": arpd_best,
         "arpd_read_mean_percent": arpd_read_mean,
         "valid_runs": valid_runs,

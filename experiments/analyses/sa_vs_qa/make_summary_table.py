@@ -33,6 +33,19 @@ def mean_violation(block, key=None):
     return mean(r["violation_categories"].get(key, 0) for r in pr)
 
 
+def arpd_paper(block):
+    """ARPD exakt nach Mei et al. (arXiv:2206.11040):
+       ARPD = (100/r) * sum_i (E_best,i - E_min) / |E_min|,
+    Mittel UEBER DIE RUNS, E_best,i = beste Energie in Run i. (NICHT der eine
+    Gesamt-Best wie das fruehere arpd_best_percent.) Aus per_run + theo_min,
+    0 QPU -> reproduzierbar aus jeder vorhandenen summary.json."""
+    theo = block["aggregate"].get("theoretical_min_energy")
+    if theo in (None, 0):
+        return None
+    return mean(100.0 * (r["energy"] - theo) / abs(theo)
+                for r in block["per_run"] if r.get("energy") is not None)
+
+
 def main():
     run_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else latest_run()
     d = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
@@ -115,8 +128,8 @@ def main():
          lambda B: mean(col(B, AGG("residual_energy_normalized"))), "%.3f",
          W(AGG("residual_energy_normalized")), "low"),
         ("mean ARPD [\\%]",
-         lambda B: mean(col(B, AGG("arpd_best_percent"))), "%.1f",
-         W(AGG("arpd_best_percent")), "low"),
+         lambda B: mean(col(B, arpd_paper)), "%.1f",
+         W(arpd_paper), "low"),
         ("mean total violations",
          lambda B: mean(mean_violation(B[nm]) for nm in names), "%.2f",
          W(lambda b: mean_violation(b)), "low"),

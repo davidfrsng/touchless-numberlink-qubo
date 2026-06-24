@@ -19,7 +19,7 @@ USER_DATA.mkdir(exist_ok=True)
 # Example instances shipped with the demo. qa_embeddable=False -> 10x10 is too
 # large for the QPU (matches the thesis finding: embedding is the wall).
 EXAMPLES = [
-    {"id": "ex_4x4", "name": "4×4  (3 colors)",
+    {"id": "ex_4x4", "name": "4×4  (easiest)",
      "path": "data/4x4/normal/v1.py", "qa_embeddable": True},
     {"id": "ex_5x5", "name": "5×5  (easy)",
      "path": "data/5x5/normal/v1.py", "qa_embeddable": True},

@@ -109,16 +109,19 @@ def analyze(run_dir, threshold=DEFAULT_THRESHOLD):
     rec_emb = _argmax(emb_rows, "bqm_vars", where=lambda r: r["sat_solvable"])
 
     # NACHBARN (erste Instanz jenseits der Grenze)
+    # strikt GROESSER als der Rekord (>), nicht >= : ein Nachbar mit demselben
+    # Wert wie der Rekord (Mischzone) wuerde die Wand-Linie auf den Rekord-Stern
+    # legen und widerspruechlich wirken.
     nb_grid = _argmin(failed_emb, "area",
-                      where=lambda r: rec_grid and r["area"] >= rec_grid["area"]) \
+                      where=lambda r: rec_grid and r["area"] > rec_grid["area"]) \
         or _argmin(failed_emb, "area")
     nb_chain = _argmin(failed_emb, "max_chain",
                        where=lambda r: rec_chain and r["max_chain"]
-                       and r["max_chain"] >= rec_chain["max_chain"]) \
+                       and r["max_chain"] > rec_chain["max_chain"]) \
         or _argmin(failed_emb, "max_chain")
     nb_qubits = _argmin(failed_emb, "phys_qubits",
                         where=lambda r: rec_qubits and r["phys_qubits"]
-                        and r["phys_qubits"] >= rec_qubits["phys_qubits"]) \
+                        and r["phys_qubits"] > rec_qubits["phys_qubits"]) \
         or _argmin(failed_emb, "phys_qubits")
     nb_emb = _argmin(not_emb, "bqm_vars")   # kleinste NICHT-embeddbare = die Wand
 

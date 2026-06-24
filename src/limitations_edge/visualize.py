@@ -160,6 +160,10 @@ def plot_grid(run_dir, rows, records, thr):
 
 
 def plot_connectivity(run_dir, multitopo):
+    """Single-Panel: max_chain vs Hardware-Konnektivitaet (Grad), eine Linie je
+    Instanz, offline auf Chimera/Pegasus/Zephyr re-embedded + vollvernetzter
+    Anker (max_chain=1). KEIN Embeddbarkeits-Decken-Panel (war durch das
+    getestete Instanzset rechts-zensiert -> irrefuehrend)."""
     if not multitopo or not multitopo.get("instances"):
         print("  [i] kein multitopo-Block -> Konnektivitaets-Plot uebersprungen")
         return
@@ -168,9 +172,7 @@ def plot_connectivity(run_dir, multitopo):
     host_names = [h["name"] for h in hosts]
     degrees = [h["degree"] for h in hosts]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 6))
-
-    # (a) max_chain vs Grad, eine Linie je Instanz
+    fig, ax1 = plt.subplots(figsize=(7, 6))
     cmap = plt.get_cmap("viridis")
     insts = multitopo["instances"]
     for i, r in enumerate(insts):
@@ -185,29 +187,12 @@ def plot_connectivity(run_dir, multitopo):
                 label="vollvernetzt (Grad=N-1) -> max_chain=1")
     ax1.set_xlabel("Hardware-Konnektivitaet (max. Knotengrad)")
     ax1.set_ylabel("max_chain (kuerzer = besser)")
-    ax1.set_title("(a) Kettenlaenge sinkt mit Konnektivitaet")
+    ax1.set_title("Kettenlaenge sinkt mit Konnektivitaet\n(nicht die Qubit-Zahl, "
+                  "die KONNEKTIVITAET begrenzt die loesbare Instanzgroesse)")
     ax1.grid(True, alpha=0.3)
     ax1.legend(fontsize=6, ncol=2)
 
-    # (b) Embeddbarkeits-Decke (groesste embeddbare BQM-Vars) vs Grad
-    ceiling = []
-    for h in host_names:
-        embv = [r["bqm_vars"] for r in insts
-                if r["per_host"].get(h, {}).get("embeddable")]
-        ceiling.append(max(embv) if embv else 0)
-    ax2.plot(degrees, ceiling, "-s", color="#0072B2", markersize=8)
-    for d, c, hn in zip(degrees, ceiling, host_names):
-        ax2.annotate(f"{hn}\n{c}V", (d, c), textcoords="offset points",
-                     xytext=(0, 8), ha="center", fontsize=8)
-    ax2.set_xlabel("Hardware-Konnektivitaet (max. Knotengrad)")
-    ax2.set_ylabel("groesste embeddbare BQM-Variablenzahl")
-    ax2.set_title("(b) Embeddbarkeits-Decke steigt mit Konnektivitaet\n"
-                  "(vollvernetzt: unbegrenzt -> nur Qubit-Zahl limitiert)")
-    ax2.grid(True, alpha=0.3)
-
-    fig.suptitle("limitations_edge Future Work - bessere Konnektivitaet (nicht "
-                 "mehr Qubits) loest groessere Instanzen", fontsize=13)
-    fig.tight_layout(rect=[0, 0, 1, 0.93])
+    fig.tight_layout()
     out = run_dir / "limitations_connectivity.png"
     fig.savefig(out, dpi=130)
     plt.close(fig)

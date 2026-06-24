@@ -459,6 +459,11 @@ def run_instance_encoding(name, inst, encoding, ref_sol, cfg, base,
             "energy_gap_to_min": (best_energy - theo_min
                                   if theo_min is not None else None),
             "approximation_ratio_best": approximation_ratio(best_energy, theo_min),
+            # ARPD exakt nach Mei et al. (arXiv:2206.11040): Mittel UEBER DIE RUNS
+            # von 100*(E_best,i - E_min)/|E_min| (E_best,i = beste Energie/Run).
+            "arpd_percent": (statistics.mean(100.0 * (r["energy"] - theo_min)
+                                             / abs(theo_min) for r in runs)
+                             if theo_min not in (None, 0) else None),
             "valid_runs": valid_runs,
             "total_runs": num_runs,
             "success_rate": success_rate,
