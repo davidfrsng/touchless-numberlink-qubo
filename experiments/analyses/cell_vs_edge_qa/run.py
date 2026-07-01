@@ -369,6 +369,7 @@ def run_instance_encoding(name, inst, encoding, ref_sol, cfg, base,
     e_weighted = 0.0
     best_energy = float("inf")
     best_solution, best_violations = None, []
+    best_sample = None
     for r in range(num_runs):
         t0 = time.time()
         res = solve_run_penalty(inst, encoding, A, B, M, allowed, base, emb,
@@ -405,6 +406,7 @@ def run_instance_encoding(name, inst, encoding, ref_sol, cfg, base,
             best_energy = res["energy"]
             best_solution = sol
             best_violations = viol
+            best_sample = res.get("sample")
         qpu_budget.update(ROOT, res["qpu_us"], qpu_solver_name, run_dir,
                           num_calls=res.get("cycle_iterations") or 1)
         star = " *" if res["energy"] <= best_energy else "  "
@@ -497,7 +499,8 @@ def run_instance_encoding(name, inst, encoding, ref_sol, cfg, base,
                            for (x, y), c in best_solution.items()}
                           if best_solution else None),
         "best_violations": best_violations,
-        "_draw": (inst, best_solution, best_energy, valid_runs, num_runs),
+        "_draw": (inst, best_solution, best_energy, valid_runs, num_runs,
+                  best_sample, allowed),
     }
 
 
@@ -605,9 +608,12 @@ def main():
     write_analysis(run_dir, results, encodings)
 
     # Best-Loesungs-Bilder
-    for name, enc, inst, sol, e, valid, total in draws:
+    from qubo.qubo_edge import active_edges_for_plot  # noqa: E402
+    for name, enc, inst, sol, e, valid, total, bsample, balw in draws:
         try:
-            draw_instance(inst=inst, solution=sol, show=False,
+            de = (active_edges_for_plot(inst, bsample, balw)
+                  if (enc == "edge" and bsample is not None) else None)
+            draw_instance(inst=inst, solution=sol, show=False, edges=de,
                           out_path=str(run_dir / f"sol_{name}_{enc}.png"),
                           title=f"{name} / {enc}  E={e:.0f} ({valid}/{total} OK)")
         except Exception as ex:

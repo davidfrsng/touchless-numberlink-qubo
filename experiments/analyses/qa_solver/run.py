@@ -87,7 +87,8 @@ SOLVER_NAME = "Advantage2_system1"
 # Doku der #1-Hebel fuer die Erfolgsrate, std bevorzugt einheitlichere Chains).
 # Identisch zur Tuning-Pipeline (qa_tuning) -> Solver nutzt dieselbe
 # Embedding-Qualitaet wie das Tuning.
-EMBEDDING_SEEDS = [42, 0, 1, 7, 13]
+# EMBEDDING_SEEDS = [42, 0, 1, 7, 13] sonst , aber für die 5x6 isntanz:
+EMBEDDING_SEEDS = [14]
 EMBED_STD_WEIGHT = 0.5
 
 # Kurzform "WxH" als Instanz-Argument -> data/WxH/normal/<version>.py
@@ -361,6 +362,7 @@ def main():
     best_energy = float("inf")
     best_solution = None
     best_violations = []
+    best_sample = None
     t_start = time.time()
 
     for r in range(NUM_RUNS):
@@ -431,6 +433,7 @@ def main():
             best_energy = energy
             best_solution = solution
             best_violations = violations
+            best_sample = None if repaired else res.get("sample")
 
         qpu_budget.update(
             ROOT, qpu_us, qpu_solver_name,
@@ -459,6 +462,12 @@ def main():
 
     safe = Path(inst_arg).stem
     out = RUN_DIR / f"qa_{safe}.png"
+    # Edge-Encoding: nur die aktiven Kanten zeichnen (ehrliche Struktur);
+    # Cell-Encoding: edges=None -> alle gleichfarbigen Nachbarn verbinden.
+    draw_edges = None
+    if encoding == "edge" and best_sample is not None:
+        from qubo.qubo_edge import active_edges_for_plot
+        draw_edges = active_edges_for_plot(inst, best_sample, allowed)
     draw_instance(
         inst=inst,
         solution=best_solution,
@@ -466,6 +475,7 @@ def main():
                f"({valid_runs}/{NUM_RUNS} OK)  [{status}]"),
         out_path=str(out),
         show=False,
+        edges=draw_edges,
     )
 
     if cycle_mode == "penalty":

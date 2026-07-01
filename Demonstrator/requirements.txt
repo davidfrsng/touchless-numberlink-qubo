@@ -1,0 +1,12 @@
+# Flow-Free QUBO Demonstrator - dependencies.
+# (These are already part of the main flowfree-qubo project; listed here so the
+#  demonstrator can be installed on its own.)
+python-dotenv>=1.0
+dimod>=0.12
+dwave-samplers>=1.2      # Simulated Annealing
+dwave-system>=1.25       # D-Wave QPU access (Quantum Annealing)
+minorminer>=0.2          # minor embedding
+networkx>=3.0
+python-sat>=0.1.8.dev    # Glucose3 (SAT reference solver)
+matplotlib>=3.6          # result plot
+numpy>=1.24

@@ -126,7 +126,13 @@
             </label>
             <label class="check"><input type="checkbox" id="filterChk" checked>
               Preprocessing</label>
+            <label class="check" id="cycleWrap"
+                   title="On: CEGAR cycle handling (default). Off: cycles are accepted and not repaired (cycles=none).">
+              <input type="checkbox" id="cycleChk" checked> Cycle detection</label>
             <label id="runsWrap">Runs <input type="number" id="runsInp" min="1" max="50"></label>
+            <label id="seedWrap"
+                   title="Optional. Empty = random (non-deterministic). Set a value for reproducible runs.">
+              Seed <input type="number" id="seedInp" min="0" placeholder="random"></label>
           </div>
 
           <div id="penaltyGrp" class="setgroup">
@@ -135,7 +141,6 @@
               <label>A <input type="number" id="aInp" step="1" min="0"></label>
               <label>B <input type="number" id="bInp" step="1" min="0"></label>
               <label>M <input type="number" id="mInp" step="1" min="0"></label>
-              <label>CEGAR&nbsp;iter <input type="number" id="cycInp" min="1" max="20"></label>
             </div>
           </div>
 

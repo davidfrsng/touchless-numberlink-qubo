@@ -360,7 +360,7 @@ def aggregate_runs(runs, reads_gs, reads_tot, e_weighted, best_energy,
 
 
 def _pack(aggregate, analysis, runs, best_solution, best_violations,
-          best_energy, valid_runs):
+          best_energy, valid_runs, best_sample=None):
     return {
         "aggregate": aggregate, "per_run": runs, "analysis": analysis,
         "best_solution": ({f"{x},{y}": int(c)
@@ -368,6 +368,7 @@ def _pack(aggregate, analysis, runs, best_solution, best_violations,
                           if best_solution else None),
         "best_violations": best_violations,
         "_best_solution_obj": best_solution,
+        "_best_sample_obj": best_sample,
         "_best_energy": best_energy,
         "_valid_runs": valid_runs,
     }
@@ -385,6 +386,7 @@ def run_qa(inst, encoding, allowed, A, B, M, base, emb, sample_kwargs,
     e_weighted = 0.0
     best_energy = float("inf")
     best_solution, best_violations = None, []
+    best_sample = None
     for r in range(num_runs):
         t0 = time.time()
         res = solve_run_penalty(inst, encoding, A, B, M, allowed, base, emb,
@@ -418,6 +420,7 @@ def run_qa(inst, encoding, allowed, A, B, M, base, emb, sample_kwargs,
         if res["energy"] < best_energy:
             best_energy = res["energy"]
             best_solution, best_violations = sol, viol
+            best_sample = res.get("sample")
         qpu_budget.update(ROOT, res["qpu_us"], qpu_solver_name, run_dir,
                           num_calls=res.get("cycle_iterations") or 1)
         mark = "OK" if valid else (f"{len(viol)}V[cov={cats['coverage']} "
@@ -430,7 +433,7 @@ def run_qa(inst, encoding, allowed, A, B, M, base, emb, sample_kwargs,
     aggregate, analysis, valid_runs = aggregate_runs(
         runs, reads_gs, reads_tot, e_weighted, best_energy, theo_min, num_runs)
     return _pack(aggregate, analysis, runs, best_solution, best_violations,
-                 best_energy, valid_runs)
+                 best_energy, valid_runs, best_sample)
 
 
 def run_sa(inst, encoding, allowed, A, B, M, sa_cfg, cycle_penalty,
@@ -445,6 +448,7 @@ def run_sa(inst, encoding, allowed, A, B, M, sa_cfg, cycle_penalty,
     e_weighted = 0.0
     best_energy = float("inf")
     best_solution, best_violations = None, []
+    best_sample = None
     for r in range(num_runs):
         t0 = time.time()
         res = solve_run_cegar_sa(inst, encoding, A, B, M, allowed,
@@ -478,6 +482,7 @@ def run_sa(inst, encoding, allowed, A, B, M, sa_cfg, cycle_penalty,
         if res["energy"] < best_energy:
             best_energy = res["energy"]
             best_solution, best_violations = sol, viol
+            best_sample = res.get("sample")
         mark = "OK" if valid else (f"{len(viol)}V[cov={cats['coverage']} "
                                    f"ep={cats['endpoint']} deg={cats['degree']} "
                                    f"cyc={cats['cycle']}]")
@@ -488,7 +493,7 @@ def run_sa(inst, encoding, allowed, A, B, M, sa_cfg, cycle_penalty,
     aggregate, analysis, valid_runs = aggregate_runs(
         runs, reads_gs, reads_tot, e_weighted, best_energy, theo_min, num_runs)
     return _pack(aggregate, analysis, runs, best_solution, best_violations,
-                 best_energy, valid_runs)
+                 best_energy, valid_runs, best_sample)
 
 
 def prep_instance(inst, encoding, A, B, M, use_filter):
@@ -746,11 +751,13 @@ def main():
                                   "best_solution", "best_violations")}}
             if qa["_best_solution_obj"] is not None:
                 draws.append((name, "qa", inst, qa["_best_solution_obj"],
-                              qa["_best_energy"], qa["_valid_runs"], num_runs))
+                              qa["_best_energy"], qa["_valid_runs"], num_runs,
+                              qa["_best_sample_obj"], allowed))
 
         if sa["_best_solution_obj"] is not None:
             draws.append((name, "sa", inst, sa["_best_solution_obj"],
-                          sa["_best_energy"], sa["_valid_runs"], num_runs))
+                          sa["_best_energy"], sa["_valid_runs"], num_runs,
+                          sa["_best_sample_obj"], allowed))
         results[name] = per_inst
         # inkrementell sichern (abbruchsicher)
         write_summary(run_dir, encoding, meta_cfg, num_runs, use_filter,
@@ -760,9 +767,12 @@ def main():
                   qpu_solver_name, topology, results)
     write_analysis(run_dir, results)
 
-    for name, label, inst, sol, e, valid, total in draws:
+    from qubo.qubo_edge import active_edges_for_plot  # noqa: E402
+    for name, label, inst, sol, e, valid, total, bsample, balw in draws:
         try:
-            draw_instance(inst=inst, solution=sol, show=False,
+            de = (active_edges_for_plot(inst, bsample, balw)
+                  if (encoding == "edge" and bsample is not None) else None)
+            draw_instance(inst=inst, solution=sol, show=False, edges=de,
                           out_path=str(run_dir / f"sol_{name}_{label}.png"),
                           title=f"{name} / {label}  E={e:.0f} ({valid}/{total} OK)")
         except Exception as ex:

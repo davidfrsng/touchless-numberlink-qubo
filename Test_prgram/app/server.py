@@ -27,7 +27,7 @@ def _overrides_from(args):
     """Read user setting overrides; missing = use tuned default."""
     keys = {"num_runs": int, "sa_reads": int, "sa_sweeps": int,
             "qa_reads": int, "cs": float, "A": float, "B": float, "M": float,
-            "anneal_us": int, "cycle_max_iter": int}
+            "anneal_us": int}
     out = {}
     for k, cast in keys.items():
         v = args.get(k)
@@ -110,12 +110,21 @@ def solve_stream():
     encoding = request.args.get("encoding", "edge")
     use_filter = request.args.get("filter", "true") == "true"
     instance_id = request.args.get("instance_id", "")
+    cycle_mode = request.args.get("cycles", "penalty")
+    _seed = request.args.get("seed")
+    try:
+        seed = int(_seed) if _seed not in (None, "", "default") else None
+    except ValueError:
+        seed = None
     overrides = _overrides_from(request.args)
 
     # QA without a token -> only the cached example runs (default settings).
+    # The cache only holds the default penalty (CEGAR) runs, so it is not used
+    # for the cycles=none mode.
     if solver == "qa" and not bridge.has_token():
         cached = (cache.load_cache(instance_id, encoding)
-                  if (not overrides and use_filter) else None)
+                  if (not overrides and use_filter and cycle_mode == "penalty")
+                  else None)
         if cached:
             events = cached + [{"stage": "cached_note"}]
             return Response(_sse(_replay(events)),
@@ -127,7 +136,7 @@ def solve_stream():
                        "settings."}])), mimetype="text/event-stream")
 
     gen = bridge.solve_events(instances._abs(path), solver, encoding,
-                              use_filter, overrides)
+                              use_filter, overrides, cycle_mode, seed)
     return Response(_sse(gen), mimetype="text/event-stream")
 
 

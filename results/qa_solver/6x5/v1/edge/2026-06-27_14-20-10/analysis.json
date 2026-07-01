@@ -1,0 +1,107 @@
+{
+  "energy": {
+    "n": 10,
+    "best": -91.0,
+    "worst": -88.0,
+    "mean": -88.9,
+    "median": -88.5,
+    "std": 1.1972189997378648,
+    "variance": 1.4333333333333333,
+    "range": 3.0,
+    "q25": -89.0,
+    "q75": -88.0,
+    "iqr": 1.0,
+    "ci95_mean": [
+      -89.64204402385124,
+      -88.15795597614877
+    ],
+    "optimality_gap_mean": 2.0999999999999943,
+    "optimality_gap_worst": 3.0,
+    "ground_state_count": 2,
+    "ground_state_probability": 0.2,
+    "histogram_energy_to_count": {
+      "-89.0": 3,
+      "-88.0": 5,
+      "-91.0": 2
+    },
+    "all_energies": [
+      -89.0,
+      -88.0,
+      -88.0,
+      -91.0,
+      -88.0,
+      -88.0,
+      -88.0,
+      -89.0,
+      -89.0,
+      -91.0
+    ]
+  },
+  "wall_time_seconds": {
+    "wall_seconds_mean": 1.8097842693328858,
+    "wall_seconds_median": 1.8128405809402466,
+    "wall_seconds_min": 1.1455481052398682,
+    "wall_seconds_max": 2.5230274200439453,
+    "wall_seconds_std": 0.5539798558263417,
+    "wall_seconds_sum": 18.097842693328857,
+    "wall_seconds_ci95_mean": [
+      1.4664239973693496,
+      2.153144541296422
+    ]
+  },
+  "qpu_time_us": {
+    "qpu_us_mean": 125375,
+    "qpu_us_median": 125375.0,
+    "qpu_us_min": 125375,
+    "qpu_us_max": 125375,
+    "qpu_us_std": 0.0,
+    "qpu_us_sum": 1253750,
+    "qpu_us_ci95_mean": [
+      125375.0,
+      125375.0
+    ]
+  },
+  "success": {
+    "total_runs": 10,
+    "valid_runs": 0,
+    "invalid_runs": 10,
+    "success_rate": 0.0,
+    "success_rate_ci95_wilson": [
+      0.0,
+      0.2775401687666166
+    ],
+    "ground_state_probability": 0.2,
+    "tts_99_wall_seconds": 37.34978900853998
+  },
+  "chain_quality": {
+    "mean_chain_break_fraction_best": 0.0,
+    "mean_chain_break_fraction_mean": 5.950413223140496e-05,
+    "mean_chain_break_fraction_max": 0.008264462809917356,
+    "max_chain_break_fraction_seen": 0.008264462809917356
+  },
+  "violations": {
+    "mean_violations_per_run": 25.4,
+    "total_violations": 254,
+    "by_category_total": {
+      "coverage": 39,
+      "endpoint": 43,
+      "degree": 91,
+      "cycle": 81,
+      "other": 0
+    },
+    "runs_with_category": {
+      "coverage": 10,
+      "endpoint": 10,
+      "degree": 10,
+      "cycle": 10,
+      "other": 0
+    },
+    "runs_with_category_fraction": {
+      "coverage": 1.0,
+      "endpoint": 1.0,
+      "degree": 1.0,
+      "cycle": 1.0,
+      "other": 0.0
+    }
+  }
+}

@@ -199,3 +199,20 @@ def reconstruct_edge(inst, sample, allowed=None):
         for (x, y) in pts:
             solution[(x, y)] = c
     return solution
+
+
+def active_edges_for_plot(inst, sample, allowed=None):
+    """Aktive Kanten eines Edge-Samples als [(x1, y1, x2, y2, color), ...] fuer
+    die Visualisierung (visualize.draw_instance(edges=...)). Zeigt die ECHTE
+    Struktur: nur tatsaechlich aktive Kanten werden verbunden, gleichfarbige
+    Nachbarzellen ohne aktive Kante bleiben getrennt. Gibt [] bei None-Sample."""
+    if sample is None:
+        return []
+    WIDTH = inst.WIDTH
+    var_of = enumerate_edge_vars(inst, allowed)
+    edges = []
+    for (a_idx, b_idx, c), vid in var_of.items():
+        if sample.get(vid, 0) == 1:
+            edges.append((a_idx % WIDTH, a_idx // WIDTH,
+                          b_idx % WIDTH, b_idx // WIDTH, c))
+    return edges

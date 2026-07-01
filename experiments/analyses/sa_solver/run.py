@@ -90,7 +90,7 @@ DEFAULT_PROFILE = {
     },
     "edge": {
         "num_runs": 10, "num_reads": 125, "num_sweeps": 16000,
-        "A": 1.0, "B": 1.0, "M": 0.0, "seed_base": 42,
+        "A": 1.0, "B": 1.0, "M": 0.0, "seed_base": 20,
     },
 }
 
@@ -196,6 +196,7 @@ def main():
     best_energy = float("inf")
     best_solution = None
     best_violations = []
+    best_sample = None
     t_start = time.time()
 
     for r in range(NUM_RUNS):
@@ -264,6 +265,7 @@ def main():
             best_energy = energy
             best_solution = solution
             best_violations = violations
+            best_sample = res.get("sample")
 
     total_wall = time.time() - t_start
     valid_runs = sum(1 for r in runs if r["valid"])
@@ -280,6 +282,10 @@ def main():
 
     safe = Path(inst_arg).stem
     out = RUN_DIR / f"sa_{safe}.png"
+    draw_edges = None
+    if encoding == "edge" and best_sample is not None:
+        from qubo.qubo_edge import active_edges_for_plot
+        draw_edges = active_edges_for_plot(inst, best_sample, allowed)
     draw_instance(
         inst=inst,
         solution=best_solution,
@@ -287,6 +293,7 @@ def main():
                f"({valid_runs}/{NUM_RUNS} OK)  [{status}]"),
         out_path=str(out),
         show=False,
+        edges=draw_edges,
     )
 
     techniques = ["SimulatedAnnealing"]

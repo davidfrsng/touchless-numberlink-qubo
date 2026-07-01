@@ -16,6 +16,7 @@ runs -> verify -> solved) so the frontend can show it live.
 """
 import sys
 import time
+import random
 import statistics
 from functools import partial
 from pathlib import Path
@@ -235,15 +236,28 @@ def _metrics(runs, best_energy, theo_min, solver, emb_metrics, qubo_stats=None,
 # Main workflow generator
 # ----------------------------------------------------------------------------
 def solve_events(inst_path, solver, encoding="edge", use_filter=True,
-                 overrides=None):
-    """Yield the whole solve workflow as dict events."""
+                 overrides=None, cycle_mode="penalty", seed=None):
+    """Yield the whole solve workflow as dict events.
+
+    cycle_mode="penalty" (default) runs the full CEGAR loop; "none" disables
+    cycle handling by sampling only once (cycle_max_iter=1), so cycles are
+    accepted and never repaired - matches --cycles=none in the CLI solvers.
+
+    seed: optional base seed for reproducibility. If None (default), a random
+    base seed is drawn, so each solve is non-deterministic (shows the stochastic
+    nature of SA/QA). Run r uses base_seed + r."""
     s = merged_settings(encoding, overrides)
     A, B, M = s["A"], s["B"], s["M"]
     num_runs = int(s["num_runs"])
+    eff_iter = 1 if cycle_mode == "none" else int(s["cycle_max_iter"])
+    base_seed = int(seed) if seed is not None else random.randrange(2**31)
     inst = load_instance(str(inst_path))
     size = f"{inst.WIDTH}x{inst.HEIGHT}"
     yield ev("start", solver=solver, encoding=encoding, filter=use_filter,
-             size=size, num_colors=inst.NUM_COLORS, settings=s)
+             size=size, num_colors=inst.NUM_COLORS, settings=s,
+             cycle_mode=cycle_mode,
+             seed=(int(seed) if seed is not None else None),
+             base_seed=base_seed)
 
     # 1) preprocessing
     allowed = None
@@ -328,18 +342,20 @@ def solve_events(inst_path, solver, encoding="edge", use_filter=True,
                  mean_chain_length=round(emb_metrics["mean_chain_length"], 2))
 
     # 4) runs
-    runs, best_energy, best_sol = [], float("inf"), None
+    runs, best_energy, best_sol, best_viol = [], float("inf"), None, []
+    best_disp_key = None
+    best_raw = None  # raw sample of the displayed run (for edge active edges)
     for r in range(num_runs):
         t0 = time.time()
         if solver == "sa":
             res = solve_run_cegar_sa(inst, encoding, A, B, M, allowed,
                                      int(s["sa_reads"]), int(s["sa_sweeps"]),
-                                     42 + r, A, int(s["cycle_max_iter"]))
+                                     base_seed + r, A, eff_iter)
         else:
             from qa.sampling import solve_run_penalty_resilient
             res = solve_run_penalty_resilient(
                 inst, encoding, A, B, M, allowed, base, emb, sample_kwargs,
-                A, int(s["cycle_max_iter"]), 42 + r)
+                A, eff_iter, base_seed + r)
         wall = time.time() - t0
         sol = res["solution"]
         viol = verify(inst, sol)
@@ -356,7 +372,16 @@ def solve_events(inst_path, solver, encoding="edge", use_filter=True,
                      "reads_tot": reads_tot, "reads_gs": reads_gs,
                      "cats": cats, "cegar": res.get("cycle_iterations")})
         if res["energy"] < best_energy:
-            best_energy, best_sol, best_viol = res["energy"], sol, viol
+            best_energy = res["energy"]
+        # Displayed solution: prefer a VALID run (lowest energy among the valid
+        # ones); only if no run is valid show the lowest-energy invalid one. On
+        # degenerate encodings (edge) several runs tie on energy but differ in
+        # validity, so picking purely by energy could display an invalid sample
+        # while the verdict says "solved".
+        disp_key = (0 if valid else 1, res["energy"])
+        if best_disp_key is None or disp_key < best_disp_key:
+            best_disp_key, best_sol, best_viol = disp_key, sol, viol
+            best_raw = res.get("sample")
         yield ev("run", index=r + 1, total=num_runs,
                  energy=round(res["energy"], 1), valid=valid,
                  cegar_iter=res.get("cycle_iterations"),
@@ -377,5 +402,21 @@ def solve_events(inst_path, solver, encoding="edge", use_filter=True,
 
     metrics = _metrics(runs, best_energy, theo, solver, emb_metrics,
                        qubo_stats=qstats_dict, emb_wall=emb_wall)
+    # For the edge encoding, send the ACTIVE edge variables of the displayed
+    # sample so the frontend draws only real connections. Two same-color cells
+    # without an active edge then stay visually disconnected (honest picture of
+    # the relaxation). Cell encoding has no edge variables -> edges=None.
+    edges = None
+    if encoding == "edge" and best_raw is not None:
+        from qubo.qubo_edge import enumerate_edge_vars
+        var_of = enumerate_edge_vars(inst, allowed)
+        W = inst.WIDTH
+        edges = [{"x1": a % W, "y1": a // W, "x2": b % W, "y2": b // W,
+                  "color": c}
+                 for (a, b, c), vid in var_of.items()
+                 if best_raw.get(vid, 0) == 1]
+    # "solved" reflects the DISPLAYED solution: true only if the shown best
+    # solution is itself valid (consistent with the picture). valid_runs is
+    # still reported separately in the metrics.
     yield ev("solved", solver=solver, solution=_sol_to_list(best_sol),
-             solved=metrics["valid_runs"] > 0, metrics=metrics)
+             solved=len(best_viol) == 0, metrics=metrics, edges=edges)

@@ -31,9 +31,15 @@ def load_instance(arg):
     return mod
 
 
-def _draw_on_ax(ax, inst, solution, title):
+def _draw_on_ax(ax, inst, solution, title, edges=None):
     """Zeichnet eine Instanz (optional mit Loesung) auf eine vorhandene Achse.
-    Gemeinsamer Kern fuer Einzel- und Multi-Panel-Figuren."""
+    Gemeinsamer Kern fuer Einzel- und Multi-Panel-Figuren.
+
+    edges: optionale Liste aktiver Kanten [(x1, y1, x2, y2, color), ...]. Wenn
+    gesetzt (Edge-Encoding), werden NUR diese aktiven Kanten als Verbindung
+    gezeichnet - zwei gleichfarbige Zellen ohne aktive Kante bleiben sichtbar
+    getrennt. Ist edges None, werden wie bisher alle benachbarten gleichfarbigen
+    Zellen verbunden (Cell-Encoding)."""
     WIDTH = inst.WIDTH
     HEIGHT = inst.HEIGHT
     COLOR_HEX = inst.COLOR_HEX
@@ -71,9 +77,15 @@ def _draw_on_ax(ax, inst, solution, title):
         ax.plot([0, WIDTH], [y, y], color=_theme.CELL_EDGE,
                 linewidth=_theme.GRID_LINE_WIDTH, zorder=1)
 
-    # 3) Flow-Pfade: dicke runde Linie zwischen benachbarten gleichfarbigen
-    #    Zellen. So entsteht aus Zell-Zell-Segmenten der durchgehende "Schlauch".
-    if solution:
+    # 3) Flow-Pfade: dicke runde Linie als Verbindung.
+    if edges is not None:
+        # Edge-Encoding: NUR die aktiven Kanten zeichnen (ehrliche Struktur).
+        for (x1, y1, x2, y2, c) in edges:
+            ax.plot([x1 + 0.5, x2 + 0.5], [gy(y1) + 0.5, gy(y2) + 0.5],
+                    color=COLOR_HEX[c], linewidth=_theme.PATH_WIDTH_PT,
+                    solid_capstyle='round', solid_joinstyle='round', zorder=3)
+    elif solution:
+        # Cell-Encoding: alle benachbarten gleichfarbigen Zellen verbinden.
         seen = set()
         for (x, y), c in solution.items():
             if c < 0:
@@ -105,8 +117,12 @@ def _draw_on_ax(ax, inst, solution, title):
 
 
 def draw_instance(inst, solution=None, title=None, save=True, show=True,
-                  out_path=None, ax=None):
+                  out_path=None, ax=None, edges=None):
     """solution: dict (x,y) → farbe (optional).
+
+    edges: optionale Liste aktiver Kanten [(x1, y1, x2, y2, color), ...] fuer das
+    Edge-Encoding (siehe active_edges_for_plot in qubo_edge). Wenn gesetzt, werden
+    nur diese aktiven Kanten gezeichnet statt alle gleichfarbigen Nachbarn.
 
     ax: optional vorhandene matplotlib-Achse. Wenn gesetzt, wird nur auf diese
     Achse gezeichnet (kein eigenes Figure, kein save/show) - fuer Multi-Panel-
@@ -118,12 +134,12 @@ def draw_instance(inst, solution=None, title=None, save=True, show=True,
         title = f"Flow Free {WIDTH}x{HEIGHT}"
 
     if ax is not None:
-        _draw_on_ax(ax, inst, solution, title)
+        _draw_on_ax(ax, inst, solution, title, edges)
         return ax
 
     fig, ax = plt.subplots(figsize=(WIDTH, HEIGHT))
     fig.patch.set_facecolor(_theme.FIG_BG)
-    _draw_on_ax(ax, inst, solution, title)
+    _draw_on_ax(ax, inst, solution, title, edges)
 
     plt.tight_layout()
     if save:

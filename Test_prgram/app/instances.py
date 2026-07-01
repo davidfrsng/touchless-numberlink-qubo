@@ -25,6 +25,9 @@ EXAMPLES = [
      "path": "data/5x5/normal/v1.py", "qa_embeddable": True},
     {"id": "ex_7x7", "name": "7×7  (solvable)",
      "path": "data/7x7/normal/v1.py", "qa_embeddable": True},
+    {"id": "ex_6x5_cycle", "name": "6×5  (cycle demo — embeddable, hard for QA)",
+     "path": "data/6x5/normal/v1.py", "qa_embeddable": False,
+     "default_encoding": "cell"},
     {"id": "ex_10x10", "name": "10×10  (SA / SAT only)",
      "path": "data/10x10/normal/v1.py", "qa_embeddable": False},
 ]
@@ -57,6 +60,7 @@ def list_examples():
             j = instance_to_json(e["path"],
                                  {"id": e["id"], "name": e["name"],
                                   "qa_embeddable": e["qa_embeddable"],
+                                  "default_encoding": e.get("default_encoding"),
                                   "kind": "example"})
             out.append(j)
         except Exception:

@@ -83,6 +83,36 @@ function drawGrid(svg, inst, opts={}){
       }
     }
   }
+  // Raw-cell rendering: tint every colored cell. The connecting lines come
+  // either from the actually ACTIVE edges (opts.edges, edge encoding) or, as a
+  // fallback, between all adjacent same-color cells (cell encoding). Showing
+  // only the active edges reveals the true structure: two same-color cells that
+  // are NOT joined by an active edge stay visually disconnected, so a relaxed
+  // (invalid) edge solution is honestly shown as broken instead of a full path.
+  if(opts.cells){
+    const sol={};
+    for(const c of opts.cells) if(c.color>=0) sol[c.x+","+c.y]=c.color;
+    for(const c of opts.cells){
+      if(c.color<0) continue;
+      svg.appendChild(el("rect",{x:c.x*U+.4,y:c.y*U+.4,width:U-.8,height:U-.8,
+        rx:1.4,fill:inst.colors[c.color],opacity:.18}));
+    }
+    const line=(x1,y1,x2,y2,col)=>svg.appendChild(el("line",{
+      x1:x1*U+U/2,y1:y1*U+U/2,x2:x2*U+U/2,y2:y2*U+U/2,
+      stroke:col,"stroke-width":U*0.46,"stroke-linecap":"round"}));
+    if(opts.edges){
+      // edge encoding: draw ONLY the active edge variables
+      for(const e of opts.edges) line(e.x1,e.y1,e.x2,e.y2,inst.colors[e.color]);
+    } else {
+      // cell encoding: connect all adjacent same-color cells
+      for(const c of opts.cells){
+        if(c.color<0) continue;
+        for(const [dx,dy] of [[1,0],[0,1]])
+          if(sol[(c.x+dx)+","+(c.y+dy)]===c.color)
+            line(c.x,c.y,c.x+dx,c.y+dy,inst.colors[c.color]);
+      }
+    }
+  }
   for(const e of inst.endpoints)
     svg.appendChild(el("circle",{cx:e.x*U+U/2,cy:e.y*U+U/2,r:U*0.33,
       fill:inst.colors[e.color],stroke:"#0c0e15","stroke-width":.6}));
@@ -186,6 +216,10 @@ function renderLists(){
 function selectInstance(inst){
   SELECTED=inst; renderLists();
   $("#selName").textContent=inst.name+" · "+inst.width+"×"+inst.height;
+  // Some instances prefer a specific encoding (e.g. the cycle demo needs cell,
+  // because edge degenerates on loose instances and its lowest-energy sample
+  // can violate the degree constraint).
+  if(inst.default_encoding){ $("#encSel").value=inst.default_encoding; applyDefaults(); }
   drawGrid($("#selsvg"), inst);
   $("#verdict").textContent=""; $("#metrics").innerHTML="";
   $("#resultsvg").innerHTML="";
@@ -204,7 +238,6 @@ function applyDefaults(){
   $("#runsInp").value=d.num_runs; $("#saReads").value=d.sa_reads;
   $("#saSweeps").value=d.sa_sweeps; $("#qaReads").value=d.qa_reads;
   $("#annealInp").value=d.anneal_us; $("#csInp").value=d.cs;
-  $("#cycInp").value=d.cycle_max_iter;
   $("#aInp").value=d.A; $("#bInp").value=d.B; $("#mInp").value=d.M;
   $("#filterChk").checked=true;
 }
@@ -213,7 +246,7 @@ function settingsDefault(){
   return $("#filterChk").checked && +$("#runsInp").value===d.num_runs
     && +$("#saReads").value===d.sa_reads && +$("#saSweeps").value===d.sa_sweeps
     && +$("#qaReads").value===d.qa_reads && +$("#annealInp").value===d.anneal_us
-    && +$("#csInp").value===d.cs && +$("#cycInp").value===d.cycle_max_iter
+    && +$("#csInp").value===d.cs
     && +$("#aInp").value===d.A && +$("#bInp").value===d.B && +$("#mInp").value===d.M;
 }
 function qaAllowed(){
@@ -239,6 +272,12 @@ function updateSolveState(){
     else if(!STATE.has_token) note="Showing a cached QA result (no token).";
   }
   $("#solveBtn").disabled=!ok;
+  // Cycle detection only applies to SA/QA (SAT always returns an exact,
+  // cycle-free solution), so the checkbox is hidden for SAT.
+  const cw=$("#cycleWrap");
+  if(cw) cw.classList.toggle("hidden", SOLVER==="sat");
+  const sw=$("#seedWrap");
+  if(sw) sw.classList.toggle("hidden", SOLVER==="sat");  // SAT is deterministic
   msg("#qaNote", ok?"warn":"bad", note);
 }
 
@@ -256,14 +295,19 @@ function solve(){
   $("#verdict").textContent=""; $("#metrics").innerHTML=""; $("#resultsvg").innerHTML="";
   const p=new URLSearchParams({path:SELECTED.path, solver:SOLVER,
     instance_id:SELECTED.id||"", encoding:$("#encSel").value,
-    filter:$("#filterChk").checked});
+    filter:$("#filterChk").checked,
+    cycles:$("#cycleChk").checked ? "penalty" : "none"});
   if(!settingsDefault()){
     p.set("num_runs",$("#runsInp").value);
     p.set("sa_reads",$("#saReads").value); p.set("sa_sweeps",$("#saSweeps").value);
     p.set("qa_reads",$("#qaReads").value); p.set("anneal_us",$("#annealInp").value);
-    p.set("cs",$("#csInp").value); p.set("cycle_max_iter",$("#cycInp").value);
+    p.set("cs",$("#csInp").value);
     p.set("A",$("#aInp").value); p.set("B",$("#bInp").value); p.set("M",$("#mInp").value);
   }
+  // Seed is independent of the default-settings gate: empty = random
+  // (non-deterministic), a value = reproducible runs.
+  const seedv=$("#seedInp").value.trim();
+  if(seedv!=="") p.set("seed",seedv);
   setSolving(true);
   step("run",'<div class="spin"></div>',"Starting…","");
   $("#steps").scrollIntoView({behavior:"smooth", block:"nearest"});
@@ -344,7 +388,7 @@ function renderResult(e){
   $("#verdict").className="verdict "+(solved?"ok":"bad");
   $("#verdict").textContent=solved?"Solved ✔":"Not solved";
   if(e.solution&&e.solution.length)
-    drawGrid($("#resultsvg"), SELECTED, {paths:orderPaths(SELECTED, e.solution)});
+    drawGrid($("#resultsvg"), SELECTED, {cells:e.solution, edges:e.edges});
 
   if(e.solver==="sat"){
     renderGroups([["SAT result",[
@@ -470,7 +514,7 @@ function init(){
   $("#saveBtn").onclick=saveInstance;
   $("#encSel").onchange=()=>{applyDefaults(); updateSolveState();};
   $("#filterChk").onchange=updateSolveState;
-  ["runsInp","saReads","saSweeps","qaReads","annealInp","csInp","cycInp",
+  ["runsInp","saReads","saSweeps","qaReads","annealInp","csInp",
    "aInp","bInp","mInp"].forEach(id=>$("#"+id).oninput=updateSolveState);
   document.querySelectorAll("#instSeg button").forEach(b=>
     b.onclick=()=>switchInstTab(b.dataset.tab));

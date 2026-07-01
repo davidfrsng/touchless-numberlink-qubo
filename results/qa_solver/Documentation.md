@@ -4427,3 +4427,511 @@ QPU-Verbrauch Session 29
   ARPD-Neuberechnung, alle Code-Aenderungen, Header-Render und das Test-Programm
   sind 0 QPU. Der eigentliche limitations_edge-Volllauf (400us, ~98 Instanzen)
   wurde noch NICHT gefahren.
+
+
+
+==========================================================================
+Session 30 (24.06.2026) - limitations_edge VOLLLAUF gefahren + ausgewertet
+(98 Instanzen, 400us), BA-Plots/Tabellen, Test-Programm-Header-Animation
+(echtes Level 128), Methodology-Bausteine (Metriken/Tests/Connectivity)
+==========================================================================
+
+Ausgangslage: limitations_edge war einfrier-/lauffertig (Session 29, 400us
+hartkodiert). Heute: der Volllauf liegt vor und wurde komplett fuer die BA
+ausgewertet (Plots, Tabellen, Korrelationen), plus mehrere BA-Schreib-Bausteine
+und eine Header-Animation im Test-Programm aus dem echten Level 128.
+
+
+limitations_edge Volllauf (results/limitations_edge/2026-06-24_12-12-27)
+- 98 Instanzen, edge, 400us, 10 Runs, Embedding 5 Seeds/30s. Auto-Outputs:
+  summary.json, comparison.json, limitations_grid.png, limitations_connectivity.png.
+- WICHTIG Auswertungs-Konventionen (mit Nutzer festgelegt, weichen vom Default ab):
+  * 6x6_v1 (infeasible) wird AUSGESCHLOSSEN (war versehentlich im Pool) -> 97
+    Instanzen. Aendert nur die Counts; QA lief eh nie auf 6x6_v1.
+  * "solved" = MINDESTENS EIN gueltiger Run (success>0), NICHT >=0.5. (analyze.py
+    Default-threshold 0.5 -> fuer diese Definition --threshold=0.1 bei 10 Runs.)
+- Bilanz (97, solved=success>0): 87 embeddbar+SAT-loesbar (QA lief), davon
+  30 GELOEST, 57 embeddbar-aber-chancenlos, 10 nicht-embeddbar.
+- Cliff (Verteilung solved>0 je max_chain): mc2 12/12, mc3 14/16, mc4 4/12,
+  mc>=5 0/45. -> max_chain ist die Wand; mc<=3 zuverlaessig, mc4 nur Zufallstreffer,
+  mc>=5 chancenlos.
+- Rekorde + Wand (solved=success>0):
+  * Groesstes geloestes Gitter: 7x7_v1 (49 Zellen) | Wand 7x8_v1 (56)
+  * Groesste geloeste max_chain: 5x5_v13 (4) | Wand 5x6_v1 (5)
+  * Meiste geloeste Qubits: 5x5_v14 (214) | Wand 6x6_v30 (227)
+  * Groesste embeddbare: 8x8_v3 (423 vars / 2405 Qubits / mc14) | Wand 7x8_v2 (415 vars)
+- ZWEI Waende: embeddbar bis ~423 vars / 2405 Qubits, geloest nur bis 214 Qubits
+  -> Loesbarkeit endet ~11x frueher als Embeddbarkeit.
+- Embeddbarkeit NICHT streng monoton in vars: 8x8_v3 (423) embeddet, 7x8_v2 (415)
+  nicht -> Uebergangszone ~415-423 vars, keine scharfe Schwelle.
+
+
+Korrelationen (Spearman, exakt) - das eigentliche Resultat
+- success vs max_chain  r=-0.81  p<0.001   (der Cliff)
+- TTS99(qpu) vs max_chain r=+0.73 p<0.001  (steigt, nur geloeste)
+- success vs N          r=-0.62  p<0.001   (schwaecher; N mit max_chain kollinear)
+- TTS99 vs N            r=+0.17  p=0.359 (n.s.)  -> N treibt die Kosten NICHT
+- qubits vs Grad        r=-0.22  p=0.096 (n.s.)  -> schwach
+- max_chain vs Grad     r=-0.50  p<0.001   (Konnektivitaets-Beleg)
+- WICHTIG (Pearson vs Spearman): Pearson untertreibt hier (~-0.54 fuer alle drei),
+  weil success 0/1-stufig und max_chain/N/qubits untereinander kollinear sind
+  (max_chain~N r=+0.80). Spearman ist korrekt -> max_chain/qubits klar staerker
+  als N. "N entkoppelt" zeigt sich NICHT als r~0 (das war eine falsche Erwartung),
+  sondern als STREUUNG bei fixem N (5x5/6x6/7x7: success 0-100% bei gleichem N).
+- N = Anzahl Zellen (Breite x Hoehe), z.B. 6x8=48 < 7x7=49.
+
+
+6 BA-Plots (quadratisch 5.5x5.5, EN, in results/.../ und pictures/ kopiert)
+- lim_success_vs_maxchain, lim_tts_vs_maxchain, lim_success_vs_n, lim_tts_vs_n,
+  lim_qubits_vs_connectivity, lim_maxchain_vs_connectivity.
+- Best-Practice-Plot-Entscheidungen (recherchiert + bestaetigt):
+  * success: graue Punkte (gejittert) + LOGISTISCHE Trendkurve (Sigmoid) +
+    95%-Bootstrap-Band. Lineare Regression waere FALSCH (0/1-begrenzt). Quelle:
+    STAT462 / Standard logistic-regression-Visualisierung.
+  * TTS: log-y + LOG-LINEARE Gerade (exponentieller Trend) + Bootstrap-Band.
+    Konsistent mit cell_vs_edge-TTS-Plots; Standard nach Roennow 2014.
+  * Konnektivitaet: x = Hardware-Generationen (Chimera deg6 / Pegasus deg15 /
+    Zephyr deg20), EINE Median-Linie + IQR-Band (robust gegen den einen Zephyr-
+    Ausreisser mc39 = minorminer-Offline-Artefakt). KEIN Spaghetti, KEINE
+    max_chain-Farbskala mehr bei den N-Plots.
+  * Punkte neutral-grau, Trendlinie kraeftig (Kontrast); Annotation (r, p) in der
+    LEEREN Ecke je Plot (verdeckt keine Daten); p als "p < 0.001" bzw "p = 0.xxx".
+  * Band = Bootstrap-95% (600 Resamples) bzw IQR -> "Streuung als Konfidenzband".
+- Connectivity-Framing (mit Nutzer): NICHT als reine "Konnektivitaet" verkaufen -
+  die 3 Hosts haben auch verschiedene Qubit-Zahlen (~4300-4800), aber die sind
+  NICHT bindend (Instanzen brauchen nur ~30-200 Qubits) -> der max_chain-Effekt
+  kommt vom GRAD. Im Text als Hardware-Generationen + ein Satz zur Qubit-Zahl.
+- Statistik-Konsistenz-Hinweis: 4 Tests im Gesamt-Projekt, je nach Datentyp:
+  Wilson-CI (Anteile/CI), Bootstrap-CI (kontinuierliche CI), McNemar (binaer
+  gepaart), Wilcoxon (kontinuierlich gepaart). 2x2 Schema {CI, gepaarter Test}
+  x {binaer, kontinuierlich}.
+
+
+Tabellen (LaTeX, fuer die BA)
+- Tab 1: Rekorde + Wand (4 Zeilen, je Record/Wand in DERSELBEN Einheit; Embeddbar-
+  keit in vars, weil nicht-embeddbare Instanzen kein max_chain/keine Qubits haben).
+- Tab 2: Counts (97: 30 geloest / 57 embeddbar-chancenlos / 10 nicht-embeddbar).
+- Groesste geloeste Instanz visualisiert: 7x7_v1, im Proof-of-Concept-Design
+  (weisses Flow-Free-Theme) nach pictures/ (7x7_largest_instance[_solved].png).
+- Aufraeumen: die 87 sol_*.png im Ergebnis-Ordner geloescht.
+
+
+Test-Programm: Header-Animation aus echtem Level 128
+- Statt konstruiertem 15x15 jetzt das ECHTE Flow-Free Level 128 (15x18, 16 Farben)
+  als Header-Banner: Endpunkt-Koordinaten per Bildanalyse aus einem Screenshot
+  extrahiert (32 Dots -> 16 saubere Farbpaare), per SAT (Glucose3+Preprocessing,
+  0.3s) geloest, mit fetten Roehren gerendert.
+- Animation: das volle (quadratische) Loesungsbild scrollt vertikal in Dauerschleife
+  hinter dem festen Header-"Fenster" (CSS translateY, overflow:hidden, alternate).
+  Titel "Flow-Free QUBO Demo" vergroessert (32px). 15x15-SAT war zu langsam ->
+  fuer 15x18 mit Preprocessing in 0.3s geloest.
+
+
+Methodology-Bausteine fuer die BA (Text/Formeln, mit Nutzer abgestimmt)
+- Neue Metrik-Definitionen (Formel + Beschreibung getrennt, Fliesstext dann
+  Gleichung): success rate s=valid/R; max_chain=max|chain(v)|; Q=sum|chain(v)|>=n;
+  chain-break-fraction. Plus bestehende TTS99, ARPD (Paper-Formel), score,
+  chain_strength.
+- Faustregel "Formel ja/nein": triviale/Standard-Sachen (success, Q, Wilson/
+  McNemar/Wilcoxon/Bootstrap) nur nennen+zitieren; projekt-/feldspezifische
+  (TTS, ARPD, score, chain_strength) als Formel. TTS-Formel gilt fuer wall UND
+  qpu (nur t_run unterschiedlich).
+- Connectivity-Methodik-Absatz (offline, 0 QPU, nur max_chain gemessen, da Chips
+  nicht verfuegbar; success/TTS pro Topologie waeren projiziert) + Mini-Tabelle
+  der 3 Hosts. Fully-connected-Anker (max_chain=1) gehoert in Results, nicht Methodik.
+- Preprocessing-Absatz (3 Filter: endpoint/manhattan/degree-consistency; sound =
+  nur beweisbar Unmoegliches raus; bleibt NP-hart). Degree-Filter ist NICHT
+  Cheating (notwendige Bedingung, kein Energie-Trick wie Rosenberg-M-zu-klein).
+- Fehlende \ref auf eval-metrics/sections in der bestehenden Methodology
+  identifiziert (success/TTS/max_chain-Erwaehnungen ohne Gleichungs-ref;
+  preprocessing/CEGAR/SAT-Erwaehnungen ohne Section-ref) - vom Nutzer nachzutragen.
+
+
+Plot-/Float-Hinweis (LaTeX/Overleaf)
+- Plots/Tabellen "landen irgendwo" ist normal (LaTeX-Floats). [htbp] ist nur ein
+  Wunsch; per \ref referenzieren. Fuer feste Position: \usepackage{float} + [H],
+  oder \usepackage{placeins} + \FloatBarrier. Empfehlung: floaten lassen + \ref.
+- BA-Plots in 3 Zweiergruppen nebeneinander (subcaption): (max_chain),
+  (N), (Konnektivitaet); Text -> Figure -> Text -> Figure.
+
+
+QPU-Verbrauch Session 30
+- 0 us in dieser Session (der limitations-Volllauf war bereits gefahren; heute nur
+  Auswertung, Plots, Tabellen = klassisch). Test-Programm Level-128-Loesung per
+  SAT (0 QPU). Genauer kumulativer Stand in results/qpu_budget.json.
+
+
+==========================================================================
+Session 31 (27.06.2026) - Edge-Encoding ist eine RELAXATION (entscheidender
+Befund), Clean-Cycle-Theorem widerlegt (entarteter Grundzustand auf feasibler
+Instanz), neue Zyklus-Demo-Instanzen, Embedding-Seed-Scans, CEGAR-No-Good
+beweisbar sound, Test_prgram-Umbau, BA-Review (Auswirkung auf alle Experimente)
+==========================================================================
+
+Schwerpunkt: tiefe Korrektheits-Analyse der QUBO-Formulierungen anlaesslich der
+6x5-Zyklus-Instanz. Wichtigstes Ergebnis: das Edge-Encoding ist keine exakte
+Kodierung, sondern eine Relaxation. Plus: Widerlegung der starken Clean-Cycle-
+These, Seed-Scans, CEGAR-Soundness-Beweis, Demo-Umbau, BA-Auswirkungsanalyse.
+QPU heute praktisch 0 (Seed-Scans holen nur Solver-Metadaten/edgelist, kein
+sample(); theo_min-Check + SA-Tests laufen klassisch auf CPU).
+
+
+limitations_edge - exakte QPU-Zeit korrigiert
+- Die history in results/qpu_budget.json ist GEKUERZT (nur die letzten ~100
+  Calls), deshalb lieferte das Aufsummieren der history faelschlich ~81 s.
+- Echte QPU-Zeit des Volllaufs (2026-06-24_12-12-27): aus summary.json
+  870 qpu_access_us-Felder (87 Instanzen x 10 Runs) aufsummiert =
+  500,4 s = 8,3 min. Fuer den BA-Einleitungssatz "8 h Wall, ~8 min QPU".
+
+
+WIDERLEGUNG der starken Clean-Cycle-These (Nutzer fand Gegenbeleg)
+- Bisher (Session 20 / Memory): "sauberer Zyklus-Grundzustand <=> Instanz
+  infeasible". Das ist NUR fuer 2 Farben / enge Instanzen wahr.
+- Erschoepfende Suche (0 QPU, eigener energie-0-Enumerator) ueber ALLE
+  Endpunkt-Platzierungen: 2 Farben auf 4x4, 4x5, 5x5, 4x6, 5x6, 6x6 -> in
+  KEINEM Fall existiert eine Instanz mit gleichzeitig gueltiger UND sauberer-
+  Zyklus-Grundzustands-Konfig ("both"=0). Bestaetigt die These fuer 2 Farben.
+- ABER mit >=3-4 Farben existiert "both": Gegenbeleg-Instanz (6 breit x 5 hoch,
+  4 Farben) Pattern "1xxxx1,xxxxxx,x4xx4x,x23xxx,3xxxx2":
+  * SAT-Solver bestaetigt: LOESBAR (feasible).
+  * energie-0-Enum: GENAU 2 Grundzustands-Konfigs auf theo_min - eine gueltig,
+    eine mit sauberem 2x2-Loop der Farbe 0 auf (3,3)(4,3)(3,4)(4,4)
+    (cov=0/ep=0/deg=0, nur cyc). Also ENTARTETER Grundzustand.
+- Korrekte Aussage: ein sauberer Zyklus kann auch auf einer FEASIBLEN Instanz
+  Grundzustand sein, wenn der Grundzustand ENTARTET ist (gueltige + zyklische
+  Optimal-Konfig teilen theo_min). Braucht Slack + >=3 Farben/passende Geometrie.
+- Diese Instanz ist der ideale CEGAR-Demofall: gueltig, aber Annealer kann auf
+  dem Zyklus bei NIEDRIGSTER Energie landen -> CEGAR-No-Good {2x2=Farbe0}
+  repariert (sound, weil in der validen Konfig diese Zellen Farbe 2 sind).
+- Memory project_clean_cycle_infeasible entsprechend korrigiert.
+
+
+Neue Instanzen
+- data/6x5/normal/v1.py (6 breit x 5 hoch, 4 Farben) - der Gegenbeleg oben.
+- data/7x4/with_cycle/v1.py (7x4, 4 Farben) - weitere Zyklus-Demo.
+
+
+Embedding-Seed-Scans (echter Advantage2/Zephyr, edge, 3 Filter, exakt der
+qa_solver-Pfad: tries=20, chainlength_patience=10) - 0 QPU
+- 6x5/v1 (121 edge-Vars): mc4 bei Seeds 3,10,26,30,35; BESTER = Seed 26
+  (mc4, 316 Qubits = wenigste). KEIN mc3 in Seeds 0-60 -> mc4 ist der
+  strukturelle Boden (Instanz zu dicht).
+- 7x4/with_cycle/v1 (102 edge-Vars): mc4 bei vielen Seeds; bester nach
+  run.py-Kriterium (min max_chain + 0.5*std, dann Qubits) = Seed 11
+  (mc4, 250q); Seed 14 = wenigste Qubits (236). Kein mc3.
+- Lehre: mc4 ist auf diesen dichten Instanzen der Boden; tiefer nur ueber
+  weniger Variablen (andere Instanz) oder hoehere Konnektivitaet (gibt es nicht).
+- EMBEDDING_SEEDS in qa_solver/run.py ist global + best-of; fuer eine konkrete
+  Instanz dort den passenden Seed eintragen.
+
+
+Flag-Falle: --annealing_time_us greift nur mit --pause=false
+- DEFAULT_PROFILE (qa_solver) hat anneal_mode="pause". Im Pause-Modus wird der
+  anneal_schedule aus anneal_s/pause_us gebaut und --annealing_time_us
+  IGNORIERT (steht so im Code-Kommentar: "nur Fallback bei --pause=false").
+- Echte 400us forward: --pause=false --annealing_time_us=400. Im Pause-Modus
+  laengeres Annealing stattdessen via --pause_us erhoehen.
+
+
+CEGAR-No-Good ist beweisbar SOUND (Korrektur einer zwischenzeitlichen
+Fehl-These "nicht complete")
+- Behauptung war: das kombinatorische No-Good (verbiete genau diese Zellmenge
+  = Farbe c) koennte eine gueltige Loesung mit aussperren -> nicht complete.
+- FALSCH. Beweis (Grad-Argument): sei S ein sauberer Zyklus der Farbe c (jede
+  Zelle hat 2 c-Nachbarn in S, S enthaelt keinen c-Endpunkt). Haette eine
+  gueltige Loesung alle Zellen von S = c, dann ist jede S-Zelle Pfadzelle mit
+  genau 2 gleichfarbigen Nachbarn = ihren 2 Schleifen-Nachbarn -> keine
+  Verbindung nach aussen -> S waere auch dort ein abgekoppelter Zyklus ->
+  Widerspruch (gueltig = kein Zyklus). Also trifft das No-Good NIE eine gueltige
+  Loesung. Es ist ein sound cut (entfernt nie einen zulaessigen Punkt), wie ein
+  echter Subtour-Elimination-Cut (DFJ).
+- Konsequenz fuer die BA: KEINE "nicht complete"-Limitation schreiben;
+  stattdessen die staerkere korrekte Aussage "the no-good never removes a valid
+  solution (degree constraint forbids a full cycle set from all carrying the
+  same color)".
+
+
+=== ENTSCHEIDENDER BEFUND: Edge-Encoding ist eine RELAXATION, keine exakte
+    Kodierung ===
+
+Problem
+- H_deg (edge) = A*sum_v (S_v - d_v)^2 mit S_v = Anzahl AKTIVER inzidenter
+  Kanten. Der Verifier (und das Spiel) prueft aber den ZELL-Nachbar-Grad
+  (Anzahl gleichfarbiger NACHBARZELLEN). Das ist nicht dasselbe.
+- Zwei gleichfarbige Zellen koennen NEBENEINANDER liegen, ohne dass die Kante
+  dazwischen aktiv ist. H_deg zaehlt die inaktive Kante nicht -> 0 Energie,
+  obwohl es auf dem Brett ein Grad-Verstoss ist ("Berühren ohne aktive Kante").
+
+Belege (6x5/v1, edge, A=1/B=1, 0 QPU bzw. CPU-SA)
+- theo_min(edge) = -96. Gueltige Loesung: E = -96 (0 Verstoesse).
+- SA-Samples bei E=-96: 12 Stueck -> davon nur 2 gueltig, 10 UNGUELTIG.
+  => der Grundzustand ist echt entartet und enthaelt ungueltige Konfigs.
+- Konkretes Beispiel (rekonstruiertes Brett mit Farbe-1-Block unten):
+  Zelle (3,3) Farbe 1 hat 3 gleichfarbige NACHBARZELLEN, aber nur 2 aktive
+  Kanten -> H_deg sieht "perfekt" (Grad 2), Verifier sieht Grad-Verstoss.
+
+Konsequenz
+- Die Grundzustands-Menge von edge ist eine ECHTE OBERMENGE der gueltigen
+  Loesungen. Minimieren des edge-QUBO landet nicht zwingend auf einer gueltigen
+  Loesung. Edge ist eine RELAXATION; Gueltigkeit garantiert nur der Verifier.
+- WANN tritt es auf: nur bei SLACK > 0 (lockere/unterbestimmte Instanzen, viele
+  freie Zellen, wenige Farben) -> Farbe kann sich "fett" ausbreiten/beruehren.
+  Bei Slack ~ 0 (enge Instanzen, kuerzeste monotone Pfade) gibt es keinen Platz
+  dafuer -> edge dort effektiv exakt. Gleiche Wurzel (Slack) wie das Zyklus-
+  Problem.
+- CELL hat das NICHT: H_cover + H_deg zaehlen direkt die Zell-Nachbarn (genau
+  was der Verifier prueft) -> ein Grad-Verstoss kostet Energie -> kann nie
+  Grundzustand sein. Cell-Grundzustand = nur {gueltig + sauberer Zyklus}, und
+  der Zyklus wird von CEGAR erledigt.
+- Reparatur von edge braeuchte einen Term, der "gleichfarbige Nachbarzellen ohne
+  aktive Kante" bestraft -> dafuer wieder Zell-Variablen noetig -> Edge-Vorteil
+  weg. Die Schwaeche ist also INTRINSISCH fuer die reine Edge-Formulierung
+  (Future Work).
+- WICHTIG: der Verifier akzeptiert NIE einen ungueltigen Zustand. Nur die
+  ENERGIEFUNKTION ist entartet. Es wird nichts Falsches "als korrekt verifiziert".
+
+
+Auswirkung auf die Experimente (im Code geprueft)
+- ROBUST (validitaets-/success-basiert, via verify): success_rate (+Wilson-CI),
+  TTS_99, Verstoss-Kategorien. Belegt: cell_vs_edge run.py:379-381/419,
+  sa_vs_qa run.py:395-397/310; TTS_99 wird aus success_rate berechnet (Code),
+  NICHT aus p_gs. -> alle Loesbarkeits-Aussagen stehen.
+- ENERGIE-BASIERT, bei edge auf lockeren Instanzen optimistisch zu lesen:
+  p_gs (run+read), approximation_ratio, residual, ARPD, energy_gap, rohe
+  Energie-Statistik, score = p_gs - resid. Grund: "Energie = theo_min" heisst
+  bei edge auf lockeren Instanzen NICHT "gueltig".
+- cell_vs_edge (66 Instanzen): Loesbarkeit ~gleich + edge effizienter STEHT,
+  aber Effizienz-Aussage auf STRUKTURELLE Metriken (Variablen, Qubits, Ketten,
+  Aux) stuetzen. Die Tabellen-Zeilen p_gs(read) und ARPD sind CONFOUNDED: edge
+  erreicht "min Energie" leichter, weil sein Grundzustand groesser entartet ist
+  (inkl. ungueltiger Konfigs) -> "edge sig. besser bei p_gs/ARPD" hedgen.
+- SA vs QA (39, edge): beide Solver auf DEMSELBEN edge-QUBO -> Entartung trifft
+  beide gleich -> fairer Vergleich, Ergebnis (SA>QA, Engpass=Embedding) STEHT.
+- Color Density (edge, p_gs read-level als PRIMAERMETRIK): am staerksten
+  betroffen. Bei WENIGEN Farben (3-4) = locker = starke Entartung -> p_gs zaehlt
+  ungueltige Grundzustands-Reads (Session 28 schon gesehen: 5x5/3c success=0 aber
+  p_gs=0.82). Trend (mehr Farben -> leichter) bleibt, aber p_gs misst "erreicht
+  min Energie", NICHT "gueltig". -> success_rate daneben zeigen / umdeuten.
+  Variablen-Reduktions-Kurve unberuehrt (klassisches Preprocessing).
+- limitations (97, edge, 400us): "solved" = >=1 gueltiger Run via verify ->
+  ROBUST. max_chain-Cliff (r=-0.81), TTS-vs-max_chain, Connectivity (offline
+  max_chain) -> stehen. Wahl von edge gerechtfertigt ueber RESSOURCEN (nicht
+  Energie). ARPD energie-basiert (minor).
+- => KEINE Re-Runs noetig, edge bleibt drin. Nur Text-/Framing-Aenderungen.
+
+
+Noetige BA-Text-Aenderungen (kein Re-Run)
+1. 04_qubo_formulation.tex Z.198-199: die Aussage "Penalty-Terme nehmen GENAU
+   bei einer gueltigen Loesung den Wert 0 an" ist fuer edge FALSCH (das "genau"/
+   iff). Korrekt: gueltige Loesung ist Grundzustand, aber der Grundzustand ist
+   Obermenge (entartet, inkl. grad-verletzender Berühr-Konfigs). Edge =
+   Relaxation; Gueltigkeit nur durch Verifier; bei Slack~0 effektiv exakt.
+2. 04 Z.140-142: der Text nennt einen "cell-to-edge consistency constraint", der
+   im H_edge fehlt -> explizit als bewusst weggelassen kennzeichnen (-> Relaxation,
+   Future Work).
+3. cell_vs_edge Results/Discussion: p_gs/ARPD-Vorteil von edge hedgen (Confound
+   durch Entartung), Effizienz auf Variablen/Qubits/Ketten stuetzen.
+4. Color Density: p_gs als "min-Energie-Trefferrate" framen + Caveat; ggf.
+   success_rate ergaenzen.
+5. Threats to Validity (07): edge ist Relaxation; energie-basierte Metriken
+   koennen auf lockeren Instanzen ueberzaehlen; success/TTS verifier-basiert und
+   unberuehrt.
+6. Methodik: eq:tts schreibt p_gs, der Code nutzt success_rate fuer TTS ->
+   angleichen (TTS = run-level success probability).
+7. 06 Z.595 (155q/mc3/6x6) widerspricht der limitations-Tabelle -> Definition
+   "solved" angleichen (>=1 Run vs 100%).
+8. CEGAR: KEINE "nicht complete"-Limitation; stattdessen No-Good ist sound cut.
+
+
+Test_prgram (Demo) - Umbau
+- Neue Beispiel-Instanz "6x5 (cycle demo)" (data/6x5/normal/v1.py),
+  qa_embeddable=False (QA hier nicht zuverlaessig), default_encoding="cell"
+  (edge degeneriert auf dieser lockeren Instanz).
+- Cycle-Detection-Checkbox statt zweitem Button: cycles=none <=> cycle_max_iter=1
+  (eine Stichprobe ohne Repair, exakt wie --cycles=none im CLI). Default an.
+  Server/bridge: cycle_mode durchgereicht; QA-Cache nur im penalty-Modus.
+  Checkbox bei SAT ausgeblendet.
+- Ergebnis-Renderer fixt: zeichnet jetzt auch Zyklen (opts.cells: jede belegte
+  Zelle einfaerben + Linie zwischen allen benachbarten gleichfarbigen Zellen),
+  statt nur Endpunkt-Pfade (orderPaths) -> Loop erscheint als Ring statt Luecke.
+  Design unveraendert. Animation/Editor weiter ueber orderPaths.
+- BUGFIX Anzeige/Verdict: vorher wurde das energieaermste Sample gezeigt (bei
+  edge entartet -> oft ungueltig) und "solved" gesetzt, sobald irgendein Run
+  gueltig war -> "solved" + ungueltiges Bild. Fix: best_sol bevorzugt eine
+  GUELTIGE Loesung (niedrigste Energie unter den gueltigen); solved =
+  (angezeigte Loesung hat 0 Verstoesse) -> Label und Bild konsistent.
+- SA-Seed-Base in der Demo von 42 auf 20 (+r) geaendert (QA-Seed unveraendert).
+- Reproduktions-Hinweis: SA ist nur bei IDENTISCHEM (encoding, Penalty, reads,
+  sweeps, seed, cycle-mode) reproduzierbar; ein CLI-Bild (edge, 125x16000,
+  seed 20, cycles=none) wird in der Demo nur reproduziert, wenn ALLE Werte
+  uebereinstimmen (Demo-Default cell + 31x32000 weicht ab).
+
+
+BA-Gesamtbewertung (Nutzerfrage 1.0 an der LMU)
+- Substanz/Projekt 1.0-faehig: echte QPU, zwei Encodings, saubere Statistik
+  (Wilcoxon/McNemar/Wilson/Bootstrap/Spearman), Train/Test, CEGAR, ehrliche
+  Negativresultate, klare zentrale These (Embedding/max_chain ist die Wand).
+- Der Edge-Relaxations-Befund ist ein PLUSPUNKT (kritische Tiefe), WENN offen
+  und korrekt dargestellt - kein Projekt-Killer.
+- 1.0 haengt an der AUSFUEHRUNG: noch viele Kapitel skelettartig (03, 04-TODOs,
+  05/07/08/abstract), Schreibqualitaet/Tippfehler/Platzhalter, vollstaendige
+  Zitate (Clarke 2000 CEGAR, Rosenberg 1975, DFJ 1954), RQs in Discussion
+  beantworten, Code<->Text-Konsistenz (TTS-Formel).
+
+
+QPU-Verbrauch Session 31
+- Praktisch 0. Seed-Scans verbinden zu DWaveSampler, lesen aber nur edgelist/
+  Metadaten (kein sample()). theo_min-Check + alle SA-Tests + Enumeratoren =
+  klassisch (CPU). Budget unveraendert.
+
+
+==========================================================================
+Session 32 (29.06.2026) - BA Kapitel 2/3/4 ueberarbeitet, Edge-Relaxation
+quantifiziert + validiert (neues Experiment proof_edge_correct), Edge-Aktiv-
+Kanten-Visualisierung, Demo-Seeds/CEGAR-Feld, ARPD-Signifikanz robust
+==========================================================================
+
+Reine Analyse-/Schreib-/Code-Session (0 QPU). Schwerpunkt: die Edge-Relaxation
+sauber in die BA einbauen, empirisch absichern und die Visualisierung ehrlich
+machen.
+
+
+BA Kapitel 4 (QUBO Formulation) ueberarbeitet
+- Komplett auf Englisch; die einzelnen Constraint-Terme (H_cover/H_deg/H_aux/
+  H_cycle bzw. H_deg/H_col) und der Complete-Hamiltonian sind jetzt \paragraph
+  statt \subsection (cell + edge).
+- Rosenberg-Reduktion als Formel in "QUBO Basics" ergaenzt mit Label
+  eq:rosenberg (R = M_ros(x_a x_b - 2 x_a y - 2 x_b y + 3 y)); H_aux/H_cycle
+  koennen darauf verweisen.
+- Cell-Lower-Bound: nur noch M (A/B-Schranke raus; Feasibility-Problem -> keine
+  Verhaeltnis-Schranke; M>2B, gewaehlt 4B).
+- Edge-Lower-Bound-Section geloescht -> ein Satz am Ende des Edge-Encodings
+  ("kein Lower-Bound, jede A,B>0 macht gueltige Loesung zum Grundzustand").
+- KORRIGIERT (Pflicht): die falsche Aussage "Penalty-Terme = 0 GENAU bei
+  gueltiger Loesung -> Grundzustand". Neu: gueltige Loesung ist Grundzustand,
+  aber Grundzustand ist echte OBERMENGE (enthaelt grad-verletzende Berühr-
+  Konfigs bei Energie 0). Edge = Relaxation; Gueltigkeit nur via Verifier; bei
+  Slack~0 effektiv exakt. Edge-Intro entsprechend angepasst.
+- VERIFIKATION 1:1 Code<->Paper: alle Formeln (cell: H_cover linear -A/quad +2A;
+  H_deg linear B d^2/quad B(1-2d)/kubisch 2B x_v y; H_aux Rosenberg; H_cycle
+  Kaskade M_ros=2P. edge: H_deg linear A(1-2d)/quad +2A; H_col +B je Fremdfarb-
+  Paar; H_cycle gleiche Kaskade) stimmen exakt mit qubo_cell.py/qubo_edge.py.
+- Offene Ref-Fixes (vom Nutzer): Z.52 sec:rosenberg -> eq:rosenberg;
+  Z.48 def:binary_variable pruefen.
+
+Kapitel-Aufteilung (mit Nutzer geklaert)
+- Ising-Modell + Minor-Embedding (Embedding-Heuristik, Chain-Strength,
+  Unembedding/Majority-Vote) gehoeren in Kapitel 3 (Foundations), nicht Kap. 4.
+- Decoding/Reconstruction: generischer Pipeline-Schritt in Kap. 3
+  (encoding -> embedding -> solving -> unembedding -> decoding); der encoding-
+  SPEZIFISCHE Teil (cell: x_{v,c}=1 ablesen; edge: aktive Kanten -> Zellfarbe,
+  ableitend/verlustbehaftet) gehoert zu Kap. 4. Begriffe: "unembedding"
+  (physical->logical, Majority-Vote) vs "reconstruction/decoding" (logical->
+  Loesung).
+
+Kapitel 2 (Problem) - Struktur bestaetigt (wichtige Einsicht)
+- Path-theoretic Formulierung -> direkte Vorstufe des EDGE-Encodings (Pfad =
+  Folge aktiver Kanten). Graph-theoretic (Faerbung + Grad D1/D2 + D3) -> direkte
+  Vorstufe des CELL-Encodings.
+- Mathematisch verifiziert: EDGE = Path-Formulierung B1&B2&B3 OHNE B5
+  (kein Selbstberuehren wird NICHT erzwungen, da H_deg nur aktive Kanten zaehlt).
+  CELL = Graph-Formulierung = Path-Formulierung MIT B5 (D2-Grad verbietet
+  Selbstberuehren implizit).
+- Zyklenfreiheit an drei Stellen, aequivalent: Path = per Definition (Loesung
+  ist Pfad, kein Zyklus); Graph = explizit D3 (Subtour-Elimination); Hamiltonian
+  = dynamisch via CEGAR. Statische QUBO-Terme entsprechen D1/D2 und erlauben
+  Zyklen -> CEGAR = D3.
+- B5 sollte als eigene Loesungs-Bedingung stehen (nicht mit Eindeutigkeit in
+  "flow-typisch" buendeln). Faerbung NICHT entfernen (Fundament von Graph/Cell;
+  Lemma path->Faerbung ist die Bruecke). Adjazenz-"c1!=c2" redundant.
+
+
+EDGE-RELAXATION empirisch quantifiziert + validiert
+- Klassischer Test (0 QPU): pro Instanz Edge-Basis-QUBO bauen (ohne CEGAR),
+  theo_min via SAT, SA sampeln, jeden Grundzustands-Read (E<=theo_min+eps) per
+  Verifier pruefen. Entartung = ein ungueltiger Grundzustands-Read.
+- Ergebnis ueber ALLE normal-Instanzen: nur 2 Instanzen entartet -
+  5x5_v20 (3 Farben) und 6x5_v1 (Zyklus-Demo). Beide locker/wenig-farbig,
+  beide NICHT aus dem Flow-Free-Spiel. 71 erreichten den Grundzustand,
+  Laufzeit ~400s bei 300 Reads.
+- Wo stecken die "fälschlichen" Instanzen:
+  * 6x5_v1: in KEINEM Experiment (nur als ausgeschlossen in proof_edge_correct).
+  * 5x5_v20: in cell_vs_edge (merged_54plus12) UND limitations (2026-06-24),
+    beide edge. NICHT in Tuning (penalty/sa/qa), NICHT in sa_vs_qa, NICHT in der
+    aktuellen 6x6-Color-Density.
+- Konkreter Beleg in echten Daten (cell_vs_edge, 5x5_v20):
+  edge success=0.0 ABER p_gs_read=0.0052, approx_best=1.0 -> edge erreicht
+  theo_min ueber UNGUELTIGE Konfigs (genau die Relaxation). cell success=0.3.
+- WICHTIG: der Verifier akzeptiert NIE eine ungueltige Loesung -> success/TTS
+  immer korrekt; nur energie-basierte Metriken (p_gs/ARPD/approx/resid) sind auf
+  der entarteten Instanz confounded.
+
+cell vs edge - die 7 Instanzen wo cell besser ist (Einzel-Diagnose)
+- In allen 7 hat edge das BESSERE Embedding (kuerzere Ketten, weniger Qubits) -
+  cell gewinnt also NICHT wegen Embedding. Drei Ursachen:
+  * Relaxation (1x): 5x5_v20 (edge approx=1.0 aber success=0).
+  * Sampling-Haerte des dichteren Edge-QUBO (edge approx<1, erreicht Grund nicht
+    trotz besserem Embedding): 5x5_v11, 6x6_v30, 5x5_v9, 5x5_v14.
+  * Kleiner Abstand/Varianz (beide erreichen Grund): 5x5_v12, 5x5_v6.
+- Lehre: edges Embedding-Vorteil ist nicht automatisch ein Sampling-Vorteil;
+  das dichtere Edge-QUBO ist auf manchen Instanzen haerter zu annealen. Kein Bug.
+
+NEUES Experiment: proof_edge_correct (experiments/analyses/proof_edge_correct/)
+- Zeigt statistisch, dass Edge auf echten Flow-Free-Instanzen keine ungueltige
+  Konfig auf Grundzustands-Niveau hat (-> nichts wird faelschlich als optimal
+  eingestuft). Nur edge (cell ist formal korrekt).
+- Methode: SAT-Check -> Filter -> Edge-Basis-QUBO (kein CEGAR) -> theo_min ->
+  SA -> jeden Grundzustands-Read verifizieren. Default 1000x1000 (= Baseline-
+  Modell-Konfig), Penalty 1/1/0, fester Seed. Ausgeschlossen: 5x5_v20, 6x5_v1.
+- Ergebnis (1000x1000): 56/56 exakt = 100% (Wilson-95%-CI [93.6%, 100%]),
+  0 entartet, 40 inconclusive (grosse/enge Instanzen erreichen Grundzustand bei
+  1000 Sweeps nicht), ~529s.
+- Statistik-Framing: Rule-of-Three -> pro Instanz ungueltiger Anteil <0.3%.
+  Kein einzelner p-Wert (haengt von Schwelle ab): Rate >=5% ausschliessbar bei
+  p<0.05, >=10% bei p<0.005, <1% NICHT (56 zu wenig). CI == Signifikanzaussage.
+  Sampling-basiert -> kein Beweis (SA sampelt Grundzustand nicht gleichverteilt;
+  Aussage gilt ueber SA-Verteilung = die praktisch relevante). Erschoepfende
+  Enumeration waere echter Beweis fuer kleine Instanzen.
+
+ARPD-Signifikanz cell vs edge robust gegen 5x5_v20
+- Wilcoxon signed-rank, gepaarte ARPD: mit 5x5_v20 n=66, cell 46.48%/edge 13.48%,
+  p=2.5e-10. Ohne 5x5_v20 n=65, cell 46.94%/edge 13.69%, p=3.7e-10.
+  5x5_v20 selbst: cell 16.80% / edge 0.12% (edge confounded - min-Energie ueber
+  ungueltige Konfigs). -> Signifikanz kippt NICHT; Instanz ist immateriell.
+- ENTSCHEIDUNG (Nutzer): 5x5_v20 BLEIBT in cell_vs_edge und limitations drin
+  (Signifikanz robust). Energie-Metriken bleiben mit Caveat.
+
+Test-Programm (Test_prgram) - Edge-Aktiv-Kanten-Visualisierung + Demo-Politur
+- Edge: nur die AKTIVEN Kanten-Variablen werden gezeichnet (nicht Linien
+  zwischen allen gleichfarbigen Nachbarn). So bleiben gleichfarbige Zellen ohne
+  aktive Kante sichtbar getrennt -> ehrliche Struktur, Relaxation sichtbar.
+  Cell unveraendert (alle gleichfarbigen Nachbarn). bridge schickt edges aus dem
+  rohen Sample (qubo_edge.active_edges_for_plot), app.js drawGrid hat opts.edges.
+- Demo-Anzeige-Bugfix: best_sol bevorzugt eine GUELTIGE Loesung; solved =
+  (angezeigte Loesung hat 0 Verstoesse) -> Label und Bild konsistent (vorher:
+  energieaermstes Sample + "solved" sobald irgendein Run gueltig).
+- Cycle-Detection als Checkbox (cycles=none <=> cycle_max_iter=1), Default an.
+- Seeds: Default OHNE Seed (zufaellig/nicht-deterministisch, zeigt SA/QA-
+  Stochastik); optionales Seed-Feld fuer Reproduzierbarkeit (base_seed+r).
+- CEGAR-iter-Feld aus der UI entfernt (immer fix 5; bzw. 1 bei cycles=none).
+- 6x5-Zyklus-Demo-Instanz als Beispiel (default_encoding cell).
+
+Edge-Aktiv-Kanten-Visualisierung auch in den Experiment-Plots
+- src/visualize.py draw_instance/_draw_on_ax: neuer Parameter edges (rueckwaerts-
+  kompatibel) -> zeichnet nur aktive Kanten statt aller gleichfarbigen Nachbarn.
+- src/qubo/qubo_edge.active_edges_for_plot(inst, sample, allowed) als Helper.
+- Verdrahtet in qa_solver, sa_solver, cell_vs_edge_qa, sa_vs_qa (tracken das rohe
+  Best-Sample, zeichnen bei edge nur aktive Kanten). Gilt fuer KUENFTIGE Laeufe;
+  alte Summaries speichern das rohe Sample nicht.
+
+Was in die BA muss (Stand)
+- Kap. 4: Edge als Relaxation (erledigt). proof_edge_correct als Validierung.
+- cell_vs_edge: p_gs/ARPD als energie-basiert framen (edge-Vorteil teils Folge
+  der groesseren entarteten Grundzustands-Menge); Loesbarkeit ueber success/TTS.
+- Color Density: Primaermetrik p_gs -> success_rate (nur Re-Plot, 0 QPU);
+  Variablen-Reduktion bleibt; Trend (mehr Farben -> leichter) haelt.
+- Threats to Validity: edge = Relaxation, aber empirisch (proof_edge_correct)
+  praktisch exakt + Verifier garantiert keine falsch-positiven Loesungen.
+
+QPU-Verbrauch Session 32
+- 0 us. Alles klassisch (SA-Tests, Enumeratoren, ARPD/Wilcoxon, Code, LaTeX).
