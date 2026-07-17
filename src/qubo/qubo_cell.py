@@ -3,7 +3,8 @@
 Eine binaere Variable x_{v,c} pro (Zelle, Farbe). Constraints:
   A: H_cover  — jede Zelle genau eine Farbe.
   B: H_deg    — Grad-Constraint (kubisch -> Rosenberg-Quadratisierung).
-  M: Rosenberg-Penalty (>4*B) zur Quadratisierung von H_deg.
+  M: Rosenberg-Penalty (>=4*B, Summenregel: Aux von bis zu 2 gemeinsamen
+     Nachbarn geteilt, je 2B) zur Quadratisierung von H_deg.
 
 Zyklen werden NICHT statisch im QUBO verboten, sondern dynamisch zur
 Laufzeit per CEGAR (add_cycle_penalty, gesteuert von qa_solver/run.py):
@@ -44,7 +45,7 @@ def build_qubo_cell(inst, A=50.0, B=20.0, M=300.0, allowed=None):
     """Baut die QUBO-Matrix aus dem Instanz-Modul.
     A: H_cover (jede Zelle genau eine Farbe).
     B: H_deg  (Grad-Constraint).
-    M: Rosenberg-Penalty zur Quadratisierung kubischer Terme (>4·B).
+    M: Rosenberg-Penalty zur Quadratisierung kubischer Terme (>=4·B).
     allowed: optional Filter-Dict (siehe Modul-Docstring).
     Rückgabe: (Q, next_aux) — next_aux ist Liste [k] mit nächster freier
               Aux-ID, für nachträgliche No-Good-Penalties.

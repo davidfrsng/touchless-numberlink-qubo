@@ -54,7 +54,7 @@ SRC = ROOT / "src"
 for _p in ("sa", "sat", "qa", "heuristics"):
     sys.path.insert(0, str(SRC / _p))
 sys.path.insert(0, str(SRC))
-sys.path.insert(0, str(ROOT / "experiments" / "analyses" / "solution_verifier"))
+sys.path.insert(0, str(ROOT / "experiments" / "solution_verifier"))
 
 try:
     from dotenv import load_dotenv

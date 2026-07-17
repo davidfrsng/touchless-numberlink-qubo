@@ -1,0 +1,24 @@
+# Flow Free QUBO - complete dependencies for the whole project.
+# Install everything in one step:  pip install -r requirements.txt
+#
+# Covers the core experiments (src/ + experiments/), the statistical
+# evaluation, plotting, and the web demo. Python 3.10+ recommended.
+
+# --- QUBO / annealing (D-Wave Ocean) ---
+dimod>=0.12              # BQM / QUBO data model
+dwave-samplers>=1.2      # Simulated Annealing (neal) - CPU, no token needed
+dwave-system>=1.25       # D-Wave QPU access (Quantum Annealing) - needs token
+minorminer>=0.2          # minor embedding onto the Zephyr topology
+
+# --- classical reference solver ---
+python-sat>=0.1.8.dev    # PySAT / Glucose3 (SAT reference + CEGAR)
+
+# --- graph / numerics / stats / plots ---
+networkx>=3.0            # grid and QUBO graphs
+numpy>=1.24              # numerics
+scipy>=1.10              # Wilcoxon / McNemar (binomtest) significance tests
+matplotlib>=3.6          # result plots
+
+# --- config / demo ---
+python-dotenv>=1.0       # reads the D-Wave token from .env
+flask>=3.0               # local web demo (Test_Program / webapp)

@@ -153,7 +153,7 @@ def run_audit(encoding, argv=None):
     best, psrc = latest_best_penalty(ROOT, encoding)
     if best is None:
         print(f"[X] keine Penalty fuer {encoding} (penalty_tuning_{encoding} fehlt). "
-              f"Zuerst experiments/analyses/penalty_tuning_{encoding}/run.py.")
+              f"Zuerst experiments/penalty_tuning_{encoding}/run.py.")
         sys.exit(1)
     A = float(overrides.get("A", best["A"]))
     B = float(overrides.get("B", best["B"]))

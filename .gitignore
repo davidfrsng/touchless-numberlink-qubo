@@ -4,6 +4,7 @@
 __pycache__/
 *.pyc
 .venv/
+*.log
 data/alle_instanzen/
 
 # Ergebnis-Ordner nicht versionieren - AUSSER der Doku (muss versioniert sein).

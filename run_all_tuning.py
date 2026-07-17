@@ -12,7 +12,7 @@ import sys
 import subprocess
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent / "experiments" / "analyses"
+BASE = Path(__file__).resolve().parent / "experiments"
 
 # (Label, Skriptpfad) in Ausfuehrungsreihenfolge.
 STAGES = [

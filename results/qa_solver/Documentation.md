@@ -4935,3 +4935,870 @@ Was in die BA muss (Stand)
 
 QPU-Verbrauch Session 32
 - 0 us. Alles klassisch (SA-Tests, Enumeratoren, ARPD/Wilcoxon, Code, LaTeX).
+
+
+==========================================================================
+Session 33 (01.07.2026) - CEGAR-Mechanik geklaert, 6x5-CEGAR-Demo (edge -96)
+verifiziert, Edge Energie/Gueltigkeit-Entkopplung belegt, Demonstrator (PoC)
+gebaut, proof_edge_correct kritisch verifiziert, BA Methodology/Results-Review
++ fehlende Zitate, Admin (Oberseminar/Abgabe)
+==========================================================================
+
+Reine Analyse-/Schreib-/Code-/Doku-Session. 0 QPU (nur 1 realer QA-Lauf des
+Nutzers am Demonstrator, siehe unten).
+
+
+CEGAR-Mechanik praezise geklaert (Code-verifiziert)
+- find_cycles (sa_solver.py:27): BFS pro Farbe NUR vom ERSTEN Endpunkt; eine
+  gleichfarbige Zelle zaehlt nur als "Zyklus", wenn sie vom Endpunkt aus NICHT
+  erreichbar ist (= abgekoppelt). Ein mit dem Endpunkt VERBUNDENER fetter Blob /
+  Selbstberuehren wird NICHT geflaggt.
+- Konsequenz am gescheiterten 7x7-edge-Sample (E=-151, 28 Verstoesse): NUR Rot
+  (abgekoppelte 2x2-Schleife) ist ein CEGAR-Zyklus; Gelb/Blau/Hellblau sind
+  GRAD-Verstoesse (H_deg / Verifier "Pfad ... N Nachbarn, erwartet 2"), NICHT
+  CEGAR. Arbeitsteilung: H_deg bestraft Selbstberuehren/fette Blobs, CEGAR nur
+  abgekoppelte Schleifen.
+- Ablauf: sample -> reconstruct (Bitstring -> Brett) -> find_cycles auf dem
+  Brett (nicht am QUBO). find_cycles laeuft NACH dem Sampling auf der dekodierten
+  Loesung.
+- Ein "Run" = eine komplette CEGAR-Schleife (1 Aufruf solve_run_cegar_sa /
+  solve_run_penalty). cyc_iter = Iterationen INNERHALB des Runs.
+- No-Goods akkumulieren NUR ueber die Iterationen INNERHALB eines Runs (Q wird
+  einmal via build_qubo gebaut, dann in-place mit add_cycle_penalty erweitert).
+  Jeder neue Run baut Q FRISCH (build_qubo steckt im solve_run-Aufruf), Seed
+  base+r -> Runs sind komplett unabhaengig, kein No-Good-Uebertrag zwischen Runs.
+- SA und QA: identischer detect/refine-Kern (beide importieren find_cycles,
+  nutzen cycle_components/cycle_no_good_vars/add_cycle_penalty). Nur der Sampler
+  unterscheidet; QA re-embedded jede Iteration (warm-gestartet), SA nicht.
+- Cycle-Penalty hilft coverage/degree NICHT (orthogonal). Ein sauberer Zyklus
+  erfuellt coverage UND degree, verletzt nur CONNECTIVITY - genau die Luecke, die
+  weder H_cover noch H_deg abdecken und die CEGAR fuellt. Der Einzelzell-
+  Disconnect (0 Nachbarn) wird ohnehin schon von H_deg bestraft -> dort CEGAR
+  redundant; einzig der grad-VALIDE abgekoppelte Teil (Schleife) braucht CEGAR.
+
+
+6x5_v1 CEGAR-Demo verifiziert (edge, -96) - KEIN Bug bei -96 vs -60
+- Der scheinbare Widerspruch "-96 vs -60" ist KEIN Fehler: QUBO-Energie ist
+  encoding- UND penalty-spezifisch, nicht vergleichbar.
+  * edge (A=1/B=1/M=0): theo_min = -96.
+  * cell (A=2/B=1/M=4): theo_min = -60. (baseline cell A=1/B=1/M=5 -> -58/-60)
+- Demo in EDGE konsistent: Lauf OHNE CEGAR (2026-06-27_14-46-12, cycle_mode=none):
+  E=-96, success 0/5, best_violations = 4x "Zyklus/Disconnect Farbe 0" auf
+  Zellen (3,3),(4,3),(3,4),(4,4) = abgekoppelter 2x2-Zyklus.
+  violation_categories: coverage=0, endpoint=0, degree=0, cycle=4, other=0
+  -> alle statischen Terme perfekt erfuellt, EINZIG der Zyklus macht ungueltig.
+- Lauf MIT CEGAR (2026-07-01_15-05-05, cycle_mode=penalty): E=-96, success 1/1,
+  0 Violations, konvergiert in 1 Iteration.
+- Beide bei EXAKT -96 -> echte Entartung; CEGAR verbietet den zyklischen
+  Grundzustand -> gueltige Loesung. Ideale Demo. BA-Text/Caption auf EDGE + -96
+  vereinheitlichen (nicht cell -60). Figuren sa_6x5_valid/cycle.png pruefen, dass
+  sie wirklich die edge-Konfigs sind (linkes = mit CEGAR gueltig, rechtes = ohne
+  CEGAR Zyklus).
+
+
+Edge: Energie und Gueltigkeit sind ENTKOPPELT (Live-Beleg, kein Bug)
+- Beobachtung QA 7x7 edge (Demonstrator-Lauf): gueltige Runs bei E=-151/-150/-153,
+  theo_min=-154; QA erreichte -154 nie, aber trotzdem 4/10 gueltig.
+- Ursache (reconstruct_edge in qubo_edge.py:180): Zellfarbe wird NUR aus WELCHEN
+  Kanten aktiv sind bestimmt (nicht aus korrektem Grad), Endpunkte werden ZWANGS-
+  weise auf ihre Farbe gesetzt. Ein gueltiges Brett kann also aus einem NICHT
+  energie-optimalen Kanten-Sample dekodieren (Endpunkt mit falschem Grad, sub-
+  optimale Kantenzahl) -> Energie > theo_min, Brett trotzdem gueltig.
+- theo_min = beste MOEGLICHE (kanonische) Energie; QA muss sie nicht treffen, um
+  gueltig zu sein. "solved" entscheidet der Verifier auf dem dekodierten Brett,
+  NICHT die Energie. Bei CELL waere das nicht so (cell exakt: gueltig <=> Grund-
+  zustand). => bei edge Erfolg immer verifier-basiert messen, nie energie-basiert.
+
+
+CEGAR-Ablation - Design-Diskussion (nicht durchgefuehrt)
+- Frage: traegt der Cycle-Penalty messbar zur Loesungsqualitaet bei? Antwort:
+  nur auf Instanzen, die zyklische GRUNDZUSTAENDE bilden (Slack>0, >=3 Farben,
+  z.B. 6x5_v1). Auf engen Instanzen entstehen keine -> Effekt ~0 (korrekt).
+- Sauberes Ablations-Design: GLEICHER Solver, gleiche Seeds, nur cycles=ON vs
+  OFF (cycle_max_iter 5 vs 1), gepaart -> McNemar auf success_rate. NICHT SA-mit
+  vs QA-ohne (2 Variablen). SA nehmen (kein Embedding-Confound). Instanz 6x5_v1
+  (zeigt Effekt), NICHT 7x7-edge (Floor: QA erreicht Grundzustand nie; QA re-
+  embeddet pro Iteration = Confound; 7x7 eng = keine Zyklen).
+- Zyklen-in-gescheitertem-Sample (viele, hochenergetisch) != Zyklus-als-
+  entarteter-Grundzustand (selten). Nur letzterer ist der CEGAR-Fall; ersteres
+  ueberzaehlt CEGARs Beitrag (Runs scheitern eh). Richtiger Nenner: Runs, die
+  theo_min erreichen.
+- Literatur: "mit/ohne QUBO-Komponente"-Ablation ist etabliert (Ablation Study
+  auf feasibility). Lazy constraints / Subtour-Elimination in QA etabliert
+  (DFJ 1954; Cutting-Plane-QA arXiv:2604.20321 - zitierst du bereits).
+- "Wahrscheinlichkeit steigt beim naechsten Run" NICHT als monoton schreiben:
+  Resampling ist stochastisch, bei QA aendert sich das Embedding; auf anders-
+  gruendig gescheiterten Runs hilft der Cut nicht.
+
+
+Demonstrator (Proof of Concept) fuer den Betreuer gebaut
+- Neuer Ordner flowfree-qubo/Demonstrator/ (aus results/Demonstrator hierher
+  verschoben -> ROOT = HERE.parent, Pfade ../src, ../.env angepasst).
+  Inhalt: run.py, README.md, requirements.txt, data/{4x4,5x5,7x7}.py.
+- run.py IMPORTIERT aus ../src (kein Reimplement, 1:1 Thesis-Code): SA+CEGAR
+  (cegar_sa), QA (sampling, solve_run_penalty_resilient), SAT, verifier, qubo,
+  preprocessing, benchmark_stats, analyze, visualize._draw_on_ax.
+- Flags: --instance {4x4,5x5,7x7} (default 4x4), --encoding {cell,edge}
+  (default cell). Immer EINE Instanz pro Lauf.
+- Getunte Parameter fest (cell 2/1/4 cs1.2; edge 1/1/0 cs1.6; reads31 sweeps32000
+  anneal200 qa_reads250), 10 Runs SA/QA, SAT 1. Output results/<timestamp>/:
+  sat_summary.json, sa_summary.json, qa_summary.json + 3-Panel-Plot (SAT|SA|QA,
+  je gelöstes Brett + Best-/Min-Energie).
+- Ohne Token: SAT+SA laufen, QA-Panel "skipped"; mit DWAVE_API_TOKEN in ../.env
+  QA live (Advantage2_system1). Deutsche SAT-Prints via stdout-Kapselung
+  unterdrueckt (Konsole komplett englisch).
+- EMBEDDING_SEED = 7 HARDCODIERT: liefert fuer 7x7 max_chain=3 (=BA-Wert);
+  Seed 42 gab max_chain=5 (schlechteres Embedding) -> daher zunaechst scheinbarer
+  Widerspruch zur BA. KEIN BA-Fehler.
+- Getesteter QA-Lauf des Nutzers (7x7 edge): theo_min=-154, QA best -154,
+  4/10 valid, 233 Qubits/max_chain=5 (mit Seed 42, vor Fix). Nach Fix Seed 7 ->
+  max_chain=3 erwartet.
+- Betreuer wollte "kleines PoC-Skript"; Empfehlung war: schlankes Skript ist
+  besser als die Web-App (Test_prgram). sat_sa_qa_cell_baseline ist inhaltlich
+  schon der PoC; der Demonstrator ist die aufbereitete Uebergabe-Variante.
+
+
+proof_edge_correct kritisch verifiziert (mit Code+Ergebnis)
+- Code korrekt (run.py:80-105): pro Instanz ALLE SA-Reads mit E<=theo_min+eps,
+  reconstruct_edge, verify; verify liefert Violation-Liste (leer=gueltig),
+  invalid zaehlt nur ungueltige Grundzustands-Reads. exact = invalid==0.
+- Ergebnis (2026-06-29_17-03-41, 1000x1000, seed 1): 96 getestet (5x5_v20,
+  6x5_v1 vorher ausgeschlossen), 56 erreichen Grundzustand, 56/56 exact,
+  0 degenerate, 40 inconclusive.
+- Ehrliche Bewertung (nicht "beweist exakt", sondern "empirisch dicht"):
+  * Sampling-basiert, nicht erschoepfend (nur was SA zieht).
+  * Nur 56/96 erreichen Grundzustand; 40 gross/eng = inconclusive.
+  * Moderate Power: 0/56 -> Wilson [93.6%,100%] schliesst Entartung >=~5-6% aus
+    (p<0.05), aber NICHT <1% (56 zu wenig).
+  * SLACK-Argument rettet Grenze 2: Entartung braucht Slack; die 40 unverifi-
+    zierten sind eng/gross -> strukturell am WENIGSTEN gefaehrdet. + Verifier-Netz.
+- Verteidigbare Aussage: "edge relaxation empirically tight auf echten Instanzen;
+  Entartung nur auf 2 kuenstlichen lockeren non-game Instanzen; statistische
+  Evidenz ueber die SA-Verteilung, kein Beweis; mit Verifier praktisch sicher."
+- Framing-Aufwerter: Relaxations-Dichtheit auf strukturierten Klassen ist ein
+  anerkanntes Phaenomen (LP-Relaxation exakt auf total-unimodular/bipartit).
+
+
+BA Methodology + Results - vollstaendiges Review (Kap. 05/06)
+Instanz-Zahlen (Schema festgelegt, teils vom Nutzer angepasst):
+- Pool = 98 (bzw. "about 97/98"); Limitations = 97 FEASIBLE (98 - 1 infeasible
+  6x6_v1; 30 solved + 57 embeddable-unsolved + 10 not-embeddable = 97; 87
+  embeddable); proof_edge_correct = 96 (56 exact + 40 inconclusive; 2 degenerate
+  5x5_v20/6x5_v1 ausgeschlossen). Verschiedene n pro Experiment sind LEGITIM
+  (unterschiedliche Ausschluesse). Nutzer-Entscheid: Pool/Limitations bei 97,
+  proof_edge_correct -> 96. Ground-State-Section-Arithmetik 56+40=96 muss zu n
+  passen -> n=96 dort.
+- Limitations Z.503 muss "97 FEASIBLE" heissen (nicht "97 Pool inkl. infeasible"),
+  sonst Widerspruch zu Results (97 feasible).
+Inhaltliche Fehler:
+- M-Schranke: Kap.4 (subsec:lower_bound_cell) beweist M>2B (NICHT 4B). Baseline-
+  Text darf nicht "M>4B" behaupten. getunt M=4=4B erfuellt M>2B.
+- "Alle Instanzen aus dem Spiel ausser 4x4" ist FALSCH: 5x5_v20 und 6x5_v1 sind
+  ebenfalls non-game (Results sagt das explizit).
+Behoben in dieser Session (vom Nutzer): leere Section "Experimental Setup &
+  Reproducibility" geloescht; rohe URLs -> \cite; rohe deutsche Notizen entfernt;
+  Tabellen bereinigt (baseline_4x4: CEGAR-Spalte raus, Mean time/run in Sekunden
+  CPU/CPU/QPU; baseline_preprocessing: QUBO-density-Zeile raus, in QUBO-size +
+  Embedding gruppiert); Counts-Tabelle -> Fliesstext; PoC-Section vervollstaendigt
+  (SAT + Encoding + Preprocessing + Embedding-Seed + 3-Runs-Begruendung +
+  Verifier); albash2018adiabatic an Annealing-Zeit-Hypothese.
+Noch offen (Stand): Z.322-324 rohe TODO-Notizen (FixedEmbeddingComposite/Majority-
+  Vote nicht getunt; Begruendung nicht-getunte Params) ausformulieren;
+  Z.202 \texttt{...solution_verifier...} unescapte Underscores -> Compile-Risiko;
+  deutsche Figur-Captions (Results Z.634/638) englisch.
+Metrik-Framing (edge Relaxation): p_gs/ARPD sind energie-basiert; da proof_edge_
+  correct zeigt "min-Energie => gueltig auf echten Instanzen", ist der Edge-
+  Vorteil KEIN Relaxations-Artefakt -> nicht abschwaechen, nur EINMAL auf
+  proof_edge_correct verweisen (staerkt die Aussage). Interpretation/RQ-Antworten
+  gehoeren in die DISCUSSION (nicht Results) - Nutzer bestaetigt.
+
+
+Fehlende / neu benoetigte Zitate (Methodik)
+- TTS-Formel (eq:tts): Ronnow et al. 2014 "Defining and Detecting Quantum
+  Speedup", Science 345(6195):420-424, doi 10.1126/science.1252319,
+  arXiv:1401.2910. Key ronnow2014speedup. (Die Formel TTS=t*ln(1-0.99)/ln(1-p)
+  stammt genau daraus.) War nur als rohe URL da, jetzt fehlt Cite.
+- Minor-Embedding (minorminer/find_embedding): Cai, Macready, Roy 2014
+  "A practical heuristic for finding graph minors", arXiv:1406.2741. Key
+  cai2014minorminer. Einmal dort zitieren, wo Embedding erklaert wird
+  (Foundations/Workflow), da Schritt immer gleich.
+- Topologien (nur an der Limitations-Topologie-Tabelle, weil nur dort benutzt):
+  Chimera = Bunyk et al. 2014 arXiv:1401.5504 (bunyk2014chimera);
+  Pegasus = Boothby, Bunyk, Raymond, Roy 2020 arXiv:2003.00133 (boothby2020pegasus);
+  Zephyr = Boothby, Raymond, King 2021 D-Wave TR 14-1056A-A (boothby2021zephyr).
+  Nutzer hat sie in die Tabellenzeilen gesetzt (OK). Zephyr-Whitepaper-URL pruefen.
+- Optional: Wilcoxon/McNemar-Tests, dwave-neal, Majority-Vote-Unembedding.
+
+
+PoC-Baseline-Zahlen (sat_sa_qa_cell_baseline, fuers Results)
+- 4x4 cell, A=1/B=1/M=5, theo_min=-16. SAT valid (1 CEGAR-iter, <0.001s CPU);
+  SA 3/3 valid E=-16 (mean wall 1.10s); QA 3/3 valid E=-16 (mean QPU 173ms,
+  wall 2.67s), p_gs=1.0, embedding 75 Qubits/max_chain 3, chain-break max 1.17%.
+- Preprocessing mit/ohne (QA): Variablen 57/132, Rosenberg-Aux 35/102,
+  quadratische Terme 146/324, Qubits 75/204, max_chain 3/5, mean_chain 1.32/1.55,
+  chain-break-max 1.75%/3.03%. Kernaussage: Preprocessing halbiert QUBO UND
+  Embedding-Kosten und druckt max_chain 5->3 (structurell embeddbar). Density
+  (7.49% vs 6.46%) BEWUSST NICHT zeigen (steigt = irrefuehrend).
+- Bei 100% success kollabiert TTS_99 auf die mittlere Laufzeit -> keine eigene
+  TTS-Spalte noetig. QA-Wall > SA-Wall ist NETZWERK-dominiert (QPU nur 173ms),
+  kein Rechen-Nachteil.
+
+
+Admin / Prozess (aus Lehrstuhl-Merkblatt v.2026 Jan + Recherche)
+- OBERSEMINAR: Anwesenheitspflicht ueber die ganze Bearbeitungszeit; Abschluss-
+  vortrag wird SEPARAT benotet und dort gehalten. Nutzer war im 3. Monat noch nie
+  da / nicht auf der Mailingliste. -> Newsletter via Mail an Leo Suenkel
+  abonnieren; Termine unter ifi.lmu.de/mvs/de/lehre/oberseminare.html bzw.
+  mobile.ifi.lmu.de/lehre/oberseminar/; Vortragstermin frueh ueber Betreuer
+  reservieren (verbindlich erst mit schriftl. Bestaetigung). Betreuer brauchen
+  Exemplar 1 Woche vor Vortrag (24h vorher keins -> verschoben).
+- ABGABE: fristgerecht Pruefungsamt + Eigenstaendigkeitserklaerung; digital ueber
+  thesis.mobile.ifi.lmu.de: LaTeX+PDF, CODE (Git-ZIP), DATEN (Rohdaten/CSVs +
+  Plots/Auswertungen). Vorlaeufige Abgabe <=2 Wochen vor Frist moeglich (KEIN
+  Korrekturlesen). LaTeX-Template vom Lehrstuhl nutzen. Zitier-Pflicht auch fuer
+  uebernommene Bilder/Formeln. Thema faellt unter QAR-Lab (Quantencomputing).
+
+
+QPU-Verbrauch Session 33
+- 0 us seitens Assistent. Ein realer QA-Lauf am Demonstrator durch den Nutzer
+  (7x7 edge, 10 Runs, ~3.6s QPU) - im Rahmen.
+
+
+
+==========================================================================
+Session 34 (03.07.2026) - BA-Schreibarbeit Kapitel 2+4: Kapitel 2 komplett
+umgeschrieben (englisch, P/G-Bedingungen, Aequivalenz), Kapitel-4-QUBO-Basics +
+Complete-Hamiltonian (CEGAR dynamisch), Mapping-Tabelle, neuer Variablen-
+Skalierungs-Plot, proof_edge_correct-Review, Ceselli-Paper-Auswertung, Quellen
+==========================================================================
+
+Reine Schreib-/Analyse-/Code-Session (0 QPU). Schwerpunkt: Kapitel 2 (Problem)
+und Kapitel 4 (QUBO-Formulierung) BA-fertig machen, mathematische Korrektheit
+aller Terme pruefen, theoretischen Variablen-Vergleich als Plot bauen, Quellen
+klaeren.
+
+
+proof_edge_correct-Review (experiments/analyses/proof_edge_correct/run.py)
+- Code ist korrekt: Basis-Edge-QUBO OHNE CEGAR (A=1/B=1/M=0), theo_min via SAT,
+  SA sampelt, jeder Grundzustands-Read (E<=theo_min+eps) per verify geprueft.
+  verify liefert Verstoss-Liste (leer=gueltig) -> `if verify(...)` truthy =
+  invalid, korrekt herum. Infeasible-Guard (solve_sat is None) VOR
+  reference_solution -> vermeidet theo_min-Gotcha. Sauber.
+- WARUM OHNE CEGAR (wichtig): das Experiment testet, ob der Grundzustand des
+  REINEN Edge-QUBO schon gueltig ist. CEGAR ist eine Reparaturschicht obendrauf
+  - sie wuerde genau die Entartung wegdruecken, die gemessen werden soll, und
+  den Aux-Offset einfuehren (theo_min nicht mehr vergleichbar). Also isoliert
+  man die Relaxations-Eigenschaft der Basis-Formulierung -> CEGAR muss aus.
+- KORREKTUR-BEDARF im BA-Text (aus Session-33-Entscheidung, noch offen):
+  * n=97 ist FALSCH -> es sind 96 getestet (56 reached + 40 inconclusive = 96;
+    6x6_v1 ist infeasible und faellt raus, 5x5_v20/6x5_v1 ausgeschlossen). In
+    05_methodology Z.141 und 06_results Z.74 auf n=96 aendern.
+  * "<0.3%" im Results-Absatz ist ZU OPTIMISTISCH. Rule of Three fuer 0/56 gibt
+    ~3/56 ~ 5-6% Obergrenze (p<0.05), NICHT 0.3% (dafuer braeuchte man n~1000).
+    -> auf ~5-6% korrigieren.
+  * 4x4_v1 (einzige Nicht-Spiel-Instanz) ist im Test drin und wird als "genuine"
+    gezaehlt - kleine Ungenauigkeit im Framing, unkritisch.
+
+
+Edge-Relaxation exakt auf echten Instanzen - WARUM (recherchiert)
+- Kernmechanismus: die Edge-Entartung (gleichfarbige Zellen beruehren sich ohne
+  aktive Kante) braucht freien Platz (Slack>0). Echte Flow-Free-Puzzles sind
+  voll gefuellt mit einfachen Pfaden (Slack~0) -> ein "fetter" Block wuerde eine
+  andere Farbe verdraengen -> Coverage/Grad-Verstoss anderswo -> Energie ueber
+  theo_min. Der "lose" Teil der Relaxation liegt in einem Instanz-Regime, das
+  echte Puzzles nie betreten.
+- Allgemeines Phaenomen (zitierfaehig): Relaxation im Allgemeinen lose, aber auf
+  strukturierter Instanzklasse tight/exakt. Anker: Integrality-Gap typical vs
+  worst-case (arXiv:1611.03768), TU/Netzwerkfluss-Exaktheit (Lovaesz SDP notes,
+  Schrijver), typical-case << worst-case (SAT backdoors, arXiv:1304.0145). KEINE
+  Einzelquelle deckt genau den Fall ab -> das ist der eigene Beitrag; nur das
+  Prinzip zitieren, nicht den Spezialfall.
+- CEGAR ersetzt WEDER H_cover NOCH H_deg (verschiedene Constraints): H_cover =
+  jede Zelle belegt, H_deg = Pfad/Grad (bestraft Blobs/Selbstberuehren), CEGAR =
+  nur abgekoppelte Zyklen. Alle drei noetig.
+
+
+Kapitel 2 (02_flow_free_problem.tex) KOMPLETT umgeschrieben (Datei editiert)
+- Nur die formalen Formulierungen (Instance/Path/Graph); Rest unangetastet.
+- Alles ENGLISCH (Instanz, Nachbarschaft, Pfad, Loesung waren deutsch).
+- Zentrale "Required Degree"-Definition d_v (=1 Terminal, 2 sonst),
+  label def:required_degree -> Kap. 4 verweist direkt darauf statt neu zu
+  definieren.
+- EIN Bedingungs-Schema pro Formulierung: Path = P1..P6 (P1/P2 Pfad, P3-P6
+  Loesung), Graph = G1/G2. STO (kein Selbstberuehren) ist jetzt FIRST-CLASS als
+  P6 (vorher in "flow-typische Instanz" versteckt). Graph-Remark: G1 mit d=2
+  erzwingt STO implizit.
+- "by definition"-Erklaerung (Graph-Remark): total function -> Coverage
+  (totality colors every cell) + Disjointness (being a function = exactly one
+  color). NICHT als G3/G4 einbauen (waere tautologisch, steckt im Typ von f).
+- Explizite Aequivalenz als \begin{proposition} (label prop:equivalence): Path-
+  und Graph-Loesung beschreiben dasselbe Objekt.
+- "flow-typical instance" in den STO/App-Remark integriert (keine separate
+  Definition mehr); Brueckensatz "genau diese Bedingung laesst edge weg ->
+  Relaxation".
+- Section-Titel-Typo "Formal Deviation" -> "Formal Definition" gefixt.
+- Konvention: reines itemize/Stichpunkte macht man in einer BA NICHT im
+  Fliesstext; die \paragraph{H_term}-Struktur (Mathematical form -> QUBO form ->
+  Coefficients) ist Standard und bleibt.
+
+
+Kapitel 4 (04_qubo_formulation.tex) - QUBO-Basics + Complete Hamiltonian
+- QUBO-Basics (4.1) ausformuliert: QUBO-Definition f(x)=x^T Q x (Matrixform,
+  eq:qubo) + Summenform f(x)=sum Q_ii x_i + sum_{i<j} Q_ij x_i x_j
+  (eq:qubo_expanded, zeigt: Linearterme auf Diagonale weil x^2=x). Penalty-
+  Prinzip (jeder Term >=0, gueltige Loesung -> alle 0), Rosenberg-Reduktion
+  vollstaendig, Ising-Bezug (Hardware minimiert aequivalentes Ising-Modell).
+  f(x) statt y gewaehlt (klarere Notation); H(x) waere noch konsistenter.
+- WICHTIG (Feinheit): "Energie = 0 fuer gueltige Loesung" gilt nur fuer die
+  IDEALE Form. Im gebauten QUBO werden Konstanten weggelassen (die 1 in H_cover,
+  d_v^2 in edge-H_deg) -> Nullpunkt verschoben -> gueltige Loesung hat grosse
+  NEGATIVE Energie (~ -A*|V|), nie 0, nur das Minimum. Deshalb theo_min. Im Text
+  "reaches exactly zero energy" nur ueber die ideale/higher-order-Form sagen.
+- Complete Hamiltonian auf OPTION A umgestellt (beide Encodings, editiert):
+  H = base + sum_{C in \mathcal{C}} H_cycle(C). \mathcal{C} anfangs LEER, waechst
+  LAZY per CEGAR-Loop (Verweis sec:cegar_meth), ein No-Good je Zyklus. Framing:
+  notwendig fuer KORREKTHEIT (sauberer Zyklus = entarteter Grundzustand), nicht
+  nur Sampling-Fix; auf flow-typischen Instanzen selten, aber theoretisch
+  moeglich. (Korrigiert die veraltete Session-20-Sicht "Grundzustand ist
+  zyklenfrei" -> falsch, Session 31 gilt.)
+- H_deg^quad vs H_deg: im Complete Hamiltonian steht die QUADRATISIERTE Variante
+  H_deg^quad (kubik durch x_v*y ersetzt) + H_aux (pinnt y). H_aux gehoert als
+  eigener Term rein - er steckt NICHT in H_deg; ohne H_aux ist y frei.
+- Ideale higher-order-Zeile bei cell kann raus (Konsistenz mit edge), ODER als
+  ein Satz "H_deg is cubic, quadratized via H_aux". Edge braucht keine ideale
+  Form (nativ quadratisch, ideal = QUBO).
+- Edge-H_cycle verweist korrekt auf die Cell-Kaskade (nicht doppelt ausschreiben)
+  - aber "Equation~(9)" ist HARTCODIERT -> label eq:cycle_cascade + \eqref.
+  Weitere hartcodierte Refs: "(4)--(6)"; Z.72 \ref{sec:rosenberg} existiert nicht
+  (Label ist eq:rosenberg). Zu fixen.
+
+
+CEGAR-Implementierung im Code verifiziert (src/qa/sampling.solve_run_penalty,
+qubo_cell.add_cycle_penalty, cegar.py, sa_solver.find_cycles)
+- Ablauf bestaetigt: QUBO wird EINMAL pro Run gebaut (build_qubo vor der
+  Schleife). Schleife bis max_iter=5: BQM aus Q -> (cell: Endpunkte fixen) ->
+  sampeln -> find_cycles -> wenn Zyklen: No-Good(s) ins Q -> naechste Iteration.
+  Bricht SOFORT ab wenn zyklenfrei (meist 1-2 Iter; 5 nur Sicherheits-Cap).
+  QA re-embeddet jede Iteration warm-gestartet (neue Aux -> neue Topologie).
+- Aux-Zahl NICHT fix "3": add_cycle_penalty gibt pro Zyklus der Laenge k genau
+  k-1 Aux (kaskadierte Rosenberg); 1-Zell-Disconnect = 0 Aux (nur lineare Strafe
+  M*x_v). Mehrere getrennte Zyklen -> je eigenes No-Good. Die "3" galt nur fuer
+  den 2x2-Loop (4 Zellen -> 3 Aux) der 6x5-Demo.
+- No-Goods akkumulieren nur INNERHALB eines Runs; jeder Run baut Q frisch (Seed
+  base+r), Runs unabhaengig.
+
+
+Mathematische Korrektheit aller Terme geprueft (Herleitung nachgerechnet)
+- Cell: H_cover (1-S)^2 -> -A linear + 2A pair (Konstante 1 gedroppt) KORREKT;
+  H_deg (n-d)^2*x_v -> d^2 linear + (1-2d) quad + 2 cubic KORREKT; H_aux Rosenberg
+  =0 iff y=x_a x_b (alle 4 Faelle) KORREKT; H_cycle Kaskade w_{k-1}=prod z KORREKT.
+- Edge: H_deg (S_v-d_v)^2 -> (1-2d_v) linear + 2A pair (Konstante d_v^2 gedroppt)
+  KORREKT; H_col sum_{c<c'} s s = jedes verschiedenfarbige Kantenpaar 1x KORREKT
+  (gleichfarbig -> 2A aus H_deg, verschiedenfarbig -> 2A+B). Alles korrekt.
+- CEGAR-Zyklus mathematisch 100% korrekt: (1) P*prod z hebt entarteten Zyklus-
+  Grundzustand um P > theo_min; (2) SOUND CUT fuer saubere Zyklen (Grad-Argument:
+  gueltige Loesung kann nie alle Zyklus-Zellen=c haben, sonst kann der Pfad S nie
+  verlassen); (3) M_ros=2P reicht (Cheaten kostet 2P um P zu sparen). PRAEZISIERUNG:
+  find_cycles meldet ALLE abgekoppelten Komponenten, nicht nur saubere Zyklen; fuer
+  Nicht-Zyklen (Ketten/Blobs) ist das No-Good nicht im strengen Sinn sound, ABER
+  unkritisch (die sind schon H_deg-Verstoesse/nicht Grundzustand, No-Good hebt nur
+  Energie, Verifier ist letzte Instanz). Soundness-Satz im Text NUR ueber "clean
+  cycle" formulieren (so steht es in der Doku), dann 100% beweisbar.
+- Feinheit Pair-Koeffizient cell-H_deg: das Paar x_v x_u bekommt Beitraege aus
+  v's UND u's Term, die sich in der finalen Matrix addieren (per-Term-Beschreibung
+  ist korrekt; optional Halbsatz "final entry sums both endpoints").
+
+
+Mapping-Tabelle Bedingung x Formulierung x Encoding (fuer Kap. 4)
+- Entscheidung: EINE gemeinsame Tabelle (nicht zwei), Spalten Condition | Graph
+  form. | Cell enc. | Path form. | Edge enc. (Graph<->Cell, Path<->Edge gepaart).
+- Zeilen: Coverage, Degree, Disjointness, Acyclicity, No self-touching. Encoding-
+  Zellen nur Term-Symbol.
+- Inhalt (mathematisch geprueft): Coverage (Graph: by definition / Cell H_cover /
+  Path P5 / Edge H_deg); Degree (G1 / H_deg / P1,P2 / H_deg); Disjointness (by
+  definition / H_cover / P4 / H_col); Acyclicity (G2 / H_cycle / P2 / H_cycle);
+  No self-touching (G1 d=2 / H_deg / P6 / NOT ENFORCED). Edge/STO="not enforced"
+  ist der Relaxations-Hingucker.
+- KEINE Condition wird durch 2 unabhaengige H-Terme erfuellt; umgekehrt schon
+  (H_cover=Coverage+Disjointness; cell-H_deg=Degree+STO; edge-H_deg=Coverage+
+  Degree). Kein "implicit" in den Encoding-Spalten (jede Bedingung hat einen Term,
+  ausser Edge/STO). Braucht booktabs.
+- Tabelle gehoert in Kap. 4 (nicht Kap. 2 - dort gibt es die H-Terme nicht).
+
+
+NEUES Skript + Plots: theoretischer Variablen-Vergleich (src/variables_theoretical.py)
+- 0 QPU. Fuer quadratische Gitter n x n: Anzahl (1) logischer Variablen und (2)
+  Gesamt-QUBO-Variablen (logisch + Rosenberg-Aux) fuer beide Encodings, aus den
+  ECHTEN build-Funktionen (qubo_cell/qubo_edge per Dateipfad geladen, keine SAT-
+  Abhaengigkeit; synthetische Instanz ohne Endpunkte - Aux-Zahl ist endpunkt-
+  unabhaengig).
+- Beide Encodings LINEAR in k -> pro Farbe normiert (k faellt raus, absolut = xk).
+  Genau das loest die Frage "welche Farbanzahl": egal, Verhaeltnis k-unabhaengig.
+- BEFUND (pro Farbe): logisch ist EDGE groesser (|E|=2n^2-2n > |V|=n^2); total ist
+  CELL viel groesser (Rosenberg-Aux superlinear), Edge schlank. n=12: cell 626 vs
+  edge 264 (~58% weniger). Die zwei Plots erzaehlen komplementaer: Edge-Vorteil
+  kommt SPEZIFISCH aus dem Vermeiden der Aux, nicht "edge ist pauschal kleiner".
+- Ausgabe results/variables_theoretical/{logical_variables,total_variables}.png
+  (quadratisch, kein Titel), nach text/pictures/ kopiert.
+- WICHTIG Framing: Rohwerte = OHNE Preprocessing, OHNE Endpunkt-Fixing, OHNE CEGAR-
+  Aux -> Obergrenze; echte gebaute Groessen (Results) sind kleiner.
+- Plots gehoeren in Kap. 4 (Theoretical Encoding Comparison), NICHT Results
+  (rein analytisch). Sie liefern den theoretischen Beleg fuer den Variablen-/
+  Embedding-Vorteil von edge, den Results empirisch bestaetigt (roter Faden Kap.4
+  -> Results). LaTeX (subcaption, 2 nebeneinander) + kurzer Absatz geliefert.
+
+
+Quellen fuer Kapitel 4 festgelegt (minimal, kanonisch, alle zitierfaehig)
+- glover2019qubo (QUBO-Def/Matrixform/Penalty; arXiv:1811.11538, 4OR 17:335-371):
+  Definition steht in Section 1 "Basic QUBO Problem Formulation" (S.4, "QUBO:
+  minimize/maximize y=x^T Q x", + upper-triangular); Summenform + "x^2=x ->
+  Diagonale" in Section 2 (S.5-6). NICHT als Gleichung (9) nummeriert -> ueber
+  Abschnitt+Seite zitieren.
+- lucas2014ising (Ising/NP), rosenberg1975reduction (Quadratisierung),
+  clarke2000cegar (CEGAR), dfj1954subtour (Subtour-Elimination = Cycle-No-Good-
+  Analogon), cai2014minorminer (Embedding), ceselli2023encodings (Encoding-Wahl).
+- albash2018adiabatic (Rev.Mod.Phys. 2018): QA-Foundations-Quelle (adiabatisches
+  Theorem, Transversalfeld, minimaler Spektral-Gap, adiabatische Bedingung
+  T ~ 1/gap^2) -> Kap. 3 UND Annealing-Zeit-Hypothese (warum laengeres Anneal
+  hilft + U-foermiges TTS-Optimum).
+- BibTeX fuer glover2019qubo + ceselli2023encodings geschrieben.
+
+
+Ceselli-Paper (ceselli2023encodings) komplett gelesen (PMC10079660) - HOCHRELEVANT
+- Problem: Cardinality Constrained Quadratic Knapsack (CQKP). Vergleicht 4
+  Encodings/Penalization-Strategien (binary/unary Slack, qubo-card, linear).
+- KERNBEFUND: Formulierungen MIT Zusatz-(Slack-)Variablen waren auf D-Wave
+  100-1000x schlechter; die OHNE (linear) nur ~5% vom Optimum. Mechanismus:
+  mehr Variablen -> mehr/laengere Chains -> Kohaerenz-Problem -> schlechter.
+  "encoding choice has an actual impact on the QUALITY, not only problem size."
+- DIREKTE PARALLELE zu cell (Rosenberg-Aux) vs edge (keine Aux): "extra variables
+  -> embedding overhead -> schlechtere QA" ist identisch, belegt die max_chain-
+  These unabhaengig. Zitierbare Aussagen: Chains/Kohaerenz-Mechanismus + "fewer
+  qubits in chains -> better performance" + "encoding impacts quality".
+- WICHTIGER VORBEHALT: ihr Gewinner ist SPARSER, dein edge ist DICHTER. Also NICHT
+  "sparse ist besser" zitieren - nur den Variablenzahl-/Chain-Mechanismus. Edge
+  gewinnt trotz hoeherer Dichte, WEIL weniger Variablen/kuerzere Chains.
+- Intro-Absatz fuer den Encoding-Vergleich geschrieben (mit Relaxations-Hinweis +
+  \cite{ceselli2023encodings}); Grammatik-Fix: Relativsatz-Fragment ("cell ...,
+  which ..., and edge ..., which ...") -> Hauptverben mit "whereas".
+
+
+Offen / naechste Schritte (Kap. 4)
+- 4.4 Theoretical Encoding Comparison + 4.5 Workflow ausformulieren (noch Skelett).
+- Dash-Notizen in 4.2/4.3-Einleitungen (verbindung zur Graph-/Pfad-Loesung) zu
+  Fliesstext + Mapping-Tabelle.
+- Hartcodierte Gleichungs-Refs fixen (eq:cycle_cascade, (4)-(6), sec:rosenberg).
+- proof_edge_correct-Zahlen in BA korrigieren (n=96, rule-of-three ~5-6%).
+- booktabs/subcaption/cleveref in Praeambel sicherstellen.
+
+
+QPU-Verbrauch Session 34
+- 0 us. Alles klassisch: Doku-Lektuere, Code-Review, Kapitel-2-Umschrieb,
+  Kapitel-4-Edits, Variablen-Plot-Skript, Paper-Recherche.
+
+
+==========================================================================
+Session 35 (09.-10.07.2026) - Kapitel 2 fertiggestellt (Formal Definition
+komplett ueberarbeitet, Aequivalenz-Subsection, Game/History/Instances/NP),
+Kapitel 4 Fehler-Fixes + Code-Abgleich, M-SCHRANKE KORRIGIERT: >=4B statt
+2B (Session-34-Notiz war falsch), Crama-2025-Quelle fuer Summenregel
+==========================================================================
+
+Reine Schreib-/Recherche-/Review-Session. 0 QPU.
+
+
+KAPITEL 2 - Formal Definition komplett ueberarbeitet (mathematisch dicht)
+- Instanz-Definition: m,n in N eingefuehrt, M := {(x,y) in N_0^2 | ...}
+  (Ganzzahligkeit war offen), T als FOLGE/Tupel statt Menge (Indizierung
+  dadurch legitim, innere Paare bleiben ungeordnete Mengen), k in N,
+  alle i-Quantoren ("for i = 1,...,k"), 2k-Bedingung impliziert T_i != T_i'.
+  Partial coloring f_p BLEIBT in der Instanz-Definition (Nutzer-Entscheid),
+  Anschauungssatz danach (Instanz+f_p = Startzustand eines Levels).
+- Neue zentrale Definitionen in "Instance and Basic Notions":
+  M_T := Vereinigung der {T_i,T_i'} (terminal cells), free cells = M\M_T,
+  d_c per cases (1/2), Total Coloring f_t: M -> {1..k} mit f_t=f_p auf M_T
+  als EIGENE Definition (nach Required Degree, braucht M_T) - wird von
+  Path-Lemma UND Graph-Solution benutzt (vorher doppelt definiert).
+- Path-Formulierung: "path on l in N cells" statt "length" (Laenge waere
+  Kantenzahl!), P1-P6 als equation+\tag{P1}\label{cond:p1..p6} (Fliesstext
+  vor jeder Bedingung statt aligned-Klammern), P2/P4/P6 mit expliziten
+  Bereichen (1<=j<j2<=l etc.), Loesung heisst S_P. Lemma Induced Coloring
+  neu: P4/P5 -> wohldefiniert, "together with (P3)" -> total coloring
+  (Definition-Ref); Signatur/extends steckt jetzt in def:total_coloring.
+- Graph-Formulierung: Grid Graph und Color Neighborhood GETRENNTE
+  Definitionen; N_{f_t}; Graph-Based Solution gekuerzt (verweist auf
+  total coloring, kein "extends"-Duplikat); G2 mit Inline-Erklaerung was
+  Komponente ist (K subseteq V_i, maximale Menge paarweise erreichbarer
+  Zellen in G_i) -> kein V(K) mehr, {T_i,T_i2} subseteq K direkt; i-Quantor
+  in G2 ergaenzt (war unquantifiziert).
+- rem:graph_total_function umgebaut (Stil wie Path-Remark): Coverage/
+  Disjointness aus totaler Funktion, No-self-touching aus G1 (mehr
+  gleichfarbige Nachbarn als d erlaubt), "connectivity (G2)" statt
+  "acyclicity" + Halbsatz dass G2 abgekoppelte Zyklen ausschliesst.
+- NEUE Subsection "Equivalence of the Two Formulations" (statt Proposition
+  am Graph-Ende; bewusst Remark, kein Beweis-Anspruch): 2 Paragraphen
+  Path=>Graph und Graph=>Path. Betreuer-fest gemacht mit 3 Patches:
+  (1) G2 -> connected "since T_i can lie in only one component",
+  (2) Grad-1-Knoten sind T_i/T_i2 "since all other terminal cells carry
+  different colors and f_t extends the partial coloring",
+  (3) P6 ueber Kanten-Argument (jede Grid-Adjazenz in V_i ist Kante von
+  G_i, Pfadgraph-Kanten nur konsekutiv) statt "third neighbor" (der war
+  fuer Terminals falsch - dort ist es der zweite).
+  Baum-Argument fuer "simple path": Gradsumme 2|V_i|-2 -> |V_i|-1 Kanten
+  -> Baum, Maxgrad 2 -> Pfad. Diestel-Zitat NICHT noetig (Grundstudium),
+  alternativ Diestel Thm 1.5.1.
+- Alte Duplikate geloescht: doppelte rem:equivalence (Label-Kollision!),
+  loser Absatz "The graph-theoretic one is the basis..." -> ersetzt durch
+  Schlusssatz-Spiegelstueck zum Path-Ende.
+
+KAPITEL 2 - Game Description / History / Instances / NP (recherchiert)
+- Flow Free: Big Duck Games, Juni 2012 iOS/Android, >300 Mio Downloads
+  (Big Duck wirbt selbst damit - Wikipedia 100M+ war veraltet), Level
+  5x5 bis 15x15 klassisch, 15x17 EXISTIERT (Party Pack L26/56/86/116/146,
+  Flow Free Wiki), sogar 15x18 (Jumbo Rect). Varianten: Bridges (2012),
+  Hexes (2016), Warps (2017, zylindrisch/Torus), Shapes (2024).
+- KEINE offizielle Regel-Spezifikation: nur Ein-Satz-Beschreibung auf
+  bigduckgames.com ("connect matching colors, cover the entire board,
+  pipes break if they cross or overlap"); FAQ enthaelt keine Regeln.
+  Self-touching NIRGENDS spezifiziert -> Remark praezisiert: offizielle
+  Beschreibung deckt connect/cover/no-cross, P6 nur aus App-Verhalten.
+- History-Kette: Loyd 1897 (Brooklyn Daily Eagle; Loesung besucht fast
+  alle Felder), Dudeney 1931 (Statement verlangt KEINE Abdeckung, seine
+  Loesung besucht alle - Adcock woertlich; "requires visiting every
+  square" war falsch im Text), Nikoli POPULARISIERT (nicht erfunden;
+  laut Puzzle-Wikis 1987 Puzzle Communication Vol. 17, Kazuki Nogi -
+  nur Wiki-Quelle, vorsichtig verwenden), Classic-/Zig-Zag-Namen
+  stammen von Adcock (nach Numberlink-Android-App).
+- NP-Haerte WICHTIG: Kotsuma bewies CLASSIC (fewest turns, leere Zellen
+  erlaubt), Adcock bewies ZIG-ZAG (Coverage, self-touching erlaubt);
+  Adcock sagt EXPLIZIT dass Kotsumas Beweis nicht auf Zig-Zag uebertraegt
+  (eigener neuer Beweis noetig). Thesis-Variante (Coverage+P6) liegt
+  ZWISCHEN beiden -> KEIN publizierter Beweis fuer exakt diese Klasse.
+  Formulierung in der BA: beide Nachbarvarianten NP-c zitieren, eigene
+  Klasse als plausibel-hart-aber-offen markieren, unkritisch weil (a)
+  Haerte nur Solver-Wahl motiviert, (b) Benchmarks empirisch. NICHT
+  pauschal "our problem is NP-complete [adcock]" schreiben!
+  Bonus: Zig-Zag mit EINEM Paar ist polynomiell (Hamilton-Pfad im Gitter).
+- Instances-Section: Charakteristiken aus Spielbeobachtung (kein
+  self-touching in Loesungen, eindeutige Loesung, Pfad >= 3 Zellen im
+  Spiel [Definition garantiert nur >=2], alle Level feasible, fuer
+  Menschen leicht designt, Farbdichte ~konstant); Definitionen/QUBO
+  verlassen sich NICHT darauf; Disclaimer nur-beobachtet-nicht-bewiesen.
+- Mensch vs. Computer (ohne Zitat argumentierbar): NP = Worst-Case,
+  App-Level designt (erzwungene Zuege, Raender, Eindeutigkeit als
+  Hinweis), naiver Solver sieht k^(m*n)-Raum; Zahlen: 5x5/5F ~10 Jahre,
+  7x7/7F ~10^25 J., 10x10/10F ~10^83 J. (naive Aufzaehlung bei 10^9/s;
+  ABER als nominalen Suchraum framen - echter Brute Force mit Pruning
+  loest 4x4/5x5 praktisch, sonst Widerspruch zu eigenen Messungen).
+
+KAPITEL 4 - Fixes (in 04_qubo_formulation.tex angewendet)
+- KRITISCH: Complete Hamiltonian (cell) war die EDGE-Formel
+  (H_edge = H_deg + H_col + ...) -> korrigiert zu
+  H_cell = H_cover + H_deg^quad + H_aux + Sum H_cycle(C).
+- "valid solution reaches exactly zero energy" (2x) korrigiert ->
+  "makes every penalty term zero and thus attains the minimum energy"
+  (+ Klammerzusatz: Konstanten gedroppt verschiebt nur das Minimum).
+  Grund: H_cover droppt A pro Zelle, edge-H_deg droppt A*d_v^2 ->
+  gueltige Loesung hat NEGATIVE Energie (theo_min, z.B. -96), nie 0.
+- Hartcodiertes "Equation (9)" -> \label{eq:cycle_cascade} + \eqref.
+- Zykluslaenge k -> r (Kollision mit k = Farbanzahl), beide Encodings.
+- Notation an Kap. 2 angebunden: f -> f_t + def:total_coloring-Ref;
+  N(v) := {u in M | u ~ v} explizit + def:adjacency-Ref; d_{v,c} als
+  "refining the required degree per color" + def:required_degree-Ref;
+  edge: "We set d_v=1..." (Neudefinition) -> Verweis auf Definition.
+- Edge-Sektion FEHLER: "Endpoints are again fixed in advance" stimmt
+  nicht - fix_endpoints_edge ist no-op! Korrigiert: Fremdfarb-Kanten an
+  Terminals werden gar nicht erzeugt, d_v=1 erzwingt genau eine aktive
+  Eigenfarb-Kante.
+- Mapping-Tabelle: Graph-Form./Edge-Encoding-Refs waren VERTAUSCHT
+  (subsec:graph_solution <-> sec:qubo_edge), ~ vor \ref ergaenzt,
+  Degree-Zeile (P1)+(P2) -> (P1)--(P3) (konsistent mit Kap.-2-Remark).
+- "this degeneracy cannot occur" (angreifbar) -> "did not occur in any
+  tested instance ... empirically exact".
+- QUBO Basics: Glover-PDF geprueft: Matrixform y=x^T Q x steht 1:1
+  (Sec. 1 "Basic QUBO Problem Formulation"), Summenform steht NICHT als
+  allgemeine Formel (nur Zahlenbeispiel Sec. 2 + "coefficients of the
+  original linear terms appear on the main diagonal"). Loesung Option 2:
+  Summenform als eigene triviale Umformung praesentieren ("Expanding
+  x^T Q x and using idempotence yields..."), nur Matrixform zitieren.
+  Dabei n eingefuehrt (vector of n binary variables, Q in R^{nxn}) und
+  Summengrenzen explizit (sum_{i=1}^n, sum_{1<=i<j<=n}).
+  Merker: glover_qubo.pdf liegt im BA_vscode-Root (kann geloescht werden).
+- Code-Abgleich src/qubo vs Kap. 4 KOMPLETT: alle Formeln identisch
+  (H_cover -A/+2A; cell H_deg B*d^2 / B(1-2d) / 2B*x*y; H_aux Rosenberg;
+  Kaskade M_ros=2P Koeffizienten zeilengenau = add_cycle_penalty;
+  edge A(1-2d) / 2A-Paare / +B Farbkreuz; No-Goods cell=Zyklus-Zellen,
+  edge=AKTIVE Kanten pro Komponente via cegar.cycle_no_good_vars).
+
+M-SCHRANKE KORRIGIERT (wichtigste Erkenntnis der Session!)
+- Session-34-Notiz "Kap.4 beweist M>2B (NICHT 4B)" ist FALSCH.
+- Korrekte Regel (Literatur, hinreichend): Penalty >= SUMME der
+  |Koeffizienten| ALLER Terme, die das ersetzte Produkt enthalten.
+- Cell-Encoding: Aux y_{ab,c} wird von bis zu ZWEI Zellen geteilt -
+  ein diagonales Paar (a,b) hat genau die 2 restlichen Zellen des
+  2x2-Quadrats als gemeinsame Nachbarn, BEIDE erzeugen einen kubischen
+  Term 2B*x_v*x_a*x_b mit demselben Produkt, beide ersetzt durch EINE
+  geteilte Aux (get_aux keyed (a,b,c), nicht v!). Ein Cheat (y=0 trotz
+  Produkt=1) schaltet beide ab: spart 2B+2B=4B, kostet 1x M.
+  -> M >= 4B. Kollineares Paar: 1 gemeinsamer Nachbar -> nur 2B.
+  Mehr als 2 gemeinsame Nachbarn gibt es im Quadratgitter nicht.
+- Gegenbeispiel fuer M in (2B,4B): monochromer 2x2-Block (= sauberer
+  Zyklus!): pro Zelle 4B-6B+0 = -2B mit Cheat, 4 Zellen + 2 Aux-Strafen
+  -> Gesamt 2M-8B < 0, liegt UNTER theo_min. Bei M=2B+eps: -4B+2eps.
+- ENTWARNUNG fuer alle Experimente (M=4 = exakt 4B, Baseline M=5 > 4B):
+  Bei M=4B ist der Cheat exakt energieNEUTRAL (Patt: ehrlich 4 vs Cheat
+  M=4). NICHTS faellt unter theo_min; Patt-Zustaende unterscheiden sich
+  nur in Aux-Bits und DEKODIEREN IDENTISCH (reconstruct liest nur
+  Zellvariablen); die betroffene Zellbelegung ist der bekannte saubere
+  Zyklus (nur auf Slack-Instanzen 5x5_v20/6x5_v1, ausgeschlossen);
+  Success/TTS eh verifier-basiert. KEIN Experiment muss wiederholt werden.
+- Tuning BESTAETIGT die Schranke empirisch: M=4 kleinster gueltiger Wert,
+  M=3 (in (2B,4B)) schraffiert/ungueltig; alle aequivalenten Gewinner
+  (2/1/4, 4/2/8, 8/4/16) sind exakt M=4B.
+- Feasibility-Frage: Quadratisierungs-Definition verlangt f(x) =
+  min_y g(x,y) FOR ALL x (punktweise!) -> Regel gilt unabhaengig davon
+  ob f Zielfunktion oder Penalty-Summe (Feasibility) ist. Bei zu kleinem
+  M wird die Energie mancher x UNTERSCHAETZT -> kann bei Feasibility
+  ungueltige x unter das Gueltig-Niveau druecken.
+- Alternative Substitution (v,u_i statt u_i,u_j) waere SCHLECHTER:
+  adjazentes Paar steckt in bis zu 6 kubischen Termen (3 via v + 3 via
+  u_i) -> Schranke 12B, groesserer Koeffizientenbereich (QPU-Autoscaling).
+  Implementierte Wahl (Nachbarpaar, max 2 Teiler) ist penalty-minimal.
+- QUELLE Summenregel (exakt verifiziert, PDF extrahiert):
+  Crama/Elloumi/Lambert/Rodriguez-Heck, "Quadratization and
+  convexification in polynomial binary optimization", Journal of
+  Combinatorial Optimization 50(1):28, 2025, DOI
+  10.1007/s10878-025-01334-y (Preprint ORBi ULiege, Sec. 4.2):
+  "it suffices to set p_ij equal to the sum of the absolute values of
+  the coefficients of the terms containing the product z_i z_j".
+  Gl. (13)/(14) dort = Penalty >=0 und =0 gdw Aux ehrlich.
+  ACHTUNG: Anthony et al. 2017 (Math. Prog. 162) sagt NUR "M large
+  enough" - Summenregel steht dort NICHT (fast falsch zitiert!).
+  Rosenberg 1975 = nur Existenz/Verfahren. BibTeX-Key:
+  crama2025quadratization. Zitierform: cite mit Sec. 4.2.
+- subsec:lower_bound_cell NEU geschrieben (Nutzer-Stil, keine
+  Doppelpunkte/Semikolons): Feasibility -> kein A:B-Bound (Kontrast
+  lucas2014ising), Cheat-Mechanik, Summenregel mit Zitaten, Worst Case
+  diagonal mit geteilter Aux ausformuliert, M=4B erreicht Schranke mit
+  Gleichheit (Patt dekodiert identisch).
+- Code-Kommentare qubo_cell.py: urspruenglich ">4*B" war RICHTIG;
+  zwischenzeitlich (aufgrund Session-34-Notiz) auf 2B geaendert, am Ende
+  korrekt auf ">=4*B (Summenregel: Aux von bis zu 2 gemeinsamen Nachbarn
+  geteilt, je 2B)" gesetzt.
+
+Neue/geklaerte Zitate
+- crama2025quadratization (JOCO 2025) - Summenregel M-Schranke.
+- glover2019qubo: Matrixform Sec. 1 zitierbar, Summenform NICHT (eigene
+  Umformung).
+- NP: kotsuma2010 = Classic, adcock15 = Zig-Zag, eigene Klasse offen.
+- dudeney1931 konsistent mit Adcock [4] (536 Puzzles, 1931) - Wikipedia
+  nennt zusaetzlich Amusements in Mathematics 1917 (anderes Buch).
+- diestel2017graph optional (Baum-Fakt), aktuell nicht noetig.
+
+QPU-Verbrauch Session 35
+- 0 us. Alles klassisch (LaTeX, Recherche, Code-Review, PDF-Extraktion).
+
+
+==========================================================================
+Session 36 (11.-12.07.2026) - Kapitel 4 FERTIG geschrieben: alle Hamiltonian-
+Terme im einheitlichen Stil, Encoding and Notation, Lower Bounds beider
+Encodings, Theoretical Encoding Comparison + Pipeline-Section ausformuliert,
+Pipeline-Grafik erstellt, NP/History-Feinschliff Kap. 2
+==========================================================================
+
+Reine Schreib-Session (0 QPU). Kapitel 4 von Skelett+Fixes auf fertig.
+
+
+Kapitel 4 - QUBO Basics (Feinschliff)
+- "zero energy"-Absatz final: ideale Form = 0, gebaute Matrix droppt
+  Konstanten -> Energie-Skala verschoben, gueltige Loesung bei negativem
+  Minimum (einfache Hauptsaetze, kein Klammereinschub mehr).
+- Summenform: n eingefuehrt (vector of n binary variables, Q in R^{nxn}),
+  Summengrenzen explizit; als EIGENE triviale Umformung praesentiert
+  ("Expanding x^T Q x and using idempotence yields..."), nur Matrixform
+  traegt glover-Zitat (Summenform steht bei Glover nicht als Formel!).
+- "product acts like a logical AND" statt "express how they influence".
+- "only linear or quadratic terms ... since it could not be mapped into
+  the matrix Q otherwise" als Begruendung fuer Rosenberg.
+- Versehentlich eingefuegter Cheat-Zustand ($x_a=x_b=v_1=v_2=1, y=0$) nach
+  \section{QUBO Basics} entdeckt und geloescht (Copy-Paste-Unfall).
+
+Kapitel 4 - Einheitlicher Term-Stil (beide Encodings)
+- Muster pro Term: \paragraph{$H_x$ — Name Constraint}\mbox{}\\ ->
+  1 Satz was der Term erzwingt -> mathematische Form -> Fliesstext-
+  Herleitung (Idempotenz, Konstante gedroppt) -> QUBO-Form ->
+  Koeffizienten-Satz ("Each variable receives...").
+- Cell: H_cover, H_deg (d_{v,c}-Definition VOM Notation-Block HIERHER
+  verschoben - einziger Nutzer), H_aux (Summe ueber (a,b,c) mit
+  Indexmengen-Satz; (a,b) = Nachbarpaar (u_i,u_j) aus dem Grad-Term),
+  H_cycle, Complete Hamiltonian H_cell = H_cover + H_deg + H_aux +
+  Sum H_cycle (H_deg "enters in its reduced form" - kein neues Symbol
+  H_deg^quad).
+- H_cycle NEU strukturiert: Rekursion als EIGENE Gleichung
+  (eq:cycle_recursion: w_1 = z_1 z_2, w_j = w_{j-1} * z_{j+1}) VOR der
+  Kaskade; p_j abgeschafft -> Kaskade direkt mit w_{j-1} und Konvention
+  w_0 = z_1. Erklaersatz: Summe = "Rosenberg scaffolding that keeps every
+  auxiliary honest", Finalterm P*w_{r-1} = eigentliche Strafe.
+  r als Anzahl Zellen benannt, z_i-Quantor (for i = 1..r).
+- Edge: gleicher Stil; H_col OHNE zweite Formel (nativ quadratisch, ein
+  Erklaersatz warum keine Reduktion noetig); H_cycle verweist auf
+  eq:cycle_cascade + "from the CEGAR loop (Section...)"; Complete
+  Hamiltonian + Relaxations-Absatz ("However, not every ground state is a
+  valid solution" statt "The converse does not hold" nach Kuerzung;
+  "In practice this degeneracy did not occur..." mit Ref auf
+  sec:ground_state_edge_correct).
+- Encoding and Notation (gemeinsame Section, 2 Bloecke Cell/Edge):
+  Variablen-Definition mit gebundenen v,c; N(v) als Display (bleibt oben,
+  wird von BEIDEN Encodings gebraucht); s_{v,c}/S_v als Display
+  ("are defined as", kein "abbreviation" - Nutzer-Vokabular);
+  Endpoint-Handling praezise (cell: fixing 1/0 + removed before solving;
+  edge: Fremdfarb-Kanten gar nicht erzeugt, d_v=1 erzwingt eine aktive,
+  "keeps the QUBO minimal"); Gewichte -> Term-Namen (A (H_cover), ...).
+  Variablenzahlen |V|*k / |E|*k NICHT hier (kommen im Comparison).
+- Doppelte S_v-Definition in Edge-H_deg-Gleichung entfernt (stand in
+  Notation UND Formel).
+
+Kapitel 4 - Lower Bounds
+- subsec:lower_bound_cell erweitert: Analogie-Satz "attached terms act
+  exactly like a competing objective function, so locally the same
+  situation arises as in an optimization problem" (Brueckenschlag zum
+  kein-A:B-Bound-Absatz); Aux "comes from the cubic part of H_deg";
+  Kaskaden-Schranke HIERHER verschoben (aus H_cycle-Paragraph): nur
+  P*w_{r-1} haengt aussen an einer Aux -> Cheat spart max P, Bruch kostet
+  2P -> Faktor 2; P=A-Wahl ebenfalls hier. H_cycle verweist nur noch.
+- Edge-Lower-Bound-Subsection NEU: kein Bound fuer A,B (Feasibility),
+  kein M (nativ quadratisch), nur M_ros=2P mit Verweis auf Cell-Begruendung.
+- M_ros=2P Zahlenverstaendnis: M_ros ist RELATIV (2P) - edge A=1 -> 2,
+  cell A=2 -> 4 (Code M_ros = 2*M mit M=P).
+
+Kapitel 4 - Theoretical Encoding Comparison (ausformuliert)
+- Struktur: Intro (Vergleich ueber Variablen/Qualitaet/Struktur) ->
+  Perspektiven-Absatz ("cell takes over the global view..., edge the
+  local view..., edge after edge activated until a whole path exists" +
+  "same problem from two completely different perspectives") ->
+  Tabellen-Absatz (alle Bedingungen erfuellt AUSSER no-self-touching bei
+  edge -> Relaxation) -> Plots-Absatz (per color, Rohzahlen-Caveat:
+  before endpoint fixing and preprocessing, without CEGAR terms -> upper
+  bound; |V|=n^2 vs |E|=2n^2-2n logisch, total kippt wegen Aux) ->
+  Trade-off-Reflexion ("quite fascinating", edge trotz mehr logischer
+  Variablen effektiver) -> HYPOTHESE (edge gewinnt total -> erwartet
+  besser bei QA; groesseres cell-QUBO -> mehr Qubits -> schlechter
+  ~ceselli2023encodings; Loesungsqualitaet offen -> Results) ->
+  Gesamt-Trade-off (mathematische Korrektheit vs Struktur).
+- Chain-Argument BEWUSST draussen (nur Qubit-Argument; Chains kommen in
+  Kap. 3/5). Tabelle Degree-Zeile jetzt (P1)+(P2)+(P3).
+- Ceselli-Verifikation (PMC-Volltext): Abstract sagt nur "linear
+  penalization ... actual impact on quality"; die MECHANISMUS-Saetze
+  stehen in der CONCLUSION: Slack als "set of binary variables" kodiert;
+  "chains of interconnecting qubits are needed. The coherence of their
+  values is known to be an issue... QPU struggles"; "much less qubits in
+  these chains, ultimately leading to better performance". Max-chain als
+  Metrik nennt er NICHT - "weniger Variablen -> kuerzere max chain" ist
+  EIGENER empirischer Befund, nicht Ceselli zuschreiben. Transfer-Logik:
+  seine Zusatzvariablen = Slacks, unsere = Rosenberg-Auxe, Mechanismus
+  identisch (Hilfsvariablen -> Embedding waechst).
+
+Kapitel 4 - Pipeline-Section (NEU, ersetzt Workflow-Skelett)
+- Name "Pipeline" statt "Workflow". Inhalt: Instanz -> Preprocessing
+  (Ref 5.x) -> Encoding/QUBO build (Refs sec:qubo_cell/edge) -> Embedding
+  (minorminer, Chains-Kurzbegruendung, Zephyr/Advantage2 Ref
+  proof_concept) -> Sampling (QA/SA; SA sampelt logisches QUBO direkt,
+  Embedding/Unembedding uebersprungen!) -> Unembedding (Majority Vote) ->
+  Decoding (cell: ablesen; edge: aus aktiven Kanten abgeleitet) ->
+  Verifier -> CEGAR-Rueckschleife (QA re-embeddet) -> "Only a verified
+  solution counts as solved" -> Demo-Ref.
+- ACHTUNG offene Fixes: \ref{subsec:hamiltonian_edge} existiert NICHT
+  (-> sec:qubo_edge oder Label anlegen); sec:webdemo als Label an
+  "Demo as a Web Tool" (05_methodology Z.624) anlegen; "Zitat?"-
+  Platzhalter beim Majority Vote ersetzen.
+- Zitate Pipeline: cai2014minorminer = PFLICHT (fehlte in bibliography.bib
+  trotz Session-33-Notiz! BibTeX geliefert: Cai/Macready/Roy, arXiv
+  1406.2741, 2014). Majority Vote: Ocean-MANUAL-Zitat reicht
+  (dwave2026unembedding, docs.dwavequantum.com embedding). Optional:
+  choi2008minor (QIP 7:193-209, doi 10.1007/s11128-008-0082-9) fuer das
+  Minor-Embedding-KONZEPT (Cai = nur Heuristik); BibTeX geliefert.
+
+Pipeline-Grafik erstellt (matplotlib, .venv im BA_vscode-Root!)
+- Skript: Scratchpad make_pipeline_fig.py (bei Bedarf ins Repo kopieren).
+- 8 Kaestchen (Instance, Preprocessing, Encoding cell/edge QUBO,
+  Embedding minorminer QA-only, Sampling SA/QA, Unembedding majority vote
+  QA-only, Decoding bits->board, Verifier) + gruener "valid solution"-
+  Pfeil + roter gestrichelter CEGAR-Rueckpfeil (Verifier -> Encoding)
+  unten herum mit Label "cycle found -> add no-good, resample (QA
+  re-embeds, warm-started)".
+- Gespeichert: results/pipeline_figure/solution_pipeline.png +
+  text/pictures/solution_pipeline.png. ACHTUNG: "(Sec. 5.3)/(Sec. 5.4)"
+  im Bild HARTKODIERT - bei Umnummerierung neu generieren.
+- Python: matplotlib NICHT in base-conda, aber .venv im BA_vscode-Root
+  hat es (./.venv/Scripts/python.exe).
+
+Kapitel 2 - Feinschliff (History/NP/Instances final)
+- History: Dudeney-Satz korrigiert ("puzzle itself does not require
+  visiting every square, but his solution does"); Loyd-Satz mit Pointe
+  (Loesung deckt fast alles -> Vorlaeufer der Coverage-Regel); Classic
+  Numberlink einfach erklaert (keine unnoetigen Kurven -> verbietet auch
+  self-touching, erlaubt aber leere Zellen); Zig-Zag-Satz; "more natural"
+  wegen vertex-disjoint paths/Hamiltonian paths (self-touching im
+  abstrakten Graphen schwer auszudruecken); Abschluss-Absatz: App-Level
+  vermeiden self-touching, keine praezise Spezifikation -> Thesis nimmt
+  striktere Variante (Zig-Zag + Classic kombiniert: Coverage + kein
+  self-touching), "may exist in theory, but none were observed in any of
+  the levels we examined", Basis fuer Kap. 2-Definitionen + QUBO.
+- NP-Completeness-Section: Variante liegt ZWISCHEN kotsuma (Classic) und
+  adcock (Zig-Zag), kein publizierter Beweis fuer exakt diese Klasse,
+  Annahme als Annahme markiert (Beweise uebertragen sich nicht -
+  adcock sagt das selbst), unkritisch (Haerte motiviert nur Solver-Wahl,
+  Benchmarks empirisch); Brute-Force k^(m*n) mit 10^100 fuer 10x10/10F
+  als NOMINALEN Suchraum (nicht Laufzeit - eigener Pruning-BF loest
+  4x4/5x5 praktisch!).
+- Instances-Section: Beobachtungs-Charakteristiken (kein self-touching,
+  eindeutige Loesung, Pfad >= 3 Zellen im Spiel [Def. garantiert nur 2],
+  alle feasible, Farbdichte ~konstant, fuer Menschen leicht); Mensch vs
+  Computer (Worst Case vs designed, erzwungene Zuege, exponentieller
+  Raum); Disclaimer "nur aus App-Verhalten abgeleitet, nicht bewiesen".
+  Definitionen/QUBO verlassen sich NICHT auf diese Eigenschaften.
+- Duplikat-Check Kap. 2: doppelte rem:equivalence (Label-Kollision)
+  geloescht, Duplikat-Schlussabsatz Graph-Section ersetzt.
+
+Threats-to-Validity-Baustein (fuer Kap. 7, formuliert)
+- Edge-Relaxation: Dichtheit nur fuer benutzte Instanzen gezeigt; keine
+  Spielspezifikation -> ungetestete Level nicht ausschliessbar; grosse
+  Instanzen (Grundzustand nie erreicht) unverifiziert; unkritisch weil
+  Loesbarkeits-Metriken verifier-basiert; Energie-Metriken mit Caveat.
+- Optionale Verstaerkung (billig, 0 QPU): Energie-0-Enumerator (Session
+  31) ueber alle kleinen Instanzen -> Tightness dort BEWIESEN statt
+  gesampelt ("for the n smallest instances, exhaustive enumeration
+  confirms exactness").
+
+Paper-Brainstorming (Publikations-Ideen mit Betreuer besprechen)
+- Kern-Beitrag: "Relaxation als hardware-bewusste Modellierungstechnik" -
+  Constraints weglassen, die auf der Zielverteilung inaktiv sind;
+  Verifier+CEGAR als Netz. Ceselli sagt "Encoding beeinflusst Qualitaet",
+  wir ergaenzen "gezielte Relaxation ist ein Encoding-Hebel".
+- Staerkste naechste Schritte: (1) Slack-Sweep (0 QPU: Instanzfamilie mit
+  kontrolliertem Slack, Anteil invalider Edge-Grundzustaende vs Slack ->
+  Uebergang quantifizieren); (2) Tightness-Theorem versuchen ("Slack 0 =>
+  jeder Edge-Grundzustand gueltig", Verdraengungs-Argument); (3) zweite
+  Domaene (Slitherlink/Masyu) fuer Generalisierung.
+- Graphentheorie-Brücke: P6 = INDUCED path (chordfrei)! Cell = induced
+  path partition, Edge = path partition, Relaxation = Weglassen der
+  Induced-Bedingung. Literatur: Induced Disjoint Paths NP-c fuer k=2,
+  planar; induced P_k-Partition NP-c auf planar subkubisch bipartit ->
+  Beweisvorlagen fuer die offene Komplexitaet der Thesis-Variante.
+  Begriffsvorschlag "induced-forcing instances"; Konjektur: eindeutig
+  loesbare Instanzen sind induced-forcing.
+- Relaxation x Landschaft (Zeitgeist): arXiv:2602.16875 (Gradient-
+  Variance-Framework, QA-Vorteil bei Varianz > 0.3, WKB, Advantage2) und
+  arXiv:2601.04402 (Encodings -> thermodynamische Regime) als Anker;
+  NIEMAND hat Rosenberg-Auxe <-> Anticrossings untersucht (Dickson/Amin-
+  Literatur kennt Anticrossings, aber nicht aus Quadratisierung).
+  Programm: L1 exhaustive Enumeration kleiner Instanzen (Disconnectivity-
+  Graphen cell vs edge), L2 exakte Diagonalisierung (Gap-Trajektorie,
+  Aux-Partizipation am Min-Gap), L3 Retro-Analyse der 66 Instanzen
+  (SA-Diff = Landschaft, QA-SA = Hardware), L4 wenige gematchte Paare
+  auf QPU. CEGAR als "Landschafts-Chirurgie" spektral filmen (6x5-Demo).
+  Beide Ausgaenge publizierbar (Landschaft erklaert Edge-Vorteil ODER
+  alles ist Embedding -> negative Framework-Validierung).
+
+QPU-Verbrauch Session 36
+- 0 us. Alles klassisch (LaTeX, Recherche, Pipeline-Grafik, Reviews).

@@ -29,7 +29,7 @@ def _latest_audit_json(encoding):
     if not runs:
         raise FileNotFoundError(
             f"Kein Audit gefunden in {base}. Zuerst "
-            f"experiments/analyses/instance_audit_{encoding}/run.py fahren.")
+            f"experiments/instance_audit_{encoding}/run.py fahren.")
     return runs[-1]
 
 
