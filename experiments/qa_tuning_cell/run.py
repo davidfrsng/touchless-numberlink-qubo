@@ -876,7 +876,11 @@ def main():
             valid = sum(1 for r in runs if r["valid"])
             mean_qpu_s = (statistics.mean(r["qpu_access_us"] for r in runs)
                           / 1e6) if runs else 0.0
-            m["tts_99_qpu_s"] = tts_99(mean_qpu_s, m["p_gs"])
+            # TTS_99 nutzt die verifizierte success_rate (Anteil Runs mit
+            # gueltiger Loesung, BA-Definition eq:tts), NICHT die read-level
+            # Grundzustandsrate p_gs (fruehere Fehlquelle: gueltig geloeste
+            # Instanzen mit p_gs=0 wurden faelschlich als ungeloest gewertet).
+            m["tts_99_qpu_s"] = tts_99(mean_qpu_s, m["success_rate"])
             m["valid_runs"], m["total_runs"] = valid, len(runs)
             results[c["name"]] = m
             tmin = c["theo_min_baseline"] if baseline else c["theo_min"]

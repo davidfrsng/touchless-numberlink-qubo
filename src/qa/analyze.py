@@ -94,7 +94,9 @@ def _success_stats(runs, p_gs, mean_wall):
         "success_rate": success_rate,
         "success_rate_ci95_wilson": wilson,
         "ground_state_probability": p_gs,
-        "tts_99_wall_seconds": tts_99(mean_wall, p_gs),
+        # TTS_99 aus der verifizierten success_rate (BA-Definition eq:tts),
+        # nicht aus der read-level Grundzustandsrate p_gs.
+        "tts_99_wall_seconds": tts_99(mean_wall, success_rate),
     }
 
 

@@ -511,7 +511,10 @@ def main():
             valid = sum(1 for r in runs if r["valid"])
             mean_wall_s = (statistics.mean(r["wall_seconds"] for r in runs)
                            if runs else 0.0)
-            m["tts_99_wall_s"] = tts_99(mean_wall_s, m["p_gs"])
+            # TTS_99 nutzt die verifizierte success_rate (Anteil Runs mit
+            # gueltiger Loesung, BA-Definition eq:tts), NICHT die read-level
+            # Grundzustandsrate p_gs (fruehere Fehlquelle).
+            m["tts_99_wall_s"] = tts_99(mean_wall_s, m["success_rate"])
             m["valid_runs"], m["total_runs"] = valid, len(runs)
             results[c["name"]] = m
             gap = (m["best_energy"] - c["theo_min"]

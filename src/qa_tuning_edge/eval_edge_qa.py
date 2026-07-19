@@ -74,7 +74,7 @@ def main():
         valid = sum(1 for r in runs if r["valid"])
         mean_qpu_s = (statistics.mean(r["qpu_access_us"] for r in runs) / 1e6
                       if runs else 0.0)
-        tts = qt.tts_99(mean_qpu_s, m["p_gs"])
+        tts = qt.tts_99(mean_qpu_s, m["success_rate"])
         rows.append({"instance": name, "valid_runs": valid, "total_runs": len(runs),
                      "success_rate": valid / len(runs) if runs else 0.0,
                      "p_gs": m["p_gs"], "best_energy": m["best_energy"],

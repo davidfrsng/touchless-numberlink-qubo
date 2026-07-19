@@ -92,7 +92,6 @@ that fill the whole grid. This is encoded as a **feasibility QUBO** so that a
 | `results/` | Output per experiment: a timestamped subfolder with `summary.json` per run. `qpu_budget.json` tracks consumed QPU time. (Git-ignored except documentation.) |
 | `Test_Program/` | Local Flask **web demo** that runs the exact same pipeline live (see below). |
 | `Demonstrator/` | CLI proof-of-concept: solves one instance with SAT, SA and QA under the tuned parameters. |
-| `notebooks/`, `tests/` | Minor exploratory code, not central to the thesis. |
 | `.env` | Your D-Wave token (git-ignored). Create it from `.env.example`. |
 
 ### Central QUBO files

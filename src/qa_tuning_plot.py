@@ -21,8 +21,8 @@ import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULTS = {
-    "cell": ROOT / "results/qa_tuning_cell/_generalization/2026-06-18_21-48-39/summary.json",
-    "edge": ROOT / "results/qa_tuning_edge/_generalization/2026-06-09_20-27-03/summary.json",
+    "cell": ROOT / "results/qa_tuning_cell/_generalization/2026-07-18_17-15-52/summary.json",
+    "edge": ROOT / "results/qa_tuning_edge/_generalization/2026-07-18_17-57-16/summary.json",
 }
 C_BASE = "#b0b0b0"   # untunte/naive Baseline (grau)
 C_TUNED = "#2c7fb8"  # getunte Config (blau)
@@ -49,7 +49,7 @@ def _collect(summary):
     return insts, base, tuned, mc
 
 
-def _draw(ax, insts, base, tuned, mc):
+def _draw(ax, insts, base, tuned, mc, ylim=None):
     x = np.arange(len(insts))
     w = 0.4
     bvals = [base.get(i) if base.get(i) is not None else np.nan for i in insts]
@@ -57,9 +57,10 @@ def _draw(ax, insts, base, tuned, mc):
     ax.bar(x - w / 2, bvals, w, label="baseline", color=C_BASE)
     ax.bar(x + w / 2, tvals, w, label="tuned", color=C_TUNED)
     ax.set_yscale("log")
+    if ylim is not None:
+        ax.set_ylim(ylim)
     ax.set_xticks(x)
-    ax.set_xticklabels([f"{i}\n(mc {mc[i]})" for i in insts],
-                       rotation=45, ha="right", fontsize=8)
+    ax.set_xticklabels(insts, rotation=45, ha="right", fontsize=8)
     ax.set_ylabel(r"TTS$_{99}$ [s] (QPU)")
     ax.grid(axis="y", which="both", ls=":", lw=0.5, alpha=0.5)
     ymin, _ = ax.get_ylim()
@@ -78,11 +79,18 @@ def main():
     if len(sys.argv) >= 3:
         paths = {"cell": Path(sys.argv[1]), "edge": Path(sys.argv[2])}
 
+    data = {}
     for enc in ("cell", "edge"):
         s = json.loads(Path(paths[enc]).read_text(encoding="utf-8"))
-        insts, base, tuned, mc = _collect(s)
+        data[enc] = _collect(s)
+    # Gemeinsame y-Skala ueber beide Encodings (cell+edge vergleichbar).
+    vals = [v for insts, base, tuned, mc in data.values() for d in (base, tuned)
+            for v in d.values() if v is not None]
+    ylim = (min(vals) / 1.5, max(vals) * 1.5)
+    for enc in ("cell", "edge"):
+        insts, base, tuned, mc = data[enc]
         fig, ax = plt.subplots(figsize=(7.5, 5), constrained_layout=True)
-        _draw(ax, insts, base, tuned, mc)
+        _draw(ax, insts, base, tuned, mc, ylim=ylim)
         out = ROOT / "results" / f"qa_tuning_tts_{enc}.png"
         fig.savefig(out, dpi=160)
         plt.close(fig)

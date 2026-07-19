@@ -1,0 +1,32 @@
+{
+  "5x5_v5": {
+    "success_rate": 0.2,
+    "valid_runs": 1,
+    "total_runs": 5,
+    "read_level_p_gs": 0.0,
+    "mean_qpu_seconds": 0.8651008,
+    "tts_99_qpu_success_based": 17.85369278462653,
+    "tts_99_qpu_readpgs_based": null,
+    "best_energy": -21.0
+  },
+  "5x7_v3": {
+    "success_rate": 0.8,
+    "valid_runs": 4,
+    "total_runs": 5,
+    "read_level_p_gs": 0.0,
+    "mean_qpu_seconds": 0.5638784,
+    "tts_99_qpu_success_based": 1.6134552169678635,
+    "tts_99_qpu_readpgs_based": null,
+    "best_energy": -33.0
+  },
+  "5x5_v4": {
+    "success_rate": 0.6,
+    "valid_runs": 3,
+    "total_runs": 5,
+    "read_level_p_gs": 0.0002,
+    "mean_qpu_seconds": 0.6335575999999999,
+    "tts_99_qpu_success_based": 3.1841864913972326,
+    "tts_99_qpu_readpgs_based": 14586.743984214929,
+    "best_energy": -25.0
+  }
+}

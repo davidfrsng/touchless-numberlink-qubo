@@ -458,6 +458,14 @@ def main():
     if "anneal_std_us" in overrides:
         DEFAULT_PARAMS["anneal"] = {
             "annealing_time_us": int(overrides["anneal_std_us"])}
+    # num_reads explizit setzbar (noetig fuer --skip_scan, um eine getunte Config
+    # entlang der (anneal x reads)-Achse exakt zu reproduzieren - sonst faellt der
+    # Std-Pfad auf FIXED_NUM_READS zurueck). In die anneal-Achse UND top-level
+    # spiegeln (_num_reads_of liest zuerst die Achse).
+    if "num_reads" in overrides:
+        _nr = int(overrides["num_reads"])
+        DEFAULT_PARAMS["anneal"]["num_reads"] = _nr
+        DEFAULT_PARAMS["num_reads"] = _nr
     # Penalty-Quelle: CLI-Override > neuester penalty_tuning_<enc>-Lauf in
     # results/. KEIN Default - ohne penalty_tuning-Ergebnis (oder vollstaendige
     # --A/--B/--M) wird abgebrochen.
@@ -852,7 +860,11 @@ def main():
             valid = sum(1 for r in runs if r["valid"])
             mean_qpu_s = (statistics.mean(r["qpu_access_us"] for r in runs)
                           / 1e6) if runs else 0.0
-            m["tts_99_qpu_s"] = tts_99(mean_qpu_s, m["p_gs"])
+            # TTS_99 nutzt die verifizierte success_rate (Anteil Runs mit
+            # gueltiger Loesung, BA-Definition eq:tts), NICHT die read-level
+            # Grundzustandsrate p_gs (fruehere Fehlquelle: gueltig geloeste
+            # Instanzen mit p_gs=0 wurden faelschlich als ungeloest gewertet).
+            m["tts_99_qpu_s"] = tts_99(mean_qpu_s, m["success_rate"])
             m["valid_runs"], m["total_runs"] = valid, len(runs)
             results[c["name"]] = m
             tmin = c["theo_min_baseline"] if baseline else c["theo_min"]
