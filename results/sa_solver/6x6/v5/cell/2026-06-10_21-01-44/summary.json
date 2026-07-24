@@ -1,0 +1,156 @@
+{
+  "metadata": {
+    "experiment_name": "sa_v5",
+    "date": "2026-06-10",
+    "timestamp": "2026-06-10T21:02:38",
+    "solver": "SimulatedAnnealing",
+    "library": "dwave-samplers",
+    "library_version": "1.7.0",
+    "encoding": "cell",
+    "source_module": "experiments/analyses/sa_solver/run.py",
+    "profile_size": "6x6",
+    "profile_source": "cell (SA-getunt, instanzunabhaengig)",
+    "overrides_applied": {
+      "num_runs": "2"
+    },
+    "techniques": [
+      "SimulatedAnnealing",
+      "add_cycle_penalty (CEGAR-SA)",
+      "preprocessing_filter"
+    ]
+  },
+  "instance": {
+    "name": "v5",
+    "grid_width": 6,
+    "grid_height": 6,
+    "num_colors": 5,
+    "num_cells": 36,
+    "num_endpoints": 10,
+    "num_free_cells": 26,
+    "source": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\data\\6x6\\normal\\v5.py"
+  },
+  "qubo": {
+    "num_logical_variables": 180,
+    "num_logical_variables_used": 108,
+    "num_aux_variables": 192,
+    "num_total_variables": 372,
+    "num_quadratic_terms": 1143,
+    "num_linear_terms": 300,
+    "qubo_density": 0.020799100579434404
+  },
+  "preprocessing": {
+    "filter_used": true,
+    "filter_type": "endpoint+manhattan+degree_consistency",
+    "n_variables_before": 130,
+    "n_variables_after": 98,
+    "reduction_factor": 0.7538461538461538,
+    "search_space_before": 1490116119384765625,
+    "search_space_after": 339738624000000
+  },
+  "hyperparameters": {
+    "A": 2.0,
+    "B": 1.0,
+    "M": 4.0,
+    "num_reads": 125,
+    "num_sweeps": 16000,
+    "num_runs": 2,
+    "seed_base": 42,
+    "cycle_mode": "penalty",
+    "cycle_max_iter": 5,
+    "cycle_penalty": 2.0
+  },
+  "aggregate": {
+    "best_energy": -72.0,
+    "mean_energy": -66.0,
+    "valid_runs": 1,
+    "total_runs": 2,
+    "success_rate": 0.5,
+    "total_wall_seconds": 53.267765045166016,
+    "mean_wall_seconds": 26.633882522583008
+  },
+  "per_run": [
+    {
+      "run_index": 1,
+      "seed": 42,
+      "energy": -72.0,
+      "wall_seconds": 8.274297714233398,
+      "qpu_access_us": 0,
+      "chain_break_fraction_best": 0.0,
+      "chain_break_fraction_mean": 0.0,
+      "chain_break_fraction_max": 0.0,
+      "num_reads_effective": 125,
+      "valid": true,
+      "n_violations": 0,
+      "violation_categories": {
+        "coverage": 0,
+        "endpoint": 0,
+        "degree": 0,
+        "cycle": 0,
+        "other": 0
+      },
+      "cycle_iterations": 1,
+      "repaired_by_sat": false
+    },
+    {
+      "run_index": 2,
+      "seed": 43,
+      "energy": -60.0,
+      "wall_seconds": 44.99346733093262,
+      "qpu_access_us": 0,
+      "chain_break_fraction_best": 0.0,
+      "chain_break_fraction_mean": 0.0,
+      "chain_break_fraction_max": 0.0,
+      "num_reads_effective": 125,
+      "valid": false,
+      "n_violations": 17,
+      "violation_categories": {
+        "coverage": 0,
+        "endpoint": 1,
+        "degree": 3,
+        "cycle": 13,
+        "other": 0
+      },
+      "cycle_iterations": 5,
+      "repaired_by_sat": false
+    }
+  ],
+  "best_solution": {
+    "0,0": 2,
+    "1,0": 2,
+    "2,0": 2,
+    "3,0": 2,
+    "4,0": 2,
+    "0,1": 2,
+    "1,1": 0,
+    "2,1": 0,
+    "3,1": 0,
+    "4,1": 0,
+    "5,1": 0,
+    "0,2": 2,
+    "3,2": 1,
+    "4,2": 1,
+    "5,2": 0,
+    "1,3": 3,
+    "2,3": 3,
+    "4,3": 1,
+    "5,3": 0,
+    "1,4": 3,
+    "2,4": 4,
+    "5,4": 0,
+    "1,5": 4,
+    "2,5": 4,
+    "4,5": 0,
+    "5,5": 0,
+    "1,2": 0,
+    "3,5": 0,
+    "2,2": 1,
+    "4,4": 1,
+    "5,0": 2,
+    "0,3": 2,
+    "3,3": 3,
+    "0,4": 3,
+    "3,4": 4,
+    "0,5": 4
+  },
+  "best_violations": []
+}

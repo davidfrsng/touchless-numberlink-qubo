@@ -1,0 +1,185 @@
+{
+  "metadata": {
+    "experiment_name": "qa_v1",
+    "date": "2026-06-10",
+    "timestamp": "2026-06-10T20:59:26",
+    "solver": "QuantumAnnealing",
+    "library": "dwave-system",
+    "library_version": "1.34.0",
+    "encoding": "cell",
+    "qpu_solver": "Advantage2_system1",
+    "qpu_topology": "zephyr",
+    "source_module": "experiments/analyses/qa_solver/run.py",
+    "profile_size": "5x4",
+    "profile_source": "cell (getunt, instanzunabhaengig)",
+    "overrides_applied": {
+      "num_runs": "3"
+    },
+    "techniques": [
+      "FixedEmbeddingComposite (warm-restart)",
+      "add_cycle_penalty (CEGAR-QPU)",
+      "uniform_torque_compensation",
+      "preprocessing_filter"
+    ]
+  },
+  "instance": {
+    "name": "v1",
+    "grid_width": 5,
+    "grid_height": 4,
+    "num_colors": 3,
+    "num_cells": 20,
+    "num_endpoints": 6,
+    "num_free_cells": 14,
+    "source": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\data\\4x5\\mehrere_loesungen\\v1.py"
+  },
+  "qubo": {
+    "num_logical_variables": 60,
+    "num_logical_variables_used": 44,
+    "num_aux_variables": 60,
+    "num_total_variables": 120,
+    "num_quadratic_terms": 337,
+    "num_linear_terms": 104,
+    "qubo_density": 0.06074380165289256,
+    "num_variables_after_fixing": 98,
+    "num_quadratic_after_fixing": 275
+  },
+  "preprocessing": {
+    "filter_used": true,
+    "filter_type": "endpoint+manhattan+degree_consistency",
+    "n_variables_before": 42,
+    "n_variables_after": 38,
+    "reduction_factor": 0.9047619047619048,
+    "search_space_before": 4782969,
+    "search_space_after": 944784
+  },
+  "hyperparameters": {
+    "A": 2.0,
+    "B": 1.0,
+    "M": 4.0,
+    "num_reads": 285,
+    "num_runs": 3,
+    "annealing_time_us": 20,
+    "anneal_mode": "pause",
+    "anneal_s": 0.3,
+    "pause_us": 100,
+    "run_spacing_s": 0.0,
+    "use_uniform_torque": true,
+    "cs_prefactor": 1.2,
+    "num_spin_reversal_transforms": 0,
+    "solver_requested": "Advantage2_system1",
+    "solver_used": "Advantage2_system1",
+    "embedding_seed": 42,
+    "cycle_mode": "penalty",
+    "cycle_max_iter": 5,
+    "cycle_penalty": 2.0
+  },
+  "embedding": {
+    "qubits": 157,
+    "chains": 98,
+    "max_chain_length": 4,
+    "mean_chain_length": 1.6020408163265305,
+    "find_embedding_wall_seconds": 0.7603332996368408,
+    "reused_across_runs": false
+  },
+  "aggregate": {
+    "best_energy": -40.0,
+    "mean_energy": -40.0,
+    "theoretical_min_energy": -40.0,
+    "energy_gap_to_min": 0.0,
+    "valid_runs": 3,
+    "total_runs": 3,
+    "success_rate": 1.0,
+    "total_qpu_us": 335349,
+    "total_wall_seconds": 8.040071725845337,
+    "mean_qpu_us": 111783.0,
+    "mean_wall_seconds": 2.6800239086151123
+  },
+  "per_run": [
+    {
+      "run_index": 1,
+      "energy": -40.0,
+      "wall_seconds": 2.2666208744049072,
+      "qpu_access_us": 111783,
+      "chain_break_fraction_best": 0.0,
+      "chain_break_fraction_mean": 0.0,
+      "chain_break_fraction_max": 0.0,
+      "num_reads_effective": 109,
+      "valid": true,
+      "n_violations": 0,
+      "violation_categories": {
+        "coverage": 0,
+        "endpoint": 0,
+        "degree": 0,
+        "cycle": 0,
+        "other": 0
+      },
+      "cycle_iterations": 1,
+      "repaired_by_sat": false
+    },
+    {
+      "run_index": 2,
+      "energy": -40.0,
+      "wall_seconds": 2.0610196590423584,
+      "qpu_access_us": 111783,
+      "chain_break_fraction_best": 0.0,
+      "chain_break_fraction_mean": 0.00017149717029669008,
+      "chain_break_fraction_max": 0.01020408163265306,
+      "num_reads_effective": 119,
+      "valid": true,
+      "n_violations": 0,
+      "violation_categories": {
+        "coverage": 0,
+        "endpoint": 0,
+        "degree": 0,
+        "cycle": 0,
+        "other": 0
+      },
+      "cycle_iterations": 1,
+      "repaired_by_sat": false
+    },
+    {
+      "run_index": 3,
+      "energy": -40.0,
+      "wall_seconds": 3.690101146697998,
+      "qpu_access_us": 111783,
+      "chain_break_fraction_best": 0.0,
+      "chain_break_fraction_mean": 9.192866335723478e-05,
+      "chain_break_fraction_max": 0.01020408163265306,
+      "num_reads_effective": 111,
+      "valid": true,
+      "n_violations": 0,
+      "violation_categories": {
+        "coverage": 0,
+        "endpoint": 0,
+        "degree": 0,
+        "cycle": 0,
+        "other": 0
+      },
+      "cycle_iterations": 1,
+      "repaired_by_sat": false
+    }
+  ],
+  "best_solution": {
+    "0,0": 1,
+    "1,0": 1,
+    "2,0": 1,
+    "3,0": 1,
+    "0,1": 1,
+    "2,1": 0,
+    "4,1": 2,
+    "0,2": 1,
+    "2,2": 0,
+    "4,2": 2,
+    "1,3": 2,
+    "2,3": 2,
+    "3,3": 2,
+    "4,3": 2,
+    "1,1": 0,
+    "3,2": 0,
+    "3,1": 1,
+    "1,2": 1,
+    "4,0": 2,
+    "0,3": 2
+  },
+  "best_violations": []
+}

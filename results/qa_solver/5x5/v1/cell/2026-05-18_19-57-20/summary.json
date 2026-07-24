@@ -1,0 +1,55 @@
+{
+  "metadata": {
+    "experiment_name": "qa_minimal_v1",
+    "date": "2026-05-18",
+    "timestamp": "2026-05-18T19:57:29",
+    "solver": "QuantumAnnealing",
+    "source_module": "experiments/analyses/qa_solver/qa_solver_experiment_minimal.py"
+  },
+  "instance": {
+    "name": "v1",
+    "grid_width": 5,
+    "grid_height": 5,
+    "num_colors": 5,
+    "source": "data\\5x5\\normal\\v1"
+  },
+  "hyperparameters": {
+    "A": 2.0,
+    "B": 1.0,
+    "M": 5.0,
+    "num_reads": 300
+  },
+  "results": {
+    "energy": -23.0,
+    "valid": false,
+    "n_violations": 28,
+    "qpu_access_us": 85625,
+    "best_solution": {
+      "0,0": 2,
+      "4,0": 2,
+      "0,1": 2,
+      "1,1": -1,
+      "2,1": -1,
+      "4,1": 3,
+      "0,2": 0,
+      "1,2": -1,
+      "3,2": 3,
+      "4,2": 3,
+      "1,3": -1,
+      "2,3": 1,
+      "4,3": 2,
+      "1,4": -1,
+      "4,4": 2,
+      "1,0": 0,
+      "0,3": 0,
+      "2,0": 1,
+      "0,4": 1,
+      "3,0": 2,
+      "3,4": 2,
+      "3,1": 3,
+      "2,2": 3,
+      "3,3": 4,
+      "2,4": 4
+    }
+  }
+}
