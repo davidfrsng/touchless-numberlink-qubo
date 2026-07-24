@@ -17,6 +17,8 @@ Aufruf:
                 [--reverse=true] (Reverse Annealing, SA-geseedet)
                 [--anneal_s=0.4] [--pause_us=100] (fuer pause/reverse)
                 [--run_spacing_s=0] (Pause zwischen Runs gegen Drift)
+                [--embedding_seeds=42,0,1,7,13] (Kandidaten der Embedding-Suche)
+                [--emb_tries=20] (find_embedding-Restarts pro Seed)
 
   Kurzform "WxH" (z.B. "6x6") expandiert zu
   data/WxH/normal/<DEFAULT_INSTANCE_VERSION[WxH]>.py.
@@ -87,9 +89,11 @@ SOLVER_NAME = "Advantage2_system1"
 # Doku der #1-Hebel fuer die Erfolgsrate, std bevorzugt einheitlichere Chains).
 # Identisch zur Tuning-Pipeline (qa_tuning) -> Solver nutzt dieselbe
 # Embedding-Qualitaet wie das Tuning.
+# Beides per CLI ueberschreibbar: --embedding_seeds=42,0,1,7,13 --emb_tries=20.
 # EMBEDDING_SEEDS = [42, 0, 1, 7, 13] sonst , aber für die 5x6 isntanz:
 EMBEDDING_SEEDS = [14]
 EMBED_STD_WEIGHT = 0.5
+EMBED_TRIES = 20
 
 # Kurzform "WxH" als Instanz-Argument -> data/WxH/normal/<version>.py
 DEFAULT_INSTANCE_VERSION = {
@@ -179,6 +183,18 @@ def main():
     # QPU-Calls die Hardware leicht auf und Bias/Coupler driften, sodass
     # fruehe Runs von "frischer" Kalibrierung profitieren. 0 = aus.
     run_spacing_s = float(overrides.pop("run_spacing_s", 0.0))
+    # Embedding-Suche (0 QPU): Kandidaten-Seeds und die find_embedding-Restarts
+    # pro Seed. Mehr Seeds = mehr Chancen auf eine kuerzere max_chain, kostet
+    # nur CPU. Default aus den Modulkonstanten.
+    _seeds = overrides.pop("embedding_seeds", None)
+    if _seeds is not None:
+        embedding_seeds = [int(s) for s in _seeds.split(",") if s.strip()]
+        if not embedding_seeds:
+            print("[X] --embedding_seeds ist leer (erwartet z.B. 42,0,1,7,13)")
+            sys.exit(1)
+    else:
+        embedding_seeds = list(EMBEDDING_SEEDS)
+    emb_tries = int(overrides.pop("emb_tries", EMBED_TRIES))
 
     token = os.environ.get("DWAVE_API_TOKEN")
     if not token or token == "PUT_YOUR_TOKEN_HERE":
@@ -300,15 +316,16 @@ def main():
     topology = base.properties.get("topology", {}).get("type", "?")
     print(f"  Solver: {qpu_solver_name}  (topology: {topology})")
 
-    print(f"  Suche bestes Embedding ueber Seeds {EMBEDDING_SEEDS} "
-          f"(min max_chain + {EMBED_STD_WEIGHT}*std, 0 QPU)...")
+    print(f"  Suche bestes Embedding ueber Seeds {embedding_seeds} "
+          f"(tries={emb_tries}, "
+          f"min max_chain + {EMBED_STD_WEIGHT}*std, 0 QPU)...")
     source = nx.Graph()
     source.add_nodes_from(bqm.variables)
     source.add_edges_from(bqm.quadratic.keys())
     t_emb = time.time()
     embedding, embedding_seed, best_key = None, None, None
-    for seed in EMBEDDING_SEEDS:
-        emb = find_embedding(source, base.edgelist, tries=20,
+    for seed in embedding_seeds:
+        emb = find_embedding(source, base.edgelist, tries=emb_tries,
                              chainlength_patience=10, random_seed=seed)
         if not emb or (set(bqm.variables) - set(emb)):
             continue
@@ -562,7 +579,8 @@ def main():
             "solver_requested": SOLVER_NAME,
             "solver_used": qpu_solver_name,
             "embedding_seed": embedding_seed,
-            "embedding_seed_candidates": EMBEDDING_SEEDS,
+            "embedding_seed_candidates": embedding_seeds,
+            "embedding_tries": emb_tries,
             "cycle_mode": cycle_mode,
             "cycle_max_iter": (cycle_max_iter if cycle_mode != "none"
                                else None),
@@ -571,7 +589,8 @@ def main():
         },
         "embedding": {
             "chosen_seed": embedding_seed,
-            "candidate_seeds": EMBEDDING_SEEDS,
+            "candidate_seeds": embedding_seeds,
+            "tries_per_seed": emb_tries,
             "qubits": emb_qubits,
             "chains": emb_chains,
             "max_chain_length": emb_max_chain,
