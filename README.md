@@ -96,9 +96,9 @@ that fill the whole grid. This is encoded as a **feasibility QUBO** so that a
 | Path | Contents |
 |------|----------|
 | `data/` | All instances, grouped by grid size (`4x4/` … `10x10/`). ~97 instances, most copied from the Flow Free game. Same grid/colour count distinguished by version (`v1`, `v2`, …). |
-| `experiments/` | One folder per experiment/tool, each with a `README.md` and a `run.py`. Parameters are hard-coded for reproducibility; results are saved incrementally. |
+| `experiments/` | One folder per experiment/tool, each with a `README.md` and a `run.py`. Parameters are hard-coded for reproducibility; results are saved incrementally. `run_all_tuning/` runs the whole tuning chain in the required order (penalty → SA → QA). |
 | `src/` | All reusable logic: QUBO builders (`qubo/`), solver cores (`sa/`, `qa/`, `sqa/`, `sat/`), preprocessing (`heuristics/`), instance loading/verification (`flowfree/`), CEGAR (`qubo/cegar.py`), metrics/plotting utilities. |
-| `results/` | Output per experiment: a timestamped subfolder with `summary.json` per run. `qpu_budget.json` tracks consumed QPU time. (Git-ignored except documentation.) |
+| `results/` | Output per experiment: a timestamped subfolder with `summary.json` per run. `qpu_budget.json` tracks consumed QPU time. The runs reported in the thesis are version-controlled here. |
 | `Test_Program/` | Local Flask **web demo** that runs the exact same pipeline live (see below). |
 | `Demonstrator/` | CLI proof-of-concept: solves one instance with SAT, SA and QA under the tuned parameters. |
 | `.env` | Your D-Wave token (git-ignored). Create it from `.env.example`. |

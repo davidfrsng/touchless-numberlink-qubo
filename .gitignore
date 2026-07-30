@@ -13,6 +13,3 @@ data/alle_instanzen/
 # !results/qa_solver/
 # results/qa_solver/*
 # !results/qa_solver/Documentation.md
-
-# Zu grosse Instanz-Datei (>100 MB, ueber GitHub-Limit)
-data/small_instances/3x4_4colors/instances.json

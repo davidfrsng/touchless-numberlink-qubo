@@ -4,7 +4,7 @@ Reihenfolge ist zwingend: SA- und QA-Tuning lesen die beste Penalty automatisch
 aus dem neuesten penalty_tuning_<enc>-Lauf, also muss Penalty zuerst laufen.
 Penalty- und SA-Tuning sind klassisch (0 QPU); nur das QA-Tuning nutzt die QPU.
 
-Aufruf:  python run_all_tuning.py [--skip_edge]
+Aufruf:  python experiments/run_all_tuning/run.py [--skip_edge]
   --skip_edge: nur cell-Stufen (Penalty/SA/QA cell); edge wird uebersprungen
                (z.B. wenn edge bereits getunt vorliegt).
 """
@@ -12,7 +12,8 @@ import sys
 import subprocess
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent / "experiments"
+# Liegt in experiments/run_all_tuning/, die Stufen sind Geschwisterordner.
+BASE = Path(__file__).resolve().parent.parent
 
 # (Label, Skriptpfad) in Ausfuehrungsreihenfolge.
 STAGES = [
