@@ -5,7 +5,7 @@ under the tuned parameters, and shows that they all reach the same solution:
 
   1. SAT  - solve_sat            (Glucose3 + CEGAR), exact reference     -> 1 run
   2. SA   - solve_run_cegar_sa   (Simulated Annealing + CEGAR)          -> 10 runs
-  3. QA   - solve_run_penalty    (Quantum Annealing + CEGAR, D-Wave QPU) -> 10 runs
+  3. QA   - solve_run_penalty_resilient  (Quantum Annealing, D-Wave QPU) -> 10 runs
 
 No logic is re-implemented: this file only ORCHESTRATES the project's own
 modules in ../src (exactly the code used for the thesis experiments).
@@ -14,7 +14,9 @@ Usage
 -----
     python run.py                       # 4x4 instance, cell encoding (defaults)
     python run.py --instance 7x7        # pick the instance (4x4 | 5x5 | 7x7)
+                                        # 6x5 exists too, see README
     python run.py --encoding edge       # pick the encoding (cell | edge)
+    python run.py --cegar               # enable cycle handling (off by default)
 
 The D-Wave token is read from ../.env (key DWAVE_API_TOKEN). WITHOUT a token
 the demonstrator still runs SAT and SA; QA is skipped with a note.
@@ -72,6 +74,7 @@ from cegar_sa import solve_run_cegar_sa                               # noqa: E4
 from sampling import solve_run_penalty_resilient                      # noqa: E402
 from qubo import (qubo_stats, build_bqm_fixed,                        # noqa: E402
                   theoretical_min_energy, reference_solution)
+from qubo.qubo_edge import active_edges_for_plot                      # noqa: E402
 from preprocessing import (endpoint_color_filter,                     # noqa: E402
                            manhattan_distance_filter,
                            degree_consistency_filter, filter_stats)
@@ -93,19 +96,26 @@ CYCLE_MAX_ITER = 5
 SA_RUNS = 10
 QA_RUNS = 10
 
-# The three selectable instances (copied into ./data).
+# The selectable instances (copied into ./data). 5x5 and 7x7 are taken from the
+# Flow Free game; the 4x4 baseline and the 6x5 are hand-built, the latter only
+# to show that the CEGAR cycle handling works (see README).
 INSTANCES = {
     "4x4": HERE / "data" / "4x4.py",
     "5x5": HERE / "data" / "5x5.py",
     "7x7": HERE / "data" / "7x7.py",
+    "6x5": HERE / "data" / "6x5.py",
 }
 
-# Tuned parameters per encoding (from the thesis, Table "all tuning").
+# Tuned parameters per encoding (from the thesis, Table "all tuning"). The edge
+# encoding runs at 400 us instead of the 200 us of the tuning table, exactly as
+# in the limitations experiment of the thesis: the annealing-time sweep shows a
+# higher success rate and a lower TTS for edge at longer schedules, and 400 us
+# is the setting under which the 7x7 instance was solved.
 TUNED = {
     "cell": {"A": 2.0, "B": 1.0, "M": 4.0, "sa_reads": 31, "sa_sweeps": 32000,
              "cs": 1.2, "anneal_us": 200, "qa_reads": 250},
     "edge": {"A": 1.0, "B": 1.0, "M": 0.0, "sa_reads": 31, "sa_sweeps": 32000,
-             "cs": 1.6, "anneal_us": 200, "qa_reads": 250},
+             "cs": 1.6, "anneal_us": 400, "qa_reads": 250},
 }
 
 
@@ -131,6 +141,21 @@ def _run_record(r, seed, energy, wall, solution, inst, qpu_us=0,
     }, viol
 
 
+def _viol_tag(rec):
+    """Konsolen-Label: OK oder Anzahl Verletzungen aufgeschluesselt nach Kategorie.
+
+    "endpoint" wird nicht gezeigt, weil es strukturell immer 0 ist: das Cell-
+    Encoding fixiert die Endpunkt-Variablen vor dem Sampling (fix_endpoints_cell),
+    das Edge-Encoding setzt die Endpunkte beim Dekodieren zuletzt auf ihre Farbe
+    (reconstruct_edge). Die JSON-Summary fuehrt die Kategorie weiterhin mit.
+    """
+    if rec["valid"]:
+        return "OK"
+    c = rec["violation_categories"]
+    return (f"{rec['n_violations']}V[cov={c['coverage']} "
+            f"deg={c['degree']} cyc={c['cycle']}]")
+
+
 def _aggregate(runs):
     valid = sum(1 for r in runs if r["valid"])
     return {
@@ -145,13 +170,15 @@ def _aggregate(runs):
 
 def _best_display(runs_sols):
     """Pick the solution to display: a VALID one with lowest energy, else the
-    lowest-energy invalid one. runs_sols: list of (energy, valid, solution)."""
+    lowest-energy invalid one. runs_sols: list of (energy, valid, solution,
+    sample). The raw sample is carried along so the edge encoding can be drawn
+    from its ACTIVE edges (see active_edges_for_plot)."""
     best = None
-    for e, valid, sol in runs_sols:
+    for e, valid, sol, sample in runs_sols:
         key = (0 if valid else 1, e)
         if best is None or key < best[0]:
-            best = (key, e, valid, sol)
-    return best[1], best[2], best[3]      # energy, valid, solution
+            best = (key, e, valid, sol, sample)
+    return best[1], best[2], best[3], best[4]   # energy, valid, solution, sample
 
 
 def main():
@@ -160,7 +187,16 @@ def main():
                     help="which instance to solve (default: 4x4)")
     ap.add_argument("--encoding", choices=["cell", "edge"], default="cell",
                     help="QUBO encoding (default: cell)")
+    ap.add_argument("--cegar", action="store_true",
+                    help="enable CEGAR cycle handling (off by default): "
+                         "resample and add a no-good term per detected cycle")
     args = ap.parse_args()
+
+    # CEGAR off == a single sample per run, i.e. the base QUBO is never expanded.
+    cycle_max_iter = CYCLE_MAX_ITER if args.cegar else 1
+    # Solver labels must not claim CEGAR when the flag is off. SAT is exempt:
+    # its cycle refinement always runs, it is the exact reference.
+    cegar_tag = " + CEGAR" if args.cegar else ""
 
     encoding = args.encoding
     s = TUNED[encoding]
@@ -175,7 +211,9 @@ def main():
     print("=" * 64)
     print(f"  Demonstrator - instance {args.instance} ({size}, "
           f"{inst.NUM_COLORS} colors), encoding {encoding}")
-    print(f"  Penalties A={A:.0f} B={B:.0f} M={M:.0f}   Output: {run_dir}")
+    print(f"  Penalties A={A:.0f} B={B:.0f} M={M:.0f}   "
+          f"CEGAR: {'on (max %d iter)' % cycle_max_iter if args.cegar else 'off'}")
+    print(f"  Output: {run_dir}")
     print("=" * 64)
 
     # --- preprocessing (identical filter for all solvers) -------------------
@@ -222,8 +260,9 @@ def main():
             "reduction_factor": fstats["reduction_factor"],
         },
         "theoretical_min_energy": theo_min,
-        "cycle_handling": {"mode": "penalty (CEGAR)",
-                           "cycle_max_iter": CYCLE_MAX_ITER, "cycle_penalty": A},
+        "cycle_handling": {"mode": "penalty (CEGAR)" if args.cegar
+                           else "none (cycle handling disabled)",
+                           "cycle_max_iter": cycle_max_iter, "cycle_penalty": A},
     }
 
     def write_summary(name, solver_block):
@@ -234,7 +273,7 @@ def main():
                                "SA and QA under the tuned parameters.",
                 "date": str(date.today()),
                 "timestamp": datetime.now().isoformat(timespec="seconds"),
-                "source_module": "results/Demonstrator/run.py",
+                "source_module": "Demonstrator/run.py",
                 "libraries": {"dwave-system": lib_version("dwave-system"),
                               "dwave-samplers": lib_version("dwave-samplers")},
             },
@@ -249,7 +288,9 @@ def main():
     print("[1/3] SAT (Glucose3 + CEGAR)...")
     t0 = time.time()
     with _quiet():
-        sat_sol, sat_elapsed, sat_iters = solve_sat(inst)
+        # Same preprocessing filter as SA and QA: the filter is sound, so it
+        # only shrinks the search space and never changes solvability.
+        sat_sol, sat_elapsed, sat_iters = solve_sat(inst, allowed=allowed)
     sat_wall = time.time() - t0
     sat_viol = verify(inst, sat_sol) if sat_sol else ["no solution"]
     sat_valid = not sat_viol
@@ -263,7 +304,8 @@ def main():
                      if sat_sol else None),
     }})
     panels["SAT"] = (sat_sol if sat_sol else None,
-                     "Glucose3\n" + ("valid" if sat_valid else "invalid"))
+                     "Glucose3\n" + ("valid" if sat_valid else "invalid"),
+                     None)
 
     # ----------------------------------------------------------------- 2. SA
     print(f"\n[2/3] SA ({SA_RUNS} runs, {s['sa_reads']}x{s['sa_sweeps']})...")
@@ -273,36 +315,47 @@ def main():
         t0 = time.time()
         res = solve_run_cegar_sa(inst, encoding, A, B, M, allowed,
                                  int(s["sa_reads"]), int(s["sa_sweeps"]),
-                                 seed, A, CYCLE_MAX_ITER)
+                                 seed, A, cycle_max_iter)
         wall = time.time() - t0
-        rec, viol = _run_record(r + 1, seed, res["energy"], wall,
-                                res["solution"], inst,
-                                num_reads_eff=res.get("num_reads_effective"),
-                                cycle_iters=res.get("cycle_iterations"))
+        rec, _ = _run_record(r + 1, seed, res["energy"], wall,
+                             res["solution"], inst,
+                             num_reads_eff=res.get("num_reads_effective"),
+                             cycle_iters=res.get("cycle_iterations"))
         sa_runs.append(rec)
-        sa_sols.append((res["energy"], rec["valid"], res["solution"]))
+        sa_sols.append((res["energy"], rec["valid"], res["solution"],
+                        res.get("sample")))
         print(f"      Run {r+1:2d}/{SA_RUNS}  E={res['energy']:.0f}  "
               f"wall={wall:.1f}s  "
-              f"[{'OK' if rec['valid'] else str(len(viol))+'V'}]")
-    sa_best_e, sa_best_valid, sa_best_sol = _best_display(sa_sols)
+              f"[{_viol_tag(rec)}]")
+    sa_best_e, sa_best_valid, sa_best_sol, sa_best_sample = _best_display(sa_sols)
     sa_agg = _aggregate(sa_runs)
-    write_summary("sa_summary.json", {"solver": "SimulatedAnnealing + CEGAR", "sa": {
+    write_summary("sa_summary.json", {"solver": f"SimulatedAnnealing{cegar_tag}", "sa": {
         "hyperparameters": {"num_runs": SA_RUNS, "num_reads": int(s["sa_reads"]),
                             "num_sweeps": int(s["sa_sweeps"]),
                             "seed_base": SEED_BASE},
-        "aggregate": sa_agg, "analysis": analyze_runs(sa_runs, sa_agg["best_energy"]),
+        # Reference for p_gs is the theoretical minimum, not the best energy
+        # found - otherwise a run that never reaches the ground state still
+        # reports p_gs > 0.
+        "aggregate": sa_agg,
+        "analysis": analyze_runs(sa_runs, theo_min if theo_min is not None
+                                 else sa_agg["best_energy"]),
         "per_run": sa_runs,
         "best_solution": {f"{x},{y}": int(c) for (x, y), c in sa_best_sol.items()},
     }})
     panels["SA"] = (sa_best_sol,
                     f"E = {sa_best_e:.0f} (min {theo_min})\n"
-                    f"{sa_agg['valid_runs']}/{SA_RUNS} valid")
+                    f"{sa_agg['valid_runs']}/{SA_RUNS} valid",
+                    sa_best_sample)
 
     # ----------------------------------------------------------------- 3. QA
     token = get_token()
     if not token:
         print("\n[3/3] QA skipped - no DWAVE_API_TOKEN found in ../.env.")
-        panels["QA"] = (None, "skipped\n(no D-Wave token)")
+        panels["QA"] = (None, "skipped\n(no D-Wave token)", None)
+        write_summary("qa_summary.json",
+                      {"solver": f"QuantumAnnealing{cegar_tag} (forward)",
+                       "qa": {"status": "skipped",
+                              "reason": "no DWAVE_API_TOKEN found in ../.env"}})
     else:
         try:
             import networkx as nx
@@ -338,24 +391,26 @@ def main():
                 t0 = time.time()
                 res = solve_run_penalty_resilient(
                     inst, encoding, A, B, M, allowed, base, embedding,
-                    sample_kwargs, A, CYCLE_MAX_ITER, EMBEDDING_SEED + r)
+                    sample_kwargs, A, cycle_max_iter, EMBEDDING_SEED + r)
                 wall = time.time() - t0
-                rec, viol = _run_record(
+                rec, _ = _run_record(
                     r + 1, EMBEDDING_SEED + r, res["energy"], wall,
                     res["solution"], inst, qpu_us=res["qpu_us"],
                     cbf=(res["cbf_best"], res["cbf_mean"], res["cbf_max"]),
                     num_reads_eff=res["num_reads_effective"],
                     cycle_iters=res.get("cycle_iterations"))
                 qa_runs.append(rec)
-                qa_sols.append((res["energy"], rec["valid"], res["solution"]))
+                qa_sols.append((res["energy"], rec["valid"], res["solution"],
+                                res.get("sample")))
                 print(f"      Run {r+1:2d}/{QA_RUNS}  E={res['energy']:.0f}  "
                       f"qpu={res['qpu_us']/1000:.0f}ms  "
                       f"cbf={res['cbf_max']*100:.1f}%  "
-                      f"[{'OK' if rec['valid'] else str(len(viol))+'V'}]")
-            qa_best_e, qa_best_valid, qa_best_sol = _best_display(qa_sols)
+                      f"[{_viol_tag(rec)}]")
+            qa_best_e, qa_best_valid, qa_best_sol, qa_best_sample = \
+                _best_display(qa_sols)
             qa_agg = _aggregate(qa_runs)
             write_summary("qa_summary.json",
-                          {"solver": "QuantumAnnealing + CEGAR (forward)", "qa": {
+                          {"solver": f"QuantumAnnealing{cegar_tag} (forward)", "qa": {
                               "hyperparameters": {
                                   "num_runs": QA_RUNS,
                                   "num_reads": int(s["qa_reads"]),
@@ -372,26 +427,34 @@ def main():
                               "aggregate": {**qa_agg, "energy_gap_to_min": (
                                   qa_agg["best_energy"] - theo_min
                                   if theo_min is not None else None)},
-                              "analysis": analyze_runs(qa_runs, qa_agg["best_energy"]),
+                              "analysis": analyze_runs(
+                                  qa_runs, theo_min if theo_min is not None
+                                  else qa_agg["best_energy"]),
                               "per_run": qa_runs,
                               "best_solution": {f"{x},{y}": int(c)
                                                 for (x, y), c in qa_best_sol.items()},
                           }})
             panels["QA"] = (qa_best_sol,
                             f"E = {qa_best_e:.0f} (min {theo_min})\n"
-                            f"{qa_agg['valid_runs']}/{QA_RUNS} valid")
+                            f"{qa_agg['valid_runs']}/{QA_RUNS} valid",
+                            qa_best_sample)
         except Exception as e:
             print(f"\n[3/3] QA failed: {e}")
-            panels["QA"] = (None, f"unavailable\n({str(e)[:40]})")
+            panels["QA"] = (None, f"unavailable\n({str(e)[:40]})", None)
+            write_summary("qa_summary.json",
+                          {"solver": f"QuantumAnnealing{cegar_tag} (forward)",
+                           "qa": {"status": "unavailable", "reason": str(e)}})
 
     # --------------------------------------------------- combined 3-panel plot
     fig, axes = plt.subplots(1, 3, figsize=(13, 5))
     for ax, name in zip(axes, ("SAT", "SA", "QA")):
-        sol, subtitle = panels[name]
-        if sol is not None:
-            _draw_on_ax(ax, inst, sol, f"{name}\n{subtitle}")
-        else:
-            _draw_on_ax(ax, inst, None, f"{name}\n{subtitle}")
+        sol, subtitle, sample = panels[name]
+        # Edge encoding: draw only the ACTIVE edges, so two same-coloured cells
+        # without an edge between them stay visibly separate (same as in the
+        # experiments, see experiments/cell_vs_edge_qa/run.py).
+        draw_edges = (active_edges_for_plot(inst, sample, allowed)
+                      if (encoding == "edge" and sample is not None) else None)
+        _draw_on_ax(ax, inst, sol, f"{name}\n{subtitle}", edges=draw_edges)
     fig.suptitle(f"Flow-Free {size} instance '{args.instance}' - solved by "
                  f"SAT, SA and QA ({encoding} encoding)", fontsize=13)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
@@ -405,7 +468,7 @@ def main():
     print(f"    SAT: {'valid' if sat_valid else 'INVALID'}")
     print(f"    SA : {sa_agg['valid_runs']}/{SA_RUNS} valid "
           f"(best E={sa_agg['best_energy']:.0f})")
-    qtxt = panels['QA'][1].split(chr(10))[0]
+    qtxt = panels['QA'][1].replace(chr(10), "  ")
     print(f"    QA : {qtxt}")
     print(f"  Summaries + plot written to: {run_dir}")
     print("=" * 64)

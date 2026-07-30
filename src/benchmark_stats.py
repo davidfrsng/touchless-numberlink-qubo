@@ -16,10 +16,12 @@ def classify_violation(msg):
     (sa_solver_easy.verify und solution_verifier.verify)."""
     if "MEHRERE Farben" in msg or "ohne Farbe" in msg:
         return "coverage"
-    if "Endpunkt (" in msg and "erwartet" in msg:
-        return "endpoint"
+    # Grad zuerst pruefen: die Grad-Meldung an einer Terminal-Zelle beginnt
+    # ebenfalls mit "Endpunkt (", enthaelt aber zusaetzlich "Nachbarn".
     if "Nachbarn" in msg and "erwartet" in msg:
         return "degree"
+    if "Endpunkt (" in msg and "erwartet" in msg:
+        return "endpoint"
     if "Zyklus/Disconnect" in msg:
         return "cycle"
     return "other"

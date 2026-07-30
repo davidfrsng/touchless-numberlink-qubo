@@ -40,6 +40,15 @@ D-Wave Leap API token in `.env` (get one free at
 
 ### First run (no token required)
 
+Start with the proof of concept — it solves one instance with all three solvers
+and writes a three-panel figure plus one summary per solver:
+
+```bash
+cd Demonstrator && python run.py        # see Demonstrator/README.md
+```
+
+Or call the solvers directly:
+
 ```bash
 # exact SAT reference solution for a 6x6 instance
 python experiments/sat_solver/run.py 6x6
@@ -153,6 +162,25 @@ The main reported metrics (see the thesis for full definitions):
 
 Paired significance tests: **Wilcoxon signed-rank** (continuous) and
 **McNemar** (binary success), via `scipy.stats`.
+
+---
+
+## Proof of concept
+
+`Demonstrator/` is the smallest possible end-to-end check: one Flow-Free
+instance, solved by the SAT reference, Simulated Annealing and Quantum
+Annealing under the tuned parameters of the thesis, all on the same QUBO with
+the same preprocessing and CEGAR cycle handling. It re-implements nothing — it
+only orchestrates the modules in `src/`.
+
+```bash
+cd Demonstrator
+python run.py                                  # 4x4, cell encoding
+python run.py --instance 7x7 --encoding edge   # largest grid solved by QA
+```
+
+Without a token SAT and SA still run and QA is reported as skipped. Expected
+outputs and the reference runs are documented in `Demonstrator/README.md`.
 
 ---
 

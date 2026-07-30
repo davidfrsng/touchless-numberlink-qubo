@@ -13,44 +13,22 @@ function el(tag, attrs){const e=document.createElementNS(SVGNS,tag);
 // ============ background knowledge (left TOC) ============
 const KNOWLEDGE = [
   ["The Flow Free puzzle",
-   `On a grid, every color has two <b>endpoints</b>. The goal is to draw a path
-    between each pair so that paths never cross and <b>every cell is filled</b>.
-    It is a connectivity-constrained tiling problem — NP-hard in general.`],
-  ["QUBO formulation",
-   `Solvers here work on a <b>QUBO</b> (Quadratic Unconstrained Binary
-    Optimization): binary variables whose quadratic energy is minimal exactly at a
-    valid solution. Two encodings exist. <b>cell</b>: one variable per (cell,color);
-    its degree constraint is cubic and needs extra <b>Rosenberg auxiliary</b>
-    variables. <b>edge</b>: variables on grid edges; the degree constraint is
-    natively quadratic, so it needs no auxiliaries — fewer variables and shorter
-    chains.`],
-  ["Preprocessing",
-   `Three classical filters shrink the problem before the QUBO is built:
-    endpoint-color, Manhattan-distance and degree-consistency. They remove
-    impossible (cell,color) pairs — the single biggest lever for making instances
-    solvable on the QPU. They are <b>sound</b> (they never remove a real solution),
-    but the problem stays <b>NP-hard</b>: filtering only prunes the search space,
-    it does not change the complexity class.`],
-  ["Simulated Annealing (SA)",
-   `A classical heuristic: start hot (random), cool down, accepting worse moves
-    less and less often. Runs on the CPU, no embedding needed. It is the strong
-    baseline the quantum annealer is measured against.`],
-  ["Quantum Annealing & embedding",
-   `A D-Wave QPU finds low-energy states physically. But its qubits are only
-    sparsely connected, so each logical variable must be represented by a
-    <b>chain</b> of physical qubits (<b>minor-embedding</b>). The
-    <b>maximum chain length</b> is the key bottleneck: long chains break and
-    distort the problem — this, not the qubit count, is the wall.`],
-  ["Cycle handling (CEGAR)",
-   `Coverage + degree alone allow disconnected loops of one color. CEGAR
-    (counterexample-guided refinement) detects such cycles after sampling, adds a
-    "no-good" penalty for each, and re-samples — until the solution is cycle-free.`],
-  ["Evaluation metrics",
-   `<b>Success rate</b> (+ Wilson CI), <b>p_gs</b> (ground-state hit rate, run- and
-    read-level), <b>TTS₉₉</b> (time to reach a solution with 99% confidence),
-    <b>ARPD</b> (average relative % deviation from the optimum, over the runs), the
-    energy gap, and chain-break fraction. Energies are only comparable at identical
-    penalties; ARPD/gap normalize that away.`],
+   `On a grid, every color has two <b>endpoints</b>. Each pair must be connected by
+    a path so that paths never cross, <b>every cell is filled</b>, and no path
+    touches itself. No hardness proof exists for exactly this variant, so its
+    NP-completeness can only be assumed.`],
+  ["The two encodings",
+   `<b>cell</b>: one variable per (cell, color). Its degree constraint is cubic and
+    needs <b>Rosenberg auxiliary</b> variables. <b>edge</b>: one variable per (edge,
+    color). It needs more logical variables, but is natively quadratic and therefore
+    needs no auxiliaries, so the total QUBO stays smaller. The edge encoding does
+    not enforce the no-self-touching condition and is therefore a
+    <b>relaxation</b> — validity is decided by the verifier, not by the energy.`],
+  ["The pipeline",
+   `Every stage runs live below: preprocessing, QUBO construction, the SAT
+    ground-state reference, embedding, sampling with <b>CEGAR</b> iterations that
+    add one no-good term per detected cycle, and verification. Only a verified
+    solution counts as solved.`],
 ];
 function buildTOC(){
   const t=$("#toc"); t.innerHTML="";

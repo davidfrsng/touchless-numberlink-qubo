@@ -1,0 +1,456 @@
+{
+  "metadata": {
+    "experiment_name": "demonstrator",
+    "description": "Proof of concept: one instance solved by SAT, SA and QA under the tuned parameters.",
+    "date": "2026-07-30",
+    "timestamp": "2026-07-30T15:57:26",
+    "source_module": "Demonstrator/run.py",
+    "libraries": {
+      "dwave-system": "1.34.0",
+      "dwave-samplers": "1.7.0"
+    }
+  },
+  "instance": {
+    "name": "7x7",
+    "source": "C:\\Users\\david\\Studium Informatik\\BachelorArbeit\\BA_vscode\\flowfree-qubo\\Demonstrator\\data\\7x7.py",
+    "grid_width": 7,
+    "grid_height": 7,
+    "num_colors": 7,
+    "num_cells": 49,
+    "num_endpoints": 14,
+    "num_free_cells": 35
+  },
+  "encoding": "cell",
+  "penalties": {
+    "A": 2.0,
+    "B": 1.0,
+    "M": 4.0
+  },
+  "qubo": {
+    "num_logical_variables": 343,
+    "num_aux_variables": 133,
+    "num_total_variables": 476,
+    "num_quadratic_terms": 741,
+    "qubo_density": 0.008465021228617232,
+    "num_variables_after_fixing": 206
+  },
+  "preprocessing": {
+    "filter_type": "endpoint+manhattan+degree_consistency",
+    "n_variables_before": 245,
+    "n_variables_after": 73,
+    "reduction_factor": 0.2979591836734694
+  },
+  "theoretical_min_energy": -98.0,
+  "cycle_handling": {
+    "mode": "none (cycle handling disabled)",
+    "cycle_max_iter": 1,
+    "cycle_penalty": 2.0
+  },
+  "solver": "QuantumAnnealing (forward)",
+  "qa": {
+    "hyperparameters": {
+      "num_runs": 10,
+      "num_reads": 250,
+      "annealing_time_us": 200,
+      "chain_strength_prefactor": 1.2,
+      "solver_requested": "Advantage2_system1",
+      "solver_used": "Advantage2_system1",
+      "embedding_seed": 7
+    },
+    "embedding": {
+      "qubits": 368,
+      "chains": 206,
+      "max_chain_length": 6,
+      "find_embedding_wall_seconds": 3.4267749786376953
+    },
+    "aggregate": {
+      "best_energy": -90.0,
+      "mean_energy": -89.6,
+      "valid_runs": 0,
+      "total_runs": 10,
+      "success_rate": 0.0,
+      "total_wall_seconds": 13.43753981590271,
+      "total_qpu_us": 1151500,
+      "energy_gap_to_min": 8.0
+    },
+    "analysis": {
+      "energy": {
+        "n": 10,
+        "best": -90.0,
+        "worst": -88.0,
+        "mean": -89.6,
+        "median": -90.0,
+        "std": 0.8432740427115678,
+        "variance": 0.7111111111111111,
+        "range": 2.0,
+        "q25": -90.0,
+        "q75": -90.0,
+        "iqr": 0.0,
+        "ci95_mean": [
+          -90.12266666666666,
+          -89.07733333333333
+        ],
+        "optimality_gap_mean": 8.400000000000006,
+        "optimality_gap_worst": 10.0,
+        "ground_state_count": 0,
+        "ground_state_probability": 0.0,
+        "histogram_energy_to_count": {
+          "-88.0": 2,
+          "-90.0": 8
+        },
+        "all_energies": [
+          -88.0,
+          -90.0,
+          -90.0,
+          -90.0,
+          -88.0,
+          -90.0,
+          -90.0,
+          -90.0,
+          -90.0,
+          -90.0
+        ]
+      },
+      "wall_time_seconds": {
+        "wall_seconds_mean": 1.343753981590271,
+        "wall_seconds_median": 1.5467058420181274,
+        "wall_seconds_min": 0.6432487964630127,
+        "wall_seconds_max": 1.9420628547668457,
+        "wall_seconds_std": 0.6317338657917702,
+        "wall_seconds_sum": 13.43753981590271,
+        "wall_seconds_ci95_mean": [
+          0.9522012749611068,
+          1.7353066882194352
+        ]
+      },
+      "qpu_time_us": {
+        "qpu_us_mean": 115150,
+        "qpu_us_median": 115150.0,
+        "qpu_us_min": 115150,
+        "qpu_us_max": 115150,
+        "qpu_us_std": 0.0,
+        "qpu_us_sum": 1151500,
+        "qpu_us_ci95_mean": [
+          115150.0,
+          115150.0
+        ]
+      },
+      "success": {
+        "total_runs": 10,
+        "valid_runs": 0,
+        "invalid_runs": 10,
+        "success_rate": 0.0,
+        "success_rate_ci95_wilson": [
+          0.0,
+          0.2775401687666166
+        ],
+        "ground_state_probability": 0.0,
+        "tts_99_wall_seconds": null
+      },
+      "chain_quality": {
+        "mean_chain_break_fraction_best": 0.001941747572815534,
+        "mean_chain_break_fraction_mean": 0.0035487450035347192,
+        "mean_chain_break_fraction_max": 0.014077669902912622,
+        "max_chain_break_fraction_seen": 0.014563106796116505
+      },
+      "violations": {
+        "mean_violations_per_run": 12.6,
+        "total_violations": 126,
+        "by_category_total": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 80,
+          "cycle": 44,
+          "other": 0
+        },
+        "runs_with_category": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 10,
+          "other": 0
+        },
+        "runs_with_category_fraction": {
+          "coverage": 0.2,
+          "endpoint": 0.0,
+          "degree": 1.0,
+          "cycle": 1.0,
+          "other": 0.0
+        }
+      }
+    },
+    "per_run": [
+      {
+        "run_index": 1,
+        "seed": 7,
+        "energy": -88.0,
+        "wall_seconds": 1.937438726425171,
+        "qpu_access_us": 115150,
+        "chain_break_fraction_best": 0.0048543689320388345,
+        "chain_break_fraction_mean": 0.003993109927967428,
+        "chain_break_fraction_max": 0.014563106796116505,
+        "num_reads_effective": 248,
+        "valid": false,
+        "n_violations": 16,
+        "violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 6,
+          "other": 0
+        },
+        "cycle_iterations": 1,
+        "repaired_by_sat": false
+      },
+      {
+        "run_index": 2,
+        "seed": 8,
+        "energy": -90.0,
+        "wall_seconds": 1.8764889240264893,
+        "qpu_access_us": 115150,
+        "chain_break_fraction_best": 0.0048543689320388345,
+        "chain_break_fraction_mean": 0.0034368932038834946,
+        "chain_break_fraction_max": 0.014563106796116505,
+        "num_reads_effective": 250,
+        "valid": false,
+        "n_violations": 10,
+        "violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 2,
+          "other": 0
+        },
+        "cycle_iterations": 1,
+        "repaired_by_sat": false
+      },
+      {
+        "run_index": 3,
+        "seed": 9,
+        "energy": -90.0,
+        "wall_seconds": 1.9420628547668457,
+        "qpu_access_us": 115150,
+        "chain_break_fraction_best": 0.0,
+        "chain_break_fraction_mean": 0.0035091823605100003,
+        "chain_break_fraction_max": 0.009708737864077669,
+        "num_reads_effective": 249,
+        "valid": false,
+        "n_violations": 10,
+        "violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 2,
+          "other": 0
+        },
+        "cycle_iterations": 1,
+        "repaired_by_sat": false
+      },
+      {
+        "run_index": 4,
+        "seed": 10,
+        "energy": -90.0,
+        "wall_seconds": 1.9271833896636963,
+        "qpu_access_us": 115150,
+        "chain_break_fraction_best": 0.0,
+        "chain_break_fraction_mean": 0.003439330215007271,
+        "chain_break_fraction_max": 0.014563106796116505,
+        "num_reads_effective": 247,
+        "valid": false,
+        "n_violations": 10,
+        "violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 2,
+          "other": 0
+        },
+        "cycle_iterations": 1,
+        "repaired_by_sat": false
+      },
+      {
+        "run_index": 5,
+        "seed": 11,
+        "energy": -88.0,
+        "wall_seconds": 1.9230358600616455,
+        "qpu_access_us": 115150,
+        "chain_break_fraction_best": 0.0,
+        "chain_break_fraction_mean": 0.0032815533980582517,
+        "chain_break_fraction_max": 0.014563106796116505,
+        "num_reads_effective": 250,
+        "valid": false,
+        "n_violations": 17,
+        "violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 7,
+          "other": 0
+        },
+        "cycle_iterations": 1,
+        "repaired_by_sat": false
+      },
+      {
+        "run_index": 6,
+        "seed": 12,
+        "energy": -90.0,
+        "wall_seconds": 0.6432487964630127,
+        "qpu_access_us": 115150,
+        "chain_break_fraction_best": 0.0,
+        "chain_break_fraction_mean": 0.0033532187000428894,
+        "chain_break_fraction_max": 0.014563106796116505,
+        "num_reads_effective": 249,
+        "valid": false,
+        "n_violations": 14,
+        "violation_categories": {
+          "coverage": 1,
+          "endpoint": 0,
+          "degree": 6,
+          "cycle": 7,
+          "other": 0
+        },
+        "cycle_iterations": 1,
+        "repaired_by_sat": false
+      },
+      {
+        "run_index": 7,
+        "seed": 13,
+        "energy": -90.0,
+        "wall_seconds": 0.6480693817138672,
+        "qpu_access_us": 115150,
+        "chain_break_fraction_best": 0.0048543689320388345,
+        "chain_break_fraction_mean": 0.003445036016285624,
+        "chain_break_fraction_max": 0.014563106796116505,
+        "num_reads_effective": 248,
+        "valid": false,
+        "n_violations": 10,
+        "violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 2,
+          "other": 0
+        },
+        "cycle_iterations": 1,
+        "repaired_by_sat": false
+      },
+      {
+        "run_index": 8,
+        "seed": 14,
+        "energy": -90.0,
+        "wall_seconds": 0.6615691184997559,
+        "qpu_access_us": 115150,
+        "chain_break_fraction_best": 0.0,
+        "chain_break_fraction_mean": 0.0034757281553398057,
+        "chain_break_fraction_max": 0.014563106796116505,
+        "num_reads_effective": 250,
+        "valid": false,
+        "n_violations": 19,
+        "violation_categories": {
+          "coverage": 1,
+          "endpoint": 0,
+          "degree": 6,
+          "cycle": 12,
+          "other": 0
+        },
+        "cycle_iterations": 1,
+        "repaired_by_sat": false
+      },
+      {
+        "run_index": 9,
+        "seed": 15,
+        "energy": -90.0,
+        "wall_seconds": 1.2169227600097656,
+        "qpu_access_us": 115150,
+        "chain_break_fraction_best": 0.0048543689320388345,
+        "chain_break_fraction_mean": 0.0037864077669902906,
+        "chain_break_fraction_max": 0.014563106796116505,
+        "num_reads_effective": 250,
+        "valid": false,
+        "n_violations": 10,
+        "violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 2,
+          "other": 0
+        },
+        "cycle_iterations": 1,
+        "repaired_by_sat": false
+      },
+      {
+        "run_index": 10,
+        "seed": 16,
+        "energy": -90.0,
+        "wall_seconds": 0.6615200042724609,
+        "qpu_access_us": 115150,
+        "chain_break_fraction_best": 0.0,
+        "chain_break_fraction_mean": 0.003766990291262135,
+        "chain_break_fraction_max": 0.014563106796116505,
+        "num_reads_effective": 250,
+        "valid": false,
+        "n_violations": 10,
+        "violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 2,
+          "other": 0
+        },
+        "cycle_iterations": 1,
+        "repaired_by_sat": false
+      }
+    ],
+    "best_solution": {
+      "0,0": 0,
+      "1,0": 0,
+      "2,0": 0,
+      "3,0": 0,
+      "5,0": 1,
+      "1,1": 2,
+      "2,1": 2,
+      "3,1": 2,
+      "5,1": 1,
+      "0,2": 2,
+      "1,2": 2,
+      "3,2": 5,
+      "5,2": 1,
+      "6,2": 3,
+      "1,3": 2,
+      "2,3": 5,
+      "3,3": 5,
+      "4,3": 1,
+      "5,3": 1,
+      "6,3": 3,
+      "0,4": 4,
+      "1,4": 5,
+      "2,4": 5,
+      "3,4": 1,
+      "4,4": 1,
+      "6,4": 3,
+      "2,5": 5,
+      "3,5": 1,
+      "4,5": 1,
+      "5,5": 6,
+      "6,5": 3,
+      "1,6": 1,
+      "2,6": 1,
+      "3,6": 1,
+      "5,6": 6,
+      "4,0": 0,
+      "0,1": 0,
+      "6,0": 1,
+      "0,6": 1,
+      "4,1": 2,
+      "0,3": 2,
+      "6,1": 3,
+      "6,6": 3,
+      "2,2": 4,
+      "0,5": 4,
+      "4,2": 5,
+      "1,5": 5,
+      "5,4": 6,
+      "4,6": 6
+    }
+  }
+}
