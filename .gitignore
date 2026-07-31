@@ -13,3 +13,6 @@ data/alle_instanzen/
 # !results/qa_solver/
 # results/qa_solver/*
 # !results/qa_solver/Documentation.md
+
+# Lokale Editor-/Tool-Einstellungen
+.claude/
