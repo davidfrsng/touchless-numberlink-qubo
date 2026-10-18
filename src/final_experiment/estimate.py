@@ -8,27 +8,28 @@ Sampling-Parameter gegen die Solver-Properties geprueft.
 """
 from . import budget
 from .budget import BudgetAbort  # noqa: F401  (von run.py genutzt)
-from .config import ANNEALING_TIME_US, QA_NUM_READS, BUDGET_SAFETY
+from .config import ANNEALING_TIMES_US, QA_NUM_READS, BUDGET_SAFETY
 
 
-def per_call_us(base, mock, physical_qubits):
+def per_call_us(base, mock, physical_qubits, annealing_time_us):
     """Geschaetzte QPU-Zugriffszeit (us) eines Aufrufs."""
     if not mock:
         try:
             return float(base.solver.estimate_qpu_access_time(
                 num_qubits=physical_qubits, num_reads=QA_NUM_READS,
-                annealing_time=ANNEALING_TIME_US)), "solver.estimate_qpu_access_time"
+                annealing_time=annealing_time_us)), "solver.estimate_qpu_access_time"
         except Exception:
             pass
     # Fallback (Mock): Programmierung + reads x (Anneal + Readout + Delay)
-    return 15000.0 + QA_NUM_READS * (ANNEALING_TIME_US + 150.0 + 21.0), "fallback_model"
+    return 15000.0 + QA_NUM_READS * (annealing_time_us + 150.0 + 21.0), "fallback_model"
 
 
 def check_parameters(props, worst_call_us):
     problems = []
     lo, hi = props.get("annealing_time_range", [0, float("inf")])
-    if not lo <= ANNEALING_TIME_US <= hi:
-        problems.append(f"annealing_time {ANNEALING_TIME_US} ausserhalb {lo}-{hi}")
+    for t in ANNEALING_TIMES_US:
+        if not lo <= t <= hi:
+            problems.append(f"annealing_time {t} ausserhalb {lo}-{hi}")
     lo, hi = props.get("num_reads_range", [1, float("inf")])
     if not lo <= QA_NUM_READS <= hi:
         problems.append(f"num_reads {QA_NUM_READS} ausserhalb {lo}-{hi}")
@@ -46,14 +47,16 @@ def remaining_budget_us(budget_s=None):
 
 def estimate(blocks, base, mock, num_runs, budget_s=None):
     """blocks: [(instance_id, encoding, physical_qubits)] der einbettbaren
-    Kombinationen. -> budget_estimate dict (wirft BudgetAbort)."""
+    Kombinationen; jede laeuft mit jeder Annealing-Zeit. -> budget_estimate"""
     rows, total = [], 0.0
     method = None
     for iid, enc, q in blocks:
-        call, method = per_call_us(base, mock, q)
-        rows.append({"instance": iid, "encoding": enc, "physical_qubits": q,
-                     "per_call_us": call, "block_us": call * num_runs})
-        total += call * num_runs
+        for t in ANNEALING_TIMES_US:
+            call, method = per_call_us(base, mock, q, t)
+            rows.append({"instance": iid, "encoding": enc, "annealing_time_us": t,
+                         "physical_qubits": q, "per_call_us": call,
+                         "block_us": call * num_runs})
+            total += call * num_runs
     worst = max((r["per_call_us"] for r in rows), default=0.0)
     problems = check_parameters(base.properties, worst)
     if not mock:

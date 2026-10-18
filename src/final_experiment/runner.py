@@ -29,7 +29,7 @@ from benchmark_stats import categorize_violations
 from solution_verifier import verify
 
 from .config import (ROOT, PARAMS, GS_EPS, CEGAR_MAX_ITER, SA_NUM_READS,
-                     SA_NUM_SWEEPS, QA_NUM_READS, ANNEALING_TIME_US, QA_RETRIES,
+                     SA_NUM_SWEEPS, QA_NUM_READS, QA_RETRIES,
                      QA_BACKOFF_S, cycle_penalty, sa_seed)
 from .io import BugAbort, now_iso, write_gz_json, atomic_write_json, sha256_text, dumps
 from .model import (load_instance, preprocess, Model, to_bqm, restrict,
@@ -165,7 +165,7 @@ def cegar_run(spec, inst, model, ref, sample_fn):
         ev, cycles, best_board, best_viol, tm = evaluate(
             inst, enc, bqm, ss, e_min, model.allowed, model.var_of,
             model.n_logical, ref, rec_inst.get("unique_solution", False))
-        raw_rel = (f"raw/{spec['arm']}/{rec_inst['id']}/"
+        raw_rel = (f"raw/{spec['arm']}/{rec_inst['id']}/{_tag(spec)}"
                    f"run{spec['run_index']}_it{it}.json.gz")
         write_gz_json(run_dir / raw_rel, ss.to_serializable())
         itrec = {"it": it, **extra, **ev, "qubo_size_before": size_before,
@@ -205,10 +205,17 @@ def cegar_run(spec, inst, model, ref, sample_fn):
             "best_board_violations": best_viol}
 
 
+def _tag(spec):
+    """Praefix der Rohdatei: QA mit Annealing-Zeit, SA ohne."""
+    t = spec.get("annealing_time_us")
+    return f"T{t}_" if t is not None else ""
+
+
 def _header(spec, solver):
     rec = spec["instance"]
     return {"instance": rec["id"], "arm": spec["arm"], "solver": solver,
             "encoding": spec["encoding"], "run_index": spec["run_index"],
+            "annealing_time_us": spec.get("annealing_time_us"),
             "seed": sa_seed(spec["run_index"], 1) if solver == "SA" else None,
             "E_min": spec["E_min"], "eps": GS_EPS,
             "host": socket.gethostname(),
@@ -301,15 +308,19 @@ def qa_run(spec, base, embedding, emb_seed, edgelist, sinfo, on_call, log):
                                         if k != "chain_lengths"}
                 atomic_write_json(
                     spec["run_dir"] / "raw" / spec["arm"] / spec["instance"]["id"]
-                    / f"run{spec['run_index']}_it{it}_embedding.json",
+                    / f"{_tag(spec)}run{spec['run_index']}_it{it}_embedding.json",
                     {str(v): c for v, c in emb.items()})
-            cs = float(uniform_torque_compensation(bqm, prefactor=cs_pref))
+            # Wie im Thesis-Tuning: FixedEmbeddingComposite wertet die
+            # Chain-Strength-Funktion auf der SPIN-Form des BQM aus (embed_bqm
+            # mit smear_vartype=SPIN). Auf der BINARY-Form waere der Wert 4x
+            # zu gross (J = Q/4).
+            cs = float(uniform_torque_compensation(bqm.spin, prefactor=cs_pref))
             sampler = make_sampler(base, state["emb"], {})
             t0 = time.perf_counter()
 
             def call():
                 ss = sampler.sample(bqm, num_reads=QA_NUM_READS,
-                                    annealing_time=ANNEALING_TIME_US,
+                                    annealing_time=spec["annealing_time_us"],
                                     chain_strength=cs, auto_scale=True,
                                     answer_mode="raw", chain_break_fraction=True)
                 ss.resolve()
@@ -326,7 +337,7 @@ def qa_run(spec, base, embedding, emb_seed, edgelist, sinfo, on_call, log):
                    else np.zeros(len(ss.record)))
             extra.update({
                 "num_reads_requested": QA_NUM_READS,
-                "annealing_time_us": ANNEALING_TIME_US,
+                "annealing_time_us": spec["annealing_time_us"],
                 "chain_strength": cs, "chain_strength_prefactor": cs_pref,
                 "chain_break_fraction_mean": float(np.mean(cbf)),
                 "chain_break_fraction_max": float(np.max(cbf)),

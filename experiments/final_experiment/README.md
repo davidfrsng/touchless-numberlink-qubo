@@ -31,7 +31,7 @@ It replaces the separate thesis experiments `cell_vs_edge_qa`, `sa_vs_qa` and
 | In scope | Out of scope |
 |---|---|
 | RQ1 cell vs. edge (under SA **and** QA) | offline topology study Chimera/Pegasus/Zephyr (dropped) |
-| RQ2 SA vs. QA (for both encodings) | annealing-time sweep (dropped) |
+| RQ2 SA vs. QA (for both encodings); QA at five annealing times (Section 6) | annealing times above 400 µs |
 | RQ3 limits of QA (wall: max chain length, hardness `L`, embeddability) | **cycle proof of concept** on constructed instances — a separate, later experiment (`experiments/cycle_experiment/`), not part of this run |
 | corrected cycle handling (CEGAR) active in every run and counted | statistical analysis, tables, plots — a separate script, not part of the execution script |
 | live monitoring dashboard | re-tuning of hyperparameters |
@@ -269,16 +269,21 @@ re-filtering), bottleneck/articulation reasoning, corner and dead-end rules.
 
 ## 6 QUBO Construction and Solver Parameters (DECIDED)
 
-Parameters are taken from the thesis tuning, with one deliberate change: the
-annealing time is **400 µs for both encodings** (the thesis tuning winner was
-200 µs at the edge of the search range; the thesis annealing sweep showed the
-optimum of the edge encoding between 350 and 500 µs, and the thesis limitations
-study already used 400 µs). No re-tuning in this run.
+Parameters are taken from the thesis tuning, with one deliberate change
+(DECIDED 2026-10-18): the **annealing time is an experimental factor** for QA,
+`T ∈ {20, 50, 100, 200, 400} µs`, instead of a single value. Reason: the only
+evidence for a fixed value was the thesis sweep on a single instance (6x6/v19),
+where longer anneals helped the edge encoding (p_gs per read ≈ 0.001 below
+100 µs, ≈ 0.005 from 350 µs) while the cell encoding never reached the ground
+state at any time; the thesis tuning winner (200 µs) lay at the edge of its
+search range. With the paper budget the annealing time is therefore measured on
+all instances. Every other parameter is unchanged; the chain-strength
+prefactors were tuned at 200 µs and are kept for all times.
 
 | | A | B | M | P (cycle) | M_ros (cascade) | cs prefactor | anneal | QA reads | SA reads × sweeps |
 |---|---|---|---|---|---|---|---|---|---|
-| cell | 2 | 1 | 4 | P = A | 2P | 1.2 | 400 µs | 250 | 31 × 32000 |
-| edge | 1 | 1 | — | P = A | 2P | 1.6 | 400 µs | 250 | 31 × 32000 |
+| cell | 2 | 1 | 4 | P = A | 2P | 1.2 | 20, 50, 100, 200, 400 µs | 250 | 31 × 32000 |
+| edge | 1 | 1 | — | P = A | 2P | 1.6 | 20, 50, 100, 200, 400 µs | 250 | 31 × 32000 |
 
 Further settings:
 
@@ -287,8 +292,12 @@ Further settings:
   solver properties are stored with **every** QPU call.
 - Pure forward annealing, default schedule apart from `annealing_time`.
 - `auto_scale=True` (only penalty ratios matter).
-- Chain strength: `uniform_torque_compensation(bqm, prefactor=cs)`; the
-  resulting absolute chain strength is stored per call.
+- Chain strength: `uniform_torque_compensation(bqm.spin, prefactor=cs)`, i.e.
+  evaluated on the **SPIN** form of the BQM, exactly as `FixedEmbeddingComposite`
+  evaluates the callable used in the thesis tuning (`embed_bqm` converts to SPIN
+  first). Evaluating it on the BINARY form would give a 4x stronger chain
+  (J = Q/4); this bug was found by the equivalence test and fixed on 2026-10-18.
+  The resulting absolute chain strength is stored per call.
 - Sampler: `FixedEmbeddingComposite(DWaveSampler(...), embedding)` with the
   cached embedding (never `EmbeddingComposite`).
 - Broken chains are resolved by majority vote.
@@ -312,8 +321,10 @@ thesis search ranges, so better parameters may exist.
 
 ## 7 Run Semantics — Exact Definition (DECIDED, most important part)
 
-A **run** is one independent solving attempt for one (instance, arm). There are
-**10 runs** per (instance, arm), `run_index = 0..9`.
+A **run** is one independent solving attempt for one (instance, arm) and, for
+QA, one annealing time. There are **10 runs** per (instance, arm) for SA and per
+(instance, arm, annealing time) for QA, `run_index = 0..9`; every QA record
+stores its `annealing_time_us`.
 
 Each run executes the corrected CEGAR loop with `maxIter = 5`:
 
@@ -453,9 +464,10 @@ The explicit cycle check is kept as a safety assertion.
 3. **SA** (`sa_cell`, `sa_edge`) for **all** instances first. Embeddings and SA
    run in parallel across instances, **one thread per process** (set
    `OMP_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`).
-4. **QA** runs strictly sequentially. For each instance, `qa_cell` (10 runs)
-   and `qa_edge` (10 runs) run directly after each other, so an abort always
-   leaves paired data.
+4. **QA** runs strictly sequentially. For each instance, the annealing times
+   run in ascending order; for each time, `qa_cell` (10 runs) and `qa_edge`
+   (10 runs) run directly after each other, so an abort always leaves paired
+   data per (instance, annealing time).
 5. QA instance order: **stratified interleaving** across hardness strata (round
    robin over `L` strata), so that an abort leaves a representative rather
    than an easy subset. The exact order is computed once, deterministically,
@@ -489,10 +501,10 @@ job for `qa`) or a plain multiprocessing pool is not decided yet.
   2026-10-31 every QPU call is refused (`estimate` aborts, `qa` stops cleanly);
   a new budget must then be entered in `config.py`. `--budget_s` can set a lower
   budget for a single run. The cycle PoC books into the same file.
-- Rough estimate: about 0.17 s QPU access time per call (400 µs × 250 reads plus
-  programming and readout), about 103 instances × 2 encodings × 10 runs ≈ 2,060
-  calls minus non-embeddable ones → **about 5–6 minutes** plus rare CEGAR
-  iterations. 1 h is expected to suffice.
+- Rough estimate: 0.065–0.16 s QPU access time per call (250 reads at 20–400 µs
+  plus programming and readout), about 155 embeddable (instance, encoding)
+  pairs × 5 annealing times × 10 runs ≈ 7,750 calls → **about 13 minutes** of
+  QPU time and about 3–4 h of wall time (≈ 1.3 s network overhead per call).
 - Phase `estimate` is **mandatory**: it computes the expected QPU access time
   from the cached embeddings and the solver timing model (programming +
   reads × (anneal + readout + delay)) and aborts if
@@ -546,6 +558,14 @@ development and the mock mode.
   budget tracker updated.
 
 Command: `python experiments/final_experiment/run.py --smoke --phase=all`.
+
+**Tests** (`experiments/final_experiment/tests/`): `equivalence_old_vs_new.py`
+compares the thesis code path (`cegar_sa`, `qa.sampling.solve_run_penalty`,
+`build_bqm_fixed`) with the new runner for identical seeds/embeddings (SA, mock
+QA, QUBO and E_min must be identical); `audit_run.py <run_dir>` recomputes every
+stored iteration-1 metric from the raw SampleSets. The first real smoke run
+(`results/final_experiment_smoke/2026-10-18_16-16-25`) still used the 4x chain
+strength and is superseded.
 The token must be set beforehand in the shell (PowerShell:
 `$env:DWAVE_API_TOKEN = "..."`).
 
@@ -599,7 +619,7 @@ results/final_experiment/<timestamp>/
   runs_sa_edge.jsonl
   runs_qa_cell.jsonl
   runs_qa_edge.jsonl
-  raw/<arm>/<instance>/run<r>_it<i>.json.gz   full SampleSet (dimod serializable)
+  raw/<arm>/<instance>/[T<t>_]run<r>_it<i>.json.gz   full SampleSet (T<t>_ for QA)
   progress.json          heartbeat for the dashboard
   log.txt                full log
   summary.json           written by phase finalize
@@ -618,7 +638,7 @@ results/final_experiment/<timestamp>/
 ### 15.1 Per-run record (`runs_<arm>.jsonl`)
 
 ```
-instance, arm, solver (SA|QA), encoding, run_index, seed,
+instance, arm, solver (SA|QA), encoding, run_index, annealing_time_us (QA), seed,
 status: solved | no_ground_state | ground_state_invalid_no_cycle |
         cegar_exhausted | error,
 success (bool), ground_state_reached (bool), E_min, eps,
@@ -679,6 +699,13 @@ because a metric is missing.**
 
 Not part of `run.py`. Planned as `src/final_experiment/analyze.py <run_dir>`.
 
+- **Annealing time used in comparisons (DECIDED 2026-10-18, fixed before the
+  run):** for every comparison that involves QA (RQ1 under QA, the RQ1
+  interaction, RQ2, RQ3), each encoding uses the annealing time with the
+  **lowest median TTS99 in QPU access time over all benchmark instances**
+  (unsolved instance = infinite TTS; ties → the shorter time). All five times
+  are reported in addition as a sensitivity analysis, and cell vs. edge is also
+  compared at equal annealing time.
 - **Primary metrics (DECIDED 2026-10-15):** `p_gs` per read and TTS99 for RQ2
   and for every comparison that involves SA, including the RQ1 interaction
   (SA almost surely solves nearly everything at 31 × 32000, and a run of 31 SA
@@ -788,7 +815,7 @@ token handling.
 | OPEN-5 | QPU budget for the paper | RESOLVED 2026-10-16 (supervisor): about 50 h are left in the current D-Wave contract, valid until **2026-10-31**; the next contract from 2026-11-01 may have fewer hours per month. QA runs should therefore finish before 2026-10-31 |
 | OPEN-6 | LMU environment | supervisor (2026-10-16): Slurm cluster of the CIP pool; the chair's workstations are possible if the compute is too large (needs a compute estimate). Python version, lock file, job layout still open |
 | OPEN-7 | external backup location for `raw/`, `qubos/`, `embeddings/` | RESOLVED 2026-10-18: two copies, cluster home + laptop (copied back with scp after each run); an extra archive is optional |
-| OPEN-8 | tuned parameters | thesis tuning + 400 µs decided; tuning winners lay at the range edge — re-tuning explicitly not planned |
+| OPEN-8 | tuned parameters | thesis tuning kept; annealing time measured as a factor {20, 50, 100, 200, 400} µs (decided 2026-10-18); no other re-tuning |
 | OPEN-9 | duplicates | RESOLVED 2026-10-15: checked, 4 duplicates excluded, check is a hard gate in `dataset` |
 | OPEN-10 | budget tracker | RESOLVED 2026-10-18: separate paper budget, 50 h valid until 2026-10-31 (Section 11) |
 | OPEN-11 | trigger wording | rule decided (Section 7); the author may refine the formulation |

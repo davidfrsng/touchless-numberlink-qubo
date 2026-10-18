@@ -112,7 +112,7 @@ class Ctx:
             "solver": C.SOLVER_NAME, "params": C.PARAMS,
             "cycle_penalty_P": {e: C.cycle_penalty(e) for e in C.ENCODINGS},
             "M_ros": "2P (fest in qubo.add_cycle_penalty)",
-            "annealing_time_us": C.ANNEALING_TIME_US,
+            "annealing_times_us": C.ANNEALING_TIMES_US,
             "qa_num_reads": C.QA_NUM_READS, "sa_num_reads": C.SA_NUM_READS,
             "sa_num_sweeps": C.SA_NUM_SWEEPS, "cegar_max_iter": C.CEGAR_MAX_ITER,
             "gs_eps": C.GS_EPS,
@@ -143,7 +143,7 @@ class Ctx:
         }
         old = read_json(path)
         if old:
-            fixed = ("mode", "num_runs", "arms", "params", "annealing_time_us",
+            fixed = ("mode", "num_runs", "arms", "params", "annealing_times_us",
                      "qa_num_reads", "sa_num_reads", "sa_num_sweeps",
                      "cegar_max_iter", "gs_eps", "instances_override")
             diff = [k for k in fixed if old.get(k) != read_json_roundtrip(new[k])]
@@ -238,8 +238,13 @@ def runs_file(ctx, arm):
     return ctx.run_dir / f"runs_{arm}.jsonl"
 
 
+def run_key(r):
+    """(Instanz, Run, Annealing-Zeit); SA-Records haben keine Annealing-Zeit."""
+    return (r["instance"], r["run_index"], r.get("annealing_time_us"))
+
+
 def done_runs(ctx, arm):
-    return {(r["instance"], r["run_index"]) for r in read_jsonl(runs_file(ctx, arm))
+    return {run_key(r) for r in read_jsonl(runs_file(ctx, arm))
             if r.get("status") != "error"}
 
 
@@ -269,7 +274,7 @@ def latest_records(records):
     bleiben in der JSONL-Datei, werden hier aber ausgeblendet."""
     best = {}
     for r in records:
-        key = (r["instance"], r["run_index"])
+        key = run_key(r)
         old = best.get(key)
         if old is None or r.get("status") != "error" or old.get("status") == "error":
             best[key] = r
@@ -281,6 +286,7 @@ def note_record(ctx, rec, inst_rec):
     last_it = rec["iterations"][-1] if rec.get("iterations") else {}
     ctx.progress.state["last"] = {
         "instance": rec["instance"], "arm": rec["arm"], "run_index": rec["run_index"],
+        "annealing_time_us": rec.get("annealing_time_us"),
         "status": rec["status"], "E_min": rec.get("E_min"),
         "E_best": last_it.get("E_best"), "p_gs": last_it.get("p_gs"),
         "iterations": len(rec.get("iterations", [])),
@@ -489,10 +495,11 @@ def phase_estimate(ctx):
         raise ES.BudgetAbort(est["abort_reason"])
 
 
-def _spec(ctx, rec, pf, arm, run_index):
+def _spec(ctx, rec, pf, arm, run_index, annealing_time_us=None):
     enc = arm.split("_")[1]
     p = pf["instances"][rec["id"]]["encodings"][enc]
     return {"instance": rec, "encoding": enc, "arm": arm, "run_index": run_index,
+            "annealing_time_us": annealing_time_us,
             "E_min": p["E_min"], "bqm_sha256": p["bqm_sha256"],
             "max_iter": C.CEGAR_MAX_ITER, "run_dir": ctx.run_dir}
 
@@ -511,7 +518,7 @@ def phase_sa(ctx):
         done = done_runs(ctx, arm)
         for rec in manifest["instances"]:
             for r in range(ctx.num_runs):
-                if (rec["id"], r) not in done:
+                if (rec["id"], r, None) not in done:
                     specs.append(_spec(ctx, rec, pf, arm, r))
     ctx.log(f"  {len(specs)} SA-Runs offen ({ctx.workers} Worker)")
     stats = {a: arm_stats(ctx, a, total[a]) for a in arms}
@@ -557,9 +564,11 @@ def phase_qa(ctx):
     sinfo = {"solver_id": live["solver_id"], "graph_id": live["graph_id"],
              "properties_sha256": sha256_text(dumps(live["properties"]))}
     edgelist = [tuple(e) for e in hw["edgelist"]]
-    per_call = {(b["instance"], b["encoding"]): b["per_call_us"] for b in est["blocks"]}
+    per_call = {(b["instance"], b["encoding"], b["annealing_time_us"]): b["per_call_us"]
+                for b in est["blocks"]}
     by_id = {r["id"]: r for r in manifest["instances"]}
-    total = {a: len(manifest["instances"]) * ctx.num_runs for a in arms}
+    times = C.ANNEALING_TIMES_US
+    total = {a: len(manifest["instances"]) * ctx.num_runs * len(times) for a in arms}
     qpu = ctx.progress.state.setdefault("qpu", {})
     consumed = [sum(it.get("qpu_access_time_us", 0) for a in arms
                     for r in read_jsonl(runs_file(ctx, a))
@@ -573,73 +582,79 @@ def phase_qa(ctx):
         ctx.progress.write()
 
     def remaining_us():
-        if ctx.mock:
-            return float("inf")
-        return ES.remaining_budget_us(ctx.args.budget_s, consumed[0]) \
-            if ctx.args.budget_s is not None else ES.remaining_budget_us()
+        return float("inf") if ctx.mock else ES.remaining_budget_us(ctx.args.budget_s)
 
+    # Reihenfolge: Instanzen stratifiziert; pro Instanz jede Annealing-Zeit,
+    # pro Zeit erst qa_cell (alle Runs), dann qa_edge -> ein Abbruch hinterlaesst
+    # immer gepaarte Daten je (Instanz, Zeit).
     order = ctx.config["qa_order"]
     done_by_arm = {a: done_runs(ctx, a) for a in arms}
     stats = {a: arm_stats(ctx, a, total[a]) for a in arms}
-    n_open = sum(1 for iid in order for a in arms for r in range(ctx.num_runs)
-                 if (iid, r) not in done_by_arm[a])
-    ctx.log(f"  {n_open} QA-Runs offen, Reihenfolge stratifiziert ({len(order)} Instanzen)")
+    n_open = sum(1 for iid in order for t in times for a in arms
+                 for r in range(ctx.num_runs) if (iid, r, t) not in done_by_arm[a])
+    ctx.log(f"  {n_open} QA-Runs offen ({len(order)} Instanzen x {len(times)} "
+            f"Annealing-Zeiten {times} us, stratifizierte Reihenfolge)")
     k = 0
     for iid in order:
         rec = by_id[iid]
-        for arm in arms:
-            enc = arm.split("_")[1]
-            todo = [r for r in range(ctx.num_runs) if (iid, r) not in done_by_arm[arm]]
-            if not todo:
-                continue
-            emb, data = E.load_embedding(ctx.run_dir / "embeddings" / f"{iid}__{enc}.json")
-            if emb is None:
-                for r in todo:
-                    res = {"instance": iid, "arm": arm, "solver": "QA",
-                           "encoding": enc, "run_index": r,
-                           "status": "not_embeddable", "success": False,
-                           "ground_state_reached": False, "iterations": [],
-                           "E_min": pf["instances"][iid]["encodings"][enc]["E_min"],
-                           "error": None, "timestamp_start": now_iso(),
-                           "timestamp_end": now_iso()}
-                    append_jsonl(runs_file(ctx, arm), res)
-                    bump(stats[arm], res)
-                    k += 1
-                ctx.progress.state["arms"].update(stats)
-                ctx.log(f"    {arm} {iid}: nicht einbettbar ({len(todo)} Runs markiert)")
-                continue
-            cost = per_call.get((iid, enc), 0.0) * len(todo)
-            if not ctx.mock:
-                try:
-                    budget.check_valid()
-                except ES.BudgetAbort as e:
+        for t in times:
+            for arm in arms:
+                enc = arm.split("_")[1]
+                todo = [r for r in range(ctx.num_runs)
+                        if (iid, r, t) not in done_by_arm[arm]]
+                if not todo:
+                    continue
+                emb, data = E.load_embedding(ctx.run_dir / "embeddings" / f"{iid}__{enc}.json")
+                if emb is None:
+                    for r in todo:
+                        res = {"instance": iid, "arm": arm, "solver": "QA",
+                               "encoding": enc, "run_index": r,
+                               "annealing_time_us": t,
+                               "status": "not_embeddable", "success": False,
+                               "ground_state_reached": False, "iterations": [],
+                               "E_min": pf["instances"][iid]["encodings"][enc]["E_min"],
+                               "error": None, "timestamp_start": now_iso(),
+                               "timestamp_end": now_iso()}
+                        append_jsonl(runs_file(ctx, arm), res)
+                        bump(stats[arm], res)
+                        k += 1
+                    ctx.progress.state["arms"].update(stats)
+                    ctx.log(f"    {arm} {iid} T={t}: nicht einbettbar "
+                            f"({len(todo)} Runs markiert)")
+                    continue
+                cost = per_call.get((iid, enc, t), 0.0) * len(todo)
+                if not ctx.mock:
+                    try:
+                        budget.check_valid()
+                    except ES.BudgetAbort as e:
+                        ctx.progress.update(status="budget_stop")
+                        ctx.log(f"  [Budget] {e} -> QA-Phase sauber gestoppt")
+                        return
+                if remaining_us() < cost:
                     ctx.progress.update(status="budget_stop")
-                    ctx.log(f"  [Budget] {e} -> QA-Phase sauber gestoppt")
+                    ctx.log(f"  [Budget] Rest {remaining_us() / 1e6:.0f} s < Block "
+                            f"{cost / 1e6:.1f} s -> QA-Phase sauber gestoppt (resumebar)")
                     return
-            if remaining_us() < cost:
-                ctx.progress.update(status="budget_stop")
-                ctx.log(f"  [Budget] Rest {remaining_us() / 1e6:.0f} s < Block "
-                        f"{cost / 1e6:.1f} s -> QA-Phase sauber gestoppt (resumebar)")
-                return
-            for r in todo:
-                ctx.progress.state["current"] = {"arm": arm, "instance": iid,
-                                                 "run_index": r}
-                ctx.progress.write()
-                res = R.qa_run(_spec(ctx, rec, pf, arm, r), base, emb, data["seed"],
-                               edgelist, sinfo, on_call, ctx.log)
-                append_jsonl(runs_file(ctx, arm), res)
-                k += 1
-                note_record(ctx, res, rec)
-                bump(stats[arm], res)
-                ctx.progress.state["arms"].update(stats)
-                if res["status"] == "error":
-                    ctx.progress.event("error", f"{arm} {iid} run {r}: "
-                                                f"{res['error']['message']}")
-                ctx.progress.counts(k, n_open)
-                last = res["iterations"][-1] if res.get("iterations") else {}
-                ctx.log(f"    [{k}/{n_open}] {arm} {iid} run {r}: {res['status']}  "
-                        f"E_best={last.get('E_best')} p_gs={last.get('p_gs')} "
-                        f"qpu={last.get('qpu_access_time_us')} us")
+                for r in todo:
+                    ctx.progress.state["current"] = {"arm": arm, "instance": iid,
+                                                     "annealing_time_us": t,
+                                                     "run_index": r}
+                    ctx.progress.write()
+                    res = R.qa_run(_spec(ctx, rec, pf, arm, r, t), base, emb,
+                                   data["seed"], edgelist, sinfo, on_call, ctx.log)
+                    append_jsonl(runs_file(ctx, arm), res)
+                    k += 1
+                    note_record(ctx, res, rec)
+                    bump(stats[arm], res)
+                    ctx.progress.state["arms"].update(stats)
+                    if res["status"] == "error":
+                        ctx.progress.event("error", f"{arm} {iid} T={t} run {r}: "
+                                                    f"{res['error']['message']}")
+                    ctx.progress.counts(k, n_open)
+                    last = res["iterations"][-1] if res.get("iterations") else {}
+                    ctx.log(f"    [{k}/{n_open}] {arm} {iid} T={t} run {r}: "
+                            f"{res['status']}  E_best={last.get('E_best')} "
+                            f"p_gs={last.get('p_gs')} qpu={last.get('qpu_access_time_us')} us")
 
 
 def phase_finalize(ctx):
@@ -657,7 +672,7 @@ def phase_finalize(ctx):
         arms = {}
         for a in C.ARMS:
             rs = sorted((r for r in runs[a] if r["instance"] == rec["id"]),
-                        key=lambda r: (r["run_index"], r.get("timestamp_end") or ""))
+                        key=lambda r: (r.get("annealing_time_us") or 0, r["run_index"]))
             if rs:
                 arms[a] = rs
         out["instances"][rec["id"]] = {"features": rec,

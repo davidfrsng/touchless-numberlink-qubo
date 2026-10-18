@@ -135,7 +135,7 @@ async function tick(){let p;try{p=await (await fetch("/api/progress")).json()}ca
  document.getElementById("prog").innerHTML=`<div>Modus <b>${esc(p.mode)}</b>, Phase <b>${esc(p.phase)}</b></div>
   <div class="bar"><div style="width:${pct}%"></div></div>
   <div>${c.done??0} / ${c.total??"?"} &middot; ETA ${fmt(p.eta_s)}</div>
-  <div class="mute">aktuell: ${esc(cur.arm||"")} ${esc(cur.instance||"")} ${cur.run_index!=null?"run "+cur.run_index:""}</div>
+  <div class="mute">aktuell: ${esc(cur.arm||"")} ${esc(cur.instance||"")} ${cur.annealing_time_us!=null?"T="+cur.annealing_time_us+" µs":""} ${cur.run_index!=null?"run "+cur.run_index:""}</div>
   <div class="mute">fertig: ${esc((p.phases_done||[]).join(", "))}</div>
   <div class="mute">gestartet ${esc(p.started)} &middot; aktualisiert ${esc(p.updated)}</div>`;
  const q=p.qpu||{};document.getElementById("qpu").innerHTML=`<table>
@@ -147,7 +147,7 @@ async function tick(){let p;try{p=await (await fetch("/api/progress")).json()}ca
   <td>${v.solved} (${v.done?(100*v.solved/v.done).toFixed(0):0}%)</td><td>${v.cegar_triggers}</td>
   <td>${v.not_embeddable}</td><td>${v.errors}</td></tr>`;
  document.getElementById("arms").innerHTML=a+"</table>";
- const l=p.last||{};document.getElementById("last").innerHTML=l.instance?`<div><b>${esc(l.arm)}</b> ${esc(l.instance)} run ${l.run_index}: <b>${esc(l.status)}</b></div>
+ const l=p.last||{};document.getElementById("last").innerHTML=l.instance?`<div><b>${esc(l.arm)}</b> ${esc(l.instance)}${l.annealing_time_us!=null?" T="+l.annealing_time_us+" µs":""} run ${l.run_index}: <b>${esc(l.status)}</b></div>
   <div class="mute">E_best ${l.E_best??"-"} / E_min ${l.E_min??"-"} &middot; p_gs ${l.p_gs!=null?l.p_gs.toFixed(3):"-"} &middot; Iterationen ${l.iterations??"-"}</div>
   ${board(l.board,l.colors)}${(l.violations||[]).length?`<ul>${l.violations.slice(0,12).map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:""}
   ${l.error?`<div class="status-bug">${esc(l.error)}</div>`:""}`:'<span class="mute">noch kein Run</span>';

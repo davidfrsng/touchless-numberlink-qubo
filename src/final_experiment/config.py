@@ -24,7 +24,9 @@ def cycle_penalty(encoding):
     return PARAMS[encoding]["A"]
 
 
-ANNEALING_TIME_US = 400
+# Annealing-Zeit als Faktor (entschieden 2026-10-18, ersetzt den festen Wert
+# 400 us): jede QA-Konfiguration laeuft mit jeder dieser Zeiten.
+ANNEALING_TIMES_US = [20, 50, 100, 200, 400]
 QA_NUM_READS = 250
 SA_NUM_READS = 31
 SA_NUM_SWEEPS = 32000

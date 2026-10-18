@@ -335,8 +335,9 @@ def main():
                 else:
                     if it > 1:
                         embedding = embed_warm(bqm, base, embedding, emb_seed)
+                    # SPIN-Form wie im Composite/Thesis-Tuning (BINARY waere 4x)
                     cs = uniform_torque_compensation(
-                        bqm, prefactor=profile["cs_prefactor"])
+                        bqm.spin, prefactor=profile["cs_prefactor"])
                     ss = make_sampler(base, embedding, {}).sample(
                         bqm, num_reads=profile["qa_reads"],
                         annealing_time=profile["annealing_time_us"],
