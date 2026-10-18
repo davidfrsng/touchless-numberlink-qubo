@@ -53,7 +53,7 @@ from final_experiment import estimate as ES  # noqa: E402
 from final_experiment import runner as R  # noqa: E402
 from final_experiment.io import (BugAbort, Log, Progress, now_iso,  # noqa: E402
                                  atomic_write_json, read_json, append_jsonl,
-                                 read_jsonl, sha256_file)
+                                 read_jsonl, sha256_file, sha256_text, dumps)
 from final_experiment import budget  # noqa: E402
 
 PHASES = ["env", "dataset", "preflight", "embed", "estimate", "sa", "qa",
@@ -244,13 +244,36 @@ def done_runs(ctx, arm):
 
 
 def arm_stats(ctx, arm, total):
-    recs = [r for r in read_jsonl(runs_file(ctx, arm)) if r.get("status") != "error"]
-    errs = sum(1 for r in read_jsonl(runs_file(ctx, arm)) if r.get("status") == "error")
-    return {"done": len(recs), "total": total,
-            "solved": sum(1 for r in recs if r.get("success")),
-            "not_embeddable": sum(1 for r in recs if r.get("status") == "not_embeddable"),
-            "cegar_triggers": sum(1 for r in recs if r.get("cycle_terms_added")),
-            "errors": errs}
+    """Startwerte der Dashboard-Zaehler (einmal pro Phase aus der Datei)."""
+    st = {"done": 0, "total": total, "solved": 0, "not_embeddable": 0,
+          "cegar_triggers": 0, "errors": 0}
+    for r in latest_records(read_jsonl(runs_file(ctx, arm))):
+        bump(st, r)
+    return st
+
+
+def bump(st, rec):
+    """Zaehler um einen neuen Record erhoehen (ohne die Datei neu zu lesen)."""
+    if rec.get("status") == "error":
+        st["errors"] += 1
+        return
+    st["done"] += 1
+    st["solved"] += bool(rec.get("success"))
+    st["not_embeddable"] += rec.get("status") == "not_embeddable"
+    st["cegar_triggers"] += bool(rec.get("cycle_terms_added"))
+
+
+def latest_records(records):
+    """Pro (Instanz, run_index) der letzte Record ohne Fehler, sonst der
+    letzte Fehler-Record. Fruehere Fehlversuche (von --resume neu gerechnet)
+    bleiben in der JSONL-Datei, werden hier aber ausgeblendet."""
+    best = {}
+    for r in records:
+        key = (r["instance"], r["run_index"])
+        old = best.get(key)
+        if old is None or r.get("status") != "error" or old.get("status") == "error":
+            best[key] = r
+    return list(best.values())
 
 
 def note_record(ctx, rec, inst_rec):
@@ -491,6 +514,7 @@ def phase_sa(ctx):
                 if (rec["id"], r) not in done:
                     specs.append(_spec(ctx, rec, pf, arm, r))
     ctx.log(f"  {len(specs)} SA-Runs offen ({ctx.workers} Worker)")
+    stats = {a: arm_stats(ctx, a, total[a]) for a in arms}
     with ctx.pool() as pool:
         for i, res in enumerate(pool.imap_unordered(R.sa_job, specs), 1):
             if "bug" in res:
@@ -498,8 +522,8 @@ def phase_sa(ctx):
                 raise BugAbort(f"SA: {res['bug']['message']}", res["bug"])
             append_jsonl(runs_file(ctx, res["arm"]), res)
             note_record(ctx, res, by_id[res["instance"]])
-            for a in arms:
-                ctx.progress.state["arms"][a] = arm_stats(ctx, a, total[a])
+            bump(stats[res["arm"]], res)
+            ctx.progress.state["arms"].update(stats)
             ctx.progress.state["current"] = {"arm": res["arm"],
                                              "instance": res["instance"],
                                              "run_index": res["run_index"]}
@@ -530,7 +554,8 @@ def phase_qa(ctx):
             live["graph_id"] != hw["graph_id"]:
         raise BugAbort("Arbeitsgraph des Solvers hat sich geaendert",
                        {"live_graph_id": live["graph_id"], "graph_id": hw["graph_id"]})
-    sinfo = {"solver_id": live["solver_id"], "graph_id": live["graph_id"]}
+    sinfo = {"solver_id": live["solver_id"], "graph_id": live["graph_id"],
+             "properties_sha256": sha256_text(dumps(live["properties"]))}
     edgelist = [tuple(e) for e in hw["edgelist"]]
     per_call = {(b["instance"], b["encoding"]): b["per_call_us"] for b in est["blocks"]}
     by_id = {r["id"]: r for r in manifest["instances"]}
@@ -554,16 +579,17 @@ def phase_qa(ctx):
             if ctx.args.budget_s is not None else ES.remaining_budget_us()
 
     order = ctx.config["qa_order"]
+    done_by_arm = {a: done_runs(ctx, a) for a in arms}
+    stats = {a: arm_stats(ctx, a, total[a]) for a in arms}
     n_open = sum(1 for iid in order for a in arms for r in range(ctx.num_runs)
-                 if (iid, r) not in done_runs(ctx, a))
+                 if (iid, r) not in done_by_arm[a])
     ctx.log(f"  {n_open} QA-Runs offen, Reihenfolge stratifiziert ({len(order)} Instanzen)")
     k = 0
     for iid in order:
         rec = by_id[iid]
         for arm in arms:
             enc = arm.split("_")[1]
-            done = done_runs(ctx, arm)
-            todo = [r for r in range(ctx.num_runs) if (iid, r) not in done]
+            todo = [r for r in range(ctx.num_runs) if (iid, r) not in done_by_arm[arm]]
             if not todo:
                 continue
             emb, data = E.load_embedding(ctx.run_dir / "embeddings" / f"{iid}__{enc}.json")
@@ -577,7 +603,9 @@ def phase_qa(ctx):
                            "error": None, "timestamp_start": now_iso(),
                            "timestamp_end": now_iso()}
                     append_jsonl(runs_file(ctx, arm), res)
+                    bump(stats[arm], res)
                     k += 1
+                ctx.progress.state["arms"].update(stats)
                 ctx.log(f"    {arm} {iid}: nicht einbettbar ({len(todo)} Runs markiert)")
                 continue
             cost = per_call.get((iid, enc), 0.0) * len(todo)
@@ -602,8 +630,8 @@ def phase_qa(ctx):
                 append_jsonl(runs_file(ctx, arm), res)
                 k += 1
                 note_record(ctx, res, rec)
-                for a in arms:
-                    ctx.progress.state["arms"][a] = arm_stats(ctx, a, total[a])
+                bump(stats[arm], res)
+                ctx.progress.state["arms"].update(stats)
                 if res["status"] == "error":
                     ctx.progress.event("error", f"{arm} {iid} run {r}: "
                                                 f"{res['error']['message']}")
@@ -617,10 +645,13 @@ def phase_qa(ctx):
 def phase_finalize(ctx):
     manifest = ctx.manifest()
     pf = read_json(ctx.run_dir / "preflight.json") or {"instances": {}}
-    runs = {a: read_jsonl(runs_file(ctx, a)) for a in C.ARMS}
+    raw_runs = {a: read_jsonl(runs_file(ctx, a)) for a in C.ARMS}
+    runs = {a: latest_records(v) for a, v in raw_runs.items()}
     out = {"created": now_iso(), "config": ctx.config,
            "manifest_version": manifest["version"],
            "budget_estimate": read_json(ctx.run_dir / "budget_estimate.json"),
+           "superseded_error_records": {a: len(raw_runs[a]) - len(runs[a])
+                                        for a in C.ARMS},
            "instances": {}}
     for rec in manifest["instances"]:
         arms = {}
@@ -679,6 +710,12 @@ def main(argv=None):
             ctx.log(f"  ({time.time() - t0:.1f} s)")
         ctx.progress.update(status="finished" if ctx.progress.state["status"] == "running"
                             else ctx.progress.state["status"])
+        env = read_json(ctx.run_dir / "environment.json")
+        if env is not None:
+            env.setdefault("invocations", []).append(
+                {"phases": phases, "finished": now_iso(),
+                 "status": ctx.progress.state["status"]})
+            atomic_write_json(ctx.run_dir / "environment.json", env)
         ctx.log("\nfertig.")
     except BugAbort as e:
         dump = {"time": now_iso(), "phase": ctx.progress.state.get("phase"),

@@ -337,6 +337,7 @@ def qa_run(spec, base, embedding, emb_seed, edgelist, sinfo, on_call, log):
                 "timing": timing, "qpu_access_time_us": qpu_us,
                 "wall_time_s": wall, "network_overhead_s": wall - qpu_us / 1e6,
                 "solver_id": sinfo["solver_id"], "graph_id": sinfo["graph_id"],
+                "solver_properties_sha256": sinfo.get("properties_sha256"),
                 "problem_id": ss.info.get("problem_id"), "attempts": attempts})
             return ss, extra
 
