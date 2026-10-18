@@ -710,6 +710,21 @@ Not part of `run.py`. Planned as `src/final_experiment/analyze.py <run_dir>`.
 ## 18 Environment (partly OPEN)
 
 - Main run: LMU machine, Linux. Slurm availability and setup: OPEN-6.
+- **CIP-pool Slurm, verified 2026-10-18** (`slurm/test_env.sbatch`, job 224619):
+  login `fersing@remote.cip.ifi.lmu.de` (login servers only for submitting);
+  partition `All` (no default partition, always pass `-p`/`--partition`);
+  nodes with 10–14 cores and ~121 GB RAM, but Slurm reports memory as 1 MB, so
+  job scripts must **not** use `--mem`; compute nodes reach the D-Wave cloud
+  (`Advantage2_system1`, `graph_id` 01971b5a0f, 4575 qubits); Python 3.12.3,
+  venv `~/venvs/flowfree` with the same pinned packages as locally (python-sat
+  1.9.dev16 on the cluster vs. 1.9.dev2 locally); code in `~/paper-flowfreeQUBO`
+  via a read-only deploy key; token file `~/.dwave_token` (mode 600) is exported
+  to `DWAVE_API_TOKEN` inside the job script only. Limits: max 15 running /
+  30 submitted jobs per user; a job is suspended while a local user is logged in
+  on its node (use CPU time, not wall time, for SA timing). Harmless warning:
+  `Unable to create TMPDIR` (falls back to `/tmp`). The login shell is zsh with
+  `noclobber` (`>>` does not create files; use `touch` first or `>|`).
+  SA results are bit-identical to the laptop for the same seeds.
 - Python version and a pinned lock file (`requirements-lock.txt` via
   `pip freeze`): OPEN-6. Regardless, all package versions are written to
   `environment.json`.

@@ -19,3 +19,10 @@ data/alle_instanzen/
 
 # Slurm-Job-Logs
 slurm/logs/
+
+# final_experiment: grosse Rohdaten nicht versionieren (extern sichern, OPEN-7)
+results/final_experiment*/*/raw/
+results/final_experiment*/*/qubos/
+results/final_experiment*/*/embeddings/
+# Mock-Laeufe (nur Entwicklung) gar nicht versionieren
+results/final_experiment_mock/
