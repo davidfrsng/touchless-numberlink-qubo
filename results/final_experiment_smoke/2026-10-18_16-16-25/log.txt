@@ -1,0 +1,82 @@
+[2026-10-18 16:16:25] ========================================================================
+[2026-10-18 16:16:25] final_experiment  mode=smoke  arms=['sa_cell', 'sa_edge', 'qa_cell', 'qa_edge']  runs=1  workers=8
+[2026-10-18 16:16:25] Run-Verzeichnis: /home/f/fersing/paper-flowfreeQUBO/results/final_experiment_smoke/2026-10-18_16-16-25
+[2026-10-18 16:16:25] Phasen: ['env', 'dataset', 'preflight', 'embed', 'estimate', 'sa', 'qa', 'finalize']
+[2026-10-18 16:16:25] 
+[env]
+[2026-10-18 16:16:27]   Host krater16.cip.ifi.lmu.de, Python 3.12.3, git c0fcb76c (dirty)
+[2026-10-18 16:16:27]   QPU: Token ja, Solver Advantage2_system1 erreichbar=True graph_id=01971b5a0f
+[2026-10-18 16:16:27]   (1.8 s)
+[2026-10-18 16:16:27] 
+[dataset]
+[2026-10-18 16:16:27]   5 Instanzen, 8 Worker
+[2026-10-18 16:16:27]     [1/5] 4x4_normal_v1: L=3.33 eindeutig
+[2026-10-18 16:16:27]     [2/5] 5x5_normal_v1: L=3.00 eindeutig
+[2026-10-18 16:16:27]     [3/5] 5x5_normal_v2: L=4.25 eindeutig
+[2026-10-18 16:16:27]     [4/5] 6x6_normal_v3: L=5.20 eindeutig
+[2026-10-18 16:16:27]     [5/5] 6x6_normal_v4: L=4.00 eindeutig
+[2026-10-18 16:16:28]   Manifest: 5 Instanzen, 0 ausgeschlossen
+[2026-10-18 16:16:28]   (0.6 s)
+[2026-10-18 16:16:28] 
+[preflight]
+[2026-10-18 16:16:28]   globale Checks (FindCycles-Tests, Zyklus-Term, Penalty-Schranken)
+[2026-10-18 16:16:28]     [1/5] 4x4_normal_v1: ok  E_min cell=-32.0 edge=-46.0  GS cell=1/0/0 edge=1/0/0
+[2026-10-18 16:16:28]     [2/5] 5x5_normal_v1: ok  E_min cell=-50.0 edge=-70.0  GS cell=1/0/0 edge=1/0/0
+[2026-10-18 16:16:28]     [3/5] 6x6_normal_v4: ok  E_min cell=-72.0 edge=-108.0  GS cell=1/0/0 edge=1/0/0
+[2026-10-18 16:16:28]     [4/5] 5x5_normal_v2: ok  E_min cell=-50.0 edge=-76.0  GS cell=1/0/0 edge=1/0/0
+[2026-10-18 16:16:28]     [5/5] 6x6_normal_v3: ok  E_min cell=-72.0 edge=-114.0  GS cell=1/0/0 edge=1/0/0
+[2026-10-18 16:16:28]   Preflight bestanden (5 Instanzen, 0 Warnungen)
+[2026-10-18 16:16:28]   (0.5 s)
+[2026-10-18 16:16:28] 
+[embed]
+[2026-10-18 16:16:28]   Hardware-Graph: Advantage2_system1 graph_id=01971b5a0f 4575 Qubits
+[2026-10-18 16:16:28]   10 Embeddings zu berechnen (8 Worker)
+[2026-10-18 16:16:30]     [1/10] 5x5_normal_v1__edge: seed 1 max_chain 2 qubits 56
+[2026-10-18 16:16:30]     [2/10] 4x4_normal_v1__edge: seed 0 max_chain 2 qubits 45
+[2026-10-18 16:16:30]     [3/10] 5x5_normal_v1__cell: seed 3 max_chain 2 qubits 80
+[2026-10-18 16:16:30]     [4/10] 4x4_normal_v1__cell: seed 2 max_chain 2 qubits 75
+[2026-10-18 16:16:31]     [5/10] 6x6_normal_v4__edge: seed 1 max_chain 2 qubits 64
+[2026-10-18 16:16:31]     [6/10] 6x6_normal_v4__cell: seed 4 max_chain 2 qubits 107
+[2026-10-18 16:16:39]     [7/10] 5x5_normal_v2__edge: seed 4 max_chain 3 qubits 177
+[2026-10-18 16:16:47]     [8/10] 5x5_normal_v2__cell: seed 4 max_chain 5 qubits 289
+[2026-10-18 16:17:17]     [9/10] 6x6_normal_v3__edge: seed 3 max_chain 5 qubits 539
+[2026-10-18 16:17:38]     [10/10] 6x6_normal_v3__cell: seed 1 max_chain 8 qubits 776
+[2026-10-18 16:17:38]   (69.6 s)
+[2026-10-18 16:17:38] 
+[estimate]
+[2026-10-18 16:17:38]   10 QPU-Aufrufe, geschaetzt 1.7 s (solver.estimate_qpu_access_time), verbleibend 1079 s (results/qpu_budget.json)
+[2026-10-18 16:17:38]   (0.1 s)
+[2026-10-18 16:17:38] 
+[sa]
+[2026-10-18 16:17:38]   10 SA-Runs offen (8 Worker)
+[2026-10-18 16:17:39]     [1/10] sa_edge 5x5_normal_v1 run 0: solved
+[2026-10-18 16:17:39]     [2/10] sa_cell 4x4_normal_v1 run 0: solved
+[2026-10-18 16:17:39]     [3/10] sa_edge 4x4_normal_v1 run 0: solved
+[2026-10-18 16:17:39]     [4/10] sa_cell 5x5_normal_v1 run 0: solved
+[2026-10-18 16:17:40]     [5/10] sa_edge 5x5_normal_v2 run 0: solved
+[2026-10-18 16:17:40]     [6/10] sa_cell 6x6_normal_v4 run 0: solved
+[2026-10-18 16:17:40]     [7/10] sa_edge 6x6_normal_v4 run 0: solved
+[2026-10-18 16:17:40]     [8/10] sa_cell 5x5_normal_v2 run 0: solved
+[2026-10-18 16:17:42]     [9/10] sa_edge 6x6_normal_v3 run 0: solved
+[2026-10-18 16:17:43]     [10/10] sa_cell 6x6_normal_v3 run 0: no_ground_state
+[2026-10-18 16:17:43]   (5.0 s)
+[2026-10-18 16:17:43] 
+[qa]
+[2026-10-18 16:17:43]   10 QA-Runs offen, Reihenfolge stratifiziert (5 Instanzen)
+[2026-10-18 16:17:44]     [1/10] qa_cell 5x5_normal_v1 run 0: solved  E_best=-50.0 p_gs=0.06 qpu=163053 us
+[2026-10-18 16:17:46]     [2/10] qa_edge 5x5_normal_v1 run 0: solved  E_best=-70.0 p_gs=0.016 qpu=161808 us
+[2026-10-18 16:17:47]     [3/10] qa_cell 6x6_normal_v3 run 0: no_ground_state  E_best=6.0 p_gs=0.0 qpu=172507 us
+[2026-10-18 16:17:49]     [4/10] qa_edge 6x6_normal_v3 run 0: no_ground_state  E_best=-76.0 p_gs=0.0 qpu=170855 us
+[2026-10-18 16:17:50]     [5/10] qa_cell 4x4_normal_v1 run 0: no_ground_state  E_best=-28.0 p_gs=0.0 qpu=161954 us
+[2026-10-18 16:17:51]     [6/10] qa_edge 4x4_normal_v1 run 0: no_ground_state  E_best=-44.0 p_gs=0.0 qpu=160419 us
+[2026-10-18 16:17:52]     [7/10] qa_cell 6x6_normal_v4 run 0: no_ground_state  E_best=-70.0 p_gs=0.0 qpu=164559 us
+[2026-10-18 16:17:52]     [8/10] qa_edge 6x6_normal_v4 run 0: solved  E_best=-108.0 p_gs=0.024 qpu=162788 us
+[2026-10-18 16:17:53]     [9/10] qa_cell 5x5_normal_v2 run 0: no_ground_state  E_best=-34.0 p_gs=0.0 qpu=163779 us
+[2026-10-18 16:17:54]     [10/10] qa_edge 5x5_normal_v2 run 0: no_ground_state  E_best=-68.0 p_gs=0.0 qpu=165309 us
+[2026-10-18 16:17:54]   (11.3 s)
+[2026-10-18 16:17:54] 
+[finalize]
+[2026-10-18 16:17:54]   summary.json: 5 Instanzen, 20 Run-Records
+[2026-10-18 16:17:54]   (0.0 s)
+[2026-10-18 16:17:54] 
+fertig.

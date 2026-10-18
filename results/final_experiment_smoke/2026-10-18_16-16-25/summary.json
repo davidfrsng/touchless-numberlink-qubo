@@ -1,0 +1,4331 @@
+{
+  "created": "2026-10-18T14:17:54+00:00",
+  "config": {
+    "created": "2026-10-18T14:16:25+00:00",
+    "mode": "smoke",
+    "smoke": true,
+    "mock_qpu": false,
+    "num_runs": 1,
+    "arms": [
+      "sa_cell",
+      "sa_edge",
+      "qa_cell",
+      "qa_edge"
+    ],
+    "instances_override": null,
+    "solver": "Advantage2_system1",
+    "params": {
+      "cell": {
+        "A": 2.0,
+        "B": 1.0,
+        "M": 4.0,
+        "cs_prefactor": 1.2
+      },
+      "edge": {
+        "A": 1.0,
+        "B": 1.0,
+        "M": 0.0,
+        "cs_prefactor": 1.6
+      }
+    },
+    "cycle_penalty_P": {
+      "cell": 2.0,
+      "edge": 1.0
+    },
+    "M_ros": "2P (fest in qubo.add_cycle_penalty)",
+    "annealing_time_us": 400,
+    "qa_num_reads": 250,
+    "sa_num_reads": 31,
+    "sa_num_sweeps": 32000,
+    "cegar_max_iter": 5,
+    "gs_eps": 1e-06,
+    "seeds": {
+      "sa": "42 + r + 1000(i - 1)",
+      "sa_iteration1_by_run": [
+        42
+      ],
+      "embedding": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "cegar_reembedding": "Seed des gewaehlten Basis-Embeddings",
+      "qa": "nicht seedbar (QPU stochastisch)"
+    },
+    "embedding": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tries": 20,
+      "chainlength_patience": 30,
+      "timeout_s": 100,
+      "selection": "max chain -> std chain -> qubits"
+    },
+    "qa_settings": {
+      "auto_scale": true,
+      "answer_mode": "raw",
+      "chain_strength": "uniform_torque_compensation(bqm, prefactor)",
+      "chain_break_method": "majority_vote",
+      "spin_reversal_transforms": 0,
+      "anneal": "forward, Standard-Schedule",
+      "sampler": "FixedEmbeddingComposite (make_sampler)",
+      "unembed_timing": "in sample_s enthalten"
+    },
+    "sa_settings": {
+      "sampler": "dwave.samplers.SimulatedAnnealingSampler",
+      "beta_schedule": "Standard (aus dem BQM)"
+    },
+    "budget_safety_factor": 1.5,
+    "l_strata": [
+      [
+        0.0,
+        4.5
+      ],
+      [
+        4.5,
+        6.0
+      ],
+      [
+        6.0,
+        8.0
+      ],
+      [
+        8.0,
+        null
+      ]
+    ],
+    "exclude": {
+      "data/4x4/normal/v1.py": "self-created proof-of-concept baseline",
+      "data/5x5/normal/v20.py": "self-created, degenerate (relaxation counterexample)",
+      "data/6x5/normal/v1.py": "self-created cycle demonstration",
+      "data/6x6/normal/v1.py": "self-created, infeasible on purpose",
+      "data/5x5/normal/v6.py": "duplicate of 5x5/normal/v5.py",
+      "data/6x7/normal/v5.py": "duplicate of 6x7/normal/v4.py",
+      "data/7x7/normal/v3.py": "duplicate of 7x7/normal/v2.py",
+      "data/8x8/normal/v2.py": "duplicate of 8x8/normal/v1.py"
+    },
+    "excluded_categories": [
+      "keine_loesung",
+      "mehrere_loesungen",
+      "with_cycle",
+      "reserve"
+    ],
+    "census_cap": 1000,
+    "qa_order": [
+      "5x5_normal_v1",
+      "6x6_normal_v3",
+      "4x4_normal_v1",
+      "6x6_normal_v4",
+      "5x5_normal_v2"
+    ],
+    "code_version": {
+      "commit": "c0fcb76c80e3d6c93179d538186751aa0ac7e76c",
+      "branch": "main",
+      "dirty": true,
+      "dirty_files": [
+        "?? results/cycle_PoC/6x5/v1/cell_sa/2026-10-18_15-40-11/",
+        "?? results/final_experiment_smoke/"
+      ]
+    },
+    "instances": [
+      "4x4_normal_v1",
+      "5x5_normal_v1",
+      "5x5_normal_v2",
+      "6x6_normal_v3",
+      "6x6_normal_v4"
+    ]
+  },
+  "manifest_version": "smoke",
+  "budget_estimate": {
+    "method": "solver.estimate_qpu_access_time",
+    "num_runs": 1,
+    "num_calls": 10,
+    "total_us": 1693402.071529318,
+    "total_s": 1.693402071529318,
+    "safety_factor": 1.5,
+    "remaining_us": 1078958167,
+    "budget_source": "results/qpu_budget.json",
+    "parameter_problems": [],
+    "blocks": [
+      {
+        "instance": "4x4_normal_v1",
+        "encoding": "cell",
+        "physical_qubits": 75,
+        "per_call_us": 167138.12402137136,
+        "block_us": 167138.12402137136
+      },
+      {
+        "instance": "4x4_normal_v1",
+        "encoding": "edge",
+        "physical_qubits": 45,
+        "per_call_us": 165277.88322373683,
+        "block_us": 165277.88322373683
+      },
+      {
+        "instance": "5x5_normal_v1",
+        "encoding": "cell",
+        "physical_qubits": 80,
+        "per_call_us": 167388.50539004023,
+        "block_us": 167388.50539004023
+      },
+      {
+        "instance": "5x5_normal_v1",
+        "encoding": "edge",
+        "physical_qubits": 56,
+        "per_call_us": 166048.54168145036,
+        "block_us": 166048.54168145036
+      },
+      {
+        "instance": "5x5_normal_v2",
+        "encoding": "cell",
+        "physical_qubits": 289,
+        "per_call_us": 173195.15454453873,
+        "block_us": 173195.15454453873
+      },
+      {
+        "instance": "5x5_normal_v2",
+        "encoding": "edge",
+        "physical_qubits": 177,
+        "per_call_us": 170781.55350682136,
+        "block_us": 170781.55350682136
+      },
+      {
+        "instance": "6x6_normal_v3",
+        "encoding": "cell",
+        "physical_qubits": 776,
+        "per_call_us": 174236.16822292752,
+        "block_us": 174236.16822292752
+      },
+      {
+        "instance": "6x6_normal_v3",
+        "encoding": "edge",
+        "physical_qubits": 539,
+        "per_call_us": 174236.0816620031,
+        "block_us": 174236.0816620031
+      },
+      {
+        "instance": "6x6_normal_v4",
+        "encoding": "cell",
+        "physical_qubits": 107,
+        "per_call_us": 168562.23738387568,
+        "block_us": 168562.23738387568
+      },
+      {
+        "instance": "6x6_normal_v4",
+        "encoding": "edge",
+        "physical_qubits": 64,
+        "per_call_us": 166537.82189255283,
+        "block_us": 166537.82189255283
+      }
+    ],
+    "note": "CEGAR-Zusatziterationen nicht eingerechnet (auf dem Benchmark per SAT-Census ausgeschlossen)",
+    "abort_reason": null
+  },
+  "instances": {
+    "4x4_normal_v1": {
+      "features": {
+        "id": "4x4_normal_v1",
+        "path": "data/4x4/normal/v1.py",
+        "sha256": "38b12a3c5bcd81a859588a4ef9054f74d2503a9fdb697f1f153ca3bf40e7d7dd",
+        "category": "normal",
+        "provenance": "self",
+        "validation_problems": [],
+        "header": "# Self-created instance, NOT from the Flow Free app: proof-of-concept baseline, 4x4, 3 colors",
+        "width": 4,
+        "height": 4,
+        "N": 16,
+        "k": 3,
+        "L": 3.3333333333333335,
+        "color_density": 0.375,
+        "free_cells": 10,
+        "stratum": 0,
+        "color_hex": [
+          "#F54242",
+          "#4287F5",
+          "#42F54E"
+        ],
+        "sat": {
+          "feasible": true,
+          "wall_s": 0.00010943412780761719,
+          "cegar_iterations": 1,
+          "restarts": 1,
+          "conflicts": 0,
+          "decisions": 2,
+          "propagations": 49
+        },
+        "reference_solution": [
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            2,
+            0
+          ]
+        ],
+        "unique_solution": true,
+        "uniqueness_witness_cell": null,
+        "uniqueness_check_wall_s": 0.00447257799532963,
+        "preprocessing": {
+          "pairs_full": 48,
+          "pairs_after_endpoint": 36,
+          "pairs_after_manhattan": 33,
+          "pairs_after_degree": 28,
+          "time_endpoint_s": 1.8945996998809278e-05,
+          "time_manhattan_s": 3.929399827029556e-05,
+          "time_degree_s": 0.00017156200192403048,
+          "time_total_s": 0.00022980199719313532,
+          "reduction_pct": 22.22222222222222
+        },
+        "qubo": {
+          "cell": {
+            "before_preprocessing": {
+              "variables": 132,
+              "logical": 30,
+              "aux": 102,
+              "quadratic_terms": 324,
+              "density": 0.03747397640527411,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 14.0
+            },
+            "after_preprocessing": {
+              "variables": 57,
+              "logical": 22,
+              "aux": 35,
+              "quadratic_terms": 146,
+              "density": 0.09147869674185463,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 14.0
+            },
+            "variable_reduction_pct": 56.81818181818181
+          },
+          "edge": {
+            "before_preprocessing": {
+              "variables": 40,
+              "logical": 40,
+              "aux": 0,
+              "quadratic_terms": 180,
+              "density": 0.23076923076923078,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 6.0
+            },
+            "after_preprocessing": {
+              "variables": 32,
+              "logical": 32,
+              "aux": 0,
+              "quadratic_terms": 109,
+              "density": 0.21975806451612903,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 6.0
+            },
+            "variable_reduction_pct": 19.999999999999996
+          }
+        },
+        "dataset_job_wall_s": 0.016043388000980485,
+        "duplicates_other_categories": [],
+        "embedding": {
+          "cell": {
+            "embeddable": true,
+            "seed": 2,
+            "physical_qubits": 75,
+            "max_chain_length": 2,
+            "mean_chain_length": 1.3157894736842106,
+            "median_chain_length": 1,
+            "std_chain_length": 0.464829519280413,
+            "chain_length_histogram": {
+              "1": 39,
+              "2": 18
+            }
+          },
+          "edge": {
+            "embeddable": true,
+            "seed": 0,
+            "physical_qubits": 45,
+            "max_chain_length": 2,
+            "mean_chain_length": 1.40625,
+            "median_chain_length": 1.0,
+            "std_chain_length": 0.4911323014219285,
+            "chain_length_histogram": {
+              "1": 19,
+              "2": 13
+            }
+          }
+        }
+      },
+      "preflight": {
+        "id": "4x4_normal_v1",
+        "encodings": {
+          "cell": {
+            "E_min": -32.0,
+            "size": {
+              "variables": 57,
+              "logical": 22,
+              "aux": 35,
+              "quadratic_terms": 146,
+              "density": 0.09147869674185463,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 14.0
+            },
+            "bqm_sha256": "c0a4171a303efc228c0e8239ae085fd611200ec2e8c80b06760f8b20f6ba92ae",
+            "check3_reference_energy": -32.0,
+            "check5_round_trip": true,
+            "check4_census": {
+              "valid": 1,
+              "cyclic": 0,
+              "relaxed": 0,
+              "other": 0,
+              "cap_hit": false,
+              "wall_s": 0.0010194060014327988
+            }
+          },
+          "edge": {
+            "E_min": -46.0,
+            "size": {
+              "variables": 32,
+              "logical": 32,
+              "aux": 0,
+              "quadratic_terms": 109,
+              "density": 0.21975806451612903,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 6.0
+            },
+            "bqm_sha256": "7e400a3644605b43a89718b37c906601967a51520a1d331dc0f4dffe8e6e0a6b",
+            "check3_reference_energy": -46.0,
+            "check5_round_trip": true,
+            "check4_census": {
+              "valid": 1,
+              "cyclic": 0,
+              "relaxed": 0,
+              "other": 0,
+              "cap_hit": false,
+              "wall_s": 0.000790895996033214
+            }
+          }
+        },
+        "warnings": [],
+        "check2_reference_valid": true,
+        "check6_preprocessing_sound": true,
+        "wall_s": 0.011257291000219993
+      },
+      "arms": {
+        "sa_cell": [
+          {
+            "instance": "4x4_normal_v1",
+            "arm": "sa_cell",
+            "solver": "SA",
+            "encoding": "cell",
+            "run_index": 0,
+            "seed": 42,
+            "E_min": -32.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:38+00:00",
+            "status": "solved",
+            "success": true,
+            "ground_state_reached": true,
+            "iterations": [
+              {
+                "it": 1,
+                "seed": 42,
+                "num_reads_requested": 31,
+                "num_sweeps": 32000,
+                "cpu_time_s": 0.698860918,
+                "wall_time_s": 0.6993417890043929,
+                "num_reads": 31,
+                "energies": {
+                  "min": -32.0,
+                  "mean": -31.096774193548388,
+                  "median": -32.0,
+                  "max": -28.0,
+                  "std": 1.6724492124923511
+                },
+                "E_best": -32.0,
+                "n_reads_at_E_min": 24,
+                "p_gs": 0.7741935483870968,
+                "n_distinct_ground_states": 1,
+                "n_valid_ground_states": 1,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 24,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": true,
+                "best_read_violations": {
+                  "coverage": 0,
+                  "endpoint": 0,
+                  "degree": 0,
+                  "cycle": 0,
+                  "other": 0
+                },
+                "ground_state_reads": [
+                  {
+                    "occurrences": 24,
+                    "class": "valid",
+                    "violation_categories": {
+                      "coverage": 0,
+                      "endpoint": 0,
+                      "degree": 0,
+                      "cycle": 0,
+                      "other": 0
+                    },
+                    "cycles": []
+                  }
+                ],
+                "qubo_size_before": {
+                  "variables": 57,
+                  "logical": 22,
+                  "aux": 35,
+                  "quadratic_terms": 146,
+                  "density": 0.09147869674185463,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 14.0
+                },
+                "stage_timings": {
+                  "build_s": 4.0099985199049115e-07,
+                  "sample_s": 0.6993453449977096,
+                  "unembed_s": null,
+                  "decode_s": 2.261299960082397e-05,
+                  "verify_s": 5.582500307355076e-05,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/sa_cell/4x4_normal_v1/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                2,
+                1,
+                0
+              ],
+              [
+                1,
+                2,
+                1,
+                0
+              ],
+              [
+                1,
+                2,
+                2,
+                0
+              ]
+            ],
+            "best_board_violations": [],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:39+00:00"
+          }
+        ],
+        "sa_edge": [
+          {
+            "instance": "4x4_normal_v1",
+            "arm": "sa_edge",
+            "solver": "SA",
+            "encoding": "edge",
+            "run_index": 0,
+            "seed": 42,
+            "E_min": -46.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:38+00:00",
+            "status": "solved",
+            "success": true,
+            "ground_state_reached": true,
+            "iterations": [
+              {
+                "it": 1,
+                "seed": 42,
+                "num_reads_requested": 31,
+                "num_sweeps": 32000,
+                "cpu_time_s": 0.7393621099999999,
+                "wall_time_s": 0.7397523139952682,
+                "num_reads": 31,
+                "energies": {
+                  "min": -46.0,
+                  "mean": -46.0,
+                  "median": -46.0,
+                  "max": -46.0,
+                  "std": 0.0
+                },
+                "E_best": -46.0,
+                "n_reads_at_E_min": 31,
+                "p_gs": 1.0,
+                "n_distinct_ground_states": 1,
+                "n_valid_ground_states": 1,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 31,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": true,
+                "best_read_violations": {
+                  "coverage": 0,
+                  "endpoint": 0,
+                  "degree": 0,
+                  "cycle": 0,
+                  "other": 0
+                },
+                "ground_state_reads": [
+                  {
+                    "occurrences": 31,
+                    "class": "valid",
+                    "violation_categories": {
+                      "coverage": 0,
+                      "endpoint": 0,
+                      "degree": 0,
+                      "cycle": 0,
+                      "other": 0
+                    },
+                    "cycles": []
+                  }
+                ],
+                "qubo_size_before": {
+                  "variables": 32,
+                  "logical": 32,
+                  "aux": 0,
+                  "quadratic_terms": 109,
+                  "density": 0.21975806451612903,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 6.0
+                },
+                "stage_timings": {
+                  "build_s": 3.710010787472129e-07,
+                  "sample_s": 0.7397555900024599,
+                  "unembed_s": null,
+                  "decode_s": 7.121400267351419e-05,
+                  "verify_s": 5.4983000154607e-05,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/sa_edge/4x4_normal_v1/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                2,
+                1,
+                0
+              ],
+              [
+                1,
+                2,
+                1,
+                0
+              ],
+              [
+                1,
+                2,
+                2,
+                0
+              ]
+            ],
+            "best_board_violations": [],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:39+00:00"
+          }
+        ],
+        "qa_cell": [
+          {
+            "instance": "4x4_normal_v1",
+            "arm": "qa_cell",
+            "solver": "QA",
+            "encoding": "cell",
+            "run_index": 0,
+            "seed": null,
+            "E_min": -32.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:49+00:00",
+            "status": "no_ground_state",
+            "success": false,
+            "ground_state_reached": false,
+            "iterations": [
+              {
+                "it": 1,
+                "num_reads_requested": 250,
+                "annealing_time_us": 400,
+                "chain_strength": 15.849821516511254,
+                "chain_strength_prefactor": 1.2,
+                "chain_break_fraction_mean": 0.0,
+                "chain_break_fraction_max": 0.0,
+                "embedding_sha256": "8a1f1fa4de46e032aaeaa7c3567e588f3be87bc99c1370b0a05aab0a3ee8a9bf",
+                "embedding_max_chain": 2,
+                "embedding_physical_qubits": 75,
+                "timing": {
+                  "qpu_sampling_time": 127320.0,
+                  "qpu_anneal_time_per_sample": 400.0,
+                  "qpu_readout_time_per_sample": 48.71,
+                  "qpu_access_time": 161954.0,
+                  "qpu_access_overhead_time": 491.0,
+                  "qpu_programming_time": 34634.0,
+                  "qpu_delay_time_per_sample": 60.57,
+                  "post_processing_overhead_time": 1.0,
+                  "total_post_processing_time": 1.0
+                },
+                "qpu_access_time_us": 161954,
+                "wall_time_s": 1.4374520659985137,
+                "network_overhead_s": 1.2754980659985138,
+                "solver_id": "Advantage2_system1",
+                "graph_id": "01971b5a0f",
+                "problem_id": "ce2dfb73-c314-4433-ad2a-5ac167c68bac",
+                "attempts": 1,
+                "num_reads": 250,
+                "energies": {
+                  "min": -28.0,
+                  "mean": -23.608,
+                  "median": -24.0,
+                  "max": -14.0,
+                  "std": 3.349975522298633
+                },
+                "E_best": -28.0,
+                "n_reads_at_E_min": 0,
+                "p_gs": 0.0,
+                "n_distinct_ground_states": 0,
+                "n_valid_ground_states": 0,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 0,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": false,
+                "best_read_violations": {
+                  "coverage": 0,
+                  "endpoint": 0,
+                  "degree": 4,
+                  "cycle": 2,
+                  "other": 0
+                },
+                "ground_state_reads": [],
+                "qubo_size_before": {
+                  "variables": 57,
+                  "logical": 22,
+                  "aux": 35,
+                  "quadratic_terms": 146,
+                  "density": 0.09147869674185463,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 14.0
+                },
+                "stage_timings": {
+                  "build_s": 1.5999830793589354e-07,
+                  "sample_s": 1.4494283800013363,
+                  "unembed_s": null,
+                  "decode_s": 0.0,
+                  "verify_s": 0.0,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/qa_cell/4x4_normal_v1/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                2,
+                2,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                2,
+                2,
+                0
+              ]
+            ],
+            "best_board_violations": [
+              "Pfad (3,1) Farbe 0: 3 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (1,3) Farbe 2: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Endpunkt (3,0) Farbe 0: 2 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (1,1) Farbe 2: 2 gleichfarbige Nachbarn, erwartet 1",
+              "Zyklus/Disconnect: (1,3) Farbe 2",
+              "Zyklus/Disconnect: (2,3) Farbe 2"
+            ],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:50+00:00"
+          }
+        ],
+        "qa_edge": [
+          {
+            "instance": "4x4_normal_v1",
+            "arm": "qa_edge",
+            "solver": "QA",
+            "encoding": "edge",
+            "run_index": 0,
+            "seed": null,
+            "E_min": -46.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:50+00:00",
+            "status": "no_ground_state",
+            "success": false,
+            "ground_state_reached": false,
+            "iterations": [
+              {
+                "it": 1,
+                "num_reads_requested": 250,
+                "annealing_time_us": 400,
+                "chain_strength": 12.918204209564117,
+                "chain_strength_prefactor": 1.6,
+                "chain_break_fraction_mean": 0.0,
+                "chain_break_fraction_max": 0.0,
+                "embedding_sha256": "f4449732bd0ac5d5474070ccd315a78e293508706b77fa573a9b842979f3577d",
+                "embedding_max_chain": 2,
+                "embedding_physical_qubits": 45,
+                "timing": {
+                  "qpu_sampling_time": 125785.0,
+                  "qpu_anneal_time_per_sample": 400.0,
+                  "qpu_readout_time_per_sample": 42.57,
+                  "qpu_access_time": 160419.4,
+                  "qpu_access_overhead_time": 1489.6,
+                  "qpu_programming_time": 34634.4,
+                  "qpu_delay_time_per_sample": 60.57,
+                  "post_processing_overhead_time": 1.0,
+                  "total_post_processing_time": 1.0
+                },
+                "qpu_access_time_us": 160419,
+                "wall_time_s": 0.6672271490024286,
+                "network_overhead_s": 0.5068081490024287,
+                "solver_id": "Advantage2_system1",
+                "graph_id": "01971b5a0f",
+                "problem_id": "55c876ac-7ac9-4177-80a2-0a11b1eb7174",
+                "attempts": 1,
+                "num_reads": 250,
+                "energies": {
+                  "min": -44.0,
+                  "mean": -40.444,
+                  "median": -40.0,
+                  "max": -34.0,
+                  "std": 1.9856646242505303
+                },
+                "E_best": -44.0,
+                "n_reads_at_E_min": 0,
+                "p_gs": 0.0,
+                "n_distinct_ground_states": 0,
+                "n_valid_ground_states": 0,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 0,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": false,
+                "best_read_violations": {
+                  "coverage": 2,
+                  "endpoint": 0,
+                  "degree": 4,
+                  "cycle": 4,
+                  "other": 0
+                },
+                "ground_state_reads": [],
+                "qubo_size_before": {
+                  "variables": 32,
+                  "logical": 32,
+                  "aux": 0,
+                  "quadratic_terms": 109,
+                  "density": 0.21975806451612903,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 6.0
+                },
+                "stage_timings": {
+                  "build_s": 1.2999953469261527e-07,
+                  "sample_s": 0.6790342539970879,
+                  "unembed_s": null,
+                  "decode_s": 0.0,
+                  "verify_s": 0.0,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/qa_edge/4x4_normal_v1/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                2,
+                2,
+                -1,
+                0
+              ],
+              [
+                2,
+                2,
+                1,
+                0
+              ],
+              [
+                1,
+                -1,
+                1,
+                0
+              ],
+              [
+                1,
+                2,
+                2,
+                0
+              ]
+            ],
+            "best_board_violations": [
+              "Zelle (2,0) MEHRERE Farben gesetzt",
+              "Zelle (1,2) MEHRERE Farben gesetzt",
+              "Pfad (2,1) Farbe 1: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Endpunkt (1,1) Farbe 2: 2 gleichfarbige Nachbarn, erwartet 1",
+              "Pfad (0,2) Farbe 1: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (1,3) Farbe 2: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Zyklus/Disconnect: (0,2) Farbe 1",
+              "Zyklus/Disconnect: (0,3) Farbe 1",
+              "Zyklus/Disconnect: (1,3) Farbe 2",
+              "Zyklus/Disconnect: (2,3) Farbe 2"
+            ],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:51+00:00"
+          }
+        ]
+      }
+    },
+    "5x5_normal_v1": {
+      "features": {
+        "id": "5x5_normal_v1",
+        "path": "data/5x5/normal/v1.py",
+        "sha256": "ca6014d3365f8c304f7e93d806812d33de48627c7dba6793d08e8c13a85be2dc",
+        "category": "normal",
+        "provenance": "game",
+        "validation_problems": [],
+        "header": "# Flow Free instance, transcribed from the Flow Free app (level 3, pack not recorded), 5x5, 5 colors",
+        "width": 5,
+        "height": 5,
+        "N": 25,
+        "k": 5,
+        "L": 3.0,
+        "color_density": 0.4,
+        "free_cells": 15,
+        "stratum": 0,
+        "color_hex": [
+          "#F5E642",
+          "#4287F5",
+          "#42F54E",
+          "#F54242",
+          "#F5A442"
+        ],
+        "sat": {
+          "feasible": true,
+          "wall_s": 0.00010228157043457031,
+          "cegar_iterations": 1,
+          "restarts": 1,
+          "conflicts": 0,
+          "decisions": 2,
+          "propagations": 126
+        },
+        "reference_solution": [
+          [
+            0,
+            0,
+            1,
+            2,
+            2
+          ],
+          [
+            0,
+            1,
+            1,
+            3,
+            2
+          ],
+          [
+            0,
+            1,
+            3,
+            3,
+            2
+          ],
+          [
+            0,
+            1,
+            4,
+            4,
+            2
+          ],
+          [
+            1,
+            1,
+            4,
+            2,
+            2
+          ]
+        ],
+        "unique_solution": true,
+        "uniqueness_witness_cell": null,
+        "uniqueness_check_wall_s": 0.010002802999224514,
+        "preprocessing": {
+          "pairs_full": 125,
+          "pairs_after_endpoint": 85,
+          "pairs_after_manhattan": 50,
+          "pairs_after_degree": 37,
+          "time_endpoint_s": 2.3743996280245483e-05,
+          "time_manhattan_s": 5.4112002544570714e-05,
+          "time_degree_s": 0.00014620499860029668,
+          "time_total_s": 0.00022406099742511287,
+          "reduction_pct": 56.470588235294116
+        },
+        "qubo": {
+          "cell": {
+            "before_preprocessing": {
+              "variables": 385,
+              "logical": 75,
+              "aux": 310,
+              "quadratic_terms": 990,
+              "density": 0.013392857142857142,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 16.0
+            },
+            "after_preprocessing": {
+              "variables": 65,
+              "logical": 27,
+              "aux": 38,
+              "quadratic_terms": 163,
+              "density": 0.07836538461538461,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 16.0
+            },
+            "variable_reduction_pct": 83.11688311688312
+          },
+          "edge": {
+            "before_preprocessing": {
+              "variables": 90,
+              "logical": 90,
+              "aux": 0,
+              "quadratic_terms": 760,
+              "density": 0.18976279650436953,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 6.0
+            },
+            "after_preprocessing": {
+              "variables": 40,
+              "logical": 40,
+              "aux": 0,
+              "quadratic_terms": 128,
+              "density": 0.1641025641025641,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 6.0
+            },
+            "variable_reduction_pct": 55.55555555555556
+          }
+        },
+        "dataset_job_wall_s": 0.03565870199963683,
+        "duplicates_other_categories": [],
+        "embedding": {
+          "cell": {
+            "embeddable": true,
+            "seed": 3,
+            "physical_qubits": 80,
+            "max_chain_length": 2,
+            "mean_chain_length": 1.2307692307692308,
+            "median_chain_length": 1,
+            "std_chain_length": 0.42132504423474315,
+            "chain_length_histogram": {
+              "1": 50,
+              "2": 15
+            }
+          },
+          "edge": {
+            "embeddable": true,
+            "seed": 1,
+            "physical_qubits": 56,
+            "max_chain_length": 2,
+            "mean_chain_length": 1.4,
+            "median_chain_length": 1.0,
+            "std_chain_length": 0.4898979485566356,
+            "chain_length_histogram": {
+              "1": 24,
+              "2": 16
+            }
+          }
+        }
+      },
+      "preflight": {
+        "id": "5x5_normal_v1",
+        "encodings": {
+          "cell": {
+            "E_min": -50.0,
+            "size": {
+              "variables": 65,
+              "logical": 27,
+              "aux": 38,
+              "quadratic_terms": 163,
+              "density": 0.07836538461538461,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 16.0
+            },
+            "bqm_sha256": "bb337bd1a2650f2e0c32d0bd2339351942ab41bda520d8dc9fe5a8599653cdee",
+            "check3_reference_energy": -50.0,
+            "check5_round_trip": true,
+            "check4_census": {
+              "valid": 1,
+              "cyclic": 0,
+              "relaxed": 0,
+              "other": 0,
+              "cap_hit": false,
+              "wall_s": 0.0012756180003634654
+            }
+          },
+          "edge": {
+            "E_min": -70.0,
+            "size": {
+              "variables": 40,
+              "logical": 40,
+              "aux": 0,
+              "quadratic_terms": 128,
+              "density": 0.1641025641025641,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 6.0
+            },
+            "bqm_sha256": "32edc3cf0630fa941d0c376e442f24bc98db743fb880a555c675776bd946cd9d",
+            "check3_reference_energy": -70.0,
+            "check5_round_trip": true,
+            "check4_census": {
+              "valid": 1,
+              "cyclic": 0,
+              "relaxed": 0,
+              "other": 0,
+              "cap_hit": false,
+              "wall_s": 0.0009263109968742356
+            }
+          }
+        },
+        "warnings": [],
+        "check2_reference_valid": true,
+        "check6_preprocessing_sound": true,
+        "wall_s": 0.012699362996499985
+      },
+      "arms": {
+        "sa_cell": [
+          {
+            "instance": "5x5_normal_v1",
+            "arm": "sa_cell",
+            "solver": "SA",
+            "encoding": "cell",
+            "run_index": 0,
+            "seed": 42,
+            "E_min": -50.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:38+00:00",
+            "status": "solved",
+            "success": true,
+            "ground_state_reached": true,
+            "iterations": [
+              {
+                "it": 1,
+                "seed": 42,
+                "num_reads_requested": 31,
+                "num_sweeps": 32000,
+                "cpu_time_s": 0.808679548,
+                "wall_time_s": 0.8088722970060189,
+                "num_reads": 31,
+                "energies": {
+                  "min": -50.0,
+                  "mean": -49.54838709677419,
+                  "median": -50.0,
+                  "max": -44.0,
+                  "std": 1.4105297489726096
+                },
+                "E_best": -50.0,
+                "n_reads_at_E_min": 28,
+                "p_gs": 0.9032258064516129,
+                "n_distinct_ground_states": 1,
+                "n_valid_ground_states": 1,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 28,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": true,
+                "best_read_violations": {
+                  "coverage": 0,
+                  "endpoint": 0,
+                  "degree": 0,
+                  "cycle": 0,
+                  "other": 0
+                },
+                "ground_state_reads": [
+                  {
+                    "occurrences": 28,
+                    "class": "valid",
+                    "violation_categories": {
+                      "coverage": 0,
+                      "endpoint": 0,
+                      "degree": 0,
+                      "cycle": 0,
+                      "other": 0
+                    },
+                    "cycles": []
+                  }
+                ],
+                "qubo_size_before": {
+                  "variables": 65,
+                  "logical": 27,
+                  "aux": 38,
+                  "quadratic_terms": 163,
+                  "density": 0.07836538461538461,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 16.0
+                },
+                "stage_timings": {
+                  "build_s": 3.0999945010989904e-07,
+                  "sample_s": 0.8088754729978973,
+                  "unembed_s": null,
+                  "decode_s": 3.246100095566362e-05,
+                  "verify_s": 7.849700341466814e-05,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/sa_cell/5x5_normal_v1/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                0,
+                0,
+                1,
+                2,
+                2
+              ],
+              [
+                0,
+                1,
+                1,
+                3,
+                2
+              ],
+              [
+                0,
+                1,
+                3,
+                3,
+                2
+              ],
+              [
+                0,
+                1,
+                4,
+                4,
+                2
+              ],
+              [
+                1,
+                1,
+                4,
+                2,
+                2
+              ]
+            ],
+            "best_board_violations": [],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:39+00:00"
+          }
+        ],
+        "sa_edge": [
+          {
+            "instance": "5x5_normal_v1",
+            "arm": "sa_edge",
+            "solver": "SA",
+            "encoding": "edge",
+            "run_index": 0,
+            "seed": 42,
+            "E_min": -70.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:38+00:00",
+            "status": "solved",
+            "success": true,
+            "ground_state_reached": true,
+            "iterations": [
+              {
+                "it": 1,
+                "seed": 42,
+                "num_reads_requested": 31,
+                "num_sweeps": 32000,
+                "cpu_time_s": 0.6075477600000001,
+                "wall_time_s": 0.6075897719929344,
+                "num_reads": 31,
+                "energies": {
+                  "min": -70.0,
+                  "mean": -70.0,
+                  "median": -70.0,
+                  "max": -70.0,
+                  "std": 0.0
+                },
+                "E_best": -70.0,
+                "n_reads_at_E_min": 31,
+                "p_gs": 1.0,
+                "n_distinct_ground_states": 1,
+                "n_valid_ground_states": 1,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 31,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": true,
+                "best_read_violations": {
+                  "coverage": 0,
+                  "endpoint": 0,
+                  "degree": 0,
+                  "cycle": 0,
+                  "other": 0
+                },
+                "ground_state_reads": [
+                  {
+                    "occurrences": 31,
+                    "class": "valid",
+                    "violation_categories": {
+                      "coverage": 0,
+                      "endpoint": 0,
+                      "degree": 0,
+                      "cycle": 0,
+                      "other": 0
+                    },
+                    "cycles": []
+                  }
+                ],
+                "qubo_size_before": {
+                  "variables": 40,
+                  "logical": 40,
+                  "aux": 0,
+                  "quadratic_terms": 128,
+                  "density": 0.1641025641025641,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 6.0
+                },
+                "stage_timings": {
+                  "build_s": 2.899978426285088e-07,
+                  "sample_s": 0.6075942590032355,
+                  "unembed_s": null,
+                  "decode_s": 0.00010636000661179423,
+                  "verify_s": 7.824699423508719e-05,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/sa_edge/5x5_normal_v1/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                0,
+                0,
+                1,
+                2,
+                2
+              ],
+              [
+                0,
+                1,
+                1,
+                3,
+                2
+              ],
+              [
+                0,
+                1,
+                3,
+                3,
+                2
+              ],
+              [
+                0,
+                1,
+                4,
+                4,
+                2
+              ],
+              [
+                1,
+                1,
+                4,
+                2,
+                2
+              ]
+            ],
+            "best_board_violations": [],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:39+00:00"
+          }
+        ],
+        "qa_cell": [
+          {
+            "instance": "5x5_normal_v1",
+            "arm": "qa_cell",
+            "solver": "QA",
+            "encoding": "cell",
+            "run_index": 0,
+            "seed": null,
+            "E_min": -50.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:43+00:00",
+            "status": "solved",
+            "success": true,
+            "ground_state_reached": true,
+            "iterations": [
+              {
+                "it": 1,
+                "num_reads_requested": 250,
+                "annealing_time_us": 400,
+                "chain_strength": 15.341527353508893,
+                "chain_strength_prefactor": 1.2,
+                "chain_break_fraction_mean": 0.0,
+                "chain_break_fraction_max": 0.0,
+                "embedding_sha256": "b86a991ce7ef542c6644ac1da16f93b2824469f1d75821cfeb6f513c4c35d01b",
+                "embedding_max_chain": 2,
+                "embedding_physical_qubits": 80,
+                "timing": {
+                  "qpu_sampling_time": 128420.0,
+                  "qpu_anneal_time_per_sample": 400.0,
+                  "qpu_readout_time_per_sample": 53.11,
+                  "qpu_access_time": 163053.6,
+                  "qpu_access_overhead_time": 15547.4,
+                  "qpu_programming_time": 34633.6,
+                  "qpu_delay_time_per_sample": 60.57,
+                  "post_processing_overhead_time": 54.0,
+                  "total_post_processing_time": 54.0
+                },
+                "qpu_access_time_us": 163053,
+                "wall_time_s": 1.4274196069964091,
+                "network_overhead_s": 1.264366606996409,
+                "solver_id": "Advantage2_system1",
+                "graph_id": "01971b5a0f",
+                "problem_id": "ba2416f2-80d9-4e8a-b06f-f91378598b5f",
+                "attempts": 1,
+                "num_reads": 250,
+                "energies": {
+                  "min": -50.0,
+                  "mean": -43.416,
+                  "median": -44.0,
+                  "max": -32.0,
+                  "std": 3.398079457576
+                },
+                "E_best": -50.0,
+                "n_reads_at_E_min": 15,
+                "p_gs": 0.06,
+                "n_distinct_ground_states": 1,
+                "n_valid_ground_states": 1,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 15,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": true,
+                "best_read_violations": {
+                  "coverage": 0,
+                  "endpoint": 0,
+                  "degree": 0,
+                  "cycle": 0,
+                  "other": 0
+                },
+                "ground_state_reads": [
+                  {
+                    "occurrences": 15,
+                    "class": "valid",
+                    "violation_categories": {
+                      "coverage": 0,
+                      "endpoint": 0,
+                      "degree": 0,
+                      "cycle": 0,
+                      "other": 0
+                    },
+                    "cycles": []
+                  }
+                ],
+                "qubo_size_before": {
+                  "variables": 65,
+                  "logical": 27,
+                  "aux": 38,
+                  "quadratic_terms": 163,
+                  "density": 0.07836538461538461,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 16.0
+                },
+                "stage_timings": {
+                  "build_s": 3.910026862286031e-07,
+                  "sample_s": 1.446887603000505,
+                  "unembed_s": null,
+                  "decode_s": 2.7733003662433475e-05,
+                  "verify_s": 7.172399637056515e-05,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/qa_cell/5x5_normal_v1/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                0,
+                0,
+                1,
+                2,
+                2
+              ],
+              [
+                0,
+                1,
+                1,
+                3,
+                2
+              ],
+              [
+                0,
+                1,
+                3,
+                3,
+                2
+              ],
+              [
+                0,
+                1,
+                4,
+                4,
+                2
+              ],
+              [
+                1,
+                1,
+                4,
+                2,
+                2
+              ]
+            ],
+            "best_board_violations": [],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:44+00:00"
+          }
+        ],
+        "qa_edge": [
+          {
+            "instance": "5x5_normal_v1",
+            "arm": "qa_edge",
+            "solver": "QA",
+            "encoding": "edge",
+            "run_index": 0,
+            "seed": null,
+            "E_min": -70.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:44+00:00",
+            "status": "solved",
+            "success": true,
+            "ground_state_reached": true,
+            "iterations": [
+              {
+                "it": 1,
+                "num_reads_requested": 250,
+                "annealing_time_us": 400,
+                "chain_strength": 12.14314621504658,
+                "chain_strength_prefactor": 1.6,
+                "chain_break_fraction_mean": 0.0,
+                "chain_break_fraction_max": 0.0,
+                "embedding_sha256": "424e6063573f9e73086c1624b82e4ba4e8c3120c9af999557e2f5dc1e8e9a65b",
+                "embedding_max_chain": 2,
+                "embedding_physical_qubits": 56,
+                "timing": {
+                  "qpu_sampling_time": 127175.0,
+                  "qpu_anneal_time_per_sample": 400.0,
+                  "qpu_readout_time_per_sample": 48.13,
+                  "qpu_access_time": 161808.6,
+                  "qpu_access_overhead_time": 8674.4,
+                  "qpu_programming_time": 34633.6,
+                  "qpu_delay_time_per_sample": 60.57,
+                  "post_processing_overhead_time": 1.0,
+                  "total_post_processing_time": 1.0
+                },
+                "qpu_access_time_us": 161808,
+                "wall_time_s": 1.4301794839993818,
+                "network_overhead_s": 1.2683714839993818,
+                "solver_id": "Advantage2_system1",
+                "graph_id": "01971b5a0f",
+                "problem_id": "e6fae40e-7794-475d-833f-08288266c795",
+                "attempts": 1,
+                "num_reads": 250,
+                "energies": {
+                  "min": -70.0,
+                  "mean": -64.456,
+                  "median": -65.0,
+                  "max": -59.0,
+                  "std": 2.1725708273840008
+                },
+                "E_best": -70.0,
+                "n_reads_at_E_min": 4,
+                "p_gs": 0.016,
+                "n_distinct_ground_states": 1,
+                "n_valid_ground_states": 1,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 4,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": true,
+                "best_read_violations": {
+                  "coverage": 0,
+                  "endpoint": 0,
+                  "degree": 0,
+                  "cycle": 0,
+                  "other": 0
+                },
+                "ground_state_reads": [
+                  {
+                    "occurrences": 4,
+                    "class": "valid",
+                    "violation_categories": {
+                      "coverage": 0,
+                      "endpoint": 0,
+                      "degree": 0,
+                      "cycle": 0,
+                      "other": 0
+                    },
+                    "cycles": []
+                  }
+                ],
+                "qubo_size_before": {
+                  "variables": 40,
+                  "logical": 40,
+                  "aux": 0,
+                  "quadratic_terms": 128,
+                  "density": 0.1641025641025641,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 6.0
+                },
+                "stage_timings": {
+                  "build_s": 3.500026650726795e-07,
+                  "sample_s": 1.4403376400005072,
+                  "unembed_s": null,
+                  "decode_s": 9.822400170378387e-05,
+                  "verify_s": 6.525299977511168e-05,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/qa_edge/5x5_normal_v1/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                0,
+                0,
+                1,
+                2,
+                2
+              ],
+              [
+                0,
+                1,
+                1,
+                3,
+                2
+              ],
+              [
+                0,
+                1,
+                3,
+                3,
+                2
+              ],
+              [
+                0,
+                1,
+                4,
+                4,
+                2
+              ],
+              [
+                1,
+                1,
+                4,
+                2,
+                2
+              ]
+            ],
+            "best_board_violations": [],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:46+00:00"
+          }
+        ]
+      }
+    },
+    "5x5_normal_v2": {
+      "features": {
+        "id": "5x5_normal_v2",
+        "path": "data/5x5/normal/v2.py",
+        "sha256": "9c44171524a72a6db51d0991b5178b36af303a30d128160d0201b99d2e9aa505",
+        "category": "normal",
+        "provenance": "game",
+        "validation_problems": [],
+        "header": "# Flow Free instance, transcribed from the Flow Free app (pack/level not recorded), 5x5, 4 colors",
+        "width": 5,
+        "height": 5,
+        "N": 25,
+        "k": 4,
+        "L": 4.25,
+        "color_density": 0.32,
+        "free_cells": 17,
+        "stratum": 0,
+        "color_hex": [
+          "#F54242",
+          "#F542F5",
+          "#42F54E",
+          "#4287F5"
+        ],
+        "sat": {
+          "feasible": true,
+          "wall_s": 0.00013828277587890625,
+          "cegar_iterations": 1,
+          "restarts": 1,
+          "conflicts": 0,
+          "decisions": 2,
+          "propagations": 101
+        },
+        "reference_solution": [
+          [
+            0,
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            0,
+            0,
+            2,
+            3
+          ],
+          [
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        ],
+        "unique_solution": true,
+        "uniqueness_witness_cell": null,
+        "uniqueness_check_wall_s": 0.015302715997677296,
+        "preprocessing": {
+          "pairs_full": 100,
+          "pairs_after_endpoint": 76,
+          "pairs_after_manhattan": 73,
+          "pairs_after_degree": 67,
+          "time_endpoint_s": 2.630000381032005e-05,
+          "time_manhattan_s": 7.286699838005006e-05,
+          "time_degree_s": 0.0004391549955471419,
+          "time_total_s": 0.000538321997737512,
+          "reduction_pct": 11.842105263157897
+        },
+        "qubo": {
+          "cell": {
+            "before_preprocessing": {
+              "variables": 316,
+              "logical": 68,
+              "aux": 248,
+              "quadratic_terms": 882,
+              "density": 0.017721518987341773,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 14.0
+            },
+            "after_preprocessing": {
+              "variables": 163,
+              "logical": 59,
+              "aux": 104,
+              "quadratic_terms": 535,
+              "density": 0.04052109369082784,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 14.0
+            },
+            "variable_reduction_pct": 48.41772151898734
+          },
+          "edge": {
+            "before_preprocessing": {
+              "variables": 95,
+              "logical": 95,
+              "aux": 0,
+              "quadratic_terms": 740,
+              "density": 0.16573348264277715,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 6.0
+            },
+            "after_preprocessing": {
+              "variables": 83,
+              "logical": 83,
+              "aux": 0,
+              "quadratic_terms": 579,
+              "density": 0.17014399059653249,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 6.0
+            },
+            "variable_reduction_pct": 12.631578947368416
+          }
+        },
+        "dataset_job_wall_s": 0.039552852998895105,
+        "duplicates_other_categories": [],
+        "embedding": {
+          "cell": {
+            "embeddable": true,
+            "seed": 4,
+            "physical_qubits": 289,
+            "max_chain_length": 5,
+            "mean_chain_length": 1.7730061349693251,
+            "median_chain_length": 1,
+            "std_chain_length": 1.1842556798680703,
+            "chain_length_histogram": {
+              "1": 104,
+              "2": 20,
+              "3": 16,
+              "4": 18,
+              "5": 5
+            }
+          },
+          "edge": {
+            "embeddable": true,
+            "seed": 4,
+            "physical_qubits": 177,
+            "max_chain_length": 3,
+            "mean_chain_length": 2.1325301204819276,
+            "median_chain_length": 2,
+            "std_chain_length": 0.5965984772597565,
+            "chain_length_histogram": {
+              "1": 10,
+              "2": 52,
+              "3": 21
+            }
+          }
+        }
+      },
+      "preflight": {
+        "id": "5x5_normal_v2",
+        "encodings": {
+          "cell": {
+            "E_min": -50.0,
+            "size": {
+              "variables": 163,
+              "logical": 59,
+              "aux": 104,
+              "quadratic_terms": 535,
+              "density": 0.04052109369082784,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 14.0
+            },
+            "bqm_sha256": "7cd2b3cb29a270705642432fbddb66b837ecede291d4e1303197512b6608c70e",
+            "check3_reference_energy": -50.0,
+            "check5_round_trip": true,
+            "check4_census": {
+              "valid": 1,
+              "cyclic": 0,
+              "relaxed": 0,
+              "other": 0,
+              "cap_hit": false,
+              "wall_s": 0.0018924779942608438
+            }
+          },
+          "edge": {
+            "E_min": -76.0,
+            "size": {
+              "variables": 83,
+              "logical": 83,
+              "aux": 0,
+              "quadratic_terms": 579,
+              "density": 0.17014399059653249,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 6.0
+            },
+            "bqm_sha256": "431bfa4128be58de209156fd0cda7f43a7addf105932206a1d74780e5c67194a",
+            "check3_reference_energy": -76.0,
+            "check5_round_trip": true,
+            "check4_census": {
+              "valid": 1,
+              "cyclic": 0,
+              "relaxed": 0,
+              "other": 0,
+              "cap_hit": false,
+              "wall_s": 0.001355136999336537
+            }
+          }
+        },
+        "warnings": [],
+        "check2_reference_valid": true,
+        "check6_preprocessing_sound": true,
+        "wall_s": 0.03014326399716083
+      },
+      "arms": {
+        "sa_cell": [
+          {
+            "instance": "5x5_normal_v2",
+            "arm": "sa_cell",
+            "solver": "SA",
+            "encoding": "cell",
+            "run_index": 0,
+            "seed": 42,
+            "E_min": -50.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:38+00:00",
+            "status": "solved",
+            "success": true,
+            "ground_state_reached": true,
+            "iterations": [
+              {
+                "it": 1,
+                "seed": 42,
+                "num_reads_requested": 31,
+                "num_sweeps": 32000,
+                "cpu_time_s": 2.0443552169999997,
+                "wall_time_s": 2.0444012329971883,
+                "num_reads": 31,
+                "energies": {
+                  "min": -50.0,
+                  "mean": -45.16129032258065,
+                  "median": -46.0,
+                  "max": -40.0,
+                  "std": 2.8181070539150395
+                },
+                "E_best": -50.0,
+                "n_reads_at_E_min": 5,
+                "p_gs": 0.16129032258064516,
+                "n_distinct_ground_states": 1,
+                "n_valid_ground_states": 1,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 5,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": true,
+                "best_read_violations": {
+                  "coverage": 0,
+                  "endpoint": 0,
+                  "degree": 0,
+                  "cycle": 0,
+                  "other": 0
+                },
+                "ground_state_reads": [
+                  {
+                    "occurrences": 5,
+                    "class": "valid",
+                    "violation_categories": {
+                      "coverage": 0,
+                      "endpoint": 0,
+                      "degree": 0,
+                      "cycle": 0,
+                      "other": 0
+                    },
+                    "cycles": []
+                  }
+                ],
+                "qubo_size_before": {
+                  "variables": 163,
+                  "logical": 59,
+                  "aux": 104,
+                  "quadratic_terms": 535,
+                  "density": 0.04052109369082784,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 14.0
+                },
+                "stage_timings": {
+                  "build_s": 3.00002284348011e-07,
+                  "sample_s": 2.0444051410013344,
+                  "unembed_s": null,
+                  "decode_s": 2.504800067981705e-05,
+                  "verify_s": 8.960800187196583e-05,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/sa_cell/5x5_normal_v2/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                0,
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                3,
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                3,
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                3,
+                0,
+                0,
+                2,
+                3
+              ],
+              [
+                3,
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            "best_board_violations": [],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:40+00:00"
+          }
+        ],
+        "sa_edge": [
+          {
+            "instance": "5x5_normal_v2",
+            "arm": "sa_edge",
+            "solver": "SA",
+            "encoding": "edge",
+            "run_index": 0,
+            "seed": 42,
+            "E_min": -76.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:38+00:00",
+            "status": "solved",
+            "success": true,
+            "ground_state_reached": true,
+            "iterations": [
+              {
+                "it": 1,
+                "seed": 42,
+                "num_reads_requested": 31,
+                "num_sweeps": 32000,
+                "cpu_time_s": 1.334705153,
+                "wall_time_s": 1.3347715050040279,
+                "num_reads": 31,
+                "energies": {
+                  "min": -76.0,
+                  "mean": -75.83870967741936,
+                  "median": -76.0,
+                  "max": -73.0,
+                  "std": 0.6271684546846318
+                },
+                "E_best": -76.0,
+                "n_reads_at_E_min": 29,
+                "p_gs": 0.9354838709677419,
+                "n_distinct_ground_states": 1,
+                "n_valid_ground_states": 1,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 29,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": true,
+                "best_read_violations": {
+                  "coverage": 0,
+                  "endpoint": 0,
+                  "degree": 0,
+                  "cycle": 0,
+                  "other": 0
+                },
+                "ground_state_reads": [
+                  {
+                    "occurrences": 29,
+                    "class": "valid",
+                    "violation_categories": {
+                      "coverage": 0,
+                      "endpoint": 0,
+                      "degree": 0,
+                      "cycle": 0,
+                      "other": 0
+                    },
+                    "cycles": []
+                  }
+                ],
+                "qubo_size_before": {
+                  "variables": 83,
+                  "logical": 83,
+                  "aux": 0,
+                  "quadratic_terms": 579,
+                  "density": 0.17014399059653249,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 6.0
+                },
+                "stage_timings": {
+                  "build_s": 4.809990059584379e-07,
+                  "sample_s": 1.3347754919959698,
+                  "unembed_s": null,
+                  "decode_s": 0.00011418500071158633,
+                  "verify_s": 7.368899969151244e-05,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/sa_edge/5x5_normal_v2/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                0,
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                3,
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                3,
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                3,
+                0,
+                0,
+                2,
+                3
+              ],
+              [
+                3,
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            "best_board_violations": [],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:40+00:00"
+          }
+        ],
+        "qa_cell": [
+          {
+            "instance": "5x5_normal_v2",
+            "arm": "qa_cell",
+            "solver": "QA",
+            "encoding": "cell",
+            "run_index": 0,
+            "seed": null,
+            "E_min": -50.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:52+00:00",
+            "status": "no_ground_state",
+            "success": false,
+            "ground_state_reached": false,
+            "iterations": [
+              {
+                "it": 1,
+                "num_reads_requested": 250,
+                "annealing_time_us": 400,
+                "chain_strength": 17.3860955656641,
+                "chain_strength_prefactor": 1.2,
+                "chain_break_fraction_mean": 0.0,
+                "chain_break_fraction_max": 0.0,
+                "embedding_sha256": "3f98fdb584f3209ee369490389208a8385ad82fe2afada6910836e8f88b9a363",
+                "embedding_max_chain": 5,
+                "embedding_physical_qubits": 289,
+                "timing": {
+                  "qpu_sampling_time": 129145.0,
+                  "qpu_anneal_time_per_sample": 400.0,
+                  "qpu_readout_time_per_sample": 56.01,
+                  "qpu_access_time": 163779.4,
+                  "qpu_access_overhead_time": 7987.6,
+                  "qpu_programming_time": 34634.4,
+                  "qpu_delay_time_per_sample": 60.57,
+                  "post_processing_overhead_time": 76.0,
+                  "total_post_processing_time": 76.0
+                },
+                "qpu_access_time_us": 163779,
+                "wall_time_s": 0.6835901990052662,
+                "network_overhead_s": 0.5198111990052662,
+                "solver_id": "Advantage2_system1",
+                "graph_id": "01971b5a0f",
+                "problem_id": "7f99f9b1-5c49-4d2e-a0e6-047245b5b6f9",
+                "attempts": 1,
+                "num_reads": 250,
+                "energies": {
+                  "min": -34.0,
+                  "mean": -10.416,
+                  "median": -12.0,
+                  "max": 16.0,
+                  "std": 8.766467019272929
+                },
+                "E_best": -34.0,
+                "n_reads_at_E_min": 0,
+                "p_gs": 0.0,
+                "n_distinct_ground_states": 0,
+                "n_valid_ground_states": 0,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 0,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": false,
+                "best_read_violations": {
+                  "coverage": 2,
+                  "endpoint": 0,
+                  "degree": 10,
+                  "cycle": 16,
+                  "other": 0
+                },
+                "ground_state_reads": [],
+                "qubo_size_before": {
+                  "variables": 163,
+                  "logical": 59,
+                  "aux": 104,
+                  "quadratic_terms": 535,
+                  "density": 0.04052109369082784,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 14.0
+                },
+                "stage_timings": {
+                  "build_s": 2.1099549485370517e-07,
+                  "sample_s": 0.7135677210026188,
+                  "unembed_s": null,
+                  "decode_s": 0.0,
+                  "verify_s": 0.0,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/qa_cell/5x5_normal_v2/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                0,
+                1,
+                1,
+                2,
+                3
+              ],
+              [
+                3,
+                -1,
+                1,
+                0,
+                0
+              ],
+              [
+                3,
+                3,
+                1,
+                -1,
+                0
+              ],
+              [
+                3,
+                3,
+                0,
+                2,
+                2
+              ],
+              [
+                0,
+                0,
+                0,
+                2,
+                2
+              ]
+            ],
+            "best_board_violations": [
+              "Zelle (1,1) MEHRERE Farben gesetzt",
+              "Zelle (3,2) MEHRERE Farben gesetzt",
+              "Pfad (1,0) Farbe 1: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (3,1) Farbe 0: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (0,2) Farbe 3: 3 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (4,2) Farbe 0: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (0,4) Farbe 0: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Endpunkt (0,0) Farbe 0: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (2,0) Farbe 1: 2 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (3,0) Farbe 2: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (3,3) Farbe 2: 2 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (4,0) Farbe 3: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Zyklus/Disconnect: (3,1) Farbe 0",
+              "Zyklus/Disconnect: (4,1) Farbe 0",
+              "Zyklus/Disconnect: (4,2) Farbe 0",
+              "Zyklus/Disconnect: (0,4) Farbe 0",
+              "Zyklus/Disconnect: (1,4) Farbe 0",
+              "Zyklus/Disconnect: (2,4) Farbe 0",
+              "Zyklus/Disconnect: (2,3) Farbe 0",
+              "Zyklus/Disconnect: (4,3) Farbe 2",
+              "Zyklus/Disconnect: (3,4) Farbe 2",
+              "Zyklus/Disconnect: (4,4) Farbe 2",
+              "Zyklus/Disconnect: (3,3) Farbe 2",
+              "Zyklus/Disconnect: (0,2) Farbe 3",
+              "Zyklus/Disconnect: (1,2) Farbe 3",
+              "Zyklus/Disconnect: (0,3) Farbe 3",
+              "Zyklus/Disconnect: (1,3) Farbe 3",
+              "Zyklus/Disconnect: (0,1) Farbe 3"
+            ],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:53+00:00"
+          }
+        ],
+        "qa_edge": [
+          {
+            "instance": "5x5_normal_v2",
+            "arm": "qa_edge",
+            "solver": "QA",
+            "encoding": "edge",
+            "run_index": 0,
+            "seed": null,
+            "E_min": -76.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:53+00:00",
+            "status": "no_ground_state",
+            "success": false,
+            "ground_state_reached": false,
+            "iterations": [
+              {
+                "it": 1,
+                "num_reads_requested": 250,
+                "annealing_time_us": 400,
+                "chain_strength": 20.586110652749074,
+                "chain_strength_prefactor": 1.6,
+                "chain_break_fraction_mean": 0.0,
+                "chain_break_fraction_max": 0.0,
+                "embedding_sha256": "7c0e9541a8fa1c81e6580e492d9c4bfe5e2373a2390106dada084e902746ecbb",
+                "embedding_max_chain": 3,
+                "embedding_physical_qubits": 177,
+                "timing": {
+                  "qpu_sampling_time": 130675.0,
+                  "qpu_anneal_time_per_sample": 400.0,
+                  "qpu_readout_time_per_sample": 62.13,
+                  "qpu_access_time": 165309.0,
+                  "qpu_access_overhead_time": 6012.0,
+                  "qpu_programming_time": 34634.0,
+                  "qpu_delay_time_per_sample": 60.57,
+                  "post_processing_overhead_time": 80.0,
+                  "total_post_processing_time": 80.0
+                },
+                "qpu_access_time_us": 165309,
+                "wall_time_s": 0.7529498419971787,
+                "network_overhead_s": 0.5876408419971787,
+                "solver_id": "Advantage2_system1",
+                "graph_id": "01971b5a0f",
+                "problem_id": "ed5c172b-4157-40d7-b3eb-e2653b0165fb",
+                "attempts": 1,
+                "num_reads": 250,
+                "energies": {
+                  "min": -68.0,
+                  "mean": -53.636,
+                  "median": -53.5,
+                  "max": -37.0,
+                  "std": 5.491038517439119
+                },
+                "E_best": -68.0,
+                "n_reads_at_E_min": 0,
+                "p_gs": 0.0,
+                "n_distinct_ground_states": 0,
+                "n_valid_ground_states": 0,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 0,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": false,
+                "best_read_violations": {
+                  "coverage": 6,
+                  "endpoint": 0,
+                  "degree": 10,
+                  "cycle": 8,
+                  "other": 0
+                },
+                "ground_state_reads": [],
+                "qubo_size_before": {
+                  "variables": 83,
+                  "logical": 83,
+                  "aux": 0,
+                  "quadratic_terms": 579,
+                  "density": 0.17014399059653249,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 6.0
+                },
+                "stage_timings": {
+                  "build_s": 1.2999953469261527e-07,
+                  "sample_s": 0.8147997190026217,
+                  "unembed_s": null,
+                  "decode_s": 0.0,
+                  "verify_s": 0.0,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/qa_edge/5x5_normal_v2/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                0,
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                3,
+                -1,
+                1,
+                3,
+                3
+              ],
+              [
+                -1,
+                1,
+                1,
+                3,
+                -1
+              ],
+              [
+                0,
+                -1,
+                0,
+                2,
+                2
+              ],
+              [
+                0,
+                -1,
+                -1,
+                2,
+                2
+              ]
+            ],
+            "best_board_violations": [
+              "Zelle (1,1) MEHRERE Farben gesetzt",
+              "Zelle (0,2) MEHRERE Farben gesetzt",
+              "Zelle (4,2) MEHRERE Farben gesetzt",
+              "Zelle (1,3) MEHRERE Farben gesetzt",
+              "Zelle (1,4) MEHRERE Farben gesetzt",
+              "Zelle (2,4) MEHRERE Farben gesetzt",
+              "Pfad (1,0) Farbe 0: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Endpunkt (0,1) Farbe 3: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Pfad (3,2) Farbe 3: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (0,3) Farbe 0: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (1,2) Farbe 1: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Endpunkt (2,2) Farbe 1: 2 gleichfarbige Nachbarn, erwartet 1",
+              "Pfad (0,4) Farbe 0: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Endpunkt (2,3) Farbe 0: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (3,3) Farbe 2: 2 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (3,0) Farbe 2: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Zyklus/Disconnect: (0,3) Farbe 0",
+              "Zyklus/Disconnect: (0,4) Farbe 0",
+              "Zyklus/Disconnect: (2,3) Farbe 0",
+              "Zyklus/Disconnect: (4,3) Farbe 2",
+              "Zyklus/Disconnect: (3,3) Farbe 2",
+              "Zyklus/Disconnect: (3,4) Farbe 2",
+              "Zyklus/Disconnect: (4,4) Farbe 2",
+              "Zyklus/Disconnect: (0,1) Farbe 3"
+            ],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:54+00:00"
+          }
+        ]
+      }
+    },
+    "6x6_normal_v3": {
+      "features": {
+        "id": "6x6_normal_v3",
+        "path": "data/6x6/normal/v3.py",
+        "sha256": "ae981e2f9879af83c79dd3edab143a371325bd5212b96ec7220d0aa2fc3757eb",
+        "category": "normal",
+        "provenance": "game",
+        "validation_problems": [],
+        "header": "# Flow Free instance, transcribed from the Flow Free app (pack/level not recorded), 6x6, 5 colors",
+        "width": 6,
+        "height": 6,
+        "N": 36,
+        "k": 5,
+        "L": 5.2,
+        "color_density": 0.2777777777777778,
+        "free_cells": 26,
+        "stratum": 1,
+        "color_hex": [
+          "#42F54E",
+          "#F54242",
+          "#9C42F5",
+          "#F5A442",
+          "#4287F5"
+        ],
+        "sat": {
+          "feasible": true,
+          "wall_s": 0.0001709461212158203,
+          "cegar_iterations": 1,
+          "restarts": 1,
+          "conflicts": 0,
+          "decisions": 2,
+          "propagations": 181
+        },
+        "reference_solution": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            4,
+            0,
+            0,
+            1,
+            2,
+            4
+          ],
+          [
+            4,
+            3,
+            0,
+            1,
+            2,
+            4
+          ],
+          [
+            4,
+            3,
+            0,
+            1,
+            2,
+            4
+          ],
+          [
+            4,
+            3,
+            0,
+            2,
+            2,
+            4
+          ],
+          [
+            4,
+            3,
+            4,
+            4,
+            4,
+            4
+          ]
+        ],
+        "unique_solution": true,
+        "uniqueness_witness_cell": null,
+        "uniqueness_check_wall_s": 0.032929020999290515,
+        "preprocessing": {
+          "pairs_full": 180,
+          "pairs_after_endpoint": 140,
+          "pairs_after_manhattan": 140,
+          "pairs_after_degree": 137,
+          "time_endpoint_s": 2.9144997824914753e-05,
+          "time_manhattan_s": 6.276799831539392e-05,
+          "time_degree_s": 0.0002233700070064515,
+          "time_total_s": 0.00031528300314676017,
+          "reduction_pct": 2.1428571428571463
+        },
+        "qubo": {
+          "cell": {
+            "before_preprocessing": {
+              "variables": 620,
+              "logical": 130,
+              "aux": 490,
+              "quadratic_terms": 1810,
+              "density": 0.009432487362551463,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 14.0
+            },
+            "after_preprocessing": {
+              "variables": 357,
+              "logical": 127,
+              "aux": 230,
+              "quadratic_terms": 1297,
+              "density": 0.020410411355553458,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 14.0
+            },
+            "variable_reduction_pct": 42.41935483870968
+          },
+          "edge": {
+            "before_preprocessing": {
+              "variables": 177,
+              "logical": 177,
+              "aux": 0,
+              "quadratic_terms": 1742,
+              "density": 0.1118387262455059,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 6.0
+            },
+            "after_preprocessing": {
+              "variables": 174,
+              "logical": 174,
+              "aux": 0,
+              "quadratic_terms": 1697,
+              "density": 0.11274998338980799,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 6.0
+            },
+            "variable_reduction_pct": 1.6949152542372836
+          }
+        },
+        "dataset_job_wall_s": 0.09411988899955759,
+        "duplicates_other_categories": [],
+        "embedding": {
+          "cell": {
+            "embeddable": true,
+            "seed": 1,
+            "physical_qubits": 776,
+            "max_chain_length": 8,
+            "mean_chain_length": 2.1736694677871147,
+            "median_chain_length": 1,
+            "std_chain_length": 1.7706227781210535,
+            "chain_length_histogram": {
+              "1": 223,
+              "2": 20,
+              "3": 32,
+              "4": 31,
+              "5": 24,
+              "6": 18,
+              "7": 7,
+              "8": 2
+            }
+          },
+          "edge": {
+            "embeddable": true,
+            "seed": 3,
+            "physical_qubits": 539,
+            "max_chain_length": 5,
+            "mean_chain_length": 3.0977011494252875,
+            "median_chain_length": 3.0,
+            "std_chain_length": 0.8281647084074233,
+            "chain_length_histogram": {
+              "1": 5,
+              "2": 34,
+              "3": 77,
+              "4": 55,
+              "5": 3
+            }
+          }
+        }
+      },
+      "preflight": {
+        "id": "6x6_normal_v3",
+        "encodings": {
+          "cell": {
+            "E_min": -72.0,
+            "size": {
+              "variables": 357,
+              "logical": 127,
+              "aux": 230,
+              "quadratic_terms": 1297,
+              "density": 0.020410411355553458,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 14.0
+            },
+            "bqm_sha256": "8cc464448781f6ba1b0055851d2c1db3a69f12776f1e816af00a9f43d7604bfc",
+            "check3_reference_energy": -72.0,
+            "check5_round_trip": true,
+            "check4_census": {
+              "valid": 1,
+              "cyclic": 0,
+              "relaxed": 0,
+              "other": 0,
+              "cap_hit": false,
+              "wall_s": 0.0033351999954902567
+            }
+          },
+          "edge": {
+            "E_min": -114.0,
+            "size": {
+              "variables": 174,
+              "logical": 174,
+              "aux": 0,
+              "quadratic_terms": 1697,
+              "density": 0.11274998338980799,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 6.0
+            },
+            "bqm_sha256": "17de1daa183673270d763c214e05e11f90bb4d0ed0577bde4f25210ba3dd4eed",
+            "check3_reference_energy": -114.0,
+            "check5_round_trip": true,
+            "check4_census": {
+              "valid": 1,
+              "cyclic": 0,
+              "relaxed": 0,
+              "other": 0,
+              "cap_hit": false,
+              "wall_s": 0.0027879809931619093
+            }
+          }
+        },
+        "warnings": [],
+        "check2_reference_valid": true,
+        "check6_preprocessing_sound": true,
+        "wall_s": 0.08592111700272653
+      },
+      "arms": {
+        "sa_cell": [
+          {
+            "instance": "6x6_normal_v3",
+            "arm": "sa_cell",
+            "solver": "SA",
+            "encoding": "cell",
+            "run_index": 0,
+            "seed": 42,
+            "E_min": -72.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:38+00:00",
+            "status": "no_ground_state",
+            "success": false,
+            "ground_state_reached": false,
+            "iterations": [
+              {
+                "it": 1,
+                "seed": 42,
+                "num_reads_requested": 31,
+                "num_sweeps": 32000,
+                "cpu_time_s": 4.466549873000001,
+                "wall_time_s": 4.466667305998271,
+                "num_reads": 31,
+                "energies": {
+                  "min": -68.0,
+                  "mean": -63.54838709677419,
+                  "median": -64.0,
+                  "max": -56.0,
+                  "std": 2.3669595261734373
+                },
+                "E_best": -68.0,
+                "n_reads_at_E_min": 0,
+                "p_gs": 0.0,
+                "n_distinct_ground_states": 0,
+                "n_valid_ground_states": 0,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 0,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": false,
+                "best_read_violations": {
+                  "coverage": 0,
+                  "endpoint": 0,
+                  "degree": 4,
+                  "cycle": 9,
+                  "other": 0
+                },
+                "ground_state_reads": [],
+                "qubo_size_before": {
+                  "variables": 357,
+                  "logical": 127,
+                  "aux": 230,
+                  "quadratic_terms": 1297,
+                  "density": 0.020410411355553458,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 14.0
+                },
+                "stage_timings": {
+                  "build_s": 3.309978637844324e-07,
+                  "sample_s": 4.466671843998483,
+                  "unembed_s": null,
+                  "decode_s": 0.0,
+                  "verify_s": 0.0,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/sa_cell/6x6_normal_v3/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              [
+                4,
+                0,
+                0,
+                1,
+                2,
+                4
+              ],
+              [
+                4,
+                3,
+                0,
+                1,
+                2,
+                4
+              ],
+              [
+                4,
+                3,
+                0,
+                1,
+                3,
+                3
+              ],
+              [
+                4,
+                3,
+                0,
+                2,
+                3,
+                3
+              ],
+              [
+                4,
+                3,
+                4,
+                4,
+                4,
+                4
+              ]
+            ],
+            "best_board_violations": [
+              "Pfad (4,2) Farbe 2: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (5,2) Farbe 4: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (5,5) Farbe 4: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Endpunkt (3,4) Farbe 2: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Zyklus/Disconnect: (3,4) Farbe 2",
+              "Zyklus/Disconnect: (4,3) Farbe 3",
+              "Zyklus/Disconnect: (5,3) Farbe 3",
+              "Zyklus/Disconnect: (4,4) Farbe 3",
+              "Zyklus/Disconnect: (5,4) Farbe 3",
+              "Zyklus/Disconnect: (3,5) Farbe 4",
+              "Zyklus/Disconnect: (4,5) Farbe 4",
+              "Zyklus/Disconnect: (5,5) Farbe 4",
+              "Zyklus/Disconnect: (2,5) Farbe 4"
+            ],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:43+00:00"
+          }
+        ],
+        "sa_edge": [
+          {
+            "instance": "6x6_normal_v3",
+            "arm": "sa_edge",
+            "solver": "SA",
+            "encoding": "edge",
+            "run_index": 0,
+            "seed": 42,
+            "E_min": -114.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:39+00:00",
+            "status": "solved",
+            "success": true,
+            "ground_state_reached": true,
+            "iterations": [
+              {
+                "it": 1,
+                "seed": 42,
+                "num_reads_requested": 31,
+                "num_sweeps": 32000,
+                "cpu_time_s": 2.926774874,
+                "wall_time_s": 2.9268302240016055,
+                "num_reads": 31,
+                "energies": {
+                  "min": -114.0,
+                  "mean": -111.96774193548387,
+                  "median": -112.0,
+                  "max": -110.0,
+                  "std": 0.9326988577290941
+                },
+                "E_best": -114.0,
+                "n_reads_at_E_min": 4,
+                "p_gs": 0.12903225806451613,
+                "n_distinct_ground_states": 1,
+                "n_valid_ground_states": 1,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 4,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": true,
+                "best_read_violations": {
+                  "coverage": 0,
+                  "endpoint": 0,
+                  "degree": 0,
+                  "cycle": 0,
+                  "other": 0
+                },
+                "ground_state_reads": [
+                  {
+                    "occurrences": 4,
+                    "class": "valid",
+                    "violation_categories": {
+                      "coverage": 0,
+                      "endpoint": 0,
+                      "degree": 0,
+                      "cycle": 0,
+                      "other": 0
+                    },
+                    "cycles": []
+                  }
+                ],
+                "qubo_size_before": {
+                  "variables": 174,
+                  "logical": 174,
+                  "aux": 0,
+                  "quadratic_terms": 1697,
+                  "density": 0.11274998338980799,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 6.0
+                },
+                "stage_timings": {
+                  "build_s": 2.4999462766572833e-07,
+                  "sample_s": 2.9268340609996812,
+                  "unembed_s": null,
+                  "decode_s": 0.0002173489992856048,
+                  "verify_s": 9.792399941943586e-05,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/sa_edge/6x6_normal_v3/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              [
+                4,
+                0,
+                0,
+                1,
+                2,
+                4
+              ],
+              [
+                4,
+                3,
+                0,
+                1,
+                2,
+                4
+              ],
+              [
+                4,
+                3,
+                0,
+                1,
+                2,
+                4
+              ],
+              [
+                4,
+                3,
+                0,
+                2,
+                2,
+                4
+              ],
+              [
+                4,
+                3,
+                4,
+                4,
+                4,
+                4
+              ]
+            ],
+            "best_board_violations": [],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:42+00:00"
+          }
+        ],
+        "qa_cell": [
+          {
+            "instance": "6x6_normal_v3",
+            "arm": "qa_cell",
+            "solver": "QA",
+            "encoding": "cell",
+            "run_index": 0,
+            "seed": null,
+            "E_min": -72.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:46+00:00",
+            "status": "no_ground_state",
+            "success": false,
+            "ground_state_reached": false,
+            "iterations": [
+              {
+                "it": 1,
+                "num_reads_requested": 250,
+                "annealing_time_us": 400,
+                "chain_strength": 18.136068338808055,
+                "chain_strength_prefactor": 1.2,
+                "chain_break_fraction_mean": 0.0,
+                "chain_break_fraction_max": 0.0,
+                "embedding_sha256": "b68b495cba2776278ab9134592067a7ac3159a18f5c8c021fc01097519011db5",
+                "embedding_max_chain": 8,
+                "embedding_physical_qubits": 776,
+                "timing": {
+                  "qpu_sampling_time": 137870.0,
+                  "qpu_anneal_time_per_sample": 400.0,
+                  "qpu_readout_time_per_sample": 90.91,
+                  "qpu_access_time": 172507.2,
+                  "qpu_access_overhead_time": 7748.8,
+                  "qpu_programming_time": 34637.2,
+                  "qpu_delay_time_per_sample": 60.57,
+                  "post_processing_overhead_time": 9.0,
+                  "total_post_processing_time": 9.0
+                },
+                "qpu_access_time_us": 172507,
+                "wall_time_s": 1.4470801550050965,
+                "network_overhead_s": 1.2745731550050965,
+                "solver_id": "Advantage2_system1",
+                "graph_id": "01971b5a0f",
+                "problem_id": "bc9a7a10-35b4-47a5-8f5d-e7e2e525895b",
+                "attempts": 1,
+                "num_reads": 250,
+                "energies": {
+                  "min": 6.0,
+                  "mean": 42.336,
+                  "median": 42.0,
+                  "max": 88.0,
+                  "std": 16.41313815210242
+                },
+                "E_best": 6.0,
+                "n_reads_at_E_min": 0,
+                "p_gs": 0.0,
+                "n_distinct_ground_states": 0,
+                "n_valid_ground_states": 0,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 0,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": false,
+                "best_read_violations": {
+                  "coverage": 18,
+                  "endpoint": 0,
+                  "degree": 14,
+                  "cycle": 13,
+                  "other": 0
+                },
+                "ground_state_reads": [],
+                "qubo_size_before": {
+                  "variables": 357,
+                  "logical": 127,
+                  "aux": 230,
+                  "quadratic_terms": 1297,
+                  "density": 0.020410411355553458,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 14.0
+                },
+                "stage_timings": {
+                  "build_s": 1.7999991541728377e-07,
+                  "sample_s": 1.467994810998789,
+                  "unembed_s": null,
+                  "decode_s": 0.0,
+                  "verify_s": 0.0,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/qa_cell/6x6_normal_v3/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                3,
+                3,
+                -1,
+                3,
+                -1,
+                -1
+              ],
+              [
+                3,
+                0,
+                -1,
+                1,
+                2,
+                -1
+              ],
+              [
+                -1,
+                3,
+                -1,
+                -1,
+                1,
+                -1
+              ],
+              [
+                -1,
+                -1,
+                -1,
+                1,
+                -1,
+                -1
+              ],
+              [
+                -1,
+                -1,
+                0,
+                2,
+                2,
+                -1
+              ],
+              [
+                4,
+                3,
+                4,
+                4,
+                4,
+                -1
+              ]
+            ],
+            "best_board_violations": [
+              "Zelle (2,0) MEHRERE Farben gesetzt",
+              "Zelle (4,0) MEHRERE Farben gesetzt",
+              "Zelle (5,0) MEHRERE Farben gesetzt",
+              "Zelle (2,1) MEHRERE Farben gesetzt",
+              "Zelle (5,1) MEHRERE Farben gesetzt",
+              "Zelle (0,2) MEHRERE Farben gesetzt",
+              "Zelle (2,2) MEHRERE Farben gesetzt",
+              "Zelle (3,2) MEHRERE Farben gesetzt",
+              "Zelle (5,2) MEHRERE Farben gesetzt",
+              "Zelle (0,3) MEHRERE Farben gesetzt",
+              "Zelle (1,3) MEHRERE Farben gesetzt",
+              "Zelle (2,3) MEHRERE Farben gesetzt",
+              "Zelle (4,3) MEHRERE Farben gesetzt",
+              "Zelle (5,3) MEHRERE Farben gesetzt",
+              "Zelle (0,4) MEHRERE Farben gesetzt",
+              "Zelle (1,4) MEHRERE Farben gesetzt",
+              "Zelle (5,4) MEHRERE Farben gesetzt",
+              "Zelle (5,5) MEHRERE Farben gesetzt",
+              "Pfad (1,0) Farbe 3: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (3,0) Farbe 3: 0 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (0,1) Farbe 3: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (4,2) Farbe 1: 0 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (4,4) Farbe 2: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (4,5) Farbe 4: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Endpunkt (1,1) Farbe 0: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (2,4) Farbe 0: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (3,1) Farbe 1: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (3,3) Farbe 1: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (4,1) Farbe 2: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (1,2) Farbe 3: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (1,5) Farbe 3: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (0,5) Farbe 4: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Zyklus/Disconnect: (2,4) Farbe 0",
+              "Zyklus/Disconnect: (4,2) Farbe 1",
+              "Zyklus/Disconnect: (3,3) Farbe 1",
+              "Zyklus/Disconnect: (4,4) Farbe 2",
+              "Zyklus/Disconnect: (3,4) Farbe 2",
+              "Zyklus/Disconnect: (0,0) Farbe 3",
+              "Zyklus/Disconnect: (1,0) Farbe 3",
+              "Zyklus/Disconnect: (3,0) Farbe 3",
+              "Zyklus/Disconnect: (0,1) Farbe 3",
+              "Zyklus/Disconnect: (1,5) Farbe 3",
+              "Zyklus/Disconnect: (3,5) Farbe 4",
+              "Zyklus/Disconnect: (4,5) Farbe 4",
+              "Zyklus/Disconnect: (2,5) Farbe 4"
+            ],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:47+00:00"
+          }
+        ],
+        "qa_edge": [
+          {
+            "instance": "6x6_normal_v3",
+            "arm": "qa_edge",
+            "solver": "QA",
+            "encoding": "edge",
+            "run_index": 0,
+            "seed": null,
+            "E_min": -114.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:47+00:00",
+            "status": "no_ground_state",
+            "success": false,
+            "ground_state_reached": false,
+            "iterations": [
+              {
+                "it": 1,
+                "num_reads_requested": 250,
+                "annealing_time_us": 400,
+                "chain_strength": 25.402687883846816,
+                "chain_strength_prefactor": 1.6,
+                "chain_break_fraction_mean": 0.0,
+                "chain_break_fraction_max": 0.0,
+                "embedding_sha256": "3d84c0026003568a2e9875c3c4a05731e8d765a41ae1fa5ad4c90a7313ede93f",
+                "embedding_max_chain": 5,
+                "embedding_physical_qubits": 539,
+                "timing": {
+                  "qpu_sampling_time": 136220.0,
+                  "qpu_anneal_time_per_sample": 400.0,
+                  "qpu_readout_time_per_sample": 84.31,
+                  "qpu_access_time": 170855.6,
+                  "qpu_access_overhead_time": 15633.4,
+                  "qpu_programming_time": 34635.6,
+                  "qpu_delay_time_per_sample": 60.57,
+                  "post_processing_overhead_time": 1.0,
+                  "total_post_processing_time": 1.0
+                },
+                "qpu_access_time_us": 170855,
+                "wall_time_s": 1.4605900820024544,
+                "network_overhead_s": 1.2897350820024545,
+                "solver_id": "Advantage2_system1",
+                "graph_id": "01971b5a0f",
+                "problem_id": "b2b5a0a7-f735-42d4-af4e-0ddb757d5cf3",
+                "attempts": 1,
+                "num_reads": 250,
+                "energies": {
+                  "min": -76.0,
+                  "mean": -41.868,
+                  "median": -43.0,
+                  "max": 7.0,
+                  "std": 14.938626978407353
+                },
+                "E_best": -76.0,
+                "n_reads_at_E_min": 0,
+                "p_gs": 0.0,
+                "n_distinct_ground_states": 0,
+                "n_valid_ground_states": 0,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 0,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": false,
+                "best_read_violations": {
+                  "coverage": 22,
+                  "endpoint": 0,
+                  "degree": 12,
+                  "cycle": 5,
+                  "other": 0
+                },
+                "ground_state_reads": [],
+                "qubo_size_before": {
+                  "variables": 174,
+                  "logical": 174,
+                  "aux": 0,
+                  "quadratic_terms": 1697,
+                  "density": 0.11274998338980799,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 6.0
+                },
+                "stage_timings": {
+                  "build_s": 1.1999509297311306e-07,
+                  "sample_s": 1.4805767420039047,
+                  "unembed_s": null,
+                  "decode_s": 0.0,
+                  "verify_s": 0.0,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/qa_edge/6x6_normal_v3/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                -1,
+                -1,
+                -1,
+                1,
+                -1,
+                -1
+              ],
+              [
+                -1,
+                0,
+                0,
+                1,
+                2,
+                -1
+              ],
+              [
+                -1,
+                3,
+                3,
+                -1,
+                -1,
+                -1
+              ],
+              [
+                -1,
+                3,
+                -1,
+                1,
+                -1,
+                -1
+              ],
+              [
+                -1,
+                -1,
+                0,
+                2,
+                -1,
+                -1
+              ],
+              [
+                4,
+                3,
+                4,
+                -1,
+                -1,
+                -1
+              ]
+            ],
+            "best_board_violations": [
+              "Zelle (0,0) MEHRERE Farben gesetzt",
+              "Zelle (1,0) MEHRERE Farben gesetzt",
+              "Zelle (2,0) MEHRERE Farben gesetzt",
+              "Zelle (4,0) MEHRERE Farben gesetzt",
+              "Zelle (5,0) MEHRERE Farben gesetzt",
+              "Zelle (0,1) MEHRERE Farben gesetzt",
+              "Zelle (5,1) MEHRERE Farben gesetzt",
+              "Zelle (0,2) MEHRERE Farben gesetzt",
+              "Zelle (3,2) MEHRERE Farben gesetzt",
+              "Zelle (4,2) MEHRERE Farben gesetzt",
+              "Zelle (5,2) MEHRERE Farben gesetzt",
+              "Zelle (0,3) MEHRERE Farben gesetzt",
+              "Zelle (2,3) MEHRERE Farben gesetzt",
+              "Zelle (4,3) MEHRERE Farben gesetzt",
+              "Zelle (5,3) MEHRERE Farben gesetzt",
+              "Zelle (0,4) MEHRERE Farben gesetzt",
+              "Zelle (1,4) MEHRERE Farben gesetzt",
+              "Zelle (4,4) MEHRERE Farben gesetzt",
+              "Zelle (5,4) MEHRERE Farben gesetzt",
+              "Zelle (3,5) MEHRERE Farben gesetzt",
+              "Zelle (4,5) MEHRERE Farben gesetzt",
+              "Zelle (5,5) MEHRERE Farben gesetzt",
+              "Pfad (3,0) Farbe 1: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (2,1) Farbe 0: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Endpunkt (4,1) Farbe 2: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (1,2) Farbe 3: 2 gleichfarbige Nachbarn, erwartet 1",
+              "Pfad (2,2) Farbe 3: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Pfad (1,3) Farbe 3: 1 gleichfarbige Nachbarn, erwartet 2",
+              "Endpunkt (3,3) Farbe 1: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (3,4) Farbe 2: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (2,5) Farbe 4: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (2,4) Farbe 0: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (1,5) Farbe 3: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Endpunkt (0,5) Farbe 4: 0 gleichfarbige Nachbarn, erwartet 1",
+              "Zyklus/Disconnect: (2,4) Farbe 0",
+              "Zyklus/Disconnect: (3,3) Farbe 1",
+              "Zyklus/Disconnect: (3,4) Farbe 2",
+              "Zyklus/Disconnect: (1,5) Farbe 3",
+              "Zyklus/Disconnect: (2,5) Farbe 4"
+            ],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:49+00:00"
+          }
+        ]
+      }
+    },
+    "6x6_normal_v4": {
+      "features": {
+        "id": "6x6_normal_v4",
+        "path": "data/6x6/normal/v4.py",
+        "sha256": "0a811e553e8390124b4a1b1100873bca80f6602a69d7d86ec8154170001cb40c",
+        "category": "normal",
+        "provenance": "game",
+        "validation_problems": [],
+        "header": "# Flow Free instance, transcribed from the Flow Free app (pack/level not recorded), 6x6, 6 colors",
+        "width": 6,
+        "height": 6,
+        "N": 36,
+        "k": 6,
+        "L": 4.0,
+        "color_density": 0.3333333333333333,
+        "free_cells": 24,
+        "stratum": 0,
+        "color_hex": [
+          "#F54242",
+          "#42D7F5",
+          "#F5A442",
+          "#42F54E",
+          "#F542F5",
+          "#4287F5"
+        ],
+        "sat": {
+          "feasible": true,
+          "wall_s": 0.00014257431030273438,
+          "cegar_iterations": 1,
+          "restarts": 1,
+          "conflicts": 0,
+          "decisions": 2,
+          "propagations": 217
+        },
+        "reference_solution": [
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            3,
+            1,
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            3,
+            1,
+            4,
+            4,
+            2
+          ],
+          [
+            3,
+            3,
+            4,
+            4,
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2,
+            2,
+            2,
+            5
+          ],
+          [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
+        ],
+        "unique_solution": true,
+        "uniqueness_witness_cell": null,
+        "uniqueness_check_wall_s": 0.030613928000093438,
+        "preprocessing": {
+          "pairs_full": 216,
+          "pairs_after_endpoint": 156,
+          "pairs_after_manhattan": 59,
+          "pairs_after_degree": 48,
+          "time_endpoint_s": 3.848200140055269e-05,
+          "time_manhattan_s": 7.943899981910363e-05,
+          "time_degree_s": 0.00017672200192464516,
+          "time_total_s": 0.0002946430031443015,
+          "reduction_pct": 69.23076923076923
+        },
+        "qubo": {
+          "cell": {
+            "before_preprocessing": {
+              "variables": 732,
+              "logical": 144,
+              "aux": 588,
+              "quadratic_terms": 2226,
+              "density": 0.008320064587024287,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 14.0
+            },
+            "after_preprocessing": {
+              "variables": 88,
+              "logical": 36,
+              "aux": 52,
+              "quadratic_terms": 235,
+              "density": 0.06138975966562173,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 14.0
+            },
+            "variable_reduction_pct": 87.97814207650273
+          },
+          "edge": {
+            "before_preprocessing": {
+              "variables": 194,
+              "logical": 194,
+              "aux": 0,
+              "quadratic_terms": 2347,
+              "density": 0.12536723465626837,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 6.0
+            },
+            "after_preprocessing": {
+              "variables": 51,
+              "logical": 51,
+              "aux": 0,
+              "quadratic_terms": 136,
+              "density": 0.10666666666666667,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 6.0
+            },
+            "variable_reduction_pct": 73.71134020618557
+          }
+        },
+        "dataset_job_wall_s": 0.10302623100142227,
+        "duplicates_other_categories": [],
+        "embedding": {
+          "cell": {
+            "embeddable": true,
+            "seed": 4,
+            "physical_qubits": 107,
+            "max_chain_length": 2,
+            "mean_chain_length": 1.2159090909090908,
+            "median_chain_length": 1.0,
+            "std_chain_length": 0.4114515225052653,
+            "chain_length_histogram": {
+              "1": 69,
+              "2": 19
+            }
+          },
+          "edge": {
+            "embeddable": true,
+            "seed": 1,
+            "physical_qubits": 64,
+            "max_chain_length": 2,
+            "mean_chain_length": 1.2549019607843137,
+            "median_chain_length": 1,
+            "std_chain_length": 0.435806093546919,
+            "chain_length_histogram": {
+              "1": 38,
+              "2": 13
+            }
+          }
+        }
+      },
+      "preflight": {
+        "id": "6x6_normal_v4",
+        "encodings": {
+          "cell": {
+            "E_min": -72.0,
+            "size": {
+              "variables": 88,
+              "logical": 36,
+              "aux": 52,
+              "quadratic_terms": 235,
+              "density": 0.06138975966562173,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 14.0
+            },
+            "bqm_sha256": "82b5f85d0a04ebeb21fbf1d49b10e4573c7d25dbc541a82528d986095a82828f",
+            "check3_reference_energy": -72.0,
+            "check5_round_trip": true,
+            "check4_census": {
+              "valid": 1,
+              "cyclic": 0,
+              "relaxed": 0,
+              "other": 0,
+              "cap_hit": false,
+              "wall_s": 0.001662044000113383
+            }
+          },
+          "edge": {
+            "E_min": -108.0,
+            "size": {
+              "variables": 51,
+              "logical": 51,
+              "aux": 0,
+              "quadratic_terms": 136,
+              "density": 0.10666666666666667,
+              "coef_min_abs": 2.0,
+              "coef_max_abs": 6.0
+            },
+            "bqm_sha256": "08210683f45bf12ab72b67305bfe7b6443dfd1232eb08d9659f8dccc297c757a",
+            "check3_reference_energy": -108.0,
+            "check5_round_trip": true,
+            "check4_census": {
+              "valid": 1,
+              "cyclic": 0,
+              "relaxed": 0,
+              "other": 0,
+              "cap_hit": false,
+              "wall_s": 0.0009468599964748137
+            }
+          }
+        },
+        "warnings": [],
+        "check2_reference_valid": true,
+        "check6_preprocessing_sound": true,
+        "wall_s": 0.01462363000609912
+      },
+      "arms": {
+        "sa_cell": [
+          {
+            "instance": "6x6_normal_v4",
+            "arm": "sa_cell",
+            "solver": "SA",
+            "encoding": "cell",
+            "run_index": 0,
+            "seed": 42,
+            "E_min": -72.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:38+00:00",
+            "status": "solved",
+            "success": true,
+            "ground_state_reached": true,
+            "iterations": [
+              {
+                "it": 1,
+                "seed": 42,
+                "num_reads_requested": 31,
+                "num_sweeps": 32000,
+                "cpu_time_s": 1.4118781079999998,
+                "wall_time_s": 1.4119376029993873,
+                "num_reads": 31,
+                "energies": {
+                  "min": -72.0,
+                  "mean": -71.87096774193549,
+                  "median": -72.0,
+                  "max": -68.0,
+                  "std": 0.7067387838776337
+                },
+                "E_best": -72.0,
+                "n_reads_at_E_min": 30,
+                "p_gs": 0.967741935483871,
+                "n_distinct_ground_states": 1,
+                "n_valid_ground_states": 1,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 30,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": true,
+                "best_read_violations": {
+                  "coverage": 0,
+                  "endpoint": 0,
+                  "degree": 0,
+                  "cycle": 0,
+                  "other": 0
+                },
+                "ground_state_reads": [
+                  {
+                    "occurrences": 30,
+                    "class": "valid",
+                    "violation_categories": {
+                      "coverage": 0,
+                      "endpoint": 0,
+                      "degree": 0,
+                      "cycle": 0,
+                      "other": 0
+                    },
+                    "cycles": []
+                  }
+                ],
+                "qubo_size_before": {
+                  "variables": 88,
+                  "logical": 36,
+                  "aux": 52,
+                  "quadratic_terms": 235,
+                  "density": 0.06138975966562173,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 14.0
+                },
+                "stage_timings": {
+                  "build_s": 4.609973984770477e-07,
+                  "sample_s": 1.411941840997315,
+                  "unembed_s": null,
+                  "decode_s": 3.663900133688003e-05,
+                  "verify_s": 0.0001008890030789189,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/sa_cell/6x6_normal_v4/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                0,
+                0,
+                0,
+                0,
+                1,
+                2
+              ],
+              [
+                0,
+                3,
+                1,
+                1,
+                1,
+                2
+              ],
+              [
+                0,
+                3,
+                1,
+                4,
+                4,
+                2
+              ],
+              [
+                3,
+                3,
+                4,
+                4,
+                2,
+                2
+              ],
+              [
+                2,
+                2,
+                2,
+                2,
+                2,
+                5
+              ],
+              [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ]
+            ],
+            "best_board_violations": [],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:40+00:00"
+          }
+        ],
+        "sa_edge": [
+          {
+            "instance": "6x6_normal_v4",
+            "arm": "sa_edge",
+            "solver": "SA",
+            "encoding": "edge",
+            "run_index": 0,
+            "seed": 42,
+            "E_min": -108.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:39+00:00",
+            "status": "solved",
+            "success": true,
+            "ground_state_reached": true,
+            "iterations": [
+              {
+                "it": 1,
+                "seed": 42,
+                "num_reads_requested": 31,
+                "num_sweeps": 32000,
+                "cpu_time_s": 0.744923316,
+                "wall_time_s": 0.7449408270040294,
+                "num_reads": 31,
+                "energies": {
+                  "min": -108.0,
+                  "mean": -108.0,
+                  "median": -108.0,
+                  "max": -108.0,
+                  "std": 0.0
+                },
+                "E_best": -108.0,
+                "n_reads_at_E_min": 31,
+                "p_gs": 1.0,
+                "n_distinct_ground_states": 1,
+                "n_valid_ground_states": 1,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 31,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": true,
+                "best_read_violations": {
+                  "coverage": 0,
+                  "endpoint": 0,
+                  "degree": 0,
+                  "cycle": 0,
+                  "other": 0
+                },
+                "ground_state_reads": [
+                  {
+                    "occurrences": 31,
+                    "class": "valid",
+                    "violation_categories": {
+                      "coverage": 0,
+                      "endpoint": 0,
+                      "degree": 0,
+                      "cycle": 0,
+                      "other": 0
+                    },
+                    "cycles": []
+                  }
+                ],
+                "qubo_size_before": {
+                  "variables": 51,
+                  "logical": 51,
+                  "aux": 0,
+                  "quadratic_terms": 136,
+                  "density": 0.10666666666666667,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 6.0
+                },
+                "stage_timings": {
+                  "build_s": 6.210029823705554e-07,
+                  "sample_s": 0.7449428610052564,
+                  "unembed_s": null,
+                  "decode_s": 0.00014610499783884734,
+                  "verify_s": 9.381600102642551e-05,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/sa_edge/6x6_normal_v4/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                0,
+                0,
+                0,
+                0,
+                1,
+                2
+              ],
+              [
+                0,
+                3,
+                1,
+                1,
+                1,
+                2
+              ],
+              [
+                0,
+                3,
+                1,
+                4,
+                4,
+                2
+              ],
+              [
+                3,
+                3,
+                4,
+                4,
+                2,
+                2
+              ],
+              [
+                2,
+                2,
+                2,
+                2,
+                2,
+                5
+              ],
+              [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ]
+            ],
+            "best_board_violations": [],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:40+00:00"
+          }
+        ],
+        "qa_cell": [
+          {
+            "instance": "6x6_normal_v4",
+            "arm": "qa_cell",
+            "solver": "QA",
+            "encoding": "cell",
+            "run_index": 0,
+            "seed": null,
+            "E_min": -72.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:51+00:00",
+            "status": "no_ground_state",
+            "success": false,
+            "ground_state_reached": false,
+            "iterations": [
+              {
+                "it": 1,
+                "num_reads_requested": 250,
+                "annealing_time_us": 400,
+                "chain_strength": 16.04674988333095,
+                "chain_strength_prefactor": 1.2,
+                "chain_break_fraction_mean": 0.0,
+                "chain_break_fraction_max": 0.0,
+                "embedding_sha256": "aae6dcd515a51f6dc05018946753a20130b6eeaedcd533019c509096a01beae9",
+                "embedding_max_chain": 2,
+                "embedding_physical_qubits": 107,
+                "timing": {
+                  "qpu_sampling_time": 129925.0,
+                  "qpu_anneal_time_per_sample": 400.0,
+                  "qpu_readout_time_per_sample": 59.13,
+                  "qpu_access_time": 164559.4,
+                  "qpu_access_overhead_time": 1393.6,
+                  "qpu_programming_time": 34634.4,
+                  "qpu_delay_time_per_sample": 60.57,
+                  "post_processing_overhead_time": 1.0,
+                  "total_post_processing_time": 1.0
+                },
+                "qpu_access_time_us": 164559,
+                "wall_time_s": 0.6685296279974864,
+                "network_overhead_s": 0.5039706279974864,
+                "solver_id": "Advantage2_system1",
+                "graph_id": "01971b5a0f",
+                "problem_id": "a6e7ac5d-b7a8-425e-846a-5f559766987c",
+                "attempts": 1,
+                "num_reads": 250,
+                "energies": {
+                  "min": -70.0,
+                  "mean": -58.264,
+                  "median": -58.0,
+                  "max": -42.0,
+                  "std": 4.682980247662806
+                },
+                "E_best": -70.0,
+                "n_reads_at_E_min": 0,
+                "p_gs": 0.0,
+                "n_distinct_ground_states": 0,
+                "n_valid_ground_states": 0,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 0,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": true,
+                "best_read_violations": {
+                  "coverage": 0,
+                  "endpoint": 0,
+                  "degree": 0,
+                  "cycle": 0,
+                  "other": 0
+                },
+                "ground_state_reads": [],
+                "qubo_size_before": {
+                  "variables": 88,
+                  "logical": 36,
+                  "aux": 52,
+                  "quadratic_terms": 235,
+                  "density": 0.06138975966562173,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 14.0
+                },
+                "stage_timings": {
+                  "build_s": 1.7099955584853888e-07,
+                  "sample_s": 0.6808539359990391,
+                  "unembed_s": null,
+                  "decode_s": 0.0,
+                  "verify_s": 0.0,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/qa_cell/6x6_normal_v4/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                0,
+                0,
+                0,
+                0,
+                1,
+                2
+              ],
+              [
+                0,
+                3,
+                1,
+                1,
+                1,
+                2
+              ],
+              [
+                0,
+                3,
+                1,
+                4,
+                4,
+                2
+              ],
+              [
+                3,
+                3,
+                4,
+                4,
+                2,
+                2
+              ],
+              [
+                2,
+                2,
+                2,
+                2,
+                2,
+                5
+              ],
+              [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ]
+            ],
+            "best_board_violations": [],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:52+00:00"
+          }
+        ],
+        "qa_edge": [
+          {
+            "instance": "6x6_normal_v4",
+            "arm": "qa_edge",
+            "solver": "QA",
+            "encoding": "edge",
+            "run_index": 0,
+            "seed": null,
+            "E_min": -108.0,
+            "eps": 1e-06,
+            "host": "krater16.cip.ifi.lmu.de",
+            "slurm_job_id": "224625",
+            "timestamp_start": "2026-10-18T14:17:52+00:00",
+            "status": "solved",
+            "success": true,
+            "ground_state_reached": true,
+            "iterations": [
+              {
+                "it": 1,
+                "num_reads_requested": 250,
+                "annealing_time_us": 400,
+                "chain_strength": 10.508633238866967,
+                "chain_strength_prefactor": 1.6,
+                "chain_break_fraction_mean": 0.0,
+                "chain_break_fraction_max": 0.0,
+                "embedding_sha256": "7ca4fdb1d5fe2789c83663113eddeab741f1c4703884b50f2a2cd67a1be6003a",
+                "embedding_max_chain": 2,
+                "embedding_physical_qubits": 64,
+                "timing": {
+                  "qpu_sampling_time": 128155.0,
+                  "qpu_anneal_time_per_sample": 400.0,
+                  "qpu_readout_time_per_sample": 52.05,
+                  "qpu_access_time": 162788.2,
+                  "qpu_access_overhead_time": 15871.8,
+                  "qpu_programming_time": 34633.2,
+                  "qpu_delay_time_per_sample": 60.57,
+                  "post_processing_overhead_time": 1.0,
+                  "total_post_processing_time": 1.0
+                },
+                "qpu_access_time_us": 162788,
+                "wall_time_s": 0.6709233169967774,
+                "network_overhead_s": 0.5081353169967775,
+                "solver_id": "Advantage2_system1",
+                "graph_id": "01971b5a0f",
+                "problem_id": "cb5bcd47-8ea7-4c10-b2fe-6cdc440c1a5b",
+                "attempts": 1,
+                "num_reads": 250,
+                "energies": {
+                  "min": -108.0,
+                  "mean": -102.148,
+                  "median": -102.0,
+                  "max": -93.0,
+                  "std": 2.55305620776355
+                },
+                "E_best": -108.0,
+                "n_reads_at_E_min": 6,
+                "p_gs": 0.024,
+                "n_distinct_ground_states": 1,
+                "n_valid_ground_states": 1,
+                "n_cyclic_ground_states": 0,
+                "n_relaxed_ground_states": 0,
+                "reads_at_E_min_by_class": {
+                  "valid": 6,
+                  "cyclic": 0,
+                  "relaxed": 0
+                },
+                "relaxation_violation_at_ground_state": 0,
+                "best_read_valid": true,
+                "best_read_violations": {
+                  "coverage": 0,
+                  "endpoint": 0,
+                  "degree": 0,
+                  "cycle": 0,
+                  "other": 0
+                },
+                "ground_state_reads": [
+                  {
+                    "occurrences": 6,
+                    "class": "valid",
+                    "violation_categories": {
+                      "coverage": 0,
+                      "endpoint": 0,
+                      "degree": 0,
+                      "cycle": 0,
+                      "other": 0
+                    },
+                    "cycles": []
+                  }
+                ],
+                "qubo_size_before": {
+                  "variables": 51,
+                  "logical": 51,
+                  "aux": 0,
+                  "quadratic_terms": 136,
+                  "density": 0.10666666666666667,
+                  "coef_min_abs": 2.0,
+                  "coef_max_abs": 6.0
+                },
+                "stage_timings": {
+                  "build_s": 1.5999830793589354e-07,
+                  "sample_s": 0.6869588010013103,
+                  "unembed_s": null,
+                  "decode_s": 0.00019763100135605782,
+                  "verify_s": 0.0001392819976899773,
+                  "find_cycles_s": 0.0
+                },
+                "raw_file": "raw/qa_edge/6x6_normal_v4/run0_it1.json.gz",
+                "cycles_found": []
+              }
+            ],
+            "cegar_iterations_used": 1,
+            "cycle_terms_added": 0,
+            "best_board": [
+              [
+                0,
+                0,
+                0,
+                0,
+                1,
+                2
+              ],
+              [
+                0,
+                3,
+                1,
+                1,
+                1,
+                2
+              ],
+              [
+                0,
+                3,
+                1,
+                4,
+                4,
+                2
+              ],
+              [
+                3,
+                3,
+                4,
+                4,
+                2,
+                2
+              ],
+              [
+                2,
+                2,
+                2,
+                2,
+                2,
+                5
+              ],
+              [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ]
+            ],
+            "best_board_violations": [],
+            "error": null,
+            "timestamp_end": "2026-10-18T14:17:52+00:00"
+          }
+        ]
+      }
+    }
+  }
+}
