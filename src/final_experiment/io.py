@@ -60,7 +60,20 @@ def atomic_write_text(path, text):
         f.write(text)
         f.flush()
         os.fsync(f.fileno())
-    os.replace(tmp, path)
+    _replace(tmp, path)
+
+
+def _replace(tmp, path, attempts=20):
+    """os.replace mit Wiederholung: unter Windows kann ein anderer Prozess
+    (Virenscanner, Indexer, Leser) die Zieldatei kurz sperren."""
+    for k in range(attempts):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if k == attempts - 1:
+                raise
+            time.sleep(0.05 * (k + 1))
 
 
 def atomic_write_json(path, obj):
@@ -108,7 +121,7 @@ def write_gz_json(path, obj):
     tmp = path.with_name(path.name + f".tmp{os.getpid()}")
     with gzip.open(tmp, "wt", encoding="utf-8") as f:
         f.write(dumps(obj))
-    os.replace(tmp, path)
+    _replace(tmp, path)
 
 
 def sha256_file(path):
@@ -158,8 +171,14 @@ class Progress:
         self.write()
 
     def write(self):
+        """Heartbeat schreiben. Ein Fehler hier (z.B. gesperrte Datei) darf
+        niemals einen Run abbrechen -> nur melden."""
         self.state["updated"] = now_iso()
-        atomic_write_json(self.path, self.state)
+        try:
+            atomic_write_json(self.path, self.state)
+        except OSError as e:
+            print(f"      [!] progress.json nicht geschrieben ({e}); Lauf geht weiter",
+                  flush=True)
 
     def phase(self, name):
         self.state["phase"] = name

@@ -330,7 +330,14 @@ def qa_run(spec, base, embedding, emb_seed, edgelist, sinfo, on_call, log):
             wall = time.perf_counter() - t0
             timing = dict(ss.info.get("timing", {}))
             qpu_us = int(timing.get("qpu_access_time", 0))
-            on_call(qpu_us)
+            try:
+                on_call(qpu_us)
+            except Exception as e:
+                # Das QPU-Ergebnis ist bezahlt und darf nicht verloren gehen; die
+                # QPU-Zeit steht ohnehin im Record (timing) und laesst sich
+                # nachbuchen.
+                log(f"      [!] QPU-Zeit nicht verbucht ({type(e).__name__}: {e})")
+                extra["budget_booking_failed"] = True
             st = chain_stats(state["emb"])
             names = ss.record.dtype.names
             cbf = (ss.record.chain_break_fraction if "chain_break_fraction" in names

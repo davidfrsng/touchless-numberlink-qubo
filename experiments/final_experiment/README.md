@@ -622,7 +622,7 @@ results/final_experiment/<timestamp>/
   raw/<arm>/<instance>/[T<t>_]run<r>_it<i>.json.gz   full SampleSet (T<t>_ for QA)
   progress.json          heartbeat for the dashboard
   log.txt                full log
-  summary.json           written by phase finalize
+  summary.json.gz        written by phase finalize (compact JSON, gzip)
 ```
 
 - JSONL files are **append-only** (one complete JSON object per line, flushed
@@ -632,7 +632,7 @@ results/final_experiment/<timestamp>/
 - All other files are written atomically (write to a temp file, then rename).
 - Git (DECIDED): `config.json`, `environment.json`, `manifest.json`,
   `preflight.json`, `budget_estimate.json`, all `runs_*.jsonl`,
-  `embedding_stats.jsonl` and `summary.json` are committed. `raw/`, `qubos/`,
+  `embedding_stats.jsonl` and `summary.json.gz` are committed. `raw/`, `qubos/`,
   `embeddings/` are git-ignored and backed up externally — OPEN-7: where.
 
 ### 15.1 Per-run record (`runs_<arm>.jsonl`)

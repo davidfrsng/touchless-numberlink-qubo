@@ -53,7 +53,8 @@ from final_experiment import estimate as ES  # noqa: E402
 from final_experiment import runner as R  # noqa: E402
 from final_experiment.io import (BugAbort, Log, Progress, now_iso,  # noqa: E402
                                  atomic_write_json, read_json, append_jsonl,
-                                 read_jsonl, sha256_file, sha256_text, dumps)
+                                 read_jsonl, sha256_file, sha256_text, dumps,
+                                 write_gz_json)
 from final_experiment import budget  # noqa: E402
 
 PHASES = ["env", "dataset", "preflight", "embed", "estimate", "sa", "qa",
@@ -678,9 +679,13 @@ def phase_finalize(ctx):
         out["instances"][rec["id"]] = {"features": rec,
                                        "preflight": pf["instances"].get(rec["id"]),
                                        "arms": arms}
-    atomic_write_json(ctx.run_dir / "summary.json", out)
+    # Kompakt + gzip: beim Hauptlauf waere die eingerueckte Datei ~80 MB
+    # (zu gross fuer Git), so ~5 MB.
+    path = ctx.run_dir / "summary.json.gz"
+    write_gz_json(path, out)
     n = sum(len(v) for v in runs.values())
-    ctx.log(f"  summary.json: {len(out['instances'])} Instanzen, {n} Run-Records")
+    ctx.log(f"  {path.name}: {len(out['instances'])} Instanzen, {n} Run-Records, "
+            f"{path.stat().st_size / 1e6:.1f} MB")
 
 
 FUNCS = {"env": phase_env, "dataset": phase_dataset, "preflight": phase_preflight,
