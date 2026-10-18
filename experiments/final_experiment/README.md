@@ -781,13 +781,13 @@ token handling.
 
 | ID | Topic | Status / options |
 |---|---|---|
-| OPEN-1 | exclusion list (Section 4.1) | audited 2026-10-15 (headers corrected, duplicates added); author confirms once before the run |
-| OPEN-2 | skewed size distribution | add large game instances / keep and stratify / cap per stratum |
+| OPEN-1 | exclusion list (Section 4.1) | RESOLVED 2026-10-18: confirmed complete by the author (103 instances) |
+| OPEN-2 | skewed size distribution | RESOLVED 2026-10-18: no cap, all 103 instances; results are reported per hardness stratum and grid size |
 | OPEN-3 | uniqueness of solutions | RESOLVED 2026-10-15: all 103 unique (SAT check per free cell); repeated in `dataset` |
-| OPEN-4 | preprocessing extensions | brainstorming pending; every new filter must pass the soundness gate |
+| OPEN-4 | preprocessing extensions | RESOLVED 2026-10-18: keep exactly the three thesis filters |
 | OPEN-5 | QPU budget for the paper | RESOLVED 2026-10-16 (supervisor): about 50 h are left in the current D-Wave contract, valid until **2026-10-31**; the next contract from 2026-11-01 may have fewer hours per month. QA runs should therefore finish before 2026-10-31 |
 | OPEN-6 | LMU environment | supervisor (2026-10-16): Slurm cluster of the CIP pool; the chair's workstations are possible if the compute is too large (needs a compute estimate). Python version, lock file, job layout still open |
-| OPEN-7 | external backup location for `raw/`, `qubos/`, `embeddings/` | undecided |
+| OPEN-7 | external backup location for `raw/`, `qubos/`, `embeddings/` | RESOLVED 2026-10-18: two copies, cluster home + laptop (copied back with scp after each run); an extra archive is optional |
 | OPEN-8 | tuned parameters | thesis tuning + 400 µs decided; tuning winners lay at the range edge — re-tuning explicitly not planned |
 | OPEN-9 | duplicates | RESOLVED 2026-10-15: checked, 4 duplicates excluded, check is a hard gate in `dataset` |
 | OPEN-10 | budget tracker | RESOLVED 2026-10-18: separate paper budget, 50 h valid until 2026-10-31 (Section 11) |
