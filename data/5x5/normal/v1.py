@@ -1,4 +1,4 @@
-# Echte Flow-Free Instanz: Level 3, 5x5, 5 Farben
+# Flow Free instance, transcribed from the Flow Free app (level 3, pack not recorded), 5x5, 5 colors
 #
 #  .  Y  B  G  .
 #  .  .  .  R  .

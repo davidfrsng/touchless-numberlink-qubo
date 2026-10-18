@@ -1,4 +1,4 @@
-# Echte Flow-Free Instanz: 8x8, 9 Farben
+# Flow Free instance, transcribed from the Flow Free app (pack/level not recorded), 8x8, 9 colors
 #
 # Layout (h=Cyan, g=Gruen, r=Rot, v=Violett, p=Pink, b=Blau, m=Magenta, o=Orange, s=Salmon):
 #   h x x h g x x x

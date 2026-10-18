@@ -1,4 +1,5 @@
-# Flow Free 4x4, 3 Farben — Instanz "xxx1,x3xx,xx2x,2x31":
+# Self-created instance, NOT from the Flow Free app: proof-of-concept baseline, 4x4, 3 colors
+# Layout "xxx1,x3xx,xx2x,2x31":
 #
 #  .  .  .  1
 #  .  3  .  .

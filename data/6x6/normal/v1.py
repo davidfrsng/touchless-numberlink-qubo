@@ -1,4 +1,4 @@
-# Echte Flow-Free Instanz: 6x6, 4 Farben
+# Self-created instance, NOT from the Flow Free app: infeasible on purpose (SAT-verified), 6x6, 4 colors
 #
 # Layout (g=Gelb, r=Rot, b=Blau, v=Violett):
 #   x x x x x g

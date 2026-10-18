@@ -66,10 +66,32 @@ def get_endpoint_color(x, y):
 '''
 
 
-def render_instance_source(width, height, used_colors, endpoints):
+def provenance_line(source, width, height, n):
+    """Kopfzeile mit der Herkunft der Instanz.
+    source: {"kind": "game" | "self", "pack": str, "level": str}; None = selbst
+    erstellt (z.B. im Test_Program gezeichnete Puzzles)."""
+    size = f"{width}x{height}, {n} colors"
+    if source is None or source.get("kind") != "game":
+        return f"# Self-created instance, NOT from the Flow Free app, {size}"
+    pack = source.get("pack", "").strip()
+    level = source.get("level", "").strip()
+    if pack and level:
+        where = f"pack: {pack}, level: {level}"
+    elif pack:
+        where = f"pack: {pack}, level not recorded"
+    elif level:
+        where = f"level {level}, pack not recorded"
+    else:
+        where = "pack/level not recorded"
+    return (f"# Flow Free instance, transcribed from the Flow Free app "
+            f"({where}), {size}")
+
+
+def render_instance_source(width, height, used_colors, endpoints, source=None):
     """Erzeugt den vollstaendigen Quelltext einer Instanz-Datei (str).
     used_colors: Liste [(name, hex, short)] (Index = Farb-ID).
-    endpoints:   {farb_id: [(x1,y1), (x2,y2)]}."""
+    endpoints:   {farb_id: [(x1,y1), (x2,y2)]}.
+    source:      Herkunft fuer die Kopfzeile, siehe provenance_line."""
     n = len(used_colors)
     const = [name.upper() for name, _, _ in used_colors]
     cell_short = {}
@@ -77,7 +99,7 @@ def render_instance_source(width, height, used_colors, endpoints):
         for p in pts:
             cell_short[p] = used_colors[c][2]
 
-    L = [f"# Flow-Free Instanz (manuell erstellt), {width}x{height}, {n} Farben",
+    L = [provenance_line(source, width, height, n),
          "#"]
     for y in range(height):
         row = "#  " + "  ".join(cell_short.get((x, y), ".")
@@ -234,6 +256,25 @@ class EditorApp:
             row=0, column=2, padx=(0, 10))
         tk.Button(bottom, text="Speichern", command=self.save).grid(
             row=0, column=3, padx=6)
+
+        # Herkunft -> Kopfzeile der Instanz-Datei (siehe provenance_line)
+        origin = tk.Frame(root, padx=8, pady=4)
+        origin.pack(fill="x")
+        tk.Label(origin, text="Herkunft").grid(row=0, column=0)
+        self.kind_var = tk.StringVar(value="game")
+        tk.Radiobutton(origin, text="aus dem Spiel", value="game",
+                       variable=self.kind_var).grid(row=0, column=1)
+        tk.Radiobutton(origin, text="selbst erstellt", value="self",
+                       variable=self.kind_var).grid(row=0, column=2, padx=(0, 10))
+        tk.Label(origin, text="Pack").grid(row=0, column=3)
+        self.pack_var = tk.StringVar(value="")
+        tk.Entry(origin, width=16, textvariable=self.pack_var).grid(
+            row=0, column=4, padx=(2, 10))
+        tk.Label(origin, text="Level").grid(row=0, column=5)
+        self.level_var = tk.StringVar(value="")
+        tk.Entry(origin, width=6, textvariable=self.level_var).grid(
+            row=0, column=6, padx=(2, 10))
+
         self.status = tk.Label(root, text="", anchor="w", justify="left",
                                padx=8, pady=4)
         self.status.pack(fill="x")
@@ -337,12 +378,16 @@ class EditorApp:
                     "Trotzdem als neue Version speichern?"):
                 return
 
+        source = {"kind": self.kind_var.get(),
+                  "pack": self.pack_var.get(), "level": self.level_var.get()}
         solvable = check_solvable(w, h, used_colors, endpoints)
         if solvable is False:
+            hint = ("Spiel-Level sind immer loesbar - wahrscheinlich ein "
+                    "Eingabefehler.\n" if source["kind"] == "game" else "")
             if not messagebox.askyesno(
                     "Nicht loesbar",
                     "Der SAT-Solver findet KEINE Loesung fuer diese Instanz.\n"
-                    "Trotzdem speichern?"):
+                    + hint + "Trotzdem speichern?"):
                 return
 
         size = f"{w}x{h}"
@@ -353,13 +398,16 @@ class EditorApp:
         ver = next_version(folder) + ".py"
         path = folder / ver
 
-        src = render_instance_source(w, h, used_colors, endpoints)
+        src = render_instance_source(w, h, used_colors, endpoints, source)
         path.write_text(src, encoding="utf-8")
         rel = path.relative_to(ROOT)
         sv = ("loesbar" if solvable else
               "UNGEPRUEFT (Solver fehlt)" if solvable is None else "NICHT loesbar")
+        note = ("\n\nSelbst erstellt: auf die Ausschlussliste in "
+                "experiments/final_experiment/README.md (Section 4.1) setzen."
+                if source["kind"] == "self" else "")
         messagebox.showinfo("Gespeichert",
-                            f"Instanz gespeichert:\n{rel}\nSAT-Status: {sv}")
+                            f"Instanz gespeichert:\n{rel}\nSAT-Status: {sv}" + note)
 
 
 def launch():

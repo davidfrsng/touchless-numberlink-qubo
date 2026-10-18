@@ -1,3 +1,4 @@
+# Flow Free instance, transcribed from the Flow Free app (pack/level not recorded), 7x7, 7 colors
 """
 Flow Free 7x7 - Normal v2
 

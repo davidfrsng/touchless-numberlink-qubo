@@ -1,4 +1,4 @@
-# Flow-Free Instanz (manuell erstellt), 6x5, 4 Farben
+# Self-created instance, NOT from the Flow Free app: cycle demonstration, 6x5, 4 colors
 #
 #  Y  .  .  .  .  Y
 #  .  .  .  .  .  .

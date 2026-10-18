@@ -1,4 +1,4 @@
-# Flow-Free Instanz (manuell erstellt), 7x8, 6 Farben
+# Flow Free instance, transcribed from the Flow Free app (pack/level not recorded), 7x8, 6 colors
 #
 #  G  .  .  .  .  .  .
 #  .  .  Y  .  .  B  P

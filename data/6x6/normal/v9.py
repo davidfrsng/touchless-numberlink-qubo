@@ -1,3 +1,4 @@
+# Flow Free instance, transcribed from the Flow Free app (pack/level not recorded), 6x6, 4 colors
 """
 Flow Free 6x6 - Normal v9
 

@@ -1,4 +1,4 @@
-# Flow-Free Instanz (manuell erstellt), 5x5, 3 Farben
+# Self-created instance, NOT from the Flow Free app: degenerate (edge-relaxation counterexample), 5x5, 3 colors
 #
 #  .  .  .  .  R
 #  .  .  R  .  .

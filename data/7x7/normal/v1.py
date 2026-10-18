@@ -1,4 +1,4 @@
-# Echte Flow-Free Instanz: 7x7, 7 Farben
+# Flow Free instance, transcribed from the Flow Free app (pack/level not recorded), 7x7, 7 colors
 #
 # Layout (g=Gelb, b=Blau, r=Rot, o=Orange, p=Pink, w=Gruen, h=Hellblau):
 #   x x x x g x b
