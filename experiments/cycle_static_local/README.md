@@ -1,4 +1,4 @@
-# Statisches Verbot von 2×2-Zyklen (Idee, noch nicht implementiert)
+# Statisches Verbot lokaler Zyklen (Idee, noch nicht implementiert)
 
 **Status:** Idee vom 2026-10-18. Wird nur umgesetzt, **wenn nach dem Hauptlauf
 (`final_experiment`) und dem Zyklus-PoC (`cycle_PoC`) genug QPU-Zeit übrig ist**
@@ -12,8 +12,11 @@ geht nicht: Es gibt exponentiell viele, und eine globale Zusammenhangs-Bedingung
 (Subtour-Eliminierung oder Ordnungsvariablen wie beim TSP) bläht das QUBO so auf,
 dass es nicht mehr einbettbar ist.
 
-**Billige lokale Teillösung:** statisch **alle 2×2-Blöcke einer Farbe** verbieten.
-Das sind die kleinsten möglichen Zyklen (r = 4). In gescheiterten Reads tauchen
+**Billige lokale Teillösung:** kleine, **lokale Zyklen statisch** verbieten, zuerst
+alle **2×2-Blöcke einer Farbe**. Das sind die kleinsten möglichen Zyklen
+(r = 4). Erweiterbar auf weitere lokale Muster wie 2×3-Ringe (r = 6) oder
+3×3-Ringe um eine Zelle (r = 8); jedes größere Muster kostet mehr Hilfsvariablen
+und verbietet seltener auftretende Zyklen. In gescheiterten Reads tauchen
 Zyklen sehr häufig auf, weil ein Zyklus lokal alle Grad-Bedingungen erfüllt und
 damit ein billiges lokales Minimum ist.
 
