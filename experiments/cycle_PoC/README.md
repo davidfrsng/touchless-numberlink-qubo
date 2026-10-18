@@ -19,10 +19,14 @@ Das muss das Experiment zeigen (Hauptmetrik M0).
 
 Mit P = 8 enthielt kein einziger von 1000 Reads mehr den Zyklus.
 
-Einschraenkung: M0 zaehlt bisher genau den einen 2x2-Zyklus dieser Instanz
-(Zellen (3,3), (3,4), (4,4), (4,3), Farbe 0), nicht jede Zyklus-Meldung des
-Verifiers. Fuer den finalen Nachweis wird M0 ueber die Zyklus-Kategorie des
-Verifiers auf allen Reads gezaehlt.
+**Definition von M0 (festgelegt 2026-10-18):** Anteil aller Reads (beliebige
+Energie), die einen der **verbotenen** Zyklen enthalten, also genau das, was der
+Zyklus-Term verbietet. Zur Information zaehlt `control.py` zusaetzlich:
+- Reads mit **irgendeinem** echten Zyklus: Der Effekt ist kleiner (Test, cell/SA:
+  130 -> 89 von 200), weil Reads oberhalb von E_min oft andere Zyklen an anderen
+  Stellen haben, die der Term gar nicht betrifft.
+- Reads mit **Zyklus-Meldung des Verifiers**: als Metrik ungeeignet, weil sie auch
+  abgetrennte Bruchstuecke zaehlt (fast jeder nicht gueltige Read, 199 von 200).
 
 ### Testaufbau
 
@@ -37,7 +41,7 @@ unabhaengig), alpha = 0.05.
 
 | # | Metrik | Bedeutung |
 |---|---|---|
-| **M0** | **Anteil Reads mit Zyklus-Verletzung** | **Beseitigt CEGAR die Zyklen? (Hauptmetrik)** |
+| **M0** | **Anteil Reads mit einem verbotenen Zyklus (beliebige Energie)** | **Beseitigt CEGAR die Zyklen? (Hauptmetrik)** |
 | M1 | Anteil Reads, die die gueltige Loesung treffen | Findet der Solver die Loesung haeufiger? |
 | M2 | Anteil gueltiger Reads unter allen Reads bei E_min | Ist ein erreichter Grundzustand auch eine Loesung? |
 
@@ -67,7 +71,8 @@ Ergebnis bisher:
   meisten Reads haengen in anderen lokalen Minima bei -56, -54 und -52
   (je 1000 Reads: ohne Term 290 bei -56, mit Term 188). Auch P = 8 erhoeht M1
   nicht (3 / 1000).
-- Ausstehend: dieselbe Kontrollmessung fuer edge und fuer QA.
+- Diese Zahlen stammen aus Vorab-Messungen (Skripte im Scratchpad, 31 Reads pro
+  Batch). Die endgueltige Messung macht `control.py` (siehe unten).
 
 ## Warum diese Instanz
 
@@ -85,7 +90,7 @@ Grundzustand. Zyklen kommen dort nie vor, deshalb dieses eigene Experiment.
 
 ```
 fuer it = 1 .. cycle_max_iter:
-    sample (SA 31 Reads / QA 250 Reads)
+    sample (SA 100 Reads / QA 1000 Reads, wie im Hauptlauf)
     Grundzustands-Reads = alle Reads mit E <= E_min + 1e-6
     keiner                       -> no_ground_state (Run scheitert)
     einer davon gueltig          -> solved
@@ -112,12 +117,30 @@ nach cycle_max_iter Iterationen  -> cegar_exhausted
 
 | | A | B | M | P | cs | SA | QA |
 |---|---|---|---|---|---|---|---|
-| cell | 2 | 1 | 4 | 2 | 1.2 | 31 Reads x 32000 Sweeps | 250 Reads, 400 us |
-| edge | 1 | 1 | - | 1 | 1.6 | 31 Reads x 32000 Sweeps | 250 Reads, 400 us |
+| cell | 2 | 1 | 4 | 2 | 1.2 | 100 Reads x 32000 Sweeps | 1000 Reads, 400 us |
+| edge | 1 | 1 | - | 1 | 1.6 | 100 Reads x 32000 Sweeps | 1000 Reads, 400 us |
 
 10 Runs pro Arm, `cycle_max_iter = 5`, SA-Seed `42 + r + 1000(it-1)`,
-QA: `Advantage2_system1`, bestes Embedding aus Seeds 0-4, Re-Embedding mit
-Warmstart (`embed_warm`), QPU-Verbrauch im Budget-Tracker.
+QA: `Advantage2_system1`, Chain-Strength auf der Spin-Form, bestes Embedding aus
+Seeds 0-4 (max. Chain -> Streuung -> Qubits), Re-Embedding mit Warmstart wie im
+Hauptlauf (`final_experiment.embed.reembed_warm`), QPU-Verbrauch im
+Paper-Budget (50 h bis 31.10.). Die Annealing-Zeit ist fest 400 us
+(`--annealing_time_us=T` aendert sie).
+
+## Kontrollmessung (`control.py`, Hauptergebnis)
+
+Basis-QUBO gegen QUBO mit **allen** Zyklus-Termen, also dem Endzustand einer
+konvergierten CEGAR-Schleife. Verboten werden alle echten Zyklen aller
+Zyklus-Grundzustaende aus der SAT-Aufzaehlung (cell: 1 Zyklus, edge: 4).
+Beide QUBOs bekommen gleich viele Reads, abwechselnd in Batches (SA: Seeds
+5000 + b bzw. 6000 + b; QA: je ein QPU-Aufruf). Gespeichert werden nur Zaehler
+(M0, M1, M2, Reads bei E_min nach Klasse) pro Batch und gesamt; die Statistik
+(Fisher-Test) kommt in die Auswertung.
+
+| | Default |
+|---|---|
+| SA | 2000 Reads pro QUBO in Batches zu 100 |
+| QA | 10000 Reads pro QUBO in Aufrufen zu 1000, 400 us (QPU etwa 2 x 6 s) |
 
 ## Aufruf
 
@@ -129,7 +152,19 @@ python experiments/cycle_PoC/run.py --qubo=edge --solver=qa
 
 # Overrides wie in sa_solver/qa_solver:
 python experiments/cycle_PoC/run.py --qubo=cell --solver=sa --sa_reads=300 --num_runs=3
+
+# Kontrollmessung (Hauptergebnis), je Encoding und Solver:
+python experiments/cycle_PoC/control.py --qubo=cell --solver=sa
+python experiments/cycle_PoC/control.py --qubo=edge --solver=sa
+python experiments/cycle_PoC/control.py --qubo=cell --solver=qa     # QPU
+python experiments/cycle_PoC/control.py --qubo=edge --solver=qa     # QPU
+
+# Testen ohne QPU (Simulator, kein Budget): --mock-qpu an run.py/control.py
 ```
+
+**QA-Teile erst nach dem Hauptlauf starten:** Beide Experimente buchen in
+dieselbe Budget-Datei (`results/qpu_budget_paper.json`), und waehrend der
+Hauptlauf laeuft, wird auf dem Cluster kein neuer Code gezogen.
 
 Der Token kommt **nur** aus der Umgebungsvariable (PowerShell:
 `$env:DWAVE_API_TOKEN = "..."`), keine `.env`.
@@ -144,7 +179,13 @@ results/cycle_PoC/<size>/<instance>/<encoding>_<solver>/<timestamp>/
                  QA: QPU-Zeit, Chain-Breaks, Embedding; plus einfache Zaehler
 ```
 
-Nur die Summary, keine Analyse. Die Auswertung kommt separat.
+```
+results/cycle_PoC/<size>/<instance>/control_<encoding>_<solver>/<timestamp>/
+  summary.json   verbotene Zyklen, QUBO-Groessen, Embeddings (QA), Zaehler
+                 M0/M1/M2 pro Batch und gesamt
+```
+
+Nur die Summaries, keine Analyse. Die Auswertung kommt separat.
 
 ## Erste Tests (2026-10-15, cell / SA)
 
@@ -156,10 +197,11 @@ Nur die Summary, keine Analyse. Die Auswertung kommt separat.
 Beobachtung: Der Zyklus wird etwa 2,6-mal haeufiger gesampelt als die Loesung.
 Bei 31 Reads findet SA die gueltige Loesung nie.
 
-## Offen
+## Stand (2026-10-18)
 
-- M0 ueber die volle Zyklus-Kategorie des Verifiers auf allen Reads zaehlen
-  (bisher nur der bekannte 2x2-Zyklus) und dieselbe Messung fuer edge und QA.
-- Read-Budget fuer den PoC: 31 Reads (wie Hauptlauf) zeigen zwar den Zyklus,
-  loesen aber nie; 300 Reads zeigen die ganze CEGAR-Wirkung.
-- Edge und QA sind implementiert, aber noch nicht getestet.
+- `run.py` und `control.py` sind fuer cell/edge x SA/QA implementiert und
+  getestet: SA echt, QA im Mock-Modus (die Mock-Ergebnisse sind bedeutungslos,
+  sie pruefen nur den Code). Test `control.py` cell/SA mit 200 Reads: verbotener
+  Zyklus ohne Term 49, mit Term 3.
+- Offen: die endgueltigen Laeufe (SA sofort moeglich, QA nach dem Hauptlauf) und
+  die Auswertung.

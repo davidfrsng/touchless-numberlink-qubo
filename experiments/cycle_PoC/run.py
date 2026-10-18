@@ -20,10 +20,12 @@ Aufruf:
                 [--num_runs=N] [--cycle_max_iter=N] [--seed_base=N]
                 [--sa_reads=R] [--sa_sweeps=S] [--qa_reads=R]
                 [--annealing_time_us=T] [--cs_prefactor=P]
-                [--A=X] [--B=Y] [--M=Z] [--no-filter]
+                [--A=X] [--B=Y] [--M=Z] [--no-filter] [--mock-qpu]
 
   Default: data/6x5/normal/v1.py, --qubo=cell, --solver=sa.
   QA braucht die Umgebungsvariable DWAVE_API_TOKEN (keine .env).
+  --mock-qpu ersetzt die QPU durch einen Simulator (nur zum Testen, kein Budget).
+  Kontrollmessung (Basis-QUBO vs. QUBO mit Zyklus-Term): control.py.
 
 Output (results/cycle_PoC/<size>/<instance>/<encoding>_<solver>/<timestamp>/):
   - summary.json   Parameter + pro Run jede CEGAR-Iteration (keine Analyse)
@@ -49,6 +51,7 @@ sys.path.insert(0, str(ROOT / "experiments" / "solution_verifier"))
 
 import dimod  # noqa: E402
 import networkx as nx  # noqa: E402
+from minorminer import find_embedding  # noqa: E402
 from dwave.samplers import SimulatedAnnealingSampler  # noqa: E402
 from sa_solver_easy import load_instance  # noqa: E402
 from qubo import (  # noqa: E402
@@ -71,7 +74,8 @@ SEED_ITER_STRIDE = 1000          # SA-Seed in Iteration i: seed_base + r + 1000(
 EMBEDDING_SEEDS = [0, 1, 2, 3, 4]
 EMB_TRIES, EMB_PATIENCE, EMB_TIMEOUT_S = 20, 30, 100
 
-# Parameter wie im final_experiment (Thesis-Tuning, anneal bewusst 400 us).
+# Parameter wie im final_experiment (Thesis-Tuning; Reads wie im Hauptlauf:
+# QA 1000, SA 100; Annealing-Zeit hier fest 400 us, per --annealing_time_us aenderbar).
 # Zyklus-Gewicht P = A, Kaskade M_ros = 2P (fest in add_cycle_penalty).
 DEFAULT_PROFILE = {
     "cell": {"A": 2.0, "B": 1.0, "M": 4.0, "cs_prefactor": 1.2},
@@ -79,8 +83,8 @@ DEFAULT_PROFILE = {
 }
 COMMON_PROFILE = {
     "num_runs": 10, "cycle_max_iter": 5, "seed_base": 42,
-    "sa_reads": 31, "sa_sweeps": 32000,
-    "qa_reads": 250, "annealing_time_us": 400,
+    "sa_reads": 100, "sa_sweeps": 32000,
+    "qa_reads": 1000, "annealing_time_us": 400,
 }
 
 
@@ -112,8 +116,49 @@ def classify_ground_state(inst, encoding, sample, allowed, var_of):
     return ("cyclic" if cycles else "relaxed"), cats, cycles, board
 
 
+def classify_all_reads(inst, encoding, ss, allowed, var_of, n_logical,
+                       targets=None):
+    """M0 ueber ALLE Reads (beliebige Energie), per num_occurrences:
+    reads_with_forbidden_cycle  enthaelt einen der verbotenen Zyklen (targets,
+                                Schluessel (Farbe, frozenset(var_ids)))
+    reads_with_genuine_cycle    enthaelt irgendeinen echten Zyklus
+    reads_with_cycle_violation  Zyklus/Disconnect-Meldung des Verifiers (zaehlt
+                                auch Bruchstuecke mit -> als Metrik ungeeignet)
+    reads_valid                 gueltige Loesung"""
+    order = list(ss.variables)
+    logical = [j for j, v in enumerate(order) if v < n_logical]
+    groups = {}
+    for i, occ in enumerate(ss.record.num_occurrences):
+        key = ss.record.sample[i, logical].tobytes()
+        if key in groups:
+            groups[key][1] += int(occ)
+        else:
+            groups[key] = [i, int(occ)]
+    out = {"reads_valid": 0, "reads_with_genuine_cycle": 0,
+           "reads_with_cycle_violation": 0}
+    if targets is not None:
+        out["reads_with_forbidden_cycle"] = 0
+    for i, occ in groups.values():
+        sample = dict(zip(order, (int(b) for b in ss.record.sample[i])))
+        board = reconstruct(inst, sample, encoding=encoding, allowed=allowed)
+        viol = verify(inst, board)
+        if not viol:
+            out["reads_valid"] += occ
+            continue
+        if categorize_violations(viol)["cycle"]:
+            out["reads_with_cycle_violation"] += occ
+        cyc = find_genuine_cycles(inst, encoding, board=board, sample=sample,
+                                  var_of=var_of)
+        if cyc:
+            out["reads_with_genuine_cycle"] += occ
+        if targets is not None and any(
+                (c["color"], frozenset(c["var_ids"])) in targets for c in cyc):
+            out["reads_with_forbidden_cycle"] += occ
+    return out
+
+
 def evaluate_sampleset(inst, encoding, bqm, ss, e_min, allowed, var_of,
-                       n_logical):
+                       n_logical, targets=None):
     """Wertet ALLE Reads aus: Energien auf dem logischen BQM, Grundzustands-
     Reads per num_occurrences gezaehlt, jeder verschiedene Grundzustand
     (gleiche logische Belegung) einmal dekodiert und verifiziert."""
@@ -162,6 +207,8 @@ def evaluate_sampleset(inst, encoding, bqm, ss, e_min, allowed, var_of,
     n_gs = sum(d["occ"] for d in distinct.values())
     return {
         "num_reads": n_reads,
+        **classify_all_reads(inst, encoding, ss, allowed, var_of, n_logical,
+                             targets),
         "energy_best": float(energies.min()),
         "energy_mean": float(energies.mean()),
         "energy_max": float(energies.max()),
@@ -206,7 +253,10 @@ def embed_best(bqm, edgelist):
         if not emb or set(bqm.variables) - set(emb):
             continue
         st = chain_lengths(emb)
-        key = (st["max_chain_length"], st["physical_qubits"])
+        lens = [len(c) for c in emb.values()]
+        std = (sum((n - st["mean_chain_length"]) ** 2 for n in lens) / len(lens)) ** 0.5
+        # wie im Hauptlauf: max. Chain -> Streuung -> Qubits
+        key = (st["max_chain_length"], std, st["physical_qubits"])
         if best is None or key < best[0]:
             best = (key, emb, seed)
     if best is None:
@@ -216,6 +266,8 @@ def embed_best(bqm, edgelist):
 
 def main():
     use_filter, overrides, positional = parse_cli(sys.argv[1:])
+    mock = "--mock-qpu" in positional
+    positional = [a for a in positional if not a.startswith("--")]
     inst_arg = positional[0] if positional else str(ROOT / DEFAULT_INSTANCE)
     encoding = overrides.pop("qubo", "cell")
     solver = overrides.pop("solver", "sa")
@@ -241,7 +293,7 @@ def main():
     size = f"{inst.WIDTH}x{inst.HEIGHT}"
     safe = Path(inst_arg).stem
     RUN_DIR = (ROOT / "results" / "cycle_PoC" / size / safe /
-               f"{encoding}_{solver}" /
+               f"{encoding}_{solver}{'_mock' if mock and solver == 'qa' else ''}" /
                datetime.now().strftime("%Y-%m-%d_%H-%M-%S"))
     RUN_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -293,17 +345,18 @@ def main():
     base = embedding0 = emb_seed = qpu_solver = None
     if solver == "qa":
         from final_experiment import budget  # Paper-Budget: 50 h bis 31.10.
-        from dwave.system import DWaveSampler
+        from final_experiment.embed import make_base_sampler, reembed_warm
         from dwave.embedding.chain_strength import uniform_torque_compensation
-        from sampling import make_sampler, embed_warm
-        budget.check_valid()
+        from sampling import make_sampler
         token = os.environ.get("DWAVE_API_TOKEN")
-        if not token:
-            print("[X] DWAVE_API_TOKEN ist nicht gesetzt.")
-            sys.exit(1)
-        print(f"\nVerbinde zu DWaveSampler ({SOLVER_NAME})...")
-        base = DWaveSampler(token=token, solver=SOLVER_NAME)
-        qpu_solver = base.solver.name
+        if not mock:
+            budget.check_valid()
+            if not token:
+                print("[X] DWAVE_API_TOKEN ist nicht gesetzt.")
+                sys.exit(1)
+        print(f"\nVerbinde zu {'MockDWaveSampler' if mock else SOLVER_NAME}...")
+        base = make_base_sampler(mock, token)
+        qpu_solver = "MockDWaveSampler" if mock else base.solver.name
         embedding0, emb_seed = embed_best(bqm_base, base.edgelist)
         if embedding0 is None:
             print("[X] Kein Embedding gefunden")
@@ -334,7 +387,10 @@ def main():
                     rec["seed"] = seed
                 else:
                     if it > 1:
-                        embedding = embed_warm(bqm, base, embedding, emb_seed)
+                        embedding, _meta = reembed_warm(bqm, embedding,
+                                                        base.edgelist, emb_seed)
+                        if embedding is None:
+                            raise RuntimeError("CEGAR-Re-Embedding fehlgeschlagen")
                     # SPIN-Form wie im Composite/Thesis-Tuning (BINARY waere 4x)
                     cs = uniform_torque_compensation(
                         bqm.spin, prefactor=profile["cs_prefactor"])
@@ -345,7 +401,8 @@ def main():
                     ss.resolve()
                     timing = ss.info.get("timing", {})
                     qpu_us = int(timing.get("qpu_access_time", 0))
-                    budget.update(qpu_us, qpu_solver, RUN_DIR, note="cycle_PoC")
+                    if not mock:
+                        budget.update(qpu_us, qpu_solver, RUN_DIR, note="cycle_PoC")
                     cbf = ss.record.chain_break_fraction
                     rec.update({
                         "chain_strength": float(cs), "qpu_access_us": qpu_us,
@@ -366,7 +423,8 @@ def main():
                       f"E_best={ev['energy_best']:.1f} (E_min={e_min:.1f})  "
                       f"GS-Reads {ev['n_reads_at_E_min']}/{ev['num_reads']} "
                       f"[gueltig {gs['valid']}, Zyklus {gs['cyclic']}, "
-                      f"relaxiert {gs['relaxed']}]", end="")
+                      f"relaxiert {gs['relaxed']}]  Reads mit Zyklus "
+                      f"{ev['reads_with_genuine_cycle']}/{ev['num_reads']}", end="")
 
                 if gs["valid"]:
                     status = "solved"
@@ -445,6 +503,7 @@ def main():
             "overrides_applied": {k: overrides[k] for k in overrides
                                   if k not in unknown},
             "bug_abort": bug,
+            "mock_qpu": mock,
         },
         "instance": {
             "name": safe, "grid_width": inst.WIDTH, "grid_height": inst.HEIGHT,
