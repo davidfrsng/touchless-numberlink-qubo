@@ -277,13 +277,20 @@ where longer anneals helped the edge encoding (p_gs per read ≈ 0.001 below
 100 µs, ≈ 0.005 from 350 µs) while the cell encoding never reached the ground
 state at any time; the thesis tuning winner (200 µs) lay at the edge of its
 search range. With the paper budget the annealing time is therefore measured on
-all instances. Every other parameter is unchanged; the chain-strength
-prefactors were tuned at 200 µs and are kept for all times.
+all instances. The chain-strength prefactors were tuned at 200 µs and are kept
+for all times.
+
+**Reads (DECIDED 2026-10-18):** QA 1000 reads per call (thesis: 250) and SA
+100 reads per run (thesis: 31), sweeps unchanged at 32000. The tuned per-read
+settings are unchanged; more reads only make the per-read ground-state
+probability `p_gs` more precise on hard instances (with 250 × 10 reads a
+`p_gs` below ~1/2500 is mostly measured as 0). 1000 reads at 400 µs take about
+0.6 s, below the 1 s limit of `problem_run_duration_range`.
 
 | | A | B | M | P (cycle) | M_ros (cascade) | cs prefactor | anneal | QA reads | SA reads × sweeps |
 |---|---|---|---|---|---|---|---|---|---|
-| cell | 2 | 1 | 4 | P = A | 2P | 1.2 | 20, 50, 100, 200, 400 µs | 250 | 31 × 32000 |
-| edge | 1 | 1 | — | P = A | 2P | 1.6 | 20, 50, 100, 200, 400 µs | 250 | 31 × 32000 |
+| cell | 2 | 1 | 4 | P = A | 2P | 1.2 | 20, 50, 100, 200, 400 µs | 1000 | 100 × 32000 |
+| edge | 1 | 1 | — | P = A | 2P | 1.6 | 20, 50, 100, 200, 400 µs | 1000 | 100 × 32000 |
 
 Further settings:
 
@@ -303,7 +310,7 @@ Further settings:
 - Broken chains are resolved by majority vote.
 - No spin-reversal transforms.
 - SA: `dwave.samplers.SimulatedAnnealingSampler`, default beta schedule
-  (derived from the BQM), `num_reads=31`, `num_sweeps=32000`.
+  (derived from the BQM), `num_reads=100`, `num_sweeps=32000`.
 - Cell encoding: terminal variables are fixed in the BQM
   (`qubo_cell.fix_endpoints_cell`), exactly as in the thesis.
 - `E_min` (theoretical ground-state energy) per (instance, encoding) from the
@@ -332,7 +339,7 @@ Each run executes the corrected CEGAR loop with `maxIter = 5`:
 Q   <- base QUBO of (instance, encoding)          # identical for all runs
 emb <- cached embedding (QA only)
 for it = 1 .. 5:
-    S <- one sample call on Q                      # QA: 250 reads, SA: 31 reads
+    S <- one sample call on Q                      # QA: 1000 reads, SA: 100 reads
     energies of all reads are computed on the logical BQM (after unembedding)
     G <- distinct reads with E <= E_min + eps      # ground-state reads
     if G is empty:
@@ -501,10 +508,10 @@ job for `qa`) or a plain multiprocessing pool is not decided yet.
   2026-10-31 every QPU call is refused (`estimate` aborts, `qa` stops cleanly);
   a new budget must then be entered in `config.py`. `--budget_s` can set a lower
   budget for a single run. The cycle PoC books into the same file.
-- Rough estimate: 0.065–0.16 s QPU access time per call (250 reads at 20–400 µs
+- Rough estimate: 0.22–0.6 s QPU access time per call (1000 reads at 20–400 µs
   plus programming and readout), about 155 embeddable (instance, encoding)
-  pairs × 5 annealing times × 10 runs ≈ 7,750 calls → **about 13 minutes** of
-  QPU time and about 3–4 h of wall time (≈ 1.3 s network overhead per call).
+  pairs × 5 annealing times × 10 runs ≈ 7,750 calls → **about 45 minutes** of
+  QPU time and about 3.5–4 h of wall time (≈ 1.3 s network overhead per call).
 - Phase `estimate` is **mandatory**: it computes the expected QPU access time
   from the cached embeddings and the solver timing model (programming +
   reads × (anneal + readout + delay)) and aborts if
