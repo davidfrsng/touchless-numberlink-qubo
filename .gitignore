@@ -16,3 +16,6 @@ data/alle_instanzen/
 
 # Lokale Editor-/Tool-Einstellungen
 .claude/
+
+# Slurm-Job-Logs
+slurm/logs/
