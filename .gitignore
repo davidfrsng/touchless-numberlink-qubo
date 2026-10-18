@@ -26,3 +26,5 @@ results/final_experiment*/*/qubos/
 results/final_experiment*/*/embeddings/
 # Mock-Laeufe (nur Entwicklung) gar nicht versionieren
 results/final_experiment_mock/
+# Paper-QPU-Budget (Betriebszustand auf dem Cluster, nicht versionieren)
+results/qpu_budget_paper.json

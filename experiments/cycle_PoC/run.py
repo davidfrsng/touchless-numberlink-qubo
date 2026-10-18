@@ -292,10 +292,11 @@ def main():
     # QA: Sampler + Embedding (0 QPU), Token nur aus der Umgebungsvariable
     base = embedding0 = emb_seed = qpu_solver = None
     if solver == "qa":
-        import qpu_budget
+        from final_experiment import budget  # Paper-Budget: 50 h bis 31.10.
         from dwave.system import DWaveSampler
         from dwave.embedding.chain_strength import uniform_torque_compensation
         from sampling import make_sampler, embed_warm
+        budget.check_valid()
         token = os.environ.get("DWAVE_API_TOKEN")
         if not token:
             print("[X] DWAVE_API_TOKEN ist nicht gesetzt.")
@@ -343,7 +344,7 @@ def main():
                     ss.resolve()
                     timing = ss.info.get("timing", {})
                     qpu_us = int(timing.get("qpu_access_time", 0))
-                    qpu_budget.update(ROOT, qpu_us, qpu_solver, RUN_DIR)
+                    budget.update(qpu_us, qpu_solver, RUN_DIR, note="cycle_PoC")
                     cbf = ss.record.chain_break_fraction
                     rec.update({
                         "chain_strength": float(cs), "qpu_access_us": qpu_us,

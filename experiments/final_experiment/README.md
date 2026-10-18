@@ -482,8 +482,13 @@ job for `qa`) or a plain multiprocessing pool is not decided yet.
 
 ## 11 QPU Budget
 
-- Available: **1 h** (the monthly allocation of the thesis). A larger budget for
-  the paper may be possible — OPEN-5 (confirm with the supervisor).
+- **Available (DECIDED 2026-10-18): 50 h, valid only until 2026-10-31**
+  (end of the current D-Wave contract). Tracked separately from the thesis
+  tracker in `results/qpu_budget_paper.json` (`src/final_experiment/budget.py`,
+  git-ignored, lives on the cluster because QPU is only used from there). After
+  2026-10-31 every QPU call is refused (`estimate` aborts, `qa` stops cleanly);
+  a new budget must then be entered in `config.py`. `--budget_s` can set a lower
+  budget for a single run. The cycle PoC books into the same file.
 - Rough estimate: about 0.17 s QPU access time per call (400 µs × 250 reads plus
   programming and readout), about 103 instances × 2 encodings × 10 runs ≈ 2,060
   calls minus non-embeddable ones → **about 5–6 minutes** plus rare CEGAR
@@ -492,11 +497,9 @@ job for `qa`) or a plain multiprocessing pool is not decided yet.
   from the cached embeddings and the solver timing model (programming +
   reads × (anneal + readout + delay)) and aborts if
   `1.5 × estimate > remaining budget`.
-- Every QPU call records the full `sampleset.info["timing"]` and updates the
-  budget tracker `results/qpu_budget.json`. OPEN-10: re-base the tracker for the
-  paper phase (it still contains the thesis consumption of 2,521 s of 3,600 s,
-  i.e. only 1,079 s ≈ 18 min would count as remaining; enough for the smoke test
-  and probably for the main run, but the abort rule uses this value).
+- Every QPU call records the full `sampleset.info["timing"]` and books into the
+  paper budget (`results/qpu_budget_paper.json`). The thesis tracker
+  `results/qpu_budget.json` is no longer updated (OPEN-10 resolved).
 - The QA phase stops cleanly (and is resumable) if the remaining budget falls
   below the estimated cost of the next (instance, encoding) block.
 
@@ -787,7 +790,7 @@ token handling.
 | OPEN-7 | external backup location for `raw/`, `qubos/`, `embeddings/` | undecided |
 | OPEN-8 | tuned parameters | thesis tuning + 400 µs decided; tuning winners lay at the range edge — re-tuning explicitly not planned |
 | OPEN-9 | duplicates | RESOLVED 2026-10-15: checked, 4 duplicates excluded, check is a hard gate in `dataset` |
-| OPEN-10 | budget tracker | re-base `results/qpu_budget.json` for the paper phase |
+| OPEN-10 | budget tracker | RESOLVED 2026-10-18: separate paper budget, 50 h valid until 2026-10-31 (Section 11) |
 | OPEN-11 | trigger wording | rule decided (Section 7); the author may refine the formulation |
 | OPEN-12 | cycle proof of concept | separate later experiment; whether it reuses this runner is undecided |
 

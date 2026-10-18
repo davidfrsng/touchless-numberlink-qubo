@@ -53,8 +53,12 @@ EMBED_TIMEOUT_S = 100
 QA_RETRIES = 4
 QA_BACKOFF_S = 10.0
 
-# Abschnitt 11: Budget
+# Abschnitt 11: Budget. Paper-Phase (OPEN-10, entschieden 2026-10-18): 50 h,
+# gueltig nur bis einschliesslich 31.10.2026 (Ende des D-Wave-Vertrags).
 BUDGET_SAFETY = 1.5
+QPU_BUDGET_S = 50 * 3600
+QPU_BUDGET_VALID_UNTIL = "2026-10-31"
+PAPER_BUDGET_FILE = ROOT / "results" / "qpu_budget_paper.json"
 
 # Abschnitt 4.1: Ausschlussliste (Pfade relativ zum Repo-Root)
 EXCLUDE = {

@@ -54,7 +54,7 @@ from final_experiment import runner as R  # noqa: E402
 from final_experiment.io import (BugAbort, Log, Progress, now_iso,  # noqa: E402
                                  atomic_write_json, read_json, append_jsonl,
                                  read_jsonl, sha256_file)
-import qpu_budget  # noqa: E402
+from final_experiment import budget  # noqa: E402
 
 PHASES = ["env", "dataset", "preflight", "embed", "estimate", "sa", "qa",
           "finalize"]
@@ -543,7 +543,7 @@ def phase_qa(ctx):
     def on_call(qpu_us):
         consumed[0] += qpu_us
         if not ctx.mock:
-            qpu_budget.update(ROOT, qpu_us, sinfo["solver_id"], ctx.run_dir)
+            budget.update(qpu_us, sinfo["solver_id"], ctx.run_dir)
         qpu["consumed_this_run_s"] = consumed[0] / 1e6
         ctx.progress.write()
 
@@ -581,6 +581,13 @@ def phase_qa(ctx):
                 ctx.log(f"    {arm} {iid}: nicht einbettbar ({len(todo)} Runs markiert)")
                 continue
             cost = per_call.get((iid, enc), 0.0) * len(todo)
+            if not ctx.mock:
+                try:
+                    budget.check_valid()
+                except ES.BudgetAbort as e:
+                    ctx.progress.update(status="budget_stop")
+                    ctx.log(f"  [Budget] {e} -> QA-Phase sauber gestoppt")
+                    return
             if remaining_us() < cost:
                 ctx.progress.update(status="budget_stop")
                 ctx.log(f"  [Budget] Rest {remaining_us() / 1e6:.0f} s < Block "
