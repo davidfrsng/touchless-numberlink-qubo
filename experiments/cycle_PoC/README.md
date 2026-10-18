@@ -81,7 +81,7 @@ SAT-Aufzaehlung aller Grundzustaende (alle Penalty-Terme = 0, mit Preprocessing)
 Auf allen 103 Spielinstanzen des Benchmarks ist dagegen die Loesung der einzige
 Grundzustand. Zyklen kommen dort nie vor, deshalb dieses eigene Experiment.
 
-## Ablauf pro Run (korrigierte CEGAR-Schleife, wie final_experiment Abschnitt 7)
+## Ablauf pro Run (korrigierte CEGAR-Schleife, wie final_experiment/SPEC.md Abschnitt 7)
 
 ```
 fuer it = 1 .. cycle_max_iter:

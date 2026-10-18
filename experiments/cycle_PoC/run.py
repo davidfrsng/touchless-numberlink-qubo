@@ -5,7 +5,7 @@ Cell-QUBO genau zwei Grundzustaende (die Loesung und eine Konfiguration mit
 Zyklus), das Edge-QUBO neun (Loesung, 4 mit Zyklus, 4 relaxiert). Ein Zyklus
 liegt also auf derselben Energie wie die Loesung.
 
-Korrigierte CEGAR-Schleife pro Run (wie final_experiment, README Abschnitt 7):
+Korrigierte CEGAR-Schleife pro Run (wie final_experiment, SPEC.md Abschnitt 7):
   sample -> alle Reads mit E <= E_min + eps (Grundzustands-Reads)
     keiner                      -> no_ground_state (Run scheitert, kein Retry)
     einer davon gueltig         -> solved

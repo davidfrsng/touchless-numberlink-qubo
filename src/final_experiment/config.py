@@ -1,6 +1,6 @@
 """Alle festen (DECIDED) Parameter des finalen Experiments an einer Stelle.
 
-Quelle: experiments/final_experiment/README.md. Aenderungen hier nur, wenn die
+Quelle: experiments/final_experiment/SPEC.md. Aenderungen hier nur, wenn die
 Spezifikation geaendert wurde.
 """
 import math
