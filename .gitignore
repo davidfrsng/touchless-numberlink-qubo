@@ -26,5 +26,9 @@ results/final_experiment*/*/qubos/
 results/final_experiment*/*/embeddings/
 # Mock-Laeufe (nur Entwicklung) gar nicht versionieren
 results/final_experiment_mock/
+# cycle_static_local: Rohdaten (SampleSets, Embeddings) nicht versionieren,
+# Mock-Laeufe gar nicht
+results/cycle_static_local*/*/raw/
+results/cycle_static_local_mock/
 # Paper-QPU-Budget (Betriebszustand auf dem Cluster, nicht versionieren)
 results/qpu_budget_paper.json
