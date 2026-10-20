@@ -30,6 +30,9 @@ echo "host: $(hostname)  job: $SLURM_JOB_ID  cpus: $SLURM_CPUS_PER_TASK  git: $(
 python experiments/cycle_static_local/run.py --phase=all \
     --workers="$SLURM_CPUS_PER_TASK" "$@"
 
-RD=$(ls -1dt results/cycle_static_local*/*/ | head -1)
+# Run-Verzeichnis dieses Jobs aus dem eigenen Log (nicht einfach das neueste:
+# parallele Jobs wuerden sich sonst gegenseitig pruefen)
+RD=$(grep -m1 "^Run-Verzeichnis:" "slurm/logs/${SLURM_JOB_NAME}_${SLURM_JOB_ID}.out" \
+     | sed 's/^Run-Verzeichnis: //')
 echo "Check: $RD"
 python experiments/cycle_static_local/tests/check_run.py "$RD"

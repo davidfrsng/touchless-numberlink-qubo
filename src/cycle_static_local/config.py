@@ -18,6 +18,12 @@ CEGAR_MAX_ITER = 10
 # QA nur bei dieser Annealing-Zeit (die beste Zeit pro Read im Hauptlauf).
 QA_ANNEALING_TIME_US = 400
 
+# SA-Temperatur (entschieden 2026-10-20): in beiden Zweigen fest der
+# Standard-beta_range des Basis-QUBOs. Der erste Lauf (2026-10-19_15-19-14)
+# nutzte den automatischen Verlauf, den die Zyklus-Terme im CEGAR-Zweig
+# verschoben (heisses beta im Median x0.90).
+SA_BETA_RANGE = "base"
+
 # Status des Basis-Runs, der weiterlaeuft (gescheitert, kein Read bei E_min).
 BASE_FAILED_STATUS = "no_ground_state"
 

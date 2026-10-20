@@ -87,6 +87,18 @@ def lowest_energy_cycles(model, bqm, ss):
     return cycles, meta
 
 
+def base_energies(model, ss):
+    """Energien aller Reads auf dem BASIS-QUBO (beim CEGAR-Zweig also ohne
+    Zyklus-Strafen; Kaskaden-Aux werden ignoriert). Macht beide Zweige direkt
+    vergleichbar (ARPD), ohne die Rohdaten spaeter neu einzulesen."""
+    order = list(ss.variables)
+    bv = list(model.bqm.variables)
+    idx = [order.index(v) for v in bv]
+    en = np.asarray(model.bqm.energies((ss.record.sample[:, idx], bv)), dtype=float)
+    occ = np.asarray(ss.record.num_occurrences, dtype=int)
+    return {"min": float(en.min()), "mean": float((en * occ).sum() / occ.sum())}
+
+
 # ---------------------------------------------------------------------------
 # Zustand eines Runs (beide Zweige)
 # ---------------------------------------------------------------------------
@@ -194,6 +206,7 @@ class RunState:
         cycles, low = lowest_energy_cycles(self.model, bqm, ss)
         tm["lowest_energy_cycles_s"] = time.perf_counter() - t0
         rec = {"it": it, "branch": branch, **extra, **ev,
+               "base_energies": base_energies(self.model, ss),
                "lowest_energy_reads": low,
                "qubo_size": bqm_size(bqm, self.model.n_logical),
                "stage_timings": tm, "raw_file": raw_rel, "cycles_added": []}
@@ -324,14 +337,27 @@ def no_trigger_record(spec, trigger, solver):
 # ---------------------------------------------------------------------------
 # SA: ein Run komplett in einem Worker
 # ---------------------------------------------------------------------------
+def sa_beta_range(bqm):
+    """Standard-beta_range von dwave-samplers fuer dieses BQM (exakt der Wert,
+    den SimulatedAnnealingSampler ohne beta_range waehlt)."""
+    from dwave.samplers.sa.sampler import _default_ising_beta_range
+    s = bqm.spin
+    return tuple(float(b) for b in _default_ising_beta_range(dict(s.linear),
+                                                              dict(s.quadratic)))
+
+
 def sa_job(spec):
     """Worker: beide Zweige eines SA-Runs. Seeds wie im Hauptlauf
-    (42 + r + 1000(i - 1)), in beiden Zweigen derselbe Seed pro Iteration."""
+    (42 + r + 1000(i - 1)), in beiden Zweigen derselbe Seed pro Iteration.
+    Temperatur: in beiden Zweigen fest der Standard-beta_range des BASIS-QUBOs
+    (sonst verschieben die Zyklus-Terme den automatischen Temperaturverlauf
+    des CEGAR-Zweigs; die Kontrolle bleibt dadurch bitgleich)."""
     head = header(spec, "SA")
     try:
         inst, model, ref = FR._setup(spec)
         st = RunState(spec, inst, model, ref, spec["trigger"])
         sampler = SimulatedAnnealingSampler()
+        beta = sa_beta_range(model.bqm)
         while True:
             steps = st.pending()
             if not steps:
@@ -341,9 +367,10 @@ def sa_job(spec):
                 seed = sa_seed(spec["run_index"], it)
                 t0, c0 = time.perf_counter(), time.process_time()
                 ss = sampler.sample(bqm, num_reads=SA_NUM_READS,
-                                    num_sweeps=SA_NUM_SWEEPS, seed=seed)
+                                    num_sweeps=SA_NUM_SWEEPS, seed=seed,
+                                    beta_range=beta)
                 extra = {"seed": seed, "num_reads_requested": SA_NUM_READS,
-                         "num_sweeps": SA_NUM_SWEEPS,
+                         "num_sweeps": SA_NUM_SWEEPS, "beta_range": list(beta),
                          "cpu_time_s": time.process_time() - c0,
                          "wall_time_s": time.perf_counter() - t0}
                 rr = raw_rel(spec, branch, it)

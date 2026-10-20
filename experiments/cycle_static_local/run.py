@@ -119,6 +119,8 @@ class Ctx:
             "M_ros": "2P (fest in qubo.add_cycle_penalty)",
             "qa_num_reads": FC.QA_NUM_READS, "sa_num_reads": FC.SA_NUM_READS,
             "sa_num_sweeps": FC.SA_NUM_SWEEPS, "gs_eps": FC.GS_EPS,
+            "sa_beta_range": "fest: Standard-beta_range des Basis-QUBOs in beiden Zweigen"
+                             if C.SA_BETA_RANGE == "base" else C.SA_BETA_RANGE,
             "trigger": "echte Zyklen (find_genuine_cycles) in allen verschiedenen "
                        "Reads mit der niedrigsten Energie der vorigen Iteration",
             "branches": {
@@ -139,7 +141,8 @@ class Ctx:
         if old:
             fixed = ("mode", "arms", "base_run", "instances_filter",
                      "run_indices_filter", "cegar_max_iter", "qa_annealing_time_us",
-                     "params", "qa_num_reads", "sa_num_reads", "sa_num_sweeps")
+                     "params", "qa_num_reads", "sa_num_reads", "sa_num_sweeps",
+                     "sa_beta_range")
             diff = [k for k in fixed if old.get(k) != roundtrip(new[k])]
             if diff:
                 sys.exit(f"[X] Resume mit anderer Konfiguration ({diff}); "

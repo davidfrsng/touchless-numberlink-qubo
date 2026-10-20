@@ -17,7 +17,25 @@ mehr Reads.
 | Code | `run.py`, `src/cycle_static_local/` (Kern), `tests/`, `slurm/cycle_static_local.sbatch` |
 | Basis | Hauptlauf `results/final_experiment/2026-10-18_17-59-00` |
 | Tests | Unit-Tests (`tests/test_core.py`), Mock-Lauf, Smoke-Test mit echter QPU |
-| Hauptlauf | noch nicht gestartet |
+
+### Läufe und welcher für welchen Arm gilt
+
+| Run-Verzeichnis (`results/cycle_static_local/`) | Arme | Status | gilt für |
+|---|---|---|---|
+| `2026-10-19_15-19-14` (Job 224663, Commit `bf0f6f3`) | alle 4 | fertig, Audit OK | **QA cell, QA edge** |
+| neuer SA-Lauf (feste SA-Temperatur) | SA cell, SA edge | geplant | **SA cell, SA edge** |
+
+Der SA-Teil des ersten Laufs wird ersetzt: Dort wählte SA den Temperaturverlauf
+automatisch aus den Koeffizienten, und die Zyklus-Terme machten den Start im
+CEGAR-Zweig heißer (heißes β im Median ×0,90). Er bleibt als Vergleich
+„automatische Temperatur“ erhalten. Grobe Prüfung vorab: In den Runs, deren
+Temperatur sich nicht verschob, war der CEGAR-Vorteil genauso groß (SA cell 31 : 3,
+SA edge 11 : 0 nur-CEGAR- gegen nur-Kontrolle-Lösungen).
+
+Zum späteren Zusammenführen mit dem Hauptlauf (`final_experiment`): Schlüssel
+ist (`instance`, `arm`, `run_index`, `annealing_time_us`) in beiden Experimenten;
+jeder Record nennt seinen Basislauf (`base_run`), jeder Trigger die Rohdatei der
+Basis-Iteration (`base_raw_file`).
 
 ## Design (entschieden 2026-10-19)
 
@@ -32,6 +50,8 @@ mehr Reads.
 | Iterationen | höchstens **10** pro Run (Iteration 1 eingeschlossen, also bis zu 9 neue) |
 | Re-Embedding (QA) | in beiden Zweigen pro Iteration Warmstart vom bisherigen Embedding des Zweigs, Parameter und Seed wie im Hauptlauf |
 | Seeds (SA) | `42 + r + 1000(i − 1)`, in beiden Zweigen derselbe Seed pro Iteration |
+| Temperatur (SA) | ab 2026-10-20 in beiden Zweigen fest der Standard-`beta_range` des **Basis**-QUBOs (die Kontrolle bleibt dadurch bitgleich zum ersten Lauf) |
+| Energien auf dem Basis-QUBO | ab 2026-10-20 pro Iteration gespeichert (`base_energies`: bestes Read, Mittelwert), damit beide Zweige ohne Zyklus-Strafen vergleichbar sind |
 | Reads, Sweeps, Chain-Strength | unverändert: QA 1000 Reads, SA 100 Reads × 32.000 Sweeps, `uniform_torque_compensation` auf der Spin-Form |
 
 Iteration 1 wird übernommen, nicht neu gesampelt. QA ist zwar nicht

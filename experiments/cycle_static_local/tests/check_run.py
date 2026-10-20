@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "src"))
 import cycle_static_local  # noqa: E402,F401
 from cycle_static_local import config as C  # noqa: E402
+from cycle_static_local.core import sa_beta_range  # noqa: E402
 from final_experiment.config import cycle_penalty, sa_seed  # noqa: E402
 from final_experiment.model import Model, load_instance, preprocess, to_bqm  # noqa: E402
 from qubo import add_cycle_penalty, reconstruct  # noqa: E402
@@ -83,6 +84,8 @@ def main(rd):
     man = {r["id"]: r for r in json.load(open(rd / "manifest.json", encoding="utf-8"))["instances"]}
     base = Path(cfg["base_run"])
     eps, T, max_iter = cfg["gs_eps"], cfg["qa_annealing_time_us"], cfg["cegar_max_iter"]
+    # ab 2026-10-20: SA in beiden Zweigen mit festem beta_range des Basis-QUBOs
+    fixed_beta = str(cfg.get("sa_beta_range", "")).startswith("fest")
     inst_f, run_f = cfg.get("instances_filter"), cfg.get("run_indices_filter")
     issues, checked = [], Counter()
     models = {}
@@ -166,14 +169,30 @@ def main(rd):
                     if not p.exists():
                         issues.append(f"{tag}: raw fehlt {it['raw_file']}")
                         continue
-                    got = recompute(m, bqm, load_ss(p), e_min, eps)
+                    ss = load_ss(p)
+                    got = recompute(m, bqm, ss, e_min, eps)
                     want_v = {"num_reads": it["num_reads"], "E_best": it["E_best"],
                               "n_reads_at_E_min": it["n_reads_at_E_min"],
                               "n_cycles": it["lowest_energy_reads"]["n_cycles"]}
+                    if "base_energies" in it:     # ab 2026-10-20 gespeichert
+                        order, bv = list(ss.variables), list(m.bqm.variables)
+                        cols = [order.index(v) for v in bv]
+                        en = np.asarray(m.bqm.energies((ss.record.sample[:, cols], bv)))
+                        occ = ss.record.num_occurrences
+                        got["base_min"] = float(np.min(en))
+                        got["base_mean"] = float((en * occ).sum() / occ.sum())
+                        want_v["base_min"] = it["base_energies"]["min"]
+                        want_v["base_mean"] = it["base_energies"]["mean"]
                     if any(abs(got[x] - want_v[x]) > eps for x in got):
                         issues.append(f"{tag} {name} it {it['it']}: {got} != {want_v}")
                     if arm.startswith("sa_") and it["seed"] != sa_seed(k[1], it["it"]):
                         issues.append(f"{tag} {name} it {it['it']}: Seed {it['seed']}")
+                    if arm.startswith("sa_") and fixed_beta:
+                        want_b = sa_beta_range(m.bqm)
+                        if not it.get("beta_range") or any(
+                                abs(a - b) > 1e-12 for a, b in zip(it["beta_range"], want_b)):
+                            issues.append(f"{tag} {name} it {it['it']}: beta_range "
+                                          f"{it.get('beta_range')} != Basis {want_b}")
                     if arm.startswith("qa_"):
                         if it["annealing_time_us"] != T:
                             issues.append(f"{tag} {name} it {it['it']}: Annealing-Zeit")

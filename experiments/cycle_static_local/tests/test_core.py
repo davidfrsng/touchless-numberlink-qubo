@@ -207,6 +207,20 @@ def test_reembed_failure_keeps_lockstep():
     assert out["control"]["status"] == "unsolved"
 
 
+def test_sa_beta_range_matches_default():
+    """Fester beta_range des Basis-QUBOs = Standardverhalten von SA (bitgleiche
+    Reads). Die Kontrolle bleibt dadurch exakt wie im ersten Lauf."""
+    from dwave.samplers import SimulatedAnnealingSampler
+    import numpy as np
+    for enc in ("cell", "edge"):
+        _, model, _, _, _ = demo(enc)
+        beta = K.sa_beta_range(model.bqm)
+        sa = SimulatedAnnealingSampler()
+        a = sa.sample(model.bqm, num_reads=10, num_sweeps=500, seed=3)
+        b = sa.sample(model.bqm, num_reads=10, num_sweeps=500, seed=3, beta_range=beta)
+        assert np.array_equal(a.record.sample, b.record.sample), enc
+
+
 def test_trigger_on_base_data():
     """Ausloeser auf echten Daten des Hauptlaufs: E_lowest == E_best des
     Basis-Records, Zyklen haben var_ids."""
@@ -245,7 +259,7 @@ def test_trigger_on_base_data():
 
 TESTS = [test_pending_steps, test_lowest_energy_cycles, test_add_cycles_and_statuses,
          test_replay_reproduces_state, test_reembed_failure_keeps_lockstep,
-         test_trigger_on_base_data]
+         test_sa_beta_range_matches_default, test_trigger_on_base_data]
 
 if __name__ == "__main__":
     failed = 0
