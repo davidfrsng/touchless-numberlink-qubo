@@ -13,7 +13,14 @@ Korrigierte CEGAR-Schleife pro Run (wie final_experiment, SPEC.md Abschnitt 7):
                                    Rosenberg-Kaskade M_ros = 2P), neu sampeln
     sonst                       -> ground_state_invalid_no_cycle
   nach cycle_max_iter Iterationen ohne Erfolg -> cegar_exhausted
-"Ohne CEGAR" = Iteration 1 desselben Runs (gepaart, ohne Zusatzkosten).
+Kontrolle pro Run (gepaart): Iteration 1 ist derselbe Aufruf; danach macht die
+Kontrolle jede Iteration, die CEGAR macht, auf dem Basis-QUBO ohne Zyklus-Terme
+(SA: gleicher Seed, QA: Warmstart-Re-Embedding), bis sie selbst geloest hat.
+  Hauptmetrik "Antwort gueltig": CEGAR = geloest; Kontrolle = der Read mit der
+  niedrigsten Energie ueber ihre Iterationen ist gueltig (reines QUBO-Loesen)
+  Nebenmetrik "gueltiger Read gefunden": Kontrolle hat in irgendeiner Iteration
+  einen gueltigen Read bei E_min (Verifizieren + Neu-Sampeln ohne Terme)
+  Test: exakter McNemar-Test ueber die Runs.
 
 Aufruf:
   python run.py [instance_path] [--qubo=cell|edge] [--solver=sa|qa]
@@ -65,6 +72,7 @@ from preprocessing import (  # noqa: E402
     degree_consistency_filter, filter_stats)
 from benchmark_stats import categorize_violations  # noqa: E402
 from experiment_utils import parse_cli, coerce, lib_version  # noqa: E402
+from scipy.stats import binomtest  # noqa: E402
 
 DEFAULT_INSTANCE = "data/6x5/normal/v1.py"
 SOLVERS = ("sa", "qa")
@@ -82,7 +90,7 @@ DEFAULT_PROFILE = {
     "edge": {"A": 1.0, "B": 1.0, "M": 0.0, "cs_prefactor": 1.6},
 }
 COMMON_PROFILE = {
-    "num_runs": 10, "cycle_max_iter": 5, "seed_base": 42,
+    "num_runs": 100, "cycle_max_iter": 5, "seed_base": 42,
     "sa_reads": 100, "sa_sweeps": 32000,
     "qa_reads": 1000, "annealing_time_us": 400,
 }
@@ -363,6 +371,46 @@ def main():
             sys.exit(1)
         print(f"Embedding: seed={emb_seed} {chain_lengths(embedding0)}")
 
+    def sample_once(bqm, r, it, emb):
+        """Ein Sample-Aufruf (SA: Seed seed_base + r + 1000(it-1), in beiden
+        Zweigen gleich; QA: ab Iteration 2 Warmstart-Re-Embedding vom bisherigen
+        Embedding des Zweigs). -> (SampleSet, Record, Embedding)"""
+        rec = {"iteration": it, "qubo_variables": len(bqm.variables),
+               "qubo_quadratic_terms": len(bqm.quadratic)}
+        t0 = time.time()
+        if solver == "sa":
+            seed = profile["seed_base"] + r + SEED_ITER_STRIDE * (it - 1)
+            ss = SimulatedAnnealingSampler().sample(
+                bqm, num_reads=profile["sa_reads"],
+                num_sweeps=profile["sa_sweeps"], seed=seed)
+            rec["seed"] = seed
+        else:
+            if it > 1:
+                emb, _meta = reembed_warm(bqm, emb, base.edgelist, emb_seed)
+                if emb is None:
+                    raise RuntimeError("Re-Embedding fehlgeschlagen")
+            # SPIN-Form wie im Composite/Thesis-Tuning (BINARY waere 4x)
+            cs = uniform_torque_compensation(
+                bqm.spin, prefactor=profile["cs_prefactor"])
+            ss = make_sampler(base, emb, {}).sample(
+                bqm, num_reads=profile["qa_reads"],
+                annealing_time=profile["annealing_time_us"],
+                chain_strength=cs, auto_scale=True, answer_mode="raw")
+            ss.resolve()
+            timing = ss.info.get("timing", {})
+            qpu_us = int(timing.get("qpu_access_time", 0))
+            if not mock:
+                budget.update(qpu_us, qpu_solver, RUN_DIR, note="cycle_PoC")
+            cbf = ss.record.chain_break_fraction
+            rec.update({
+                "chain_strength": float(cs), "qpu_access_us": qpu_us,
+                "timing": timing, "problem_id": ss.info.get("problem_id"),
+                "chain_break_fraction_mean": float(cbf.mean()),
+                "chain_break_fraction_max": float(cbf.max()),
+                "embedding": chain_lengths(emb)})
+        rec["wall_seconds"] = time.time() - t0
+        return ss, rec, emb
+
     runs = []
     bug = None
     t_start = time.time()
@@ -370,48 +418,13 @@ def main():
         for r in range(NUM_RUNS):
             Q = dict(Q_base)
             next_aux = list(next_aux_base)
-            embedding = embedding0
-            iterations = []
-            status = "cegar_exhausted"
+            embedding = ctrl_embedding = embedding0
+            iterations, ctrl_iterations = [], []
+            status, ctrl_solved = "cegar_exhausted", False
             t_run = time.time()
             for it in range(1, MAX_ITER + 1):
                 bqm = to_bqm(Q, inst, encoding)
-                rec = {"iteration": it, "qubo_variables": len(bqm.variables),
-                       "qubo_quadratic_terms": len(bqm.quadratic)}
-                t0 = time.time()
-                if solver == "sa":
-                    seed = profile["seed_base"] + r + SEED_ITER_STRIDE * (it - 1)
-                    ss = SimulatedAnnealingSampler().sample(
-                        bqm, num_reads=profile["sa_reads"],
-                        num_sweeps=profile["sa_sweeps"], seed=seed)
-                    rec["seed"] = seed
-                else:
-                    if it > 1:
-                        embedding, _meta = reembed_warm(bqm, embedding,
-                                                        base.edgelist, emb_seed)
-                        if embedding is None:
-                            raise RuntimeError("CEGAR-Re-Embedding fehlgeschlagen")
-                    # SPIN-Form wie im Composite/Thesis-Tuning (BINARY waere 4x)
-                    cs = uniform_torque_compensation(
-                        bqm.spin, prefactor=profile["cs_prefactor"])
-                    ss = make_sampler(base, embedding, {}).sample(
-                        bqm, num_reads=profile["qa_reads"],
-                        annealing_time=profile["annealing_time_us"],
-                        chain_strength=cs, auto_scale=True, answer_mode="raw")
-                    ss.resolve()
-                    timing = ss.info.get("timing", {})
-                    qpu_us = int(timing.get("qpu_access_time", 0))
-                    if not mock:
-                        budget.update(qpu_us, qpu_solver, RUN_DIR, note="cycle_PoC")
-                    cbf = ss.record.chain_break_fraction
-                    rec.update({
-                        "chain_strength": float(cs), "qpu_access_us": qpu_us,
-                        "timing": timing, "problem_id": ss.info.get("problem_id"),
-                        "chain_break_fraction_mean": float(cbf.mean()),
-                        "chain_break_fraction_max": float(cbf.max()),
-                        "embedding": chain_lengths(embedding)})
-                rec["wall_seconds"] = time.time() - t0
-
+                ss, rec, embedding = sample_once(bqm, r, it, embedding)
                 ev = evaluate_sampleset(inst, encoding, bqm, ss, e_min,
                                         allowed, var_of, n_logical)
                 cycles = ev.pop("_cycles")
@@ -425,6 +438,25 @@ def main():
                       f"[gueltig {gs['valid']}, Zyklus {gs['cyclic']}, "
                       f"relaxiert {gs['relaxed']}]  Reads mit Zyklus "
                       f"{ev['reads_with_genuine_cycle']}/{ev['num_reads']}", end="")
+
+                # Kontrolle: Iteration 1 ist derselbe Aufruf; ab Iteration 2
+                # macht sie jede Iteration, die CEGAR macht, auf dem Basis-QUBO
+                # (ohne Zyklus-Terme), bis sie selbst geloest hat.
+                if it == 1:
+                    ctrl_solved = gs["valid"] > 0
+                elif not ctrl_solved:
+                    css, crec, ctrl_embedding = sample_once(bqm_base, r, it,
+                                                            ctrl_embedding)
+                    cev = evaluate_sampleset(inst, encoding, bqm_base, css, e_min,
+                                             allowed, var_of, n_logical)
+                    cev.pop("_cycles")
+                    cev.pop("_best_board")
+                    crec.update(cev)
+                    ctrl_iterations.append(crec)
+                    ctrl_solved = cev["reads_at_E_min"]["valid"] > 0
+                    print(f"  | Kontrolle E_best={cev['energy_best']:.1f} "
+                          f"GS gueltig {cev['reads_at_E_min']['valid']}, "
+                          f"Zyklus {cev['reads_at_E_min']['cyclic']}", end="")
 
                 if gs["valid"]:
                     status = "solved"
@@ -450,6 +482,12 @@ def main():
                       f"(r={[a['r'] for a in added]})")
 
             first = iterations[0]
+            # Antwort der Kontrolle = Read mit der niedrigsten Energie ueber alle
+            # ihre Iterationen (bei Gleichstand die frueheste; innerhalb eines
+            # Aufrufs sampleset.first wie in der Thesis). CEGAR antwortet mit
+            # der gefundenen Loesung, sonst mit einem ungueltigen Read.
+            ctrl_all = [first] + ctrl_iterations
+            ctrl_best = min(ctrl_all, key=lambda x: x["energy_best"])
             runs.append({
                 "run_index": r + 1,
                 "status": status,
@@ -457,7 +495,16 @@ def main():
                 "iterations_used": len(iterations),
                 "cegar_triggered": len(iterations) > 1
                 or bool(first.get("cycle_terms_added")),
-                # "ohne CEGAR" = Iteration 1 desselben Runs
+                "control": {
+                    "status": "solved" if ctrl_solved else "unsolved",
+                    "solved": ctrl_solved,
+                    "answer_valid": ctrl_best["best_read_valid"],
+                    "answer_energy": ctrl_best["energy_best"],
+                    "answer_iteration": ctrl_best["iteration"],
+                    "iterations_used": len(ctrl_all),
+                    "iterations": ctrl_iterations,
+                },
+                # Iteration 1 allein (fruehere Vergleichsgroesse)
                 "success_without_cegar": first["reads_at_E_min"]["valid"] > 0,
                 "best_read_valid_without_cegar": first["best_read_valid"],
                 "wall_seconds": time.time() - t_run,
@@ -469,6 +516,15 @@ def main():
         bug = str(e)
         print(f"\n[BUG] {bug}\n      Lauf abgebrochen, bisherige Runs werden gespeichert.")
 
+    def paired(a, b):
+        """Gepaart pro Run: nur CEGAR / nur Kontrolle, exakter McNemar-Test."""
+        only_a = sum(x and not y for x, y in zip(a, b))
+        only_b = sum(y and not x for x, y in zip(a, b))
+        p = binomtest(min(only_a, only_b), only_a + only_b, 0.5).pvalue \
+            if only_a + only_b else 1.0
+        return {"cegar": sum(a), "control": sum(b), "only_cegar": only_a,
+                "only_control": only_b, "mcnemar_exact_p": p}
+
     n = len(runs)
     solved = sum(rn["success"] for rn in runs)
     solved_it1 = sum(rn["success_without_cegar"] for rn in runs)
@@ -478,14 +534,24 @@ def main():
     it1_reads = Counter()
     for rn in runs:
         it1_reads.update(rn["iterations"][0]["reads_at_E_min"])
+    cegar_ok = [rn["success"] for rn in runs]
+    vs_answer = paired(cegar_ok, [rn["control"]["answer_valid"] for rn in runs])
+    vs_solved = paired(cegar_ok, [rn["control"]["solved"] for rn in runs])
 
     print()
-    print(f"  Erfolg mit CEGAR:            {solved}/{n}")
-    print(f"  Erfolg ohne CEGAR (It. 1):   {solved_it1}/{n}  "
+    print(f"  Antwort gueltig (Hauptmetrik): CEGAR {vs_answer['cegar']}/{n}, "
+          f"Kontrolle {vs_answer['control']}/{n}; nur CEGAR {vs_answer['only_cegar']}, "
+          f"nur Kontrolle {vs_answer['only_control']}, McNemar p = "
+          f"{vs_answer['mcnemar_exact_p']:.3g}")
+    print(f"  Gueltiger Read gefunden:       CEGAR {vs_solved['cegar']}/{n}, "
+          f"Kontrolle {vs_solved['control']}/{n}; nur CEGAR {vs_solved['only_cegar']}, "
+          f"nur Kontrolle {vs_solved['only_control']}, McNemar p = "
+          f"{vs_solved['mcnemar_exact_p']:.3g}")
+    print(f"  Erfolg nur Iteration 1:        {solved_it1}/{n}  "
           f"(bester Read gueltig: {best_it1}/{n})")
-    print(f"  CEGAR ausgeloest:            {triggered}/{n}")
-    print(f"  Status:                      {dict(statuses)}")
-    print(f"  GS-Reads It. 1 gesamt:       {dict(it1_reads)}")
+    print(f"  CEGAR ausgeloest:              {triggered}/{n}")
+    print(f"  Status:                        {dict(statuses)}")
+    print(f"  GS-Reads It. 1 gesamt:         {dict(it1_reads)}")
 
     summary = {
         "metadata": {
@@ -525,6 +591,8 @@ def main():
                             "embedding_seed_chosen": emb_seed},
         "aggregate": {
             "total_runs": n, "solved": solved,
+            "answer_valid_cegar_vs_control": vs_answer,
+            "valid_read_found_cegar_vs_control": vs_solved,
             "solved_without_cegar": solved_it1,
             "best_read_valid_without_cegar": best_it1,
             "cegar_triggered": triggered,

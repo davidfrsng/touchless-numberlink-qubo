@@ -105,10 +105,22 @@ nach cycle_max_iter Iterationen  -> cegar_exhausted
 - Zyklus-Term: `add_cycle_penalty` (Rosenberg-Kaskade, P = A, M_ros = 2P).
 - Relaxierte Reads (Edge, Pfad beruehrt sich selbst) gelten als ungueltig und
   werden gezaehlt. Sie loesen keinen Term aus.
-- **"Ohne CEGAR" = Iteration 1 desselben Runs** (gepaart, ohne Zusatzkosten).
-  Zusaetzlich gespeichert: ob der einzelne beste Read gueltig war
-  (Thesis-Semantik `sampleset.first`; bei gleicher Energie haengt das von der
-  Reihenfolge ab).
+- **Kontrolle pro Run (seit 2026-10-20):** Iteration 1 ist derselbe Aufruf;
+  danach macht die Kontrolle jede Iteration, die CEGAR macht, auf dem
+  Basis-QUBO ohne Zyklus-Terme (SA: gleicher Seed, QA: Warmstart-Re-Embedding),
+  bis sie selbst geloest hat. Gezaehlt und per exaktem McNemar-Test verglichen:
+  - **Antwort gueltig:** CEGAR = geloest; Kontrolle = der Read mit der
+    niedrigsten Energie ueber ihre Iterationen ist gueltig (reines QUBO-Loesen,
+    `sampleset.first`, bei Gleichstand die frueheste Iteration)
+  - **Gueltiger Read gefunden:** Kontrolle hat in irgendeiner Iteration einen
+    gueltigen Read bei E_min (Verifizieren + Neu-Sampeln ohne Terme)
+  Erste Tests (6 Runs): Bei Edge kommt der Vorsprung bei "Antwort gueltig"
+  allein vom Verifizieren (CEGAR fuegte keinen Term hinzu); bei Cell findet die
+  Kontrolle oefter einen gueltigen Read, weil SA nach dem Term E_min seltener
+  erreicht und die Schleife dann mit `no_ground_state` endet. Die CEGAR-Regel
+  bleibt trotzdem so (entschieden 2026-10-20).
+- Zusaetzlich gespeichert: Iteration 1 allein (`success_without_cegar`,
+  `best_read_valid_without_cegar`).
 - BUG-Abbruch (Code-Fehler, Lauf stoppt, bisherige Runs werden gespeichert):
   Energie < E_min; Cell-Read bei E_min mit einer anderen Verletzung als einem
   Zyklus; Edge-Read bei E_min mit Coverage-/Endpunkt-Verletzung.
@@ -120,7 +132,7 @@ nach cycle_max_iter Iterationen  -> cegar_exhausted
 | cell | 2 | 1 | 4 | 2 | 1.2 | 100 Reads x 32000 Sweeps | 1000 Reads, 400 us |
 | edge | 1 | 1 | - | 1 | 1.6 | 100 Reads x 32000 Sweeps | 1000 Reads, 400 us |
 
-10 Runs pro Arm, `cycle_max_iter = 5`, SA-Seed `42 + r + 1000(it-1)`,
+100 Runs pro Arm (seit 2026-10-20, vorher 10), `cycle_max_iter = 5`, SA-Seed `42 + r + 1000(it-1)`,
 QA: `Advantage2_system1`, Chain-Strength auf der Spin-Form, bestes Embedding aus
 Seeds 0-4 (max. Chain -> Streuung -> Qubits), Re-Embedding mit Warmstart wie im
 Hauptlauf (`final_experiment.embed.reembed_warm`), QPU-Verbrauch im
