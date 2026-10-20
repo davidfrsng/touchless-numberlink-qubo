@@ -83,7 +83,10 @@ class Ctx:
             if not self.run_dir.exists():
                 sys.exit(f"[X] Resume-Verzeichnis fehlt: {self.run_dir}")
         else:
-            self.run_dir = base / datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            if os.environ.get("SLURM_JOB_ID"):      # parallele Jobs: nie dasselbe Verzeichnis
+                stamp += f"_job{os.environ['SLURM_JOB_ID']}"
+            self.run_dir = base / stamp
         self.run_dir = self.run_dir.resolve()
         self.run_dir.mkdir(parents=True, exist_ok=True)
         self.base_dir = Path(args.base).resolve() if args.base else C.BASE_RUN
