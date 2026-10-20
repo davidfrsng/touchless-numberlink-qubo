@@ -32,3 +32,7 @@ results/cycle_static_local*/*/raw/
 results/cycle_static_local_mock/
 # Paper-QPU-Budget (Betriebszustand auf dem Cluster, nicht versionieren)
 results/qpu_budget_paper.json
+# Gemeinsamer Datensatz (ca. 1,5 GB, wird per Link weitergegeben) und Testbuilds
+results/dataset/
+results/dataset.partial/
+results/dataset_test/
