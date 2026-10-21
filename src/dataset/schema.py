@@ -160,7 +160,8 @@ TABLES["instances"] = [
     C("preprocessing_time_manhattan_s", "float64", "Dauer Manhattan-Filter [s]"),
     C("preprocessing_time_degree_s", "float64", "Dauer Grad-Filter [s]"),
     C("preprocessing_time_total_s", "float64", "Dauer Preprocessing gesamt [s]"),
-    C("preprocessing_reduction_pct", "float64", "Reduktion nach dem Endpunkt-Filter [%]"),
+    C("preprocessing_reduction_pct", "float64", "Reduktion der (Zelle, Farbe)-Paare durch Manhattan- "
+      "und Grad-Filter, relativ zum Stand nach dem Endpunkt-Filter [%]"),
     C("validation_problems", "json", "Probleme der Instanzvalidierung (leer)"),
     C("dataset_job_wall_s", "float64", "Dauer der Manifest-Erstellung fuer diese Instanz [s]"),
     C("duplicates_other_categories", "json", "Duplikate in anderen Kategorien"),
@@ -224,8 +225,9 @@ TABLES["runs"] = UIDS_RUN + RUN_KEY + SOLVER_ENC + [
     C("status", "str", "solved, no_ground_state, not_embeddable, ... (Run-Semantik des Hauptlaufs)"),
     C("success", "bool", "gueltiger Read bei E_min gefunden"),
     C("ground_state_reached", "bool", "ein Read bei E_min"),
-    C("cegar_iterations_used", "int16", "Iterationen des Hauptlaufs (immer 1: E_min-CEGAR griff nie)"),
-    C("cycle_terms_added", "int16", "Zyklus-Terme im Hauptlauf (immer 0)"),
+    C("cegar_iterations_used", "int16", "Iterationen des Hauptlaufs (immer 1: E_min-CEGAR griff nie; "
+      "nicht einbettbar: leer)"),
+    C("cycle_terms_added", "int16", "Zyklus-Terme im Hauptlauf (immer 0; nicht einbettbar: leer)"),
     C("best_board", "json", "bestes Board (Zeilen y, -1 = mehrfarbig, null = ohne Farbe)"),
     C("best_board_violations", "json", "Meldungen des alten Verifiers zum besten Board"),
     C("error", "json", "Fehler (leer)"),

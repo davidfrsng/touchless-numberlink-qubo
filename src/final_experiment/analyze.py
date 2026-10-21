@@ -125,9 +125,11 @@ def wilson(k, n, z=1.959964):
 
 
 def wilcoxon(x, y):
-    """Gepaart, Nulldifferenzen verworfen (zero_method wilcox)."""
+    """Gepaart, Nulldifferenzen verworfen (zero_method wilcox). Die Differenzen
+    werden auf 12 Nachkommastellen gerundet: ohne das zerlegt Gleitkomma-Rauschen
+    echte Gleichstaende (0.3 - 0.2 != 0.1) und verfaelscht die Raenge."""
     x, y = np.asarray(x, float), np.asarray(y, float)
-    d = x - y
+    d = np.round(x - y, 12)
     nz = d[d != 0]
     out = dict(n=len(d), n_nonzero=int(len(nz)), mean_x=float(np.mean(x)) if len(x) else None,
                mean_y=float(np.mean(y)) if len(y) else None,
@@ -146,6 +148,8 @@ def mcnemar(a, b):
 
 
 def spearman(x, y):
+    # auf 12 Nachkommastellen runden, damit Gleichstaende (z. B. Differenzen) exakt bleiben
+    x, y = np.round(np.asarray(x, float), 12), np.round(np.asarray(y, float), 12)
     if len(x) < 3 or len(set(x)) < 2 or len(set(y)) < 2:
         return dict(n=len(x), rho=None, p=None)
     r = stats.spearmanr(x, y)

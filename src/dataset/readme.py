@@ -41,10 +41,13 @@ SHA-256 jeder Datei sowie den Code-Stand des Builds.
   `branch = 'base'`, `it = 1`.
 - **Zyklus-Laeufe** (cycle_static_local): setzen jeden gescheiterten Basis-Run
   (Status `no_ground_state`; SA, QA nur bei 400 µs) fort. Iteration 1 ist die
-  Basis-Iteration des Hauptlaufs. Enthaelt ihr Read mit der niedrigsten Energie
-  echte Zyklen, laufen zwei Zweige im Gleichschritt: **cegar** (Basis-QUBO plus
-  ein Strafterm pro gefundenem Zyklus) und **control** (Basis-QUBO, gleich viele
-  Iterationen), hoechstens 10 Iterationen.
+  Basis-Iteration des Hauptlaufs. Enthalten ihre Reads mit der niedrigsten
+  Energie echte Zyklen (Ausloeser), laufen zwei Zweige im Gleichschritt:
+  **cegar** (Basis-QUBO plus ein Strafterm pro gefundenem, noch nicht
+  bestraftem Zyklus) und **control** (Basis-QUBO ohne Zyklus-Terme, gleich viele
+  Iterationen, Ende bei der ersten Loesung). Hoechstens 10 Iterationen; bringt
+  eine Iteration keinen neuen Zyklus, folgt noch genau eine, bringt auch die
+  keinen, endet der CEGAR-Zweig.
 
 {cycle_runs}
 
@@ -161,7 +164,7 @@ Alle Dateien der Run-Verzeichnisse ausser den Rohdateien (`raw/`): config.json
 mit allen Parametern, manifest.json, preflight.json, environment.json, die
 Original-Records (`runs_*.jsonl`, `triggers_*.jsonl`, `iterations_*.jsonl`),
 die Basis-QUBOs (`qubos/`), die Basis-Embeddings (`embeddings/`), der
-Hardware-Graph, Budget, Logs und die Auswertung des Hauptlaufs (`analysis/`).
+Hardware-Graph, Budget und Logs{analysis_note}.
 Dazu in `meta/docs/` die READMEs beider Experimente und der Code der
 Verletzungs- und Zyklen-Definitionen. Das CEGAR-QUBO einer Iteration ist das
 Basis-QUBO plus die Zyklus-Terme aller vorigen `cycles_added` des Zweigs
@@ -190,7 +193,11 @@ def write_readme(out, manifest):
                 "|---|---|---|"]
         dic += [f"| `{c}` | {typ} | {desc} |" for c, typ, desc in cols]
         dic.append("")
+    # die vorab festgelegte Auswertung nur nennen, wenn sie wirklich in meta/ liegt
+    has_analysis = (out / "meta" / manifest["sources"]["base_run"] / "analysis" / "analysis.json").exists()
+    note = (" sowie die vorab festgelegte Auswertung des Hauptlaufs (`analysis/`: report.md, "
+            "analysis.json)") if has_analysis else ""
     text = TEXT.format(files="\n".join(files), base_run=manifest["sources"]["base_run"],
                        cycle_runs="\n".join("  " + line for line in cr),
-                       dictionary="\n".join(dic))
+                       dictionary="\n".join(dic), analysis_note=note)
     (out / "README.md").write_text(text, encoding="utf-8")
