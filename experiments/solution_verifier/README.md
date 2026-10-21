@@ -1,52 +1,29 @@
-# Solution-Verifier (Regelprüfung)
+# Solution verifier
 
-Prüft eine **konkret gegebene Lösung** gegen die Flow-Free-Regeln.
-Beantwortet: *„Ist diese Lösung gültig?"*
+Checks a given solution against the Flow Free rules:
 
-## Geprüfte Regeln
+1. **Coverage** — every cell has exactly one colour.
+2. **Endpoints** — the terminals match the instance.
+3. **Degree** — terminal cells have exactly one, path cells exactly two
+   neighbours of the same colour.
+4. **Connectivity** — per colour, the cells form one simple path between the
+   two terminals (no cycles, no isolated components; BFS).
 
-1. **Coverage** — jede Zelle hat genau eine Farbe.
-2. **Endpunkte** — stimmen mit der Instanz überein.
-3. **Grad** — Endpunktzellen haben *genau einen*, Pfadzellen *genau
-   zwei* gleichfarbige Nachbarn.
-4. **Konnektivität** — pro Farbe ist die gleichfarbige Zellmenge ein
-   einfacher Pfad zwischen den Endpunkten (keine Zyklen, keine
-   isolierten Komponenten — BFS-Test).
+Every solver in this repository counts a run as solved only if the decoded
+board passes this verifier with zero violations.
 
-## Aufruf
+## Usage
 
 ```bash
-python solution_verifier.py <instance_path> <solution_json>
+python experiments/solution_verifier/solution_verifier.py <instance_path> <solution_json>
 ```
 
-Lösungs-JSON-Format (eines davon):
-
-```json
-{"solution": {"0,0": 1, "1,0": 1, ...}}
-```
-oder
-```json
-{"solution": [[1, 1, 0], [2, 0, 0], ...]}
-```
-oder direkt ohne `solution`-Wrapper.
-
-Exit-Code: `0` regelkonform · `1` Verletzungen.
-
-## Importierbar
+Solution format: `{"solution": {"0,0": 1, "1,0": 1, ...}}`,
+`{"solution": [[1, 1, 0], [2, 0, 0], ...]}` or the same without the
+`solution` wrapper. Exit code `0` = valid, `1` = violations.
 
 ```python
-from solution_verifier import verify, load_instance, parse_solution
-inst = load_instance("path/to/instance")
+from solution_verifier import verify, load_instance
+inst = load_instance("data/5x5/normal/v1.py")
 violations = verify(inst, solution_dict)
 ```
-
-Wird intern auch vom **SA-Solver-Experiment** verwendet.
-
-## Abgrenzung zum **Instance-Classifier**
-
-| Aspekt    | **Solution-Verifier**       | **Instance-Classifier**         |
-|-----------|-----------------------------|---------------------------------|
-| Input     | Instanz + Lösung            | nur Instanz                     |
-| Frage     | Ist *diese* Lösung gültig?  | Wie viele Lösungen existieren?  |
-| Methode   | Direkte Regelprüfung        | Brute-Force-Suche               |
-| Laufzeit  | O(W·H)                      | exponentiell                    |

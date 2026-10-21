@@ -1,2 +1,5 @@
 *.sbatch text eol=lf
 *.sh text eol=lf
+# Instance files are hashed in data/benchmark_v1.json: keep LF on every platform
+data/**/*.py text eol=lf
+data/benchmark_v1.json text eol=lf

@@ -1,38 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets: the D-Wave API token is read from the environment or a local .env
 .env
 .env.*
 !.env.example
-__pycache__/
-*.pyc
-.venv/
+
+# Logs
 *.log
-data/alle_instanzen/
-
-# Ergebnis-Ordner nicht versionieren - AUSSER der Doku (muss versioniert sein).
-# Wieder-Einschluss erfordert das Auf-Ignorieren jeder Pfad-Ebene.
-# results/*
-# !results/qa_solver/
-# results/qa_solver/*
-# !results/qa_solver/Documentation.md
-
-# Lokale Editor-/Tool-Einstellungen
-.claude/
-
-# Slurm-Job-Logs
 slurm/logs/
 
-# final_experiment: grosse Rohdaten nicht versionieren (extern sichern, OPEN-7)
-results/final_experiment*/*/raw/
-results/final_experiment*/*/qubos/
-results/final_experiment*/*/embeddings/
-# Mock-Laeufe (nur Entwicklung) gar nicht versionieren
-results/final_experiment_mock/
-# cycle_static_local: Rohdaten (SampleSets, Embeddings) nicht versionieren,
-# Mock-Laeufe gar nicht
-results/cycle_static_local*/*/raw/
-results/cycle_static_local_mock/
-# Paper-QPU-Budget (Betriebszustand auf dem Cluster, nicht versionieren)
-results/qpu_budget_paper.json
-# Gemeinsamer Datensatz (ca. 1,5 GB, wird per Link weitergegeben) und Testbuilds
-results/dataset/
-results/dataset.partial/
-results/dataset_test/
+# Editor settings
+.vscode/
+.idea/
+
+# Results: only the paper analysis and the tuning summaries are versioned.
+# Experiment runs and the joined dataset (~400 MB) are distributed separately
+# (see README.md).
+results/*
+!results/README.md
+!results/final_dataset_analysis/
+!results/penalty_tuning_cell/
+!results/penalty_tuning_edge/
+!results/sa_tuning_cell/
+!results/sa_tuning_edge/
+!results/qa_tuning_cell/
+!results/qa_tuning_edge/
+!results/variables_theoretical/
+!results/pipeline_figure/

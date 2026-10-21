@@ -1,6 +1,6 @@
 """final_experiment - Bausteine des finalen Paper-Experiments.
 
-Spezifikation: experiments/final_experiment/SPEC.md (verbindlich).
+Beschreibung: experiments/final_experiment/METHODS.md.
 Einstiegspunkt: experiments/final_experiment/run.py.
 
 Beim Import werden die flachen Modulpfade des Repos (src/sa, src/sat, src/qa,

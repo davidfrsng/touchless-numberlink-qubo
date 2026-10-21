@@ -1,0 +1,18 @@
+\begin{table}[t]\centering
+\begin{tabular}{l rr r}
+\toprule
+Metric & without term & with term & $p$ \\
+\midrule
+M0: Reads mit dem verbotenen Zyklus (beliebige Energie) & 3391 / 10000 (33.9 \%) & 51 / 10000 (0.5 \%) & $<10^{-300}$ \\
+Reads bei $E_{\min}$, die ein Zyklus sind & 1718 / 4071 (42.2 \%) & 0 / 3528 (0.0 \%) & $<10^{-300}$ \\
+M1: Reads mit gültiger Lösung & 622 / 10000 (6.2 \%) & 799 / 10000 (8.0 \%) & 6.2e-07 \\
+M2: gültig unter den Reads bei $E_{\min}$ & 622 / 4071 (15.3 \%) & 799 / 3528 (22.6 \%) & 1.4e-16 \\
+\midrule
+Runs & CEGAR & control & \\
+Antwort gültig (Read mit niedrigster Energie) & 100 & 16 & 1.0e-25 \\
+gültiger Read gefunden & 100 & 100 & 1.000 \\
+\bottomrule
+\end{tabular}
+\caption{Cycle PoC on 6x5\_v1, SA, edge encoding.}
+\label{tab:cycle_poc_sa_edge}
+\end{table}

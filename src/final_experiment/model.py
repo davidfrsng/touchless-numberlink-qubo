@@ -1,7 +1,7 @@
 """Instanz laden, Preprocessing und QUBO-Modell - gemeinsam fuer alle Phasen.
 
 Alle Phasen bauen das QUBO ueber genau diese Funktionen. Damit sind
-`allowed`-Menge, QUBO und BQM pro (Instanz, Encoding) identisch (Abschnitt 5.2).
+`allowed`-Menge, QUBO und BQM pro (Instanz, Encoding) identisch (Abschnitt 5).
 Der Hash des BQM (bqm_sha256) wird im Preflight gespeichert und vor jedem
 Sampling geprueft.
 """
@@ -47,7 +47,7 @@ def _count(allowed):
 
 
 def preprocess(inst):
-    """Die drei Thesis-Filter bis zum Fixpunkt (Abschnitt 5.1).
+    """Die drei Thesis-Filter bis zum Fixpunkt (Abschnitt 5).
     -> (allowed, stats, stages) mit stages = Zwischenstand nach jedem Filter
        (fuer den Soundness-Check, der den schuldigen Filter benennt)."""
     t0 = time.perf_counter()

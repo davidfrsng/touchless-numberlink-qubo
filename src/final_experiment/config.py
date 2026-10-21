@@ -1,7 +1,6 @@
-"""Alle festen (DECIDED) Parameter des finalen Experiments an einer Stelle.
+"""Alle festen Parameter des finalen Experiments an einer Stelle.
 
-Quelle: experiments/final_experiment/SPEC.md. Aenderungen hier nur, wenn die
-Spezifikation geaendert wurde.
+Beschreibung: experiments/final_experiment/METHODS.md.
 """
 import math
 from pathlib import Path
@@ -12,7 +11,7 @@ SOLVER_NAME = "Advantage2_system1"
 ENCODINGS = ("cell", "edge")
 ARMS = ("sa_cell", "sa_edge", "qa_cell", "qa_edge")
 
-# Abschnitt 6: Thesis-Tuning, anneal bewusst 400 us fuer beide Encodings.
+# Abschnitt 6: Penalties und Chain-Strength aus dem Tuning.
 PARAMS = {
     "cell": {"A": 2.0, "B": 1.0, "M": 4.0, "cs_prefactor": 1.2},
     "edge": {"A": 1.0, "B": 1.0, "M": 0.0, "cs_prefactor": 1.6},
@@ -24,10 +23,9 @@ def cycle_penalty(encoding):
     return PARAMS[encoding]["A"]
 
 
-# Annealing-Zeit als Faktor (entschieden 2026-10-18, ersetzt den festen Wert
-# 400 us): jede QA-Konfiguration laeuft mit jeder dieser Zeiten.
+# Annealing-Zeit als Faktor: jede QA-Konfiguration laeuft mit jeder dieser Zeiten.
 ANNEALING_TIMES_US = [20, 50, 100, 200, 400]
-# Reads erhoeht (entschieden 2026-10-18) fuer eine genauere p_gs-Schaetzung auf
+# Reads erhoeht fuer eine genauere p_gs-Schaetzung auf
 # harten Instanzen; die getunten Einstellungen pro Read bleiben unveraendert
 # (Thesis: QA 250, SA 31).
 QA_NUM_READS = 1000
@@ -54,11 +52,11 @@ EMBED_TRIES = 20
 EMBED_PATIENCE = 30
 EMBED_TIMEOUT_S = 100
 
-# Abschnitt 16: Fehlerbehandlung QA
+# Abschnitt 12: Fehlerbehandlung QA
 QA_RETRIES = 4
 QA_BACKOFF_S = 10.0
 
-# Abschnitt 11: Budget. Paper-Phase (OPEN-10, entschieden 2026-10-18): 50 h,
+# Abschnitt 10: Budget der Paper-Phase: 50 h,
 # gueltig nur bis einschliesslich 31.10.2026 (Ende des D-Wave-Vertrags).
 BUDGET_SAFETY = 1.5
 QPU_BUDGET_S = 50 * 3600
@@ -81,7 +79,7 @@ SELF_CREATED = {"data/4x4/normal/v1.py", "data/5x5/normal/v20.py",
 EXCLUDED_CATEGORIES = ("keine_loesung", "mehrere_loesungen", "with_cycle",
                        "reserve")
 
-# Abschnitt 13: Smoke-Test
+# Smoke-Test (alle Phasen, 1 Run pro Arm)
 SMOKE_INSTANCES = [
     "data/4x4/normal/v1.py",
     "data/5x5/normal/v1.py",
@@ -94,8 +92,8 @@ SMOKE_INSTANCES = [
 # Encodings Grundzustaende mit Zyklus.
 CYCLE_TEST_INSTANCE = "data/6x5/normal/v1.py"
 
-# Abschnitt 10.5: Strata fuer die QA-Reihenfolge (Raender wie die Tabelle in
-# Abschnitt 4.1: L < 4.5, 4.5-6, 6-8, >= 8).
+# Abschnitt 10: Strata fuer die QA-Reihenfolge
+# (L < 4.5, 4.5-6, 6-8, >= 8).
 L_STRATA = [(0.0, 4.5), (4.5, 6.0), (6.0, 8.0), (8.0, math.inf)]
 
 # Grenze der SAT-Grundzustandsaufzaehlung pro (Instanz, Encoding)

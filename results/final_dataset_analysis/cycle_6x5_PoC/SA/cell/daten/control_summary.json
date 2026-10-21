@@ -1,0 +1,7109 @@
+{
+  "metadata": {
+    "experiment_name": "cycle_PoC_control_v1_cell_sa",
+    "date": "2026-10-21",
+    "timestamp": "2026-10-21T22:13:38",
+    "source_module": "experiments/cycle_PoC/control.py",
+    "solver": "SimulatedAnnealing",
+    "qpu_solver": null,
+    "mock_qpu": false,
+    "library_versions": {
+      "dimod": "0.12.21",
+      "dwave-samplers": "1.7.0",
+      "dwave-system": "1.34.0",
+      "minorminer": "0.2.21",
+      "python-sat": "1.9.dev16"
+    }
+  },
+  "instance": "data/6x5/normal/v1.py",
+  "encoding": "cell",
+  "E_min": -60.0,
+  "ground_state_census": {
+    "valid": 1,
+    "cyclic": 1,
+    "relaxed": 0,
+    "other": 0
+  },
+  "forbidden_cycles": [
+    {
+      "color": 0,
+      "r": 4,
+      "cells": [
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    }
+  ],
+  "hyperparameters": {
+    "A": 2.0,
+    "B": 1.0,
+    "M": 4.0,
+    "cs_prefactor": 1.2,
+    "P": 2.0,
+    "M_ros": 4.0,
+    "reads_per_qubo": 10000,
+    "batch": 100,
+    "sa_num_sweeps": 32000,
+    "annealing_time_us": null,
+    "sa_seed_base": {
+      "base": 5000,
+      "term": 6000
+    }
+  },
+  "qubo_size": {
+    "base": {
+      "variables": 250,
+      "quadratic_terms": 880
+    },
+    "term": {
+      "variables": 253,
+      "quadratic_terms": 888
+    }
+  },
+  "embeddings": {},
+  "totals": {
+    "base": {
+      "num_reads": 10000,
+      "reads_with_forbidden_cycle": 2304,
+      "reads_valid": 28,
+      "reads_with_genuine_cycle": 6069,
+      "reads_with_cycle_violation": 9954,
+      "n_reads_at_E_min": 178,
+      "reads_at_E_min_valid": 28,
+      "reads_at_E_min_cyclic": 150,
+      "reads_at_E_min_relaxed": 0
+    },
+    "term": {
+      "num_reads": 10000,
+      "reads_with_forbidden_cycle": 312,
+      "reads_valid": 66,
+      "reads_with_genuine_cycle": 5051,
+      "reads_with_cycle_violation": 9903,
+      "n_reads_at_E_min": 66,
+      "reads_at_E_min_valid": 66,
+      "reads_at_E_min_cyclic": 0,
+      "reads_at_E_min_relaxed": 0
+    }
+  },
+  "batches": {
+    "base": [
+      {
+        "batch": 0,
+        "num_reads_requested": 100,
+        "seed": 5000,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 62,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 22,
+        "energy_best": -60.0,
+        "energy_mean": -54.06,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.969356060028076
+      },
+      {
+        "batch": 1,
+        "num_reads_requested": 100,
+        "seed": 5001,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 68,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 27,
+        "energy_best": -60.0,
+        "energy_mean": -54.0,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.071742534637451
+      },
+      {
+        "batch": 2,
+        "num_reads_requested": 100,
+        "seed": 5002,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 63,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 23,
+        "energy_best": -60.0,
+        "energy_mean": -54.0,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.420525312423706
+      },
+      {
+        "batch": 3,
+        "num_reads_requested": 100,
+        "seed": 5003,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 65,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 20,
+        "energy_best": -58.0,
+        "energy_mean": -53.7,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 2,
+          "cycle": 3,
+          "other": 0
+        },
+        "wall_seconds": 11.347767353057861
+      },
+      {
+        "batch": 4,
+        "num_reads_requested": 100,
+        "seed": 5004,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 60,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 23,
+        "energy_best": -60.0,
+        "energy_mean": -53.46,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.137363195419312
+      },
+      {
+        "batch": 5,
+        "num_reads_requested": 100,
+        "seed": 5005,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 60,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 22,
+        "energy_best": -60.0,
+        "energy_mean": -53.58,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.189589023590088
+      },
+      {
+        "batch": 6,
+        "num_reads_requested": 100,
+        "seed": 5006,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 57,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 29,
+        "energy_best": -60.0,
+        "energy_mean": -53.56,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.08965015411377
+      },
+      {
+        "batch": 7,
+        "num_reads_requested": 100,
+        "seed": 5007,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 52,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 21,
+        "energy_best": -60.0,
+        "energy_mean": -53.66,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.276338577270508
+      },
+      {
+        "batch": 8,
+        "num_reads_requested": 100,
+        "seed": 5008,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 55,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 18,
+        "energy_best": -60.0,
+        "energy_mean": -53.6,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.128838777542114
+      },
+      {
+        "batch": 9,
+        "num_reads_requested": 100,
+        "seed": 5009,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 55,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 20,
+        "energy_best": -60.0,
+        "energy_mean": -53.38,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.113128185272217
+      },
+      {
+        "batch": 10,
+        "num_reads_requested": 100,
+        "seed": 5010,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 68,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 32,
+        "energy_best": -60.0,
+        "energy_mean": -54.0,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.337182760238647
+      },
+      {
+        "batch": 11,
+        "num_reads_requested": 100,
+        "seed": 5011,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 55,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 18,
+        "energy_best": -56.0,
+        "energy_mean": -53.42,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 15,
+          "other": 0
+        },
+        "wall_seconds": 11.431544780731201
+      },
+      {
+        "batch": 12,
+        "num_reads_requested": 100,
+        "seed": 5012,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 63,
+        "reads_with_cycle_violation": 97,
+        "reads_with_forbidden_cycle": 25,
+        "energy_best": -60.0,
+        "energy_mean": -53.94,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.426090717315674
+      },
+      {
+        "batch": 13,
+        "num_reads_requested": 100,
+        "seed": 5013,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 63,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 28,
+        "energy_best": -60.0,
+        "energy_mean": -53.84,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 4,
+        "p_gs": 0.04,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.391422033309937
+      },
+      {
+        "batch": 14,
+        "num_reads_requested": 100,
+        "seed": 5014,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 60,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 24,
+        "energy_best": -56.0,
+        "energy_mean": -53.68,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 11.243879795074463
+      },
+      {
+        "batch": 15,
+        "num_reads_requested": 100,
+        "seed": 5015,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 60,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 24,
+        "energy_best": -60.0,
+        "energy_mean": -53.54,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.168602705001831
+      },
+      {
+        "batch": 16,
+        "num_reads_requested": 100,
+        "seed": 5016,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 57,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 17,
+        "energy_best": -60.0,
+        "energy_mean": -53.68,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.099390745162964
+      },
+      {
+        "batch": 17,
+        "num_reads_requested": 100,
+        "seed": 5017,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 62,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 17,
+        "energy_best": -60.0,
+        "energy_mean": -54.02,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 3,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.145323276519775
+      },
+      {
+        "batch": 18,
+        "num_reads_requested": 100,
+        "seed": 5018,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 56,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 31,
+        "energy_best": -60.0,
+        "energy_mean": -53.8,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.119150400161743
+      },
+      {
+        "batch": 19,
+        "num_reads_requested": 100,
+        "seed": 5019,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 59,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 27,
+        "energy_best": -60.0,
+        "energy_mean": -53.94,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.070245265960693
+      },
+      {
+        "batch": 20,
+        "num_reads_requested": 100,
+        "seed": 5020,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 52,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 16,
+        "energy_best": -60.0,
+        "energy_mean": -53.78,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.085554838180542
+      },
+      {
+        "batch": 21,
+        "num_reads_requested": 100,
+        "seed": 5021,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 62,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 20,
+        "energy_best": -60.0,
+        "energy_mean": -53.84,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 4,
+        "p_gs": 0.04,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 3,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.42677617073059
+      },
+      {
+        "batch": 22,
+        "num_reads_requested": 100,
+        "seed": 5022,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 49,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 16,
+        "energy_best": -60.0,
+        "energy_mean": -53.66,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 3,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.372985363006592
+      },
+      {
+        "batch": 23,
+        "num_reads_requested": 100,
+        "seed": 5023,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 59,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 21,
+        "energy_best": -60.0,
+        "energy_mean": -53.76,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.14435338973999
+      },
+      {
+        "batch": 24,
+        "num_reads_requested": 100,
+        "seed": 5024,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 70,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 26,
+        "energy_best": -60.0,
+        "energy_mean": -54.16,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 3,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.1212797164917
+      },
+      {
+        "batch": 25,
+        "num_reads_requested": 100,
+        "seed": 5025,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 64,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 21,
+        "energy_best": -60.0,
+        "energy_mean": -53.74,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.1201810836792
+      },
+      {
+        "batch": 26,
+        "num_reads_requested": 100,
+        "seed": 5026,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 62,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 18,
+        "energy_best": -60.0,
+        "energy_mean": -53.98,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.111405611038208
+      },
+      {
+        "batch": 27,
+        "num_reads_requested": 100,
+        "seed": 5027,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 57,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 13,
+        "energy_best": -60.0,
+        "energy_mean": -53.84,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.17603850364685
+      },
+      {
+        "batch": 28,
+        "num_reads_requested": 100,
+        "seed": 5028,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 65,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 24,
+        "energy_best": -60.0,
+        "energy_mean": -53.72,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.142537117004395
+      },
+      {
+        "batch": 29,
+        "num_reads_requested": 100,
+        "seed": 5029,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 56,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 18,
+        "energy_best": -60.0,
+        "energy_mean": -53.68,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.168125629425049
+      },
+      {
+        "batch": 30,
+        "num_reads_requested": 100,
+        "seed": 5030,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 74,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 20,
+        "energy_best": -60.0,
+        "energy_mean": -53.72,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.230258226394653
+      },
+      {
+        "batch": 31,
+        "num_reads_requested": 100,
+        "seed": 5031,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 67,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 30,
+        "energy_best": -60.0,
+        "energy_mean": -53.94,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.378259658813477
+      },
+      {
+        "batch": 32,
+        "num_reads_requested": 100,
+        "seed": 5032,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 54,
+        "reads_with_cycle_violation": 97,
+        "reads_with_forbidden_cycle": 17,
+        "energy_best": -60.0,
+        "energy_mean": -53.84,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.054746150970459
+      },
+      {
+        "batch": 33,
+        "num_reads_requested": 100,
+        "seed": 5033,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 62,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 19,
+        "energy_best": -60.0,
+        "energy_mean": -53.94,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.962338924407959
+      },
+      {
+        "batch": 34,
+        "num_reads_requested": 100,
+        "seed": 5034,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 67,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 20,
+        "energy_best": -60.0,
+        "energy_mean": -54.04,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.993950605392456
+      },
+      {
+        "batch": 35,
+        "num_reads_requested": 100,
+        "seed": 5035,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 58,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 15,
+        "energy_best": -60.0,
+        "energy_mean": -53.46,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.93550992012024
+      },
+      {
+        "batch": 36,
+        "num_reads_requested": 100,
+        "seed": 5036,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 63,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 18,
+        "energy_best": -60.0,
+        "energy_mean": -54.04,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.971201419830322
+      },
+      {
+        "batch": 37,
+        "num_reads_requested": 100,
+        "seed": 5037,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 58,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 20,
+        "energy_best": -56.0,
+        "energy_mean": -53.62,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 11.041457414627075
+      },
+      {
+        "batch": 38,
+        "num_reads_requested": 100,
+        "seed": 5038,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 65,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 25,
+        "energy_best": -60.0,
+        "energy_mean": -53.8,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 4,
+        "p_gs": 0.04,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 3,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.892396450042725
+      },
+      {
+        "batch": 39,
+        "num_reads_requested": 100,
+        "seed": 5039,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 60,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 27,
+        "energy_best": -60.0,
+        "energy_mean": -53.72,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.950904130935669
+      },
+      {
+        "batch": 40,
+        "num_reads_requested": 100,
+        "seed": 5040,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 61,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 25,
+        "energy_best": -60.0,
+        "energy_mean": -53.94,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.933064699172974
+      },
+      {
+        "batch": 41,
+        "num_reads_requested": 100,
+        "seed": 5041,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 64,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 18,
+        "energy_best": -60.0,
+        "energy_mean": -54.08,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.930702447891235
+      },
+      {
+        "batch": 42,
+        "num_reads_requested": 100,
+        "seed": 5042,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 58,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 25,
+        "energy_best": -60.0,
+        "energy_mean": -53.76,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 4,
+        "p_gs": 0.04,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 4,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.927212476730347
+      },
+      {
+        "batch": 43,
+        "num_reads_requested": 100,
+        "seed": 5043,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 57,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 19,
+        "energy_best": -60.0,
+        "energy_mean": -53.84,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.910947561264038
+      },
+      {
+        "batch": 44,
+        "num_reads_requested": 100,
+        "seed": 5044,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 63,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 18,
+        "energy_best": -60.0,
+        "energy_mean": -53.18,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.952712297439575
+      },
+      {
+        "batch": 45,
+        "num_reads_requested": 100,
+        "seed": 5045,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 66,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 23,
+        "energy_best": -60.0,
+        "energy_mean": -53.56,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 3,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.913184404373169
+      },
+      {
+        "batch": 46,
+        "num_reads_requested": 100,
+        "seed": 5046,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 60,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 30,
+        "energy_best": -60.0,
+        "energy_mean": -53.76,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.865803241729736
+      },
+      {
+        "batch": 47,
+        "num_reads_requested": 100,
+        "seed": 5047,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 67,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 27,
+        "energy_best": -60.0,
+        "energy_mean": -53.98,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.992712497711182
+      },
+      {
+        "batch": 48,
+        "num_reads_requested": 100,
+        "seed": 5048,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 63,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 25,
+        "energy_best": -56.0,
+        "energy_mean": -53.84,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 11,
+          "other": 0
+        },
+        "wall_seconds": 11.084095001220703
+      },
+      {
+        "batch": 49,
+        "num_reads_requested": 100,
+        "seed": 5049,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 66,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 22,
+        "energy_best": -56.0,
+        "energy_mean": -53.74,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 15,
+          "other": 0
+        },
+        "wall_seconds": 10.990319013595581
+      },
+      {
+        "batch": 50,
+        "num_reads_requested": 100,
+        "seed": 5050,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 65,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 29,
+        "energy_best": -60.0,
+        "energy_mean": -53.92,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 3,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.959461212158203
+      },
+      {
+        "batch": 51,
+        "num_reads_requested": 100,
+        "seed": 5051,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 58,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 26,
+        "energy_best": -60.0,
+        "energy_mean": -53.8,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.8595449924469
+      },
+      {
+        "batch": 52,
+        "num_reads_requested": 100,
+        "seed": 5052,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 65,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 33,
+        "energy_best": -60.0,
+        "energy_mean": -53.76,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 3,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.912803411483765
+      },
+      {
+        "batch": 53,
+        "num_reads_requested": 100,
+        "seed": 5053,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 69,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 23,
+        "energy_best": -60.0,
+        "energy_mean": -54.0,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.891704797744751
+      },
+      {
+        "batch": 54,
+        "num_reads_requested": 100,
+        "seed": 5054,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 66,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 26,
+        "energy_best": -60.0,
+        "energy_mean": -53.52,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.958634853363037
+      },
+      {
+        "batch": 55,
+        "num_reads_requested": 100,
+        "seed": 5055,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 54,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 26,
+        "energy_best": -60.0,
+        "energy_mean": -53.5,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.942838668823242
+      },
+      {
+        "batch": 56,
+        "num_reads_requested": 100,
+        "seed": 5056,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 56,
+        "reads_with_cycle_violation": 97,
+        "reads_with_forbidden_cycle": 25,
+        "energy_best": -60.0,
+        "energy_mean": -53.76,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.91754674911499
+      },
+      {
+        "batch": 57,
+        "num_reads_requested": 100,
+        "seed": 5057,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 51,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 21,
+        "energy_best": -60.0,
+        "energy_mean": -53.72,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 3,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.851954460144043
+      },
+      {
+        "batch": 58,
+        "num_reads_requested": 100,
+        "seed": 5058,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 57,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 17,
+        "energy_best": -60.0,
+        "energy_mean": -53.56,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.817373514175415
+      },
+      {
+        "batch": 59,
+        "num_reads_requested": 100,
+        "seed": 5059,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 68,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 23,
+        "energy_best": -60.0,
+        "energy_mean": -53.78,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 3,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.963066577911377
+      },
+      {
+        "batch": 60,
+        "num_reads_requested": 100,
+        "seed": 5060,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 53,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 24,
+        "energy_best": -60.0,
+        "energy_mean": -53.46,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.889348030090332
+      },
+      {
+        "batch": 61,
+        "num_reads_requested": 100,
+        "seed": 5061,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 61,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 26,
+        "energy_best": -60.0,
+        "energy_mean": -53.74,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.993121147155762
+      },
+      {
+        "batch": 62,
+        "num_reads_requested": 100,
+        "seed": 5062,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 57,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 15,
+        "energy_best": -60.0,
+        "energy_mean": -53.58,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.861982345581055
+      },
+      {
+        "batch": 63,
+        "num_reads_requested": 100,
+        "seed": 5063,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 58,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 25,
+        "energy_best": -60.0,
+        "energy_mean": -53.66,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 3,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.924099206924438
+      },
+      {
+        "batch": 64,
+        "num_reads_requested": 100,
+        "seed": 5064,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 64,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 21,
+        "energy_best": -60.0,
+        "energy_mean": -53.6,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 5,
+        "p_gs": 0.05,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 3,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.823750257492065
+      },
+      {
+        "batch": 65,
+        "num_reads_requested": 100,
+        "seed": 5065,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 60,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 26,
+        "energy_best": -60.0,
+        "energy_mean": -53.96,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.978635549545288
+      },
+      {
+        "batch": 66,
+        "num_reads_requested": 100,
+        "seed": 5066,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 61,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 22,
+        "energy_best": -60.0,
+        "energy_mean": -53.76,
+        "energy_max": -44.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.740031003952026
+      },
+      {
+        "batch": 67,
+        "num_reads_requested": 100,
+        "seed": 5067,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 56,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 12,
+        "energy_best": -58.0,
+        "energy_mean": -53.52,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 2,
+          "cycle": 3,
+          "other": 0
+        },
+        "wall_seconds": 10.755178451538086
+      },
+      {
+        "batch": 68,
+        "num_reads_requested": 100,
+        "seed": 5068,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 61,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 20,
+        "energy_best": -60.0,
+        "energy_mean": -53.94,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.67222285270691
+      },
+      {
+        "batch": 69,
+        "num_reads_requested": 100,
+        "seed": 5069,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 68,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 28,
+        "energy_best": -60.0,
+        "energy_mean": -53.7,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.661857843399048
+      },
+      {
+        "batch": 70,
+        "num_reads_requested": 100,
+        "seed": 5070,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 56,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 19,
+        "energy_best": -60.0,
+        "energy_mean": -53.58,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.659566879272461
+      },
+      {
+        "batch": 71,
+        "num_reads_requested": 100,
+        "seed": 5071,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 64,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 25,
+        "energy_best": -60.0,
+        "energy_mean": -53.58,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.65603494644165
+      },
+      {
+        "batch": 72,
+        "num_reads_requested": 100,
+        "seed": 5072,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 68,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 26,
+        "energy_best": -60.0,
+        "energy_mean": -53.92,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 3,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.686736106872559
+      },
+      {
+        "batch": 73,
+        "num_reads_requested": 100,
+        "seed": 5073,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 55,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 17,
+        "energy_best": -60.0,
+        "energy_mean": -53.3,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.671009063720703
+      },
+      {
+        "batch": 74,
+        "num_reads_requested": 100,
+        "seed": 5074,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 58,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 21,
+        "energy_best": -56.0,
+        "energy_mean": -53.8,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 10.763478517532349
+      },
+      {
+        "batch": 75,
+        "num_reads_requested": 100,
+        "seed": 5075,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 66,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 24,
+        "energy_best": -60.0,
+        "energy_mean": -53.64,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.690975189208984
+      },
+      {
+        "batch": 76,
+        "num_reads_requested": 100,
+        "seed": 5076,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 60,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 25,
+        "energy_best": -60.0,
+        "energy_mean": -53.94,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 5,
+        "p_gs": 0.05,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 3,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.694632530212402
+      },
+      {
+        "batch": 77,
+        "num_reads_requested": 100,
+        "seed": 5077,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 55,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 27,
+        "energy_best": -60.0,
+        "energy_mean": -53.68,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.757675886154175
+      },
+      {
+        "batch": 78,
+        "num_reads_requested": 100,
+        "seed": 5078,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 60,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 27,
+        "energy_best": -60.0,
+        "energy_mean": -53.8,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 5,
+        "p_gs": 0.05,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 5,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.770979404449463
+      },
+      {
+        "batch": 79,
+        "num_reads_requested": 100,
+        "seed": 5079,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 57,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 24,
+        "energy_best": -60.0,
+        "energy_mean": -53.38,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.667320489883423
+      },
+      {
+        "batch": 80,
+        "num_reads_requested": 100,
+        "seed": 5080,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 51,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 21,
+        "energy_best": -60.0,
+        "energy_mean": -53.64,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 4,
+        "p_gs": 0.04,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 3,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.765056133270264
+      },
+      {
+        "batch": 81,
+        "num_reads_requested": 100,
+        "seed": 5081,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 52,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 20,
+        "energy_best": -60.0,
+        "energy_mean": -53.54,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.787347316741943
+      },
+      {
+        "batch": 82,
+        "num_reads_requested": 100,
+        "seed": 5082,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 60,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 31,
+        "energy_best": -60.0,
+        "energy_mean": -53.92,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.820619821548462
+      },
+      {
+        "batch": 83,
+        "num_reads_requested": 100,
+        "seed": 5083,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 57,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 17,
+        "energy_best": -60.0,
+        "energy_mean": -53.78,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.75628662109375
+      },
+      {
+        "batch": 84,
+        "num_reads_requested": 100,
+        "seed": 5084,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 61,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 29,
+        "energy_best": -56.0,
+        "energy_mean": -53.78,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 17,
+          "other": 0
+        },
+        "wall_seconds": 10.73181676864624
+      },
+      {
+        "batch": 85,
+        "num_reads_requested": 100,
+        "seed": 5085,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 55,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 24,
+        "energy_best": -60.0,
+        "energy_mean": -53.32,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.704063415527344
+      },
+      {
+        "batch": 86,
+        "num_reads_requested": 100,
+        "seed": 5086,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 62,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 26,
+        "energy_best": -56.0,
+        "energy_mean": -53.72,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 10.710482120513916
+      },
+      {
+        "batch": 87,
+        "num_reads_requested": 100,
+        "seed": 5087,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 68,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 28,
+        "energy_best": -60.0,
+        "energy_mean": -53.94,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.692348003387451
+      },
+      {
+        "batch": 88,
+        "num_reads_requested": 100,
+        "seed": 5088,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 67,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 27,
+        "energy_best": -60.0,
+        "energy_mean": -53.54,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 3,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.682022094726562
+      },
+      {
+        "batch": 89,
+        "num_reads_requested": 100,
+        "seed": 5089,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 60,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 28,
+        "energy_best": -60.0,
+        "energy_mean": -53.86,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.765666484832764
+      },
+      {
+        "batch": 90,
+        "num_reads_requested": 100,
+        "seed": 5090,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 64,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 27,
+        "energy_best": -60.0,
+        "energy_mean": -54.24,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 4,
+        "p_gs": 0.04,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 4,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.705969095230103
+      },
+      {
+        "batch": 91,
+        "num_reads_requested": 100,
+        "seed": 5091,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 64,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 18,
+        "energy_best": -60.0,
+        "energy_mean": -53.66,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.679158210754395
+      },
+      {
+        "batch": 92,
+        "num_reads_requested": 100,
+        "seed": 5092,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 62,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 20,
+        "energy_best": -60.0,
+        "energy_mean": -53.4,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.696732759475708
+      },
+      {
+        "batch": 93,
+        "num_reads_requested": 100,
+        "seed": 5093,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 62,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 29,
+        "energy_best": -60.0,
+        "energy_mean": -53.5,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.699344158172607
+      },
+      {
+        "batch": 94,
+        "num_reads_requested": 100,
+        "seed": 5094,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 55,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 22,
+        "energy_best": -60.0,
+        "energy_mean": -53.58,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 2,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.690165281295776
+      },
+      {
+        "batch": 95,
+        "num_reads_requested": 100,
+        "seed": 5095,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 59,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 23,
+        "energy_best": -60.0,
+        "energy_mean": -53.56,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.662812948226929
+      },
+      {
+        "batch": 96,
+        "num_reads_requested": 100,
+        "seed": 5096,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 64,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 26,
+        "energy_best": -56.0,
+        "energy_mean": -53.7,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 15,
+          "other": 0
+        },
+        "wall_seconds": 10.673310995101929
+      },
+      {
+        "batch": 97,
+        "num_reads_requested": 100,
+        "seed": 5097,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 65,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 26,
+        "energy_best": -60.0,
+        "energy_mean": -53.66,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.649791955947876
+      },
+      {
+        "batch": 98,
+        "num_reads_requested": 100,
+        "seed": 5098,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 60,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 25,
+        "energy_best": -56.0,
+        "energy_mean": -53.72,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 10.753904342651367
+      },
+      {
+        "batch": 99,
+        "num_reads_requested": 100,
+        "seed": 5099,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 65,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 30,
+        "energy_best": -60.0,
+        "energy_mean": -53.44,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 1,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.820582151412964
+      }
+    ],
+    "term": [
+      {
+        "batch": 0,
+        "num_reads_requested": 100,
+        "seed": 6000,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 50,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -60.0,
+        "energy_mean": -53.86,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.347938299179077
+      },
+      {
+        "batch": 1,
+        "num_reads_requested": 100,
+        "seed": 6001,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 39,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 1,
+        "energy_best": -60.0,
+        "energy_mean": -53.3,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.518580675125122
+      },
+      {
+        "batch": 2,
+        "num_reads_requested": 100,
+        "seed": 6002,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 52,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 1,
+        "energy_best": -58.0,
+        "energy_mean": -53.58,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.542903423309326
+      },
+      {
+        "batch": 3,
+        "num_reads_requested": 100,
+        "seed": 6003,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 54,
+        "reads_with_cycle_violation": 97,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -60.0,
+        "energy_mean": -53.38,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.215372562408447
+      },
+      {
+        "batch": 4,
+        "num_reads_requested": 100,
+        "seed": 6004,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 53,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -60.0,
+        "energy_mean": -53.54,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.249356746673584
+      },
+      {
+        "batch": 5,
+        "num_reads_requested": 100,
+        "seed": 6005,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 46,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -56.0,
+        "energy_mean": -52.92,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 9,
+          "other": 0
+        },
+        "wall_seconds": 11.31604790687561
+      },
+      {
+        "batch": 6,
+        "num_reads_requested": 100,
+        "seed": 6006,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 45,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -56.0,
+        "energy_mean": -53.16,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 15,
+          "other": 0
+        },
+        "wall_seconds": 11.319591283798218
+      },
+      {
+        "batch": 7,
+        "num_reads_requested": 100,
+        "seed": 6007,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 45,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 1,
+        "energy_best": -60.0,
+        "energy_mean": -53.12,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.264883995056152
+      },
+      {
+        "batch": 8,
+        "num_reads_requested": 100,
+        "seed": 6008,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 53,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -60.0,
+        "energy_mean": -53.44,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.221703290939331
+      },
+      {
+        "batch": 9,
+        "num_reads_requested": 100,
+        "seed": 6009,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 59,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -60.0,
+        "energy_mean": -53.16,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.276581287384033
+      },
+      {
+        "batch": 10,
+        "num_reads_requested": 100,
+        "seed": 6010,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 48,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -60.0,
+        "energy_mean": -53.56,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.805343866348267
+      },
+      {
+        "batch": 11,
+        "num_reads_requested": 100,
+        "seed": 6011,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 52,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -56.0,
+        "energy_mean": -53.28,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 6,
+          "other": 0
+        },
+        "wall_seconds": 11.571969509124756
+      },
+      {
+        "batch": 12,
+        "num_reads_requested": 100,
+        "seed": 6012,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 54,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -58.0,
+        "energy_mean": -53.12,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.634667158126831
+      },
+      {
+        "batch": 13,
+        "num_reads_requested": 100,
+        "seed": 6013,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 57,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -58.0,
+        "energy_mean": -53.28,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 2,
+          "cycle": 3,
+          "other": 0
+        },
+        "wall_seconds": 11.448163032531738
+      },
+      {
+        "batch": 14,
+        "num_reads_requested": 100,
+        "seed": 6014,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 47,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 0,
+        "energy_best": -56.0,
+        "energy_mean": -53.4,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 17,
+          "other": 0
+        },
+        "wall_seconds": 11.369560241699219
+      },
+      {
+        "batch": 15,
+        "num_reads_requested": 100,
+        "seed": 6015,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 49,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -58.0,
+        "energy_mean": -53.74,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.294827222824097
+      },
+      {
+        "batch": 16,
+        "num_reads_requested": 100,
+        "seed": 6016,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 59,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -60.0,
+        "energy_mean": -53.66,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.269137382507324
+      },
+      {
+        "batch": 17,
+        "num_reads_requested": 100,
+        "seed": 6017,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 55,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -56.0,
+        "energy_mean": -53.1,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 10,
+          "other": 0
+        },
+        "wall_seconds": 11.240203857421875
+      },
+      {
+        "batch": 18,
+        "num_reads_requested": 100,
+        "seed": 6018,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 40,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -60.0,
+        "energy_mean": -53.06,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.221475601196289
+      },
+      {
+        "batch": 19,
+        "num_reads_requested": 100,
+        "seed": 6019,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 58,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -60.0,
+        "energy_mean": -53.54,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.244422435760498
+      },
+      {
+        "batch": 20,
+        "num_reads_requested": 100,
+        "seed": 6020,
+        "num_reads": 100,
+        "reads_valid": 3,
+        "reads_with_genuine_cycle": 55,
+        "reads_with_cycle_violation": 97,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -60.0,
+        "energy_mean": -53.62,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 3,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.529497623443604
+      },
+      {
+        "batch": 21,
+        "num_reads_requested": 100,
+        "seed": 6021,
+        "num_reads": 100,
+        "reads_valid": 3,
+        "reads_with_genuine_cycle": 49,
+        "reads_with_cycle_violation": 97,
+        "reads_with_forbidden_cycle": 1,
+        "energy_best": -60.0,
+        "energy_mean": -53.58,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 3,
+        "p_gs": 0.03,
+        "reads_at_E_min": {
+          "valid": 3,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.639394521713257
+      },
+      {
+        "batch": 22,
+        "num_reads_requested": 100,
+        "seed": 6022,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 54,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -56.0,
+        "energy_mean": -53.48,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 8,
+          "other": 0
+        },
+        "wall_seconds": 11.324442386627197
+      },
+      {
+        "batch": 23,
+        "num_reads_requested": 100,
+        "seed": 6023,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 47,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 0,
+        "energy_best": -56.0,
+        "energy_mean": -53.44,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 17,
+          "other": 0
+        },
+        "wall_seconds": 11.280121326446533
+      },
+      {
+        "batch": 24,
+        "num_reads_requested": 100,
+        "seed": 6024,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 52,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -58.0,
+        "energy_mean": -53.48,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.248146057128906
+      },
+      {
+        "batch": 25,
+        "num_reads_requested": 100,
+        "seed": 6025,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 49,
+        "reads_with_cycle_violation": 97,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -60.0,
+        "energy_mean": -53.46,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.25316834449768
+      },
+      {
+        "batch": 26,
+        "num_reads_requested": 100,
+        "seed": 6026,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 47,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -60.0,
+        "energy_mean": -53.48,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.282090187072754
+      },
+      {
+        "batch": 27,
+        "num_reads_requested": 100,
+        "seed": 6027,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 50,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -58.0,
+        "energy_mean": -53.2,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 2,
+          "cycle": 3,
+          "other": 0
+        },
+        "wall_seconds": 11.325349807739258
+      },
+      {
+        "batch": 28,
+        "num_reads_requested": 100,
+        "seed": 6028,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 61,
+        "reads_with_cycle_violation": 97,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -60.0,
+        "energy_mean": -53.66,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.35782504081726
+      },
+      {
+        "batch": 29,
+        "num_reads_requested": 100,
+        "seed": 6029,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 51,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 0,
+        "energy_best": -56.0,
+        "energy_mean": -53.56,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 1,
+          "endpoint": 0,
+          "degree": 6,
+          "cycle": 14,
+          "other": 0
+        },
+        "wall_seconds": 11.353022575378418
+      },
+      {
+        "batch": 30,
+        "num_reads_requested": 100,
+        "seed": 6030,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 48,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -56.0,
+        "energy_mean": -53.1,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 14,
+          "other": 0
+        },
+        "wall_seconds": 11.297422885894775
+      },
+      {
+        "batch": 31,
+        "num_reads_requested": 100,
+        "seed": 6031,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 57,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -56.0,
+        "energy_mean": -53.06,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 2,
+          "other": 0
+        },
+        "wall_seconds": 11.64393424987793
+      },
+      {
+        "batch": 32,
+        "num_reads_requested": 100,
+        "seed": 6032,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 49,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -60.0,
+        "energy_mean": -53.44,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.14384412765503
+      },
+      {
+        "batch": 33,
+        "num_reads_requested": 100,
+        "seed": 6033,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 52,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -60.0,
+        "energy_mean": -53.2,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.004468441009521
+      },
+      {
+        "batch": 34,
+        "num_reads_requested": 100,
+        "seed": 6034,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 52,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -60.0,
+        "energy_mean": -53.54,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.122326850891113
+      },
+      {
+        "batch": 35,
+        "num_reads_requested": 100,
+        "seed": 6035,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 44,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -56.0,
+        "energy_mean": -53.38,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 11,
+          "other": 0
+        },
+        "wall_seconds": 11.351723670959473
+      },
+      {
+        "batch": 36,
+        "num_reads_requested": 100,
+        "seed": 6036,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 50,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -56.0,
+        "energy_mean": -53.3,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 1,
+          "other": 0
+        },
+        "wall_seconds": 10.999449968338013
+      },
+      {
+        "batch": 37,
+        "num_reads_requested": 100,
+        "seed": 6037,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 53,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 1,
+        "energy_best": -58.0,
+        "energy_mean": -52.98,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 2,
+          "cycle": 3,
+          "other": 0
+        },
+        "wall_seconds": 11.101446390151978
+      },
+      {
+        "batch": 38,
+        "num_reads_requested": 100,
+        "seed": 6038,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 43,
+        "reads_with_cycle_violation": 97,
+        "reads_with_forbidden_cycle": 1,
+        "energy_best": -60.0,
+        "energy_mean": -53.52,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.254323720932007
+      },
+      {
+        "batch": 39,
+        "num_reads_requested": 100,
+        "seed": 6039,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 45,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -60.0,
+        "energy_mean": -52.82,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.09786868095398
+      },
+      {
+        "batch": 40,
+        "num_reads_requested": 100,
+        "seed": 6040,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 47,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -60.0,
+        "energy_mean": -53.46,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.076967477798462
+      },
+      {
+        "batch": 41,
+        "num_reads_requested": 100,
+        "seed": 6041,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 52,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -60.0,
+        "energy_mean": -53.24,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.03638768196106
+      },
+      {
+        "batch": 42,
+        "num_reads_requested": 100,
+        "seed": 6042,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 56,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -60.0,
+        "energy_mean": -53.38,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.170633792877197
+      },
+      {
+        "batch": 43,
+        "num_reads_requested": 100,
+        "seed": 6043,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 47,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -58.0,
+        "energy_mean": -53.64,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.043834209442139
+      },
+      {
+        "batch": 44,
+        "num_reads_requested": 100,
+        "seed": 6044,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 52,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -58.0,
+        "energy_mean": -53.32,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 2,
+          "cycle": 3,
+          "other": 0
+        },
+        "wall_seconds": 11.231138229370117
+      },
+      {
+        "batch": 45,
+        "num_reads_requested": 100,
+        "seed": 6045,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 63,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -56.0,
+        "energy_mean": -53.08,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 17,
+          "other": 0
+        },
+        "wall_seconds": 11.057785749435425
+      },
+      {
+        "batch": 46,
+        "num_reads_requested": 100,
+        "seed": 6046,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 52,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 1,
+        "energy_best": -58.0,
+        "energy_mean": -53.14,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 2,
+          "cycle": 3,
+          "other": 0
+        },
+        "wall_seconds": 11.085880279541016
+      },
+      {
+        "batch": 47,
+        "num_reads_requested": 100,
+        "seed": 6047,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 53,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -56.0,
+        "energy_mean": -53.54,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 11.17233157157898
+      },
+      {
+        "batch": 48,
+        "num_reads_requested": 100,
+        "seed": 6048,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 54,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -58.0,
+        "energy_mean": -53.02,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 2,
+          "cycle": 3,
+          "other": 0
+        },
+        "wall_seconds": 11.211495161056519
+      },
+      {
+        "batch": 49,
+        "num_reads_requested": 100,
+        "seed": 6049,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 51,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -56.0,
+        "energy_mean": -53.08,
+        "energy_max": -44.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 9,
+          "other": 0
+        },
+        "wall_seconds": 11.128160238265991
+      },
+      {
+        "batch": 50,
+        "num_reads_requested": 100,
+        "seed": 6050,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 49,
+        "reads_with_cycle_violation": 97,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -60.0,
+        "energy_mean": -53.54,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.049964427947998
+      },
+      {
+        "batch": 51,
+        "num_reads_requested": 100,
+        "seed": 6051,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 55,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -58.0,
+        "energy_mean": -53.76,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.072575330734253
+      },
+      {
+        "batch": 52,
+        "num_reads_requested": 100,
+        "seed": 6052,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 55,
+        "reads_with_cycle_violation": 97,
+        "reads_with_forbidden_cycle": 1,
+        "energy_best": -60.0,
+        "energy_mean": -53.6,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.028275966644287
+      },
+      {
+        "batch": 53,
+        "num_reads_requested": 100,
+        "seed": 6053,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 46,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -60.0,
+        "energy_mean": -53.24,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.06326150894165
+      },
+      {
+        "batch": 54,
+        "num_reads_requested": 100,
+        "seed": 6054,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 44,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -56.0,
+        "energy_mean": -53.06,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 6,
+          "other": 0
+        },
+        "wall_seconds": 11.022730827331543
+      },
+      {
+        "batch": 55,
+        "num_reads_requested": 100,
+        "seed": 6055,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 48,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -58.0,
+        "energy_mean": -53.24,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 2,
+          "cycle": 3,
+          "other": 0
+        },
+        "wall_seconds": 11.004373550415039
+      },
+      {
+        "batch": 56,
+        "num_reads_requested": 100,
+        "seed": 6056,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 58,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -56.0,
+        "energy_mean": -53.58,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.118832111358643
+      },
+      {
+        "batch": 57,
+        "num_reads_requested": 100,
+        "seed": 6057,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 54,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -60.0,
+        "energy_mean": -53.4,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.990555047988892
+      },
+      {
+        "batch": 58,
+        "num_reads_requested": 100,
+        "seed": 6058,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 58,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -58.0,
+        "energy_mean": -53.24,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 11.127617359161377
+      },
+      {
+        "batch": 59,
+        "num_reads_requested": 100,
+        "seed": 6059,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 56,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -60.0,
+        "energy_mean": -53.26,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.069878101348877
+      },
+      {
+        "batch": 60,
+        "num_reads_requested": 100,
+        "seed": 6060,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 40,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -58.0,
+        "energy_mean": -53.38,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 2,
+          "cycle": 3,
+          "other": 0
+        },
+        "wall_seconds": 10.923752784729004
+      },
+      {
+        "batch": 61,
+        "num_reads_requested": 100,
+        "seed": 6061,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 47,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -60.0,
+        "energy_mean": -53.52,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.989885330200195
+      },
+      {
+        "batch": 62,
+        "num_reads_requested": 100,
+        "seed": 6062,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 42,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -60.0,
+        "energy_mean": -53.28,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.157833814620972
+      },
+      {
+        "batch": 63,
+        "num_reads_requested": 100,
+        "seed": 6063,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 46,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -60.0,
+        "energy_mean": -53.46,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.986658811569214
+      },
+      {
+        "batch": 64,
+        "num_reads_requested": 100,
+        "seed": 6064,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 56,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -56.0,
+        "energy_mean": -53.52,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 11.013509750366211
+      },
+      {
+        "batch": 65,
+        "num_reads_requested": 100,
+        "seed": 6065,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 48,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -60.0,
+        "energy_mean": -53.34,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.013973474502563
+      },
+      {
+        "batch": 66,
+        "num_reads_requested": 100,
+        "seed": 6066,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 42,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -60.0,
+        "energy_mean": -52.96,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.901842594146729
+      },
+      {
+        "batch": 67,
+        "num_reads_requested": 100,
+        "seed": 6067,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 47,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 1,
+        "energy_best": -56.0,
+        "energy_mean": -53.18,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 10.839765071868896
+      },
+      {
+        "batch": 68,
+        "num_reads_requested": 100,
+        "seed": 6068,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 51,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -60.0,
+        "energy_mean": -53.24,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.796894788742065
+      },
+      {
+        "batch": 69,
+        "num_reads_requested": 100,
+        "seed": 6069,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 60,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -58.0,
+        "energy_mean": -53.3,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.803213834762573
+      },
+      {
+        "batch": 70,
+        "num_reads_requested": 100,
+        "seed": 6070,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 47,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -56.0,
+        "energy_mean": -53.42,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 6,
+          "other": 0
+        },
+        "wall_seconds": 10.813245058059692
+      },
+      {
+        "batch": 71,
+        "num_reads_requested": 100,
+        "seed": 6071,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 48,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -56.0,
+        "energy_mean": -53.1,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 11,
+          "other": 0
+        },
+        "wall_seconds": 10.830958843231201
+      },
+      {
+        "batch": 72,
+        "num_reads_requested": 100,
+        "seed": 6072,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 50,
+        "reads_with_cycle_violation": 97,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -60.0,
+        "energy_mean": -53.66,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.769418478012085
+      },
+      {
+        "batch": 73,
+        "num_reads_requested": 100,
+        "seed": 6073,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 47,
+        "reads_with_cycle_violation": 97,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -60.0,
+        "energy_mean": -53.18,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.81407380104065
+      },
+      {
+        "batch": 74,
+        "num_reads_requested": 100,
+        "seed": 6074,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 55,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -58.0,
+        "energy_mean": -53.28,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.853717803955078
+      },
+      {
+        "batch": 75,
+        "num_reads_requested": 100,
+        "seed": 6075,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 50,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -60.0,
+        "energy_mean": -53.58,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.84024953842163
+      },
+      {
+        "batch": 76,
+        "num_reads_requested": 100,
+        "seed": 6076,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 42,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 1,
+        "energy_best": -60.0,
+        "energy_mean": -53.42,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.794232606887817
+      },
+      {
+        "batch": 77,
+        "num_reads_requested": 100,
+        "seed": 6077,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 51,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 0,
+        "energy_best": -56.0,
+        "energy_mean": -53.08,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 10.79421591758728
+      },
+      {
+        "batch": 78,
+        "num_reads_requested": 100,
+        "seed": 6078,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 43,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 1,
+        "energy_best": -56.0,
+        "energy_mean": -53.18,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 15,
+          "other": 0
+        },
+        "wall_seconds": 10.806628704071045
+      },
+      {
+        "batch": 79,
+        "num_reads_requested": 100,
+        "seed": 6079,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 61,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -60.0,
+        "energy_mean": -53.44,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.845858812332153
+      },
+      {
+        "batch": 80,
+        "num_reads_requested": 100,
+        "seed": 6080,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 55,
+        "reads_with_cycle_violation": 97,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -60.0,
+        "energy_mean": -53.32,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.903300523757935
+      },
+      {
+        "batch": 81,
+        "num_reads_requested": 100,
+        "seed": 6081,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 49,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -60.0,
+        "energy_mean": -53.66,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.829260110855103
+      },
+      {
+        "batch": 82,
+        "num_reads_requested": 100,
+        "seed": 6082,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 53,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -56.0,
+        "energy_mean": -53.3,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 7,
+          "other": 0
+        },
+        "wall_seconds": 10.926251649856567
+      },
+      {
+        "batch": 83,
+        "num_reads_requested": 100,
+        "seed": 6083,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 45,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -58.0,
+        "energy_mean": -53.3,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.885765314102173
+      },
+      {
+        "batch": 84,
+        "num_reads_requested": 100,
+        "seed": 6084,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 53,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 1,
+        "energy_best": -56.0,
+        "energy_mean": -53.12,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.887814283370972
+      },
+      {
+        "batch": 85,
+        "num_reads_requested": 100,
+        "seed": 6085,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 50,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -60.0,
+        "energy_mean": -52.98,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.802521705627441
+      },
+      {
+        "batch": 86,
+        "num_reads_requested": 100,
+        "seed": 6086,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 47,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -56.0,
+        "energy_mean": -53.4,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 11,
+          "other": 0
+        },
+        "wall_seconds": 10.802554368972778
+      },
+      {
+        "batch": 87,
+        "num_reads_requested": 100,
+        "seed": 6087,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 49,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -58.0,
+        "energy_mean": -53.58,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.889954328536987
+      },
+      {
+        "batch": 88,
+        "num_reads_requested": 100,
+        "seed": 6088,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 43,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -60.0,
+        "energy_mean": -53.24,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.81239104270935
+      },
+      {
+        "batch": 89,
+        "num_reads_requested": 100,
+        "seed": 6089,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 53,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -60.0,
+        "energy_mean": -53.36,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 11.166709184646606
+      },
+      {
+        "batch": 90,
+        "num_reads_requested": 100,
+        "seed": 6090,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 42,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 1,
+        "energy_best": -58.0,
+        "energy_mean": -53.8,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 2,
+          "cycle": 3,
+          "other": 0
+        },
+        "wall_seconds": 10.841197490692139
+      },
+      {
+        "batch": 91,
+        "num_reads_requested": 100,
+        "seed": 6091,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 54,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 1,
+        "energy_best": -60.0,
+        "energy_mean": -53.58,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.844029426574707
+      },
+      {
+        "batch": 92,
+        "num_reads_requested": 100,
+        "seed": 6092,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 53,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -56.0,
+        "energy_mean": -53.06,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 7,
+          "other": 0
+        },
+        "wall_seconds": 11.030067443847656
+      },
+      {
+        "batch": 93,
+        "num_reads_requested": 100,
+        "seed": 6093,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 58,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -56.0,
+        "energy_mean": -53.1,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 11,
+          "other": 0
+        },
+        "wall_seconds": 10.84137749671936
+      },
+      {
+        "batch": 94,
+        "num_reads_requested": 100,
+        "seed": 6094,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 52,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -60.0,
+        "energy_mean": -53.76,
+        "energy_max": -50.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.815909147262573
+      },
+      {
+        "batch": 95,
+        "num_reads_requested": 100,
+        "seed": 6095,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 52,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -58.0,
+        "energy_mean": -53.1,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 10.88184905052185
+      },
+      {
+        "batch": 96,
+        "num_reads_requested": 100,
+        "seed": 6096,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 55,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -60.0,
+        "energy_mean": -53.24,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.827842712402344
+      },
+      {
+        "batch": 97,
+        "num_reads_requested": 100,
+        "seed": 6097,
+        "num_reads": 100,
+        "reads_valid": 1,
+        "reads_with_genuine_cycle": 48,
+        "reads_with_cycle_violation": 99,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -60.0,
+        "energy_mean": -53.14,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 1,
+        "p_gs": 0.01,
+        "reads_at_E_min": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.857041597366333
+      },
+      {
+        "batch": 98,
+        "num_reads_requested": 100,
+        "seed": 6098,
+        "num_reads": 100,
+        "reads_valid": 2,
+        "reads_with_genuine_cycle": 48,
+        "reads_with_cycle_violation": 98,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -60.0,
+        "energy_mean": -53.48,
+        "energy_max": -48.0,
+        "n_reads_at_E_min": 2,
+        "p_gs": 0.02,
+        "reads_at_E_min": {
+          "valid": 2,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 1,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": true,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 0,
+          "cycle": 0,
+          "other": 0
+        },
+        "wall_seconds": 10.851773977279663
+      },
+      {
+        "batch": 99,
+        "num_reads_requested": 100,
+        "seed": 6099,
+        "num_reads": 100,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 46,
+        "reads_with_cycle_violation": 100,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -56.0,
+        "energy_mean": -53.02,
+        "energy_max": -46.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 10.92374587059021
+      }
+    ]
+  },
+  "total_wall_seconds": 2204.7704644203186
+}

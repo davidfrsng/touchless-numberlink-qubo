@@ -1,0 +1,15 @@
+﻿metrik;SA;QA;test;p;p_holm;besser
+# Instanzen gelöst (> 0 %);94;24;McNemar;1.69407e-21;2.5411e-20;SA
+# Instanzen gelöst (≥ 50 %);81;18;McNemar;2.1684e-19;3.03577e-18;SA
+# Instanzen gelöst (100 %);70;15;McNemar;5.55112e-17;6.10623e-16;SA
+mittlere Erfolgsrate [%] (alle 103);79.9;17.4;Wilcoxon;2.42504e-15;2.42504e-14;SA
+mittleres p_gs (alle 103);0.3866;0.0582;Wilcoxon;3.80584e-17;4.56701e-16;SA
+Median TTS99 (SA CPU, QA QPU; beide gelöst, n = 24) [s];0.048;0.035;Wilcoxon (log);0.877407;0.877407;
+Spearman(L, log10 TTS QA − SA) (n = 24);ρ = 0.78;;Spearman;7.5868e-06;3.03472e-05;
+Spearman(L, p_gs SA − QA) (n = 103);ρ = -0.74;;Spearman;2.50112e-19;3.25146e-18;
+mittlere ARPD bester Read [%] (n = 97);0.2;17.6;Wilcoxon;3.66328e-15;1.83164e-14;SA
+korrekte Zellen, bester Read [%] (n = 97);92.5;42.9;Wilcoxon;3.66328e-15;1.83164e-14;SA
+Runs mit echtem Zyklus im besten Read [%] (n = 97);5.9;10.8;Wilcoxon;0.000475937;0.000475937;SA
+Runs mit Coverage-Verletzung im besten Read [%] (n = 97);15.3;80.8;Wilcoxon;8.24129e-15;1.99946e-14;SA
+Runs mit Grad-Verletzung im besten Read [%] (n = 97);16.6;81.4;Wilcoxon;6.66486e-15;1.99946e-14;SA
+mittlere ARPD aller Reads [%] (n = 97);1.2;31.0;Wilcoxon;1.21812e-17;7.30871e-17;SA

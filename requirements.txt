@@ -1,8 +1,8 @@
 # Flow Free QUBO - complete dependencies for the whole project.
 # Install everything in one step:  pip install -r requirements.txt
 #
-# Covers the core experiments (src/ + experiments/), the statistical
-# evaluation, plotting, and the web demo. Python 3.10+ recommended.
+# Covers the experiments (src/ + experiments/), the dataset, the statistical
+# evaluation and plotting. Python 3.10+ recommended.
 
 # --- QUBO / annealing (D-Wave Ocean) ---
 dimod>=0.12              # BQM / QUBO data model
@@ -21,6 +21,5 @@ pandas>=2.1              # dataset tables (results/dataset)
 pyarrow>=14              # Parquet files of the dataset
 matplotlib>=3.6          # result plots
 
-# --- config / demo ---
+# --- config ---
 python-dotenv>=1.0       # reads the D-Wave token from .env
-flask>=3.0               # local web demo (Test_Program / webapp)

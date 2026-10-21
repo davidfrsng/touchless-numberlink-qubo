@@ -162,7 +162,7 @@ def copy_meta(src, out):
         shutil.copytree(d, dst, ignore=shutil.ignore_patterns(*C.META_SKIP_DIRS))
     docs = meta / "docs"
     docs.mkdir(parents=True, exist_ok=True)
-    for rel in ("experiments/final_experiment/README.md", "experiments/final_experiment/SPEC.md",
+    for rel in ("experiments/final_experiment/README.md", "experiments/final_experiment/METHODS.md",
                 "experiments/cycle_static_local/README.md", "src/qubo/violations.py",
                 "src/qubo/cycles.py"):
         p = C.RESULTS.parent / rel

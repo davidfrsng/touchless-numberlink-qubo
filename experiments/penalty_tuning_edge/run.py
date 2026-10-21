@@ -28,8 +28,8 @@ AUSWAHL:
 
 Outputs (results/penalty_tuning_edge/<timestamp>/):
   - summary.json       (Metadaten, Grid-Tabelle, best_penalty)
-  - best_penalty.json  (kompakte best_penalty, M=0 - von qa_tuning/sa_tuning/
-                        cell_vs_edge automatisch als NEUESTER Lauf gelesen)
+  - best_penalty.json  (kompakte best_penalty, M=0 - von qa_tuning/sa_tuning
+                        automatisch als NEUESTER Lauf gelesen)
 
 Aufruf:
   python run.py [--sa_reads=1000] [--sa_sweeps=1000] [--no-filter]
@@ -264,7 +264,7 @@ def main():
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "summary.json").write_text(
         json.dumps(out, indent=2), encoding="utf-8")
-    # Kompakte best_penalty.json - von qa_tuning/sa_tuning/cell_vs_edge als
+    # Kompakte best_penalty.json - von qa_tuning/sa_tuning als
     # NEUESTER penalty_tuning_edge-Lauf automatisch gelesen.
     (run_dir / "best_penalty.json").write_text(json.dumps({
         "best_penalty": out["best_penalty"],

@@ -1,4 +1,4 @@
-"""Datei-I/O fuer das finale Experiment (Abschnitt 15 der Spezifikation).
+"""Datei-I/O fuer das finale Experiment (Abschnitt 12 in METHODS.md).
 
 - JSONL: append-only, eine vollstaendige Zeile pro Record, flush + fsync.
   Grundlage fuer --resume.
@@ -17,7 +17,7 @@ from pathlib import Path
 
 class BugAbort(Exception):
     """Mathematisch unmoeglicher Zustand -> Code-Fehler. Stoppt alles und
-    schreibt einen vollstaendigen Dump (Abschnitt 16)."""
+    schreibt einen vollstaendigen Dump (Abschnitt 12)."""
 
     def __init__(self, message, dump=None):
         super().__init__(message)

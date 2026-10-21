@@ -1,4 +1,4 @@
-"""Phase `estimate` (Abschnitt 11): QPU-Budget-Schaetzung (Dry Run, 0 QPU).
+"""Phase `estimate` (Abschnitt 10): QPU-Budget-Schaetzung (Dry Run, 0 QPU).
 
 Pro einbettbarer (Instanz, Encoding): erwartete QPU-Zugriffszeit pro Aufruf aus
 dem Timing-Modell des Solvers (estimate_qpu_access_time) mit der Qubit-Zahl

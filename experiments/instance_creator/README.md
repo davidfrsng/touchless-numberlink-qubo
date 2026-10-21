@@ -1,13 +1,10 @@
-# Instance Creator
+# Instance creator
 
-Oeffnet eine UI zum manuellen Erstellen neuer Flow-Free-Instanzen:
-Gittergroesse + Farbanzahl waehlen, Endpunkte per Klick setzen, Speichern
-legt die Instanz im data/-Standardformat ab
-(`data/WxH/<kategorie>/<version>.py`). Beim Speichern prueft der SAT-Solver
-optional die Loesbarkeit. Die UI-Logik liegt in `src/instance_creator/`.
-
-## Aufruf
+Interactive editor for new Flow Free instances: choose grid size and number of
+colours, place the endpoints by clicking, and save the instance in the format
+of `data/` (`data/WxH/<category>/<version>.py`). On saving, the SAT solver can
+check feasibility. The UI logic is in `src/instance_creator/`.
 
 ```bash
-python run.py
+python experiments/instance_creator/run.py
 ```

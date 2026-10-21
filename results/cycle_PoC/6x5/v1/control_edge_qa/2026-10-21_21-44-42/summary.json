@@ -1,0 +1,4985 @@
+{
+  "metadata": {
+    "experiment_name": "cycle_PoC_control_v1_edge_qa",
+    "date": "2026-10-21",
+    "timestamp": "2026-10-21T21:48:40",
+    "source_module": "experiments/cycle_PoC/control.py",
+    "solver": "QuantumAnnealing",
+    "qpu_solver": "Advantage2_system1",
+    "mock_qpu": false,
+    "library_versions": {
+      "dimod": "0.12.21",
+      "dwave-samplers": "1.7.0",
+      "dwave-system": "1.34.0",
+      "minorminer": "0.2.21",
+      "python-sat": "1.9.dev16"
+    }
+  },
+  "instance": "data/6x5/normal/v1.py",
+  "encoding": "edge",
+  "E_min": -96.0,
+  "ground_state_census": {
+    "valid": 1,
+    "cyclic": 4,
+    "relaxed": 4,
+    "other": 0
+  },
+  "forbidden_cycles": [
+    {
+      "color": 3,
+      "r": 4,
+      "cells": [
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "color": 1,
+      "r": 4,
+      "cells": [
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "color": 2,
+      "r": 4,
+      "cells": [
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "color": 0,
+      "r": 4,
+      "cells": [
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    }
+  ],
+  "hyperparameters": {
+    "A": 1.0,
+    "B": 1.0,
+    "M": 0.0,
+    "cs_prefactor": 1.6,
+    "P": 1.0,
+    "M_ros": 2.0,
+    "reads_per_qubo": 50000,
+    "batch": 1000,
+    "sa_num_sweeps": null,
+    "annealing_time_us": 400,
+    "sa_seed_base": null
+  },
+  "qubo_size": {
+    "base": {
+      "variables": 121,
+      "quadratic_terms": 1006
+    },
+    "term": {
+      "variables": 133,
+      "quadratic_terms": 1038
+    }
+  },
+  "embeddings": {
+    "base": {
+      "physical_qubits": 308,
+      "max_chain_length": 4,
+      "mean_chain_length": 2.5454545454545454,
+      "seed": 0
+    },
+    "term": {
+      "physical_qubits": 332,
+      "max_chain_length": 4,
+      "mean_chain_length": 2.4962406015037595,
+      "seed": 0
+    }
+  },
+  "totals": {
+    "base": {
+      "num_reads": 50000,
+      "reads_with_forbidden_cycle": 354,
+      "reads_valid": 0,
+      "reads_with_genuine_cycle": 1990,
+      "reads_with_cycle_violation": 50000,
+      "n_reads_at_E_min": 0,
+      "reads_at_E_min_valid": 0,
+      "reads_at_E_min_cyclic": 0,
+      "reads_at_E_min_relaxed": 0
+    },
+    "term": {
+      "num_reads": 50000,
+      "reads_with_forbidden_cycle": 719,
+      "reads_valid": 0,
+      "reads_with_genuine_cycle": 1710,
+      "reads_with_cycle_violation": 50000,
+      "n_reads_at_E_min": 0,
+      "reads_at_E_min_valid": 0,
+      "reads_at_E_min_cyclic": 0,
+      "reads_at_E_min_relaxed": 0
+    }
+  },
+  "batches": {
+    "base": [
+      {
+        "batch": 0,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 1131.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 52.0,
+          "total_post_processing_time": 52.0
+        },
+        "problem_id": "25f01295-f82b-4ebf-b8cd-962a0e66f514",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 39,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -91.0,
+        "energy_mean": -81.911,
+        "energy_max": -64.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 1,
+          "endpoint": 0,
+          "degree": 14,
+          "cycle": 6,
+          "other": 0
+        },
+        "wall_seconds": 2.6963984966278076
+      },
+      {
+        "batch": 1,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 649.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "3b9a4dfd-bf8d-468a-89d3-882e1c1d2b8f",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 41,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -92.0,
+        "energy_mean": -82.045,
+        "energy_max": -68.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 11,
+          "other": 0
+        },
+        "wall_seconds": 2.764878273010254
+      },
+      {
+        "batch": 2,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 680.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 204.0,
+          "total_post_processing_time": 204.0
+        },
+        "problem_id": "b1c1dbbd-8262-45be-bf5e-f0b83b174daa",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 48,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 9,
+        "energy_best": -92.0,
+        "energy_mean": -82.149,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 16,
+          "cycle": 1,
+          "other": 0
+        },
+        "wall_seconds": 2.733163595199585
+      },
+      {
+        "batch": 3,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 8751.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 30.0,
+          "total_post_processing_time": 30.0
+        },
+        "problem_id": "df8285aa-a25d-453b-a0a1-e9790772a8dc",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 46,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 11,
+        "energy_best": -91.0,
+        "energy_mean": -81.996,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 5,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 16,
+          "other": 0
+        },
+        "wall_seconds": 2.2015180587768555
+      },
+      {
+        "batch": 4,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 1287.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "2fcdf221-376e-4fbf-a387-5b3c02fed539",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 30,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -91.0,
+        "energy_mean": -82.174,
+        "energy_max": -64.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 15,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 2.1947600841522217
+      },
+      {
+        "batch": 5,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 1787.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "724bf18a-3dcc-476a-9cd9-87f7b1bed76d",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 46,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 9,
+        "energy_best": -91.0,
+        "energy_mean": -82.134,
+        "energy_max": -65.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 1,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 9,
+          "other": 0
+        },
+        "wall_seconds": 2.20623517036438
+      },
+      {
+        "batch": 6,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 9501.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 86.0,
+          "total_post_processing_time": 86.0
+        },
+        "problem_id": "3ea7375c-7598-47e4-898e-7e7a876042c7",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 47,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 15,
+        "energy_best": -92.0,
+        "energy_mean": -82.357,
+        "energy_max": -64.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 11,
+          "cycle": 7,
+          "other": 0
+        },
+        "wall_seconds": 1.6950461864471436
+      },
+      {
+        "batch": 7,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 1191.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "0c54e819-621a-4ffb-aef6-f743db1e52a2",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 44,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 8,
+        "energy_best": -92.0,
+        "energy_mean": -82.282,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 9,
+          "other": 0
+        },
+        "wall_seconds": 2.125230073928833
+      },
+      {
+        "batch": 8,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 11176.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 61.0,
+          "total_post_processing_time": 61.0
+        },
+        "problem_id": "19347f82-8934-4b17-8c4a-553b433ee46d",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 38,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -91.0,
+        "energy_mean": -82.226,
+        "energy_max": -65.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 19,
+          "other": 0
+        },
+        "wall_seconds": 2.0727648735046387
+      },
+      {
+        "batch": 9,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 1207.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 198.0,
+          "total_post_processing_time": 198.0
+        },
+        "problem_id": "ce411125-84bc-4c62-8897-c45782167f3b",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 40,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 9,
+        "energy_best": -90.0,
+        "energy_mean": -82.107,
+        "energy_max": -63.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 16,
+          "cycle": 8,
+          "other": 0
+        },
+        "wall_seconds": 2.0454282760620117
+      },
+      {
+        "batch": 10,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 570.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 39.0,
+          "total_post_processing_time": 39.0
+        },
+        "problem_id": "d931a779-d839-4671-9175-cfd870994189",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 37,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -92.0,
+        "energy_mean": -82.454,
+        "energy_max": -65.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 16,
+          "other": 0
+        },
+        "wall_seconds": 2.192436933517456
+      },
+      {
+        "batch": 11,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 8854.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 34.0,
+          "total_post_processing_time": 34.0
+        },
+        "problem_id": "c7268222-8204-4bb6-a898-662b2d3035cd",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 44,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 9,
+        "energy_best": -92.0,
+        "energy_mean": -82.44,
+        "energy_max": -63.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 1,
+          "other": 0
+        },
+        "wall_seconds": 2.564455270767212
+      },
+      {
+        "batch": 12,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 682.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 30.0,
+          "total_post_processing_time": 30.0
+        },
+        "problem_id": "f94dafd6-2b19-4b22-a3df-2e7310ef2f51",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 34,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 9,
+        "energy_best": -92.0,
+        "energy_mean": -82.117,
+        "energy_max": -67.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 13,
+          "cycle": 5,
+          "other": 0
+        },
+        "wall_seconds": 2.3521230220794678
+      },
+      {
+        "batch": 13,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 940.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "8bc7684c-1d0c-4c58-b5b2-acaf37147752",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 38,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 7,
+        "energy_best": -91.0,
+        "energy_mean": -82.123,
+        "energy_max": -69.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 15,
+          "other": 0
+        },
+        "wall_seconds": 2.041820764541626
+      },
+      {
+        "batch": 14,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 522.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 16.0,
+          "total_post_processing_time": 16.0
+        },
+        "problem_id": "c98e582f-af25-4a6c-a265-abfbec7ba696",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 45,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 10,
+        "energy_best": -91.0,
+        "energy_mean": -82.234,
+        "energy_max": -70.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 2.171300172805786
+      },
+      {
+        "batch": 15,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 9164.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "8b8af360-882f-455c-b7f7-598f0318b3b2",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 45,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 8,
+        "energy_best": -92.0,
+        "energy_mean": -82.163,
+        "energy_max": -69.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 16,
+          "cycle": 2,
+          "other": 0
+        },
+        "wall_seconds": 2.1157209873199463
+      },
+      {
+        "batch": 16,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 8779.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "b4c28197-447c-4721-9669-2fd57d599ef8",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 47,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 9,
+        "energy_best": -91.0,
+        "energy_mean": -82.036,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 16,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 2.1705150604248047
+      },
+      {
+        "batch": 17,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 13805.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 28.0,
+          "total_post_processing_time": 28.0
+        },
+        "problem_id": "c8444921-3553-4e0b-b3e3-fe2982940226",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 37,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 12,
+        "energy_best": -91.0,
+        "energy_mean": -82.69,
+        "energy_max": -62.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 2,
+          "other": 0
+        },
+        "wall_seconds": 1.4820854663848877
+      },
+      {
+        "batch": 18,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 482.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "77109e3f-ee90-445f-9baf-e4ebc95c87ba",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 34,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -91.0,
+        "energy_mean": -82.361,
+        "energy_max": -62.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 14,
+          "cycle": 5,
+          "other": 0
+        },
+        "wall_seconds": 1.7460498809814453
+      },
+      {
+        "batch": 19,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 1194.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 188.0,
+          "total_post_processing_time": 188.0
+        },
+        "problem_id": "8a25b64f-9bb7-421b-b610-3831a1a67c58",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 40,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -91.0,
+        "energy_mean": -82.393,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 5,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 12,
+          "other": 0
+        },
+        "wall_seconds": 2.139267683029175
+      },
+      {
+        "batch": 20,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 7449.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "954e50cd-a96d-4934-9a30-e19330e43a32",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 40,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -93.0,
+        "energy_mean": -82.238,
+        "energy_max": -67.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 15,
+          "other": 0
+        },
+        "wall_seconds": 1.4679181575775146
+      },
+      {
+        "batch": 21,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 1463.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 40.0,
+          "total_post_processing_time": 40.0
+        },
+        "problem_id": "63b48f8a-96a4-4aec-b5af-8091811199cc",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 41,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 8,
+        "energy_best": -92.0,
+        "energy_mean": -82.32,
+        "energy_max": -65.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 7,
+          "other": 0
+        },
+        "wall_seconds": 2.1234920024871826
+      },
+      {
+        "batch": 22,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 1239.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 50.0,
+          "total_post_processing_time": 50.0
+        },
+        "problem_id": "b69ac982-d4d2-453e-9724-9b0e93c7289f",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 31,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -92.0,
+        "energy_mean": -82.237,
+        "energy_max": -62.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 1.6966524124145508
+      },
+      {
+        "batch": 23,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 675.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 17.0,
+          "total_post_processing_time": 17.0
+        },
+        "problem_id": "aec15c96-2905-4030-bce1-1194b68e65b6",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 44,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -93.0,
+        "energy_mean": -82.361,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 5,
+          "other": 0
+        },
+        "wall_seconds": 1.6918754577636719
+      },
+      {
+        "batch": 24,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 8746.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "50e97b02-d76f-4e9e-8bec-440e0a67a87f",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 36,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -91.0,
+        "energy_mean": -82.227,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 11,
+          "other": 0
+        },
+        "wall_seconds": 2.157222270965576
+      },
+      {
+        "batch": 25,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 975.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "92380e1b-aab7-478a-b8d1-bbc988308f03",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 46,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 11,
+        "energy_best": -91.0,
+        "energy_mean": -82.38,
+        "energy_max": -63.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 16,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 1.4709789752960205
+      },
+      {
+        "batch": 26,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 612.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "932f47f3-254f-4ede-ac64-eb549a91cde9",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 50,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 12,
+        "energy_best": -91.0,
+        "energy_mean": -82.109,
+        "energy_max": -68.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 14,
+          "other": 0
+        },
+        "wall_seconds": 1.8231959342956543
+      },
+      {
+        "batch": 27,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 527.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "77a1c5c3-ea25-42a1-8936-9ea5fb03f121",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 26,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -92.0,
+        "energy_mean": -82.236,
+        "energy_max": -68.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 7,
+          "cycle": 3,
+          "other": 0
+        },
+        "wall_seconds": 2.1802079677581787
+      },
+      {
+        "batch": 28,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 8889.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 48.0,
+          "total_post_processing_time": 48.0
+        },
+        "problem_id": "25f61020-d4c5-4ae7-802f-e6eb1568ada5",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 28,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -91.0,
+        "energy_mean": -82.462,
+        "energy_max": -63.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 14,
+          "cycle": 3,
+          "other": 0
+        },
+        "wall_seconds": 1.4814722537994385
+      },
+      {
+        "batch": 29,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 1232.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 287.0,
+          "total_post_processing_time": 287.0
+        },
+        "problem_id": "f5fec520-f18b-4318-a49d-7e93e5b177a1",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 41,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -93.0,
+        "energy_mean": -82.314,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 1,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 5,
+          "other": 0
+        },
+        "wall_seconds": 2.104076862335205
+      },
+      {
+        "batch": 30,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 464.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "11308f33-5315-4920-a12b-bcf8434e88ea",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 39,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 7,
+        "energy_best": -91.0,
+        "energy_mean": -82.162,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 8,
+          "other": 0
+        },
+        "wall_seconds": 2.1260488033294678
+      },
+      {
+        "batch": 31,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 7735.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "3d2994e6-0b43-44b8-a73b-7226aa9528f7",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 50,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -92.0,
+        "energy_mean": -82.386,
+        "energy_max": -69.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 5,
+          "other": 0
+        },
+        "wall_seconds": 1.4781618118286133
+      },
+      {
+        "batch": 32,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 1213.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 16.0,
+          "total_post_processing_time": 16.0
+        },
+        "problem_id": "7a5873c9-1a2f-499d-b35d-a2a2e68aacab",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 38,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 11,
+        "energy_best": -91.0,
+        "energy_mean": -82.09,
+        "energy_max": -61.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 5,
+          "other": 0
+        },
+        "wall_seconds": 2.0042951107025146
+      },
+      {
+        "batch": 33,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 8752.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "e9b0e73f-6cab-463a-b77e-5189e0668a8c",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 39,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 8,
+        "energy_best": -92.0,
+        "energy_mean": -82.01,
+        "energy_max": -65.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 9,
+          "cycle": 7,
+          "other": 0
+        },
+        "wall_seconds": 2.7841529846191406
+      },
+      {
+        "batch": 34,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 6198.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "caade0b2-17d8-4b78-b164-f867c8d0d75f",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 44,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 8,
+        "energy_best": -91.0,
+        "energy_mean": -82.024,
+        "energy_max": -64.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 13,
+          "cycle": 7,
+          "other": 0
+        },
+        "wall_seconds": 1.5060763359069824
+      },
+      {
+        "batch": 35,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 623.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "3eb944bb-0260-498b-8272-ba48d97e7402",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 34,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -90.0,
+        "energy_mean": -82.052,
+        "energy_max": -67.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 12,
+          "other": 0
+        },
+        "wall_seconds": 1.780634880065918
+      },
+      {
+        "batch": 36,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 1122.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 220.0,
+          "total_post_processing_time": 220.0
+        },
+        "problem_id": "a40e452f-21d6-4dc5-a6c7-5ae43a69ed68",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 34,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -91.0,
+        "energy_mean": -82.246,
+        "energy_max": -63.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 11,
+          "cycle": 9,
+          "other": 0
+        },
+        "wall_seconds": 2.227505683898926
+      },
+      {
+        "batch": 37,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 1263.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "65533517-1759-4d37-8823-3a3d77163e3f",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 37,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -92.0,
+        "energy_mean": -82.223,
+        "energy_max": -64.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 11,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 1.4793493747711182
+      },
+      {
+        "batch": 38,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 665.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "fc5b853e-4e11-4538-87bc-95c30d65c098",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 30,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 2,
+        "energy_best": -91.0,
+        "energy_mean": -82.374,
+        "energy_max": -65.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 14,
+          "cycle": 5,
+          "other": 0
+        },
+        "wall_seconds": 1.8609204292297363
+      },
+      {
+        "batch": 39,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 610.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 288.0,
+          "total_post_processing_time": 288.0
+        },
+        "problem_id": "f7d7038f-bb6e-442c-81f5-2db0fca5bfd1",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 37,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 9,
+        "energy_best": -91.0,
+        "energy_mean": -82.178,
+        "energy_max": -69.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 14,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 2.026242733001709
+      },
+      {
+        "batch": 40,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 7691.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "25fa70d2-4edc-4dcf-9518-f046f8689362",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 36,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 4,
+        "energy_best": -91.0,
+        "energy_mean": -82.484,
+        "energy_max": -61.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 5,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 7,
+          "other": 0
+        },
+        "wall_seconds": 1.4908652305603027
+      },
+      {
+        "batch": 41,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 511.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 33.0,
+          "total_post_processing_time": 33.0
+        },
+        "problem_id": "1cb44a52-282c-41a9-8a8e-61f988f0f21e",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 40,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -92.0,
+        "energy_mean": -82.169,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 7,
+          "other": 0
+        },
+        "wall_seconds": 1.9535326957702637
+      },
+      {
+        "batch": 42,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 1369.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "fa3c9801-9770-4528-b7e8-0e77971cac11",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 42,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -91.0,
+        "energy_mean": -82.296,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 5,
+          "endpoint": 0,
+          "degree": 9,
+          "cycle": 12,
+          "other": 0
+        },
+        "wall_seconds": 2.2003414630889893
+      },
+      {
+        "batch": 43,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 4979.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 24.0,
+          "total_post_processing_time": 24.0
+        },
+        "problem_id": "76df1fb1-3ce5-4b55-a04d-64f1cbfed306",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 44,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 10,
+        "energy_best": -91.0,
+        "energy_mean": -82.072,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 13,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 1.4955320358276367
+      },
+      {
+        "batch": 44,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 520.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 343.0,
+          "total_post_processing_time": 343.0
+        },
+        "problem_id": "e5a7e7ca-b9ef-4c0e-8b71-e88c33ea16e2",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 46,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 10,
+        "energy_best": -92.0,
+        "energy_mean": -82.436,
+        "energy_max": -55.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 9,
+          "other": 0
+        },
+        "wall_seconds": 1.8533263206481934
+      },
+      {
+        "batch": 45,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 8774.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 45.0,
+          "total_post_processing_time": 45.0
+        },
+        "problem_id": "f0585e5e-676f-4777-a4ba-1352f3490574",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 46,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 3,
+        "energy_best": -91.0,
+        "energy_mean": -82.339,
+        "energy_max": -65.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 16,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 2.173745632171631
+      },
+      {
+        "batch": 46,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 8975.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 280.0,
+          "total_post_processing_time": 280.0
+        },
+        "problem_id": "7ef15166-6dea-4a4f-996d-181d5e2067d2",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 35,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 7,
+        "energy_best": -92.0,
+        "energy_mean": -82.508,
+        "energy_max": -69.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 8,
+          "other": 0
+        },
+        "wall_seconds": 1.4775786399841309
+      },
+      {
+        "batch": 47,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 9586.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 27.0,
+          "total_post_processing_time": 27.0
+        },
+        "problem_id": "897a5f0c-ea01-462d-9f53-2a1bafc8a96b",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 40,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 5,
+        "energy_best": -93.0,
+        "energy_mean": -82.107,
+        "energy_max": -65.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 14,
+          "other": 0
+        },
+        "wall_seconds": 1.7219438552856445
+      },
+      {
+        "batch": 48,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 1196.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 22.0,
+          "total_post_processing_time": 22.0
+        },
+        "problem_id": "8f398d6e-a6e4-4464-870d-1ab5fb8eee24",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 36,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 8,
+        "energy_best": -91.0,
+        "energy_mean": -82.373,
+        "energy_max": -67.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 1,
+          "other": 0
+        },
+        "wall_seconds": 1.997513771057129
+      },
+      {
+        "batch": 49,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.583209776191351,
+        "qpu_access_us": 562754,
+        "timing": {
+          "qpu_sampling_time": 528120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 67.55,
+          "qpu_access_time": 562754.4,
+          "qpu_access_overhead_time": 16462.6,
+          "qpu_programming_time": 34634.4,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 83.0,
+          "total_post_processing_time": 83.0
+        },
+        "problem_id": "4141b4ae-6e55-4c3c-bf76-a36fcd9be041",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 40,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 12,
+        "energy_best": -92.0,
+        "energy_mean": -82.557,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 1.4700984954833984
+      }
+    ],
+    "term": [
+      {
+        "batch": 0,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1777.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 121.0,
+          "total_post_processing_time": 121.0
+        },
+        "problem_id": "7e63585f-4fa8-4f5f-b19f-f24dff26a252",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 33,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 18,
+        "energy_best": -90.0,
+        "energy_mean": -80.751,
+        "energy_max": -65.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 3,
+          "other": 0
+        },
+        "wall_seconds": 2.7039308547973633
+      },
+      {
+        "batch": 1,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1184.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "a04fbb65-d7a0-44d0-abf6-d41b0af0193d",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 35,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 13,
+        "energy_best": -90.0,
+        "energy_mean": -80.671,
+        "energy_max": -65.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 13,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 2.6919126510620117
+      },
+      {
+        "batch": 2,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1118.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 160.0,
+          "total_post_processing_time": 160.0
+        },
+        "problem_id": "20ae2074-314b-45d1-9406-b049bf80fe35",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 34,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 13,
+        "energy_best": -92.0,
+        "energy_mean": -80.988,
+        "energy_max": -64.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 14,
+          "cycle": 6,
+          "other": 0
+        },
+        "wall_seconds": 2.0079665184020996
+      },
+      {
+        "batch": 3,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 8642.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "2c66d9f2-dcc2-484d-b416-76a136e5978b",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 30,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 10,
+        "energy_best": -93.0,
+        "energy_mean": -80.898,
+        "energy_max": -64.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 1,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 1,
+          "other": 0
+        },
+        "wall_seconds": 2.298260450363159
+      },
+      {
+        "batch": 4,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 501.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "516c02c8-ba6c-4de4-9236-11c9a80895ac",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 43,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 24,
+        "energy_best": -92.0,
+        "energy_mean": -80.658,
+        "energy_max": -62.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 6,
+          "cycle": 2,
+          "other": 0
+        },
+        "wall_seconds": 2.155518054962158
+      },
+      {
+        "batch": 5,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1314.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 15.0,
+          "total_post_processing_time": 15.0
+        },
+        "problem_id": "c9629bd0-609b-4a79-bbc6-6d9c336017b4",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 34,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 16,
+        "energy_best": -90.0,
+        "energy_mean": -80.98,
+        "energy_max": -67.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 5,
+          "other": 0
+        },
+        "wall_seconds": 2.1711905002593994
+      },
+      {
+        "batch": 6,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 10393.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 43.0,
+          "total_post_processing_time": 43.0
+        },
+        "problem_id": "f9c2b531-0f85-464a-8bae-d081b2818736",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 33,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 9,
+        "energy_best": -89.0,
+        "energy_mean": -80.853,
+        "energy_max": -67.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 5,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 15,
+          "other": 0
+        },
+        "wall_seconds": 2.174170970916748
+      },
+      {
+        "batch": 7,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 9430.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "d403367f-d182-4f37-86df-7005253272ae",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 33,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 15,
+        "energy_best": -92.0,
+        "energy_mean": -80.865,
+        "energy_max": -64.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 0,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 1,
+          "other": 0
+        },
+        "wall_seconds": 2.22334623336792
+      },
+      {
+        "batch": 8,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1182.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 211.0,
+          "total_post_processing_time": 211.0
+        },
+        "problem_id": "4627796a-f37f-4bc4-bdba-48a25ac989b5",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 23,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 8,
+        "energy_best": -90.0,
+        "energy_mean": -80.713,
+        "energy_max": -64.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 9,
+          "cycle": 3,
+          "other": 0
+        },
+        "wall_seconds": 2.0578925609588623
+      },
+      {
+        "batch": 9,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 612.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "6c40ee81-c59e-47f5-8273-b6f8e8ee7a7f",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 40,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 18,
+        "energy_best": -89.0,
+        "energy_mean": -80.818,
+        "energy_max": -67.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 2.187832832336426
+      },
+      {
+        "batch": 10,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1813.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 45.0,
+          "total_post_processing_time": 45.0
+        },
+        "problem_id": "3172d1a9-ea19-4fa2-802f-25c5f3759dc8",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 39,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 11,
+        "energy_best": -91.0,
+        "energy_mean": -80.789,
+        "energy_max": -63.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 1,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 5,
+          "other": 0
+        },
+        "wall_seconds": 2.145819664001465
+      },
+      {
+        "batch": 11,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 6799.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "c14b2111-4a2e-425d-ada1-c0dd15ef9dc5",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 37,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 12,
+        "energy_best": -91.0,
+        "energy_mean": -80.748,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 1,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 2,
+          "other": 0
+        },
+        "wall_seconds": 2.2217793464660645
+      },
+      {
+        "batch": 12,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 9051.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "9e4746d6-47ee-4b51-9e85-f305fabf3001",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 32,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 11,
+        "energy_best": -91.0,
+        "energy_mean": -80.86,
+        "energy_max": -61.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 7,
+          "other": 0
+        },
+        "wall_seconds": 2.2434346675872803
+      },
+      {
+        "batch": 13,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1242.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "dd1654e9-25f0-41ae-9461-54c305910a7c",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 30,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 9,
+        "energy_best": -90.0,
+        "energy_mean": -80.744,
+        "energy_max": -63.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 14,
+          "cycle": 9,
+          "other": 0
+        },
+        "wall_seconds": 2.2387783527374268
+      },
+      {
+        "batch": 14,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 783.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 7.0,
+          "total_post_processing_time": 7.0
+        },
+        "problem_id": "44bd2106-bef5-48fc-bad5-c0c05ad46d12",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 41,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 14,
+        "energy_best": -91.0,
+        "energy_mean": -80.677,
+        "energy_max": -58.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 2.3413138389587402
+      },
+      {
+        "batch": 15,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1273.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "b93939f9-d649-4aac-8779-5d16f424f06e",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 40,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 16,
+        "energy_best": -91.0,
+        "energy_mean": -81.131,
+        "energy_max": -65.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 1,
+          "endpoint": 0,
+          "degree": 14,
+          "cycle": 1,
+          "other": 0
+        },
+        "wall_seconds": 2.2888519763946533
+      },
+      {
+        "batch": 16,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1791.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "3c1e8bce-bfcb-49d9-bf61-2551fdab717c",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 36,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 15,
+        "energy_best": -91.0,
+        "energy_mean": -80.942,
+        "energy_max": -68.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 7,
+          "other": 0
+        },
+        "wall_seconds": 2.20491361618042
+      },
+      {
+        "batch": 17,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1133.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "73e68435-72f7-432c-b2f6-4efe8ae71a16",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 30,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 16,
+        "energy_best": -91.0,
+        "energy_mean": -80.852,
+        "energy_max": -61.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 1,
+          "other": 0
+        },
+        "wall_seconds": 2.142730951309204
+      },
+      {
+        "batch": 18,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 8113.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 98.0,
+          "total_post_processing_time": 98.0
+        },
+        "problem_id": "ff4f5e61-f86e-4d02-b834-b2bea93f969f",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 27,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 13,
+        "energy_best": -91.0,
+        "energy_mean": -80.88,
+        "energy_max": -67.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 6,
+          "cycle": 15,
+          "other": 0
+        },
+        "wall_seconds": 1.6981737613677979
+      },
+      {
+        "batch": 19,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 561.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 30.0,
+          "total_post_processing_time": 30.0
+        },
+        "problem_id": "50dd78ac-4492-4952-ac69-9b2220b2810c",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 30,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 15,
+        "energy_best": -91.0,
+        "energy_mean": -80.621,
+        "energy_max": -65.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 8,
+          "other": 0
+        },
+        "wall_seconds": 1.9576890468597412
+      },
+      {
+        "batch": 20,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1254.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 48.0,
+          "total_post_processing_time": 48.0
+        },
+        "problem_id": "0e2aff3a-de9d-4dad-b1a2-8dc65353302f",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 36,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 14,
+        "energy_best": -92.0,
+        "energy_mean": -80.974,
+        "energy_max": -62.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 8,
+          "other": 0
+        },
+        "wall_seconds": 2.326486110687256
+      },
+      {
+        "batch": 21,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 12418.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 20.0,
+          "total_post_processing_time": 20.0
+        },
+        "problem_id": "8f501c06-7130-4bcd-9ced-801d34041af2",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 40,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 14,
+        "energy_best": -92.0,
+        "energy_mean": -81.162,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 1.4799745082855225
+      },
+      {
+        "batch": 22,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1232.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 81.0,
+          "total_post_processing_time": 81.0
+        },
+        "problem_id": "1072129b-4827-4813-b4e5-81598507ad40",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 39,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 16,
+        "energy_best": -92.0,
+        "energy_mean": -80.79,
+        "energy_max": -61.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 2.0268423557281494
+      },
+      {
+        "batch": 23,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 18241.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 37.0,
+          "total_post_processing_time": 37.0
+        },
+        "problem_id": "6e8264e0-e6bb-4e51-b8f2-8b3c2969df04",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 37,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 12,
+        "energy_best": -91.0,
+        "energy_mean": -80.839,
+        "energy_max": -64.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 15,
+          "cycle": 6,
+          "other": 0
+        },
+        "wall_seconds": 1.6480069160461426
+      },
+      {
+        "batch": 24,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 704.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 18.0,
+          "total_post_processing_time": 18.0
+        },
+        "problem_id": "6e317f6a-4840-4af5-ad48-b317e344461e",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 29,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 14,
+        "energy_best": -90.0,
+        "energy_mean": -80.574,
+        "energy_max": -64.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 10,
+          "other": 0
+        },
+        "wall_seconds": 1.7351539134979248
+      },
+      {
+        "batch": 25,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 12064.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "851a1647-7056-477e-91c7-5b773c0667ba",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 37,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 21,
+        "energy_best": -91.0,
+        "energy_mean": -80.729,
+        "energy_max": -63.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 11,
+          "cycle": 7,
+          "other": 0
+        },
+        "wall_seconds": 2.1181676387786865
+      },
+      {
+        "batch": 26,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 9095.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "dcba25ea-6d2d-41be-ac64-44ddad2b0c8b",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 31,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 13,
+        "energy_best": -92.0,
+        "energy_mean": -80.816,
+        "energy_max": -57.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 15,
+          "other": 0
+        },
+        "wall_seconds": 1.4712257385253906
+      },
+      {
+        "batch": 27,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 518.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 24.0,
+          "total_post_processing_time": 24.0
+        },
+        "problem_id": "a8c53939-a5b8-4419-8fa6-88e9bbe7abef",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 35,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 19,
+        "energy_best": -90.0,
+        "energy_mean": -80.777,
+        "energy_max": -59.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 1,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 2,
+          "other": 0
+        },
+        "wall_seconds": 1.887214183807373
+      },
+      {
+        "batch": 28,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 514.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "7ed5b857-312d-4aad-8798-2baf7dd6ca32",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 23,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 9,
+        "energy_best": -91.0,
+        "energy_mean": -80.989,
+        "energy_max": -62.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 6,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 2.1414220333099365
+      },
+      {
+        "batch": 29,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 8887.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 39.0,
+          "total_post_processing_time": 39.0
+        },
+        "problem_id": "09396dad-c482-475a-a754-cd87d23bf94f",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 30,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 12,
+        "energy_best": -91.0,
+        "energy_mean": -81.08,
+        "energy_max": -64.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 14,
+          "cycle": 5,
+          "other": 0
+        },
+        "wall_seconds": 1.5980267524719238
+      },
+      {
+        "batch": 30,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 520.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 45.0,
+          "total_post_processing_time": 45.0
+        },
+        "problem_id": "cfb37da2-ea4b-415c-875e-87306a6fa291",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 38,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 18,
+        "energy_best": -91.0,
+        "energy_mean": -80.674,
+        "energy_max": -64.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 18,
+          "cycle": 6,
+          "other": 0
+        },
+        "wall_seconds": 2.049602508544922
+      },
+      {
+        "batch": 31,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 9046.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 51.0,
+          "total_post_processing_time": 51.0
+        },
+        "problem_id": "8465df9f-de25-4243-ac6e-c1a9ef79293a",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 42,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 16,
+        "energy_best": -92.0,
+        "energy_mean": -80.909,
+        "energy_max": -61.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 6,
+          "other": 0
+        },
+        "wall_seconds": 2.3922297954559326
+      },
+      {
+        "batch": 32,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 9074.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "bcf53a8d-a772-45c5-8d9d-503642df45d0",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 44,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 20,
+        "energy_best": -90.0,
+        "energy_mean": -80.657,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 17,
+          "other": 0
+        },
+        "wall_seconds": 2.9489684104919434
+      },
+      {
+        "batch": 33,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1221.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 44.0,
+          "total_post_processing_time": 44.0
+        },
+        "problem_id": "ba319882-0a49-4978-904a-ab303f245b47",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 31,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 10,
+        "energy_best": -91.0,
+        "energy_mean": -80.333,
+        "energy_max": -61.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 7,
+          "cycle": 3,
+          "other": 0
+        },
+        "wall_seconds": 2.075711250305176
+      },
+      {
+        "batch": 34,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 9570.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 37.0,
+          "total_post_processing_time": 37.0
+        },
+        "problem_id": "ec144234-9718-45b7-9359-d0e8f6160b7c",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 34,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 21,
+        "energy_best": -91.0,
+        "energy_mean": -80.691,
+        "energy_max": -57.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 9,
+          "other": 0
+        },
+        "wall_seconds": 2.049532413482666
+      },
+      {
+        "batch": 35,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 7739.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "9dd322a7-40f3-4de2-94cd-89746bb0c571",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 34,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 16,
+        "energy_best": -91.0,
+        "energy_mean": -80.735,
+        "energy_max": -64.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 18,
+          "cycle": 5,
+          "other": 0
+        },
+        "wall_seconds": 1.4784455299377441
+      },
+      {
+        "batch": 36,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 9487.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 38.0,
+          "total_post_processing_time": 38.0
+        },
+        "problem_id": "3daf04db-80a1-438f-8e36-4bb0bca7a3c1",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 31,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 12,
+        "energy_best": -92.0,
+        "energy_mean": -80.975,
+        "energy_max": -64.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 6,
+          "cycle": 7,
+          "other": 0
+        },
+        "wall_seconds": 2.016829252243042
+      },
+      {
+        "batch": 37,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 9731.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "1dc31d1a-bd20-43dd-b5e1-51ef7195b47e",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 30,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 13,
+        "energy_best": -91.0,
+        "energy_mean": -81.025,
+        "energy_max": -64.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 14,
+          "other": 0
+        },
+        "wall_seconds": 2.27376389503479
+      },
+      {
+        "batch": 38,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 7929.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 25.0,
+          "total_post_processing_time": 25.0
+        },
+        "problem_id": "e4672960-fa00-4781-ba3f-96b8ef5d75ff",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 30,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 6,
+        "energy_best": -91.0,
+        "energy_mean": -80.905,
+        "energy_max": -58.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 13,
+          "cycle": 4,
+          "other": 0
+        },
+        "wall_seconds": 1.5205729007720947
+      },
+      {
+        "batch": 39,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 888.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 38.0,
+          "total_post_processing_time": 38.0
+        },
+        "problem_id": "d6835ae2-4acc-42d2-a912-268588714194",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 26,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 9,
+        "energy_best": -92.0,
+        "energy_mean": -80.595,
+        "energy_max": -62.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 14,
+          "cycle": 6,
+          "other": 0
+        },
+        "wall_seconds": 1.9558830261230469
+      },
+      {
+        "batch": 40,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1183.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 32.0,
+          "total_post_processing_time": 32.0
+        },
+        "problem_id": "b9cae28c-2cdc-413e-83b0-a0f954ecf9d5",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 37,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 15,
+        "energy_best": -90.0,
+        "energy_mean": -81.07,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 2.008315086364746
+      },
+      {
+        "batch": 41,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 16018.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 13.0,
+          "total_post_processing_time": 13.0
+        },
+        "problem_id": "d73780e0-2934-45b8-8b96-2dc395f02aa0",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 28,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 11,
+        "energy_best": -91.0,
+        "energy_mean": -80.911,
+        "energy_max": -62.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 4,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 1.484633445739746
+      },
+      {
+        "batch": 42,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1491.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 34.0,
+          "total_post_processing_time": 34.0
+        },
+        "problem_id": "6d4b4fe1-d78c-4b38-8fa1-4d1764ca3bbf",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 34,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 14,
+        "energy_best": -90.0,
+        "energy_mean": -80.873,
+        "energy_max": -62.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 11,
+          "cycle": 7,
+          "other": 0
+        },
+        "wall_seconds": 2.138009548187256
+      },
+      {
+        "batch": 43,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 12949.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 404.0,
+          "total_post_processing_time": 404.0
+        },
+        "problem_id": "4b365a34-63b8-4bce-a448-28133de41519",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 36,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 16,
+        "energy_best": -92.0,
+        "energy_mean": -80.791,
+        "energy_max": -63.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 8,
+          "cycle": 10,
+          "other": 0
+        },
+        "wall_seconds": 2.105517625808716
+      },
+      {
+        "batch": 44,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 7850.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 7.0,
+          "total_post_processing_time": 7.0
+        },
+        "problem_id": "0c3a9896-d2a4-4120-8017-05eb90b6917b",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 42,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 18,
+        "energy_best": -90.0,
+        "energy_mean": -80.886,
+        "energy_max": -66.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 4,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 10,
+          "other": 0
+        },
+        "wall_seconds": 1.4832062721252441
+      },
+      {
+        "batch": 45,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 9917.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 42.0,
+          "total_post_processing_time": 42.0
+        },
+        "problem_id": "924dc751-cd47-42b8-80f0-4705a04a66c2",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 45,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 24,
+        "energy_best": -91.0,
+        "energy_mean": -80.546,
+        "energy_max": -62.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 11,
+          "cycle": 6,
+          "other": 0
+        },
+        "wall_seconds": 2.1462948322296143
+      },
+      {
+        "batch": 46,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1519.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 180.0,
+          "total_post_processing_time": 180.0
+        },
+        "problem_id": "ea3e344e-cb39-475b-bd45-01efb2e9a6f4",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 35,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 12,
+        "energy_best": -90.0,
+        "energy_mean": -80.633,
+        "energy_max": -63.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 12,
+          "cycle": 2,
+          "other": 0
+        },
+        "wall_seconds": 2.2269763946533203
+      },
+      {
+        "batch": 47,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 8766.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 1.0,
+          "total_post_processing_time": 1.0
+        },
+        "problem_id": "7c48461d-ba88-4474-a721-9854db755c5b",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 36,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 20,
+        "energy_best": -91.0,
+        "energy_mean": -80.927,
+        "energy_max": -59.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 6,
+          "cycle": 13,
+          "other": 0
+        },
+        "wall_seconds": 1.5188689231872559
+      },
+      {
+        "batch": 48,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1245.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 15.0,
+          "total_post_processing_time": 15.0
+        },
+        "problem_id": "77c36ba2-3a15-48fb-956d-a8201a8e62a0",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 29,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 16,
+        "energy_best": -91.0,
+        "energy_mean": -80.999,
+        "energy_max": -63.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 3,
+          "endpoint": 0,
+          "degree": 9,
+          "cycle": 12,
+          "other": 0
+        },
+        "wall_seconds": 1.6915462017059326
+      },
+      {
+        "batch": 49,
+        "num_reads_requested": 1000,
+        "chain_strength": 5.429188726279822,
+        "qpu_access_us": 563754,
+        "timing": {
+          "qpu_sampling_time": 529120.0,
+          "qpu_anneal_time_per_sample": 400.0,
+          "qpu_readout_time_per_sample": 68.55,
+          "qpu_access_time": 563754.8,
+          "qpu_access_overhead_time": 1531.2,
+          "qpu_programming_time": 34634.8,
+          "qpu_delay_time_per_sample": 60.57,
+          "post_processing_overhead_time": 11.0,
+          "total_post_processing_time": 11.0
+        },
+        "problem_id": "b5764227-c0b2-4ce6-8320-513650635298",
+        "num_reads": 1000,
+        "reads_valid": 0,
+        "reads_with_genuine_cycle": 31,
+        "reads_with_cycle_violation": 1000,
+        "reads_with_forbidden_cycle": 12,
+        "energy_best": -92.0,
+        "energy_mean": -80.779,
+        "energy_max": -65.0,
+        "n_reads_at_E_min": 0,
+        "p_gs": 0.0,
+        "reads_at_E_min": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "distinct_ground_states": {
+          "valid": 0,
+          "cyclic": 0,
+          "relaxed": 0
+        },
+        "relaxation_violation_at_ground_state": 0,
+        "best_read_valid": false,
+        "best_read_violation_categories": {
+          "coverage": 2,
+          "endpoint": 0,
+          "degree": 10,
+          "cycle": 5,
+          "other": 0
+        },
+        "wall_seconds": 2.2510712146759033
+      }
+    ]
+  },
+  "total_wall_seconds": 201.43239307403564
+}

@@ -1,0 +1,24 @@
+\begin{table}[t]\centering
+\begin{tabular}{l rr r}
+\toprule
+Metric & cell & edge & $p$ \\
+\midrule
+  \# Instanzen gelöst ($>$ 0 \%) & 58 & \textbf{94} & $<$0.001\textsuperscript{***} \\
+  \# Instanzen gelöst ($\geq$ 50 \%) & 43 & \textbf{81} & $<$0.001\textsuperscript{***} \\
+  \# Instanzen gelöst (100 \%) & 33 & \textbf{70} & $<$0.001\textsuperscript{***} \\
+  mittlere Erfolgsrate [\%] (alle 103) & 43.6 & \textbf{79.9} & $<$0.001\textsuperscript{***} \\
+  mittleres $p_\text{gs}$ (alle 103) & 0.1537 & \textbf{0.3866} & $<$0.001\textsuperscript{***} \\
+  Median TTS$_{99}$ CPU (beide gelöst, n = 58) [s] & 3.493 & \textbf{0.220} & $<$0.001\textsuperscript{***} \\
+  mittlere CPU-Zeit pro Aufruf [s] (n = 103) & 28.068 & \textbf{19.923} & $<$0.001\textsuperscript{***} \\
+  korrekte Zellen, bester Read [\%] (n = 103) & 73.8 & \textbf{91.0} & $<$0.001\textsuperscript{***} \\
+  Runs mit echtem Zyklus im besten Read [\%] (n = 103) & 48.6 & \textbf{8.3} & $<$0.001\textsuperscript{***} \\
+  Runs mit Coverage-Verletzung im besten Read [\%] (n = 103) & \textbf{1.5} & 18.7 & $<$0.001\textsuperscript{***} \\
+  Runs mit Grad-Verletzung im besten Read [\%] (n = 103) & 56.4 & \textbf{20.1} & $<$0.001\textsuperscript{***} \\
+  mittlere QUBO-Variablen (n = 103) & 441 & \textbf{210} & $<$0.001\textsuperscript{***} \\
+  mittlere Hilfsvariablen (n = 103) & 299 & \textbf{0.0} & $<$0.001\textsuperscript{***} \\
+  mittlere quadratische Terme (n = 103) & \textbf{1737} & 2829 & $<$0.001\textsuperscript{***} \\
+\bottomrule
+\end{tabular}
+\caption{cell gegen edge unter SA, 103 Instanzen}
+\label{tab:rq1_SA}
+\end{table}

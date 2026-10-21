@@ -1,4 +1,4 @@
-"""QPU-Budget der Paper-Phase (OPEN-10, entschieden 2026-10-18).
+"""QPU-Budget der Paper-Phase.
 
 Neues, vom Thesis-Tracker (results/qpu_budget.json) getrenntes Budget:
 50 h QPU-Zeit, gueltig NUR bis einschliesslich 2026-10-31 (Ende des aktuellen

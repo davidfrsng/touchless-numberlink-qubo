@@ -1,7 +1,7 @@
 """Auswertung auf dem gemeinsamen Datensatz, mit unabhaengiger Nachrechnung.
 
 Aufruf (Repo-Root): python experiments/dataset/analysis.py [<datensatz_dir>]
-Schreibt nach results/dataset_analysis/:
+Schreibt nach results/final_dataset_analysis/:
   cegar_vs_control/<arm>/      je Arm 4 quadratische Plots (1_zyklen, 2_erfolgsrate,
                                3_arpd, 4_tts99): CEGAR und Kontrolle als Kurven,
                                jede fuer sich aufsteigend sortiert (Cactus-Plot);

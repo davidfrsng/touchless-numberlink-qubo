@@ -1,15 +1,21 @@
-# Penalty Tuning (Edge)
+# Penalty tuning (edge)
 
-Grid-Sweep der QUBO-Strafparameter (A, B) fuer das edge-Encoding mit
-Simulated Annealing - rein klassisch, 0 QPU. Edge-Pendant zu
-penalty_tuning_cell: das edge-Encoding hat kein M (kein Rosenberg-Term),
-jede gueltige Loesung ist fuer A,B > 0 Grundzustand - getunt wird nur das
-Verhaeltnis A:B. Ergebnis gilt encoding-weit fuer QA und SA.
+Grid search of the QUBO penalty weights of the edge encoding with simulated
+annealing (no QPU). The edge encoding has no Rosenberg term: both penalty terms
+are non-negative and zero exactly at a valid solution, so the solution is the
+ground state for every `A, B > 0`; only the ratio `A : B` shapes the landscape.
 
-## Aufruf
+| Weight | Grid |
+|---|---|
+| A | 0.5, 1, 2, 3, 4, 6, 8, 12 |
+| B | 1, 2, 4 |
+
+Metrics and selection as in [`penalty_tuning_cell`](../penalty_tuning_cell).
+Result used in the paper: **A = 1, B = 1**, for SA and QA.
 
 ```bash
-python run.py [--n_instances=3] [--sa_reads=..] [--sa_sweeps=..] [--no-filter]
+python experiments/penalty_tuning_edge/run.py [--sa_reads=1000] [--sa_sweeps=1000] [--no-filter]
 ```
 
-Output: `results/penalty_tuning_edge/<timestamp>/` (Grid-Tabelle, best_penalty).
+Output: `results/penalty_tuning_edge/<timestamp>/` (`summary.json`,
+`best_penalty.json`).

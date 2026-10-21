@@ -1,14 +1,22 @@
-# SA Tuning (Cell)
+# SA tuning (cell)
 
-SA-Hyperparameter-Tuning (cell-Encoding) mit TRAIN/TEST-Generalisierung,
-0 QPU. Getunt wird genau eine Achse: die Aufteilung num_reads x num_sweeps
-entlang einer Iso-Compute-Kurve (Produkt konstant). Penalties sind fix aus
-penalty_tuning_cell; Solver ist neal (SimulatedAnnealingSampler, CPU).
+Tuning of simulated annealing for the cell encoding with a train/test split
+(no QPU). Exactly one axis is tuned: the split `num_reads × num_sweeps` along an
+iso-compute curve (constant product), i.e. "more samples" vs. "deeper
+annealing" at the same total compute. Penalties are fixed from
+[`penalty_tuning_cell`](../penalty_tuning_cell); the beta schedule stays at
+the default.
 
-## Aufruf
+Objective per instance (continuous): `score = p_gs − α · resid` with the
+ground-state rate `p_gs` and the normalised residual energy
+`resid = (⟨E⟩ − E_min) / |E_min|`, averaged over the training instances;
+the selected configuration is then measured on disjoint test instances and
+compared with the untuned baseline.
 
 ```bash
-python run.py [--KEY=VALUE ...]
+python experiments/sa_tuning_cell/run.py [--runs_per_trial=10] [--num_final=10] [--resid_alpha=1.0] [--no-filter]
 ```
 
-Output: `results/sa_tuning_cell/<timestamp>/` (summary.json mit best_config).
+Output: `results/sa_tuning_cell/_generalization/<timestamp>/` (`summary.json`
+with the best configuration, train and test results, baseline comparison and
+the full search history; `analysis.json`; one figure per instance).

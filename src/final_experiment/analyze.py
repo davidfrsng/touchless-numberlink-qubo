@@ -1,4 +1,4 @@
-"""Auswertung des finalen Experiments (Abschnitt 17 der Spezifikation).
+"""Auswertung des finalen Experiments (Abschnitt 13 in METHODS.md).
 
 Liest nur die gespeicherten Dateien eines Run-Verzeichnisses (runs_*.jsonl,
 manifest.json, config.json) und rechnet alle Aggregate, Tests und Tabellen.
@@ -356,7 +356,7 @@ def report(R):
     L = []
     a = L.append
     a(f"# Auswertung finales Experiment `{R['run_dir_name']}`\n")
-    a("Erzeugt von `src/final_experiment/analyze.py` nach SPEC Abschnitt 17. "
+    a("Erzeugt von `src/final_experiment/analyze.py` nach METHODS.md Abschnitt 13. "
       "Mittelwerte ± Standardabweichung über Instanzen. TTS99 pro Read "
       "(QA: QPU-Access-Zeit, SA: CPU-Zeit), unlösbar = ∞.\n")
 

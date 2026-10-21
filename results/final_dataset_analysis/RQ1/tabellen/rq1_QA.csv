@@ -1,0 +1,20 @@
+﻿metrik;cell;edge;test;p;p_holm;besser
+# Instanzen gelöst (> 0 %);18;24;McNemar;0.109375;0.328125;
+# Instanzen gelöst (≥ 50 %);12;18;McNemar;0.0703125;0.28125;
+# Instanzen gelöst (100 %);10;15;McNemar;0.125;0.328125;
+mittlere Erfolgsrate [%] (alle 103);12.7;17.4;Wilcoxon;0.0461747;0.230873;edge
+mittleres p_gs (alle 103);0.0176;0.0582;Wilcoxon;0.000280533;0.00196373;edge
+Median TTS99 QPU (beide gelöst, n = 16) [s];0.023;0.002;Wilcoxon (log);0.0155029;0.0930176;edge
+mittlere QPU-Zeit pro Aufruf [s] (n = 97);0.195;0.192;Wilcoxon;0.00923251;0.0360077;edge
+korrekte Zellen, bester Read [%] (n = 97);44.7;42.9;Wilcoxon;0.170902;0.170902;
+Runs mit echtem Zyklus im besten Read [%] (n = 97);43.6;10.8;Wilcoxon;5.94441e-12;4.16109e-11;edge
+Runs mit Coverage-Verletzung im besten Read [%] (n = 97);73.5;80.8;Wilcoxon;0.00900192;0.0360077;cell
+Runs mit Grad-Verletzung im besten Read [%] (n = 97);85.9;81.4;Wilcoxon;0.0777813;0.155563;
+mittlerer Chain-Break-Anteil [%] (n = 97);0.7;0.3;Wilcoxon;2.49174e-10;1.49504e-09;edge
+mittlere Embedding-Suche [s] (n = 97);30.617;24.956;Wilcoxon;4.33287e-07;2.16644e-06;edge
+mittlere max. Chain-Länge (n = 97);8.73;5.37;Wilcoxon;4.35962e-16;6.53943e-15;edge
+mittlere Chain-Länge (n = 97);2.17;3.04;Wilcoxon;2.13073e-17;3.62224e-16;cell
+mittlere physikalische Qubits (n = 97);958;689;Wilcoxon;1.21753e-17;2.19156e-16;edge
+mittlere QUBO-Variablen (n = 103);441;210;Wilcoxon;1.24592e-18;2.49183e-17;edge
+mittlere Hilfsvariablen (n = 103);299;0.0;Wilcoxon;1.24645e-18;2.49183e-17;edge
+mittlere quadratische Terme (n = 103);1737;2829;Wilcoxon;2.4476e-13;3.42664e-12;cell

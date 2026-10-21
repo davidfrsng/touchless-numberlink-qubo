@@ -1,0 +1,24 @@
+\begin{table}[t]\centering
+\begin{tabular}{l rr r}
+\toprule
+Metric & SA & QA & $p$ \\
+\midrule
+  \# Instanzen gelöst ($>$ 0 \%) & \textbf{94} & 24 & $<$0.001\textsuperscript{***} \\
+  \# Instanzen gelöst ($\geq$ 50 \%) & \textbf{81} & 18 & $<$0.001\textsuperscript{***} \\
+  \# Instanzen gelöst (100 \%) & \textbf{70} & 15 & $<$0.001\textsuperscript{***} \\
+  mittlere Erfolgsrate [\%] (alle 103) & \textbf{79.9} & 17.4 & $<$0.001\textsuperscript{***} \\
+  mittleres $p_\text{gs}$ (alle 103) & \textbf{0.3866} & 0.0582 & $<$0.001\textsuperscript{***} \\
+  Median TTS$_{99}$ (SA CPU, QA QPU; beide gelöst, n = 24) [s] & 0.048 & 0.035 & 0.877\,n.s. \\
+  Spearman(L, log10 TTS QA - SA) (n = 24) & $\rho$ = 0.78 &  & $<$0.001\textsuperscript{***} \\
+  Spearman(L, $p_\text{gs}$ SA - QA) (n = 103) & $\rho$ = -0.74 &  & $<$0.001\textsuperscript{***} \\
+  mittlere ARPD bester Read [\%] (n = 97) & \textbf{0.2} & 17.6 & $<$0.001\textsuperscript{***} \\
+  korrekte Zellen, bester Read [\%] (n = 97) & \textbf{92.5} & 42.9 & $<$0.001\textsuperscript{***} \\
+  Runs mit echtem Zyklus im besten Read [\%] (n = 97) & \textbf{5.9} & 10.8 & $<$0.001\textsuperscript{***} \\
+  Runs mit Coverage-Verletzung im besten Read [\%] (n = 97) & \textbf{15.3} & 80.8 & $<$0.001\textsuperscript{***} \\
+  Runs mit Grad-Verletzung im besten Read [\%] (n = 97) & \textbf{16.6} & 81.4 & $<$0.001\textsuperscript{***} \\
+  mittlere ARPD aller Reads [\%] (n = 97) & \textbf{1.2} & 31.0 & $<$0.001\textsuperscript{***} \\
+\bottomrule
+\end{tabular}
+\caption{SA gegen QA (20 $\mu$s), edge, 103 Instanzen}
+\label{tab:rq2_edge}
+\end{table}

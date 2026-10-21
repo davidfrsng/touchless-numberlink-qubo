@@ -1,0 +1,8 @@
+﻿metrik;ohne_oder_cegar;mit_oder_kontrolle;test;p
+M0: Reads mit dem verbotenen Zyklus (beliebige Energie);2304 / 10000 (23.0 %);312 / 10000 (3.1 %);Fisher, ohne > mit;0.0
+Reads bei E_min, die ein Zyklus sind;150 / 178 (84.3 %);0 / 66 (0.0 %);Fisher, ohne > mit;1.5808245218325705e-37
+M1: Reads mit gültiger Lösung;28 / 10000 (0.3 %);66 / 10000 (0.7 %);Fisher, mit > ohne;5.356820029583413e-05
+M2: gültig unter den Reads bei E_min;28 / 178 (15.7 %);66 / 66 (100.0 %);Fisher, mit > ohne;1.5808245218325705e-37
+Reads bei E_min, relaxiert (Selbstberührung);0 / 178 (0.0 %);0 / 66 (0.0 %);–;
+Runs: Antwort gültig (Read mit niedrigster Energie);55;16;McNemar;3.637978807091713e-12
+Runs: gültiger Read gefunden;55;51;McNemar;0.5034446716308594

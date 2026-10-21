@@ -1,6 +1,6 @@
 """final_experiment - EIN Lauf fuer RQ1-RQ3: {cell, edge} x {SA, QA}.
 
-Spezifikation (verbindlich): experiments/final_experiment/SPEC.md.
+Beschreibung: experiments/final_experiment/METHODS.md.
 
 Phasen (--phase, kommagetrennt oder "all"):
   env        Umgebung, Paketversionen, Git-Stand, Token/Solver pruefen

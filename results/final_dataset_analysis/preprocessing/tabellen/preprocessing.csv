@@ -1,0 +1,15 @@
+﻿metrik;ohne;mit;test;p;p_holm;besser
+cell: QUBO-Variablen;916;441;Wilcoxon;1.24611e-18;;mit
+cell: logische Variablen;185;141;Wilcoxon;3.88011e-18;;mit
+cell: Hilfsvariablen;731;299;Wilcoxon;1.24618e-18;;mit
+cell: quadratische Terme;3007;1737;Wilcoxon;1.24691e-18;;mit
+cell: Variablen-Reduktion [%];–;52.8;–;;;
+edge: QUBO-Variablen;262;210;Wilcoxon;3.88142e-18;;mit
+edge: logische Variablen;262;210;Wilcoxon;3.88142e-18;;mit
+edge: Hilfsvariablen;0.0;0.0;Wilcoxon;1;;
+edge: quadratische Terme;3922;2829;Wilcoxon;3.89458e-18;;mit
+edge: Variablen-Reduktion [%];–;22.9;–;;;
+(Zelle, Farbe)-Paare vorher;–;255;–;;;
+nach Endpunkt-Filter;–;196;–;;;
+nach Manhattan-Filter;–;171;–;;;
+nach Grad-Filter;–;153;–;;;

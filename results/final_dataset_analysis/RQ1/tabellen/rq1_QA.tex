@@ -1,0 +1,29 @@
+\begin{table}[t]\centering
+\begin{tabular}{l rr r}
+\toprule
+Metric & cell & edge & $p$ \\
+\midrule
+  \# Instanzen gelöst ($>$ 0 \%) & 18 & 24 & 0.109\,n.s. \\
+  \# Instanzen gelöst ($\geq$ 50 \%) & 12 & 18 & 0.070\,n.s. \\
+  \# Instanzen gelöst (100 \%) & 10 & 15 & 0.125\,n.s. \\
+  mittlere Erfolgsrate [\%] (alle 103) & 12.7 & \textbf{17.4} & 0.046\textsuperscript{*} \\
+  mittleres $p_\text{gs}$ (alle 103) & 0.0176 & \textbf{0.0582} & $<$0.001\textsuperscript{***} \\
+  Median TTS$_{99}$ QPU (beide gelöst, n = 16) [s] & 0.023 & \textbf{0.002} & 0.016\textsuperscript{*} \\
+  mittlere QPU-Zeit pro Aufruf [s] (n = 97) & 0.195 & \textbf{0.192} & 0.009\textsuperscript{**} \\
+  korrekte Zellen, bester Read [\%] (n = 97) & 44.7 & 42.9 & 0.171\,n.s. \\
+  Runs mit echtem Zyklus im besten Read [\%] (n = 97) & 43.6 & \textbf{10.8} & $<$0.001\textsuperscript{***} \\
+  Runs mit Coverage-Verletzung im besten Read [\%] (n = 97) & \textbf{73.5} & 80.8 & 0.009\textsuperscript{**} \\
+  Runs mit Grad-Verletzung im besten Read [\%] (n = 97) & 85.9 & 81.4 & 0.078\,n.s. \\
+  mittlerer Chain-Break-Anteil [\%] (n = 97) & 0.7 & \textbf{0.3} & $<$0.001\textsuperscript{***} \\
+  mittlere Embedding-Suche [s] (n = 97) & 30.617 & \textbf{24.956} & $<$0.001\textsuperscript{***} \\
+  mittlere max. Chain-Länge (n = 97) & 8.73 & \textbf{5.37} & $<$0.001\textsuperscript{***} \\
+  mittlere Chain-Länge (n = 97) & \textbf{2.17} & 3.04 & $<$0.001\textsuperscript{***} \\
+  mittlere physikalische Qubits (n = 97) & 958 & \textbf{689} & $<$0.001\textsuperscript{***} \\
+  mittlere QUBO-Variablen (n = 103) & 441 & \textbf{210} & $<$0.001\textsuperscript{***} \\
+  mittlere Hilfsvariablen (n = 103) & 299 & \textbf{0.0} & $<$0.001\textsuperscript{***} \\
+  mittlere quadratische Terme (n = 103) & \textbf{1737} & 2829 & $<$0.001\textsuperscript{***} \\
+\bottomrule
+\end{tabular}
+\caption{cell gegen edge unter QA (20 $\mu$s), 103 Instanzen}
+\label{tab:rq1_QA}
+\end{table}

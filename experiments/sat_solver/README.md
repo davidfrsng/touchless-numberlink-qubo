@@ -1,33 +1,24 @@
-# SAT-Solver-Experiment
+# SAT solver
 
-Löst eine Flow-Free-Instanz mit dem klassischen SAT-Solver
-(Glucose3 + CEGAR-Schleife für Zyklus-Eliminierung).
+Exact reference solution of one instance with Glucose3 (PySAT) and a CEGAR loop
+for cycles; wrapper around `src/sat/sat_solver.solve_sat`.
 
-## Pipeline
+1. CNF clauses for coverage, at most one colour per cell, endpoints and the
+   same-colour degree (1 for terminals, 2 for path cells).
+2. Solve with Glucose3. CNF cannot express connectivity, so the result may
+   still contain cycles.
+3. CEGAR: detect cycles (BFS), forbid them with a no-good clause, re-solve
+   until the solution is cycle-free.
 
-1. **Instanz laden.**
-2. **CNF-Klauseln erzeugen** für: Zell-Coverage, Höchstens-eine-Farbe,
-   Endpunkte, Grad-Constraint (1 für Endpunkte, 2 für Pfadzellen).
-3. **Glucose3 lösen.** Ergebnis enthält evtl. noch Zyklen
-   (CNF kann Konnektivität nicht direkt ausdrücken).
-4. **CEGAR:** Zyklen erkennen (BFS), per No-Good-Klausel verbieten,
-   neu lösen — bis zyklenfrei.
-5. **Plotten.**
+The SAT solution is the gold standard: it validates the QUBO formulations
+(`E_min` is the energy of the SAT solution) and gives the reference for the
+verifier and the Hamming distances in the dataset.
 
-Wrapper auf `src/sat/sat_solver.solve_sat`.
-
-## Aufruf
+## Usage
 
 ```bash
-python run.py <instance_path>
+python experiments/sat_solver/run.py <instance_path>
 ```
 
-Output: Konsolen-Zusammenfassung (Iterationen, Zeit) +
-`results/sat_solution_<instance>.png`.
-
-## Vergleich zu SA/QA
-
-Der SAT-Solver ist die **Baseline** für korrekte Lösungen — er findet
-garantiert *eine* Lösung wenn sie existiert. SA/QA können dagegen
-mit Energie-Quasi-Optima abbrechen. Damit dient SAT als Goldstandard
-zur Validierung der QUBO-Formulierung selbst.
+Output: summary on the console (iterations, time) and the solution with a
+figure in `results/sat_solver/<size>/<instance>/<timestamp>/`.

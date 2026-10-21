@@ -1,74 +1,87 @@
-# Gemeinsamer Datensatz: final_experiment + cycle_static_local
+# Joined dataset and analysis
 
-Ein vollstaendiger Datensatz beider Experimente zum Weitergeben und fuer
-eigene Analysen: jede Instanz, jeder Run, jede Iteration, jeder einzelne Read
-mit Bitstring, alle Parameter, Embeddings und die Original-Records. Der
-Datensatz bringt sein eigenes README mit Datenverzeichnis mit (aus
-`src/dataset/schema.py` und `src/dataset/readme.py` erzeugt).
+`run.py` joins the main run (`final_experiment`) and all `cycle_static_local`
+runs into one dataset: every instance, run, iteration and **every single read
+with its bitstring**, all parameters, embeddings and the original records. The
+dataset ships with its own README and data dictionary (generated from
+`src/dataset/schema.py` and `src/dataset/readme.py`). `analysis.py` computes
+all figures and tables of the paper from it.
 
-## Quellen
+## Sources
 
-| Lauf | Arme | gilt fuer |
+| Run | Arms | Used for |
 |---|---|---|
-| `results/final_experiment/2026-10-18_17-59-00` (Hauptlauf) | alle 4, alle Annealing-Zeiten | alles |
-| `results/cycle_static_local/2026-10-19_15-19-14` | alle 4 (SA mit Temperatur aus dem CEGAR-QUBO) | QA cell, QA edge |
-| `results/cycle_static_local/2026-10-20_13-38-17_job224682` | SA cell (feste Temperatur) | SA cell |
-| `results/cycle_static_local/2026-10-20_13-38-17_job224683` | SA edge (feste Temperatur) | SA edge |
+| `final_experiment/2026-10-18_17-59-00` | all 4, all annealing times | everything |
+| `cycle_static_local/2026-10-19_15-19-14` | all 4 (SA with the automatic beta range) | QA cell, QA edge |
+| `cycle_static_local/2026-10-20_13-38-17_job224682` | SA cell (fixed beta range) | SA cell |
+| `cycle_static_local/2026-10-20_13-38-17_job224683` | SA edge (fixed beta range) | SA edge |
 
-Alle Laeufe kommen vollstaendig hinein; `primary` markiert den gueltigen Lauf
-pro Arm, `sa_temperature` die SA-Variante. Smoke- und Mock-Laeufe nicht.
+All runs are included completely; `primary` marks the run used per arm and
+`sa_temperature` the SA variant.
 
-## Tabellen
+## Tables (Parquet)
 
-| Tabelle | eine Zeile = | Schluessel |
+| Table | One row = | Key |
 |---|---|---|
-| `instances` | Instanz: Merkmale, Endpunkte, Loesung, Quelltext | instance |
-| `instance_arm` | Instanz x Arm x Zeit: Parameter, QUBO, Loesung als Bitstring, Embedding, Kennzahlen des Hauptlaufs | instance, arm, annealing_time_us |
-| `runs` | Run des Hauptlaufs | + run_index (run_uid) |
-| `cycle_runs` | gescheiterter Run in einem Zyklus-Lauf: Ausloeser, cegar, control | run_uid + cycle_run |
-| `iterations` | Sampling-Aufruf | run_uid + cycle_run, branch, it (iteration_uid) |
-| `cycle_instance_arm` | Instanz x Arm x Zyklus-Lauf: CEGAR gegen Kontrolle | instance, arm, annealing_time_us, cycle_run |
-| `reads` | ein Read: Energien, Verletzungen (neue Definition) | iteration_uid, read |
-| `reads_samples` | Bitstring eines Reads (np.packbits) | iteration_uid, read |
-| `sample_variables` | Variablenreihenfolge der Bitstrings einer Iteration | iteration_uid |
-| `embeddings` | QA-Embedding (Basis und Re-Embeddings) | embedding_sha256 |
+| `instances` | instance: features, endpoints, solution, source code | `instance` |
+| `instance_arm` | instance × arm × annealing time: parameters, QUBO, solution bitstring, embedding, main-run metrics | `instance, arm, annealing_time_us` |
+| `runs` | run of the main experiment | `run_uid` |
+| `cycle_runs` | failed run in a cycle run: trigger, CEGAR branch, control branch | `run_uid, cycle_run` |
+| `iterations` | one sample call | `iteration_uid` |
+| `cycle_instance_arm` | instance × arm × cycle run: CEGAR vs. control | `instance, arm, annealing_time_us, cycle_run` |
+| `reads` | one read: energies, violations | `iteration_uid, read` |
+| `reads_samples` | bitstring of a read (`np.packbits`) | `iteration_uid, read` |
+| `sample_variables` | variable order of the bitstrings of an iteration | `iteration_uid` |
+| `embeddings` | QA embedding (base and re-embeddings) | `embedding_sha256` |
 
-Dazu `csv/` (kleine Tabellen), `meta/` (alle Dateien der Run-Verzeichnisse
-ausser `raw/`, READMEs, Code der Definitionen), `README.md`,
-`dataset_manifest.json` (Zeilen, Spalten, SHA-256 jeder Datei, Code-Stand).
+Plus `csv/` (small tables), `meta/` (all files of the run directories except
+`raw/`, the experiment READMEs, the code of the definitions), `README.md` and
+`dataset_manifest.json` (rows, columns, SHA-256 of every file, code version).
 
-Verletzungen eines Reads (coverage, degree, echte Zyklen, Bruchstuecke, bei
-edge zusaetzlich die Kanten-Sicht) kommen aus `src/qubo/violations.py`: fuer
-cell und edge gleich auf dem dekodierten Spielfeld nach der formalen
-Definition, Endpunkte nie verletzt, nur geschlossene Ringe ohne Endpunkt sind
-Zyklen. Tests: `tests/test_violations.py`.
+The violations of a read are computed by `src/qubo/violations.py` on the
+decoded board, identically for both encodings and following the formal rules:
+coverage (empty and multi-coloured cells, counted for each of their colours),
+same-colour degree (a path must not touch itself), genuine cycles (closed rings
+without a terminal) and disconnected cells; terminals are never counted as
+violated, but their degree is checked. For the edge encoding the edge view
+(`edge_degree`, `edge_cycles`) is stored in addition.
 
-## Ausfuehren
+## Running
 
 ```bash
-# auf remote.cip.ifi.lmu.de (Rohdaten liegen dort), ca. 1-2 h
-cd ~/paper-flowfreeQUBO/slurm && sbatch dataset.sbatch          # -> results/dataset
-# lokal, klein
+# on the cluster, where the raw data lives (about 1–2 h)
+cd slurm && sbatch dataset.sbatch                       # -> results/dataset
+# small local test build
 python experiments/dataset/run.py --test --instances=5x7_normal_v5 \
        --cycle_runs=2026-10-19_15-19-14,2026-10-20_13-38-17_job224683
+
+# analysis of the paper -> results/final_dataset_analysis/
+python experiments/dataset/analysis.py [<dataset_dir>]
 ```
 
-Der Build bricht ab (Exit 3), wenn ein Record-Feld keine Spalte im Schema hat
-oder Records und Rohdaten sich widersprechen (Anzahl Reads, Energie-Statistik,
-E_best, Reads bei E_min, geloest, Chain-Breaks, beta_range, Basis-Energien,
-Embedding-Hashes, E_min, Instanz-Hashes). Er schreibt zuerst nach
-`<out>.partial` und benennt erst am Ende um.
+The build aborts (exit 3) if a record field has no column in the schema or if
+records and raw data disagree (number of reads, energy statistics, `E_best`,
+reads at `E_min`, solved, chain breaks, beta range, base energies, embedding
+hashes, `E_min`, instance hashes). It writes to `<out>.partial` and renames at
+the end.
+
+`analysis.py` (with `analysis_rq.py`) writes the RQ1–RQ3 figures and tables,
+the preprocessing and annealing-time analysis, CEGAR vs. control and the
+limits table, and checks every number against an independent source: the
+original records, the pre-registered analysis (`src/final_experiment/analyze.py`)
+and a recomputation from the raw bitstrings (`report.md`, section of checks).
 
 ## Tests
 
-- `tests/test_violations.py`: Verletzungs-Definitionen auf handgebauten
-  Spielfeldern und echten Reads (17 Tests).
-- `tests/test_build.py`: Schema-Pruefung, Abgleich Record <-> Rohdaten (jede
-  manipulierte Kennzahl wird erkannt), kleiner Build, und jede in einen
-  fertigen Datensatz eingebaute Verfaelschung wird von `check_dataset.py`
-  gefunden.
-- `tests/check_dataset.py <dir> [--all_raw]`: prueft einen gebauten Datensatz
-  unabhaengig vom Build-Code (Dateien und Hashes, Schluessel und Verweise,
-  Vollstaendigkeit gegen die Records, jede Zeile gegen die Rohdaten inkl.
-  neu gebautem CEGAR-QUBO, alle abgeleiteten Spalten und Aggregate). Laeuft
-  im sbatch-Skript automatisch nach dem Build.
+- `tests/test_violations.py`: violation definitions on hand-built boards and
+  real reads.
+- `tests/test_build.py`: schema check, record vs. raw data (every manipulated
+  metric is detected), small build, and every corruption injected into a built
+  dataset is found by `check_dataset.py`.
+- `tests/check_dataset.py <dir> [--all_raw]`: checks a built dataset
+  independently of the build code (files and hashes, keys and references,
+  completeness against the records, every row against the raw data including a
+  rebuilt CEGAR QUBO, all derived columns and aggregates); runs at the end of
+  the Slurm job.
+- `tests/check_independent.py <dir>`: independent re-implementation of the
+  read violations (networkx) compared on a stratified sample.

@@ -1,0 +1,24 @@
+\begin{table}[t]\centering
+\begin{tabular}{l rr r}
+\toprule
+Metric & ohne & mit & $p$ \\
+\midrule
+  cell: QUBO-Variablen & 916 & \textbf{441} & $<$0.001\textsuperscript{***} \\
+  cell: logische Variablen & 185 & \textbf{141} & $<$0.001\textsuperscript{***} \\
+  cell: Hilfsvariablen & 731 & \textbf{299} & $<$0.001\textsuperscript{***} \\
+  cell: quadratische Terme & 3007 & \textbf{1737} & $<$0.001\textsuperscript{***} \\
+  cell: Variablen-Reduktion [\%] & – & 52.8 & – \\
+  edge: QUBO-Variablen & 262 & \textbf{210} & $<$0.001\textsuperscript{***} \\
+  edge: logische Variablen & 262 & \textbf{210} & $<$0.001\textsuperscript{***} \\
+  edge: Hilfsvariablen & 0.0 & 0.0 & 1.000\,n.s. \\
+  edge: quadratische Terme & 3922 & \textbf{2829} & $<$0.001\textsuperscript{***} \\
+  edge: Variablen-Reduktion [\%] & – & 22.9 & – \\
+  (Zelle, Farbe)-Paare vorher & – & 255 & – \\
+  nach Endpunkt-Filter & – & 196 & – \\
+  nach Manhattan-Filter & – & 171 & – \\
+  nach Grad-Filter & – & 153 & – \\
+\bottomrule
+\end{tabular}
+\caption{Effekt des Preprocessings auf die QUBO-Größe, 103 Instanzen}
+\label{tab:preprocessing}
+\end{table}

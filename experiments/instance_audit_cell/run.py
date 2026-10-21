@@ -1,9 +1,8 @@
-"""instance_audit_cell - encoding-spezifische Haerte (cell) fuer hybrid-vs-qa.
+"""instance_audit_cell - encoding-spezifische Haerte (cell) pro Instanz.
 
-Duenner Wrapper um src/hybrid_reverse_solver/audit_core.py. Die Haerte ist das
-SA-SEED-DEFIZIT (wie weit die getunte SA-Startloesung noch vom Ziel weg ist =
-Strecke, die Reverse Annealing ueberbruecken muss), NICHT die encoding-
-unabhaengige SAT-Effort (die ist fuer cell-vs-edge, src/cell_vs_edge_qa/hardness.py).
+Duenner Wrapper um src/instance_audit/audit_core.py. Die Haerte ist das
+SA-SEED-DEFIZIT (wie weit die getunte SA-Loesung noch vom Grundzustand weg
+ist), dazu die Embedding-Kennzahlen (max. Chain, physikalische Qubits).
 
 Alles 0 QPU. Penalties kommen aus dem neuesten penalty_tuning_cell-Lauf.
 
@@ -21,7 +20,7 @@ for p in (SRC / "sa", SRC / "sat", SRC / "heuristics", SRC,
           ROOT / "experiments" / "solution_verifier"):
     sys.path.insert(0, str(p))
 
-from hybrid_reverse_solver.audit_core import run_audit  # noqa: E402
+from instance_audit.audit_core import run_audit  # noqa: E402
 
 if __name__ == "__main__":
     run_audit("cell")

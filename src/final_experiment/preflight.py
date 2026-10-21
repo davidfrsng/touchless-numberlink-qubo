@@ -1,4 +1,4 @@
-"""Phase `preflight` (Abschnitt 12): harte Korrektheits-Gates vor jedem Sampling.
+"""Phase `preflight` (Abschnitt 11): harte Korrektheits-Gates vor jedem Sampling.
 
 Pro (Instanz, Encoding):
   2  SAT-Referenz existiert, Verifier meldet 0 Verstoesse
