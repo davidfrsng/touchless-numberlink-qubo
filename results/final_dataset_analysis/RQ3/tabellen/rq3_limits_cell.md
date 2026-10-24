@@ -1,6 +1,6 @@
-# Largest solved / embeddable instances and the wall beyond them (cell, QA 20 µs)
+# Largest solved / embeddable instances and the wall beyond them (cell, QA 400 µs)
 
-103 instances, 98 embeddable, 18 solved (at least one valid run out of 10).
+103 instances, 98 embeddable, 19 solved (at least one valid run out of 10).
 
 | Metric | Record (instance, value) | Wall (instance, value) |
 |---|---|---|

@@ -16,7 +16,7 @@ CEGAR gegen Kontrolle (gueltige Zyklus-Laeufe, primary, Runs mit Ausloeser):
   Erfolgsrate = geloeste Runs / Runs; TTS99 = t_run*ln(0.01)/ln(1 - Erfolgsrate)
   mit t_run = mittlere Rechenzeit der Zusatziterationen (SA CPU, QA QPU).
   Pro Instanz Mittel ueber die Runs, Test gepaart ueber Instanzen (Wilcoxon).
-RQ1-RQ3: Hauptlauf, QA bei der vorab gewaehlten Zeit 20 µs; Read-Metriken
+RQ1-RQ3: Hauptlauf, QA bei der fest gewaehlten Zeit 400 µs (METHODS.md, Abschnitt 13); Read-Metriken
   nur auf beidseitig vorhandenen (eingebetteten) Instanzen.
 """
 import json
@@ -42,7 +42,7 @@ from dataset.reads import load_sampleset  # noqa: E402
 
 theme.apply()
 LN01 = math.log(0.01)
-QA_T = 20
+QA_T = 400   # muss analysis_rq.QA_T und analyze.py --qa-time entsprechen
 OUT = ROOT / "results" / "final_dataset_analysis"
 CHECKS = []          # (Pruefung, ok, Detail)
 ARMS = ("sa_cell", "sa_edge", "qa_cell", "qa_edge")
@@ -342,8 +342,8 @@ def read_metrics(T):
 def verify_rq(T, rm, d):
     # Kennzahlen des Hauptlaufs gegen die bisherige Auswertung (analysis.json)
     rel = Path("final_experiment") / "2026-10-18_17-59-00" / "analysis" / "analysis.json"
-    p = d / "meta" / rel
-    a = json.loads((p if p.exists() else ROOT / "results" / rel).read_text(encoding="utf-8"))
+    # aktuelle Auswertung (QA_T = 400), nicht die 20-us-Kopie in <datensatz>/meta
+    a = json.loads((ROOT / "results" / rel).read_text(encoding="utf-8"))
     ia = T["instance_arm"]
     for arm in ARMS:
         t = QA_T if arm.startswith("qa_") else None

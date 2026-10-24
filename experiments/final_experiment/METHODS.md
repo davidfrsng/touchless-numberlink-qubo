@@ -361,6 +361,13 @@ Implemented in `src/final_experiment/analyze.py <run_dir>`.
   the lowest median TTS99 (QPU access time) over all instances (unsolved =
   infinite, ties → the shorter time). All five times are reported as a
   sensitivity analysis, and cell vs. edge is also compared at equal time.
+- **Deviation in the paper analysis (annealing time):** with the data of this run
+  the rule above is undefined (median TTS99 = ∞ at all five times, so it only breaks
+  the tie towards 20 µs). The comparisons therefore use a fixed annealing time of
+  400 µs (highest success rate in both encodings, same time as the CEGAR
+  experiments): `analyze.py <run_dir> --qa-time=400` and `QA_T = 400` in
+  `experiments/dataset/analysis.py` / `analysis_rq.py`. The rule is still computed
+  and documented in the report.
 - **Not embeddable** counts as not solved (success 0, `p_gs` 0, TTS infinite);
   a secondary analysis uses only instances embeddable in both encodings.
 - **Tests** (paired): Wilcoxon signed-rank for continuous metrics (TTS on

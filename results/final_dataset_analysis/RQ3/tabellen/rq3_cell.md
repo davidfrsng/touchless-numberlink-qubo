@@ -1,4 +1,4 @@
-# RQ3 Grenzen von QA (20 µs), cell
+# RQ3 Grenzen von QA (400 µs), cell
 
 98 einbettbare Instanzen (von 103).
 
@@ -6,11 +6,11 @@
 
 | Prädiktor | n | Spearman ρ (Erfolg) | p | p (Holm) | logistisch: x bei 50 % | McFadden R² | AUC (je gelöst) | Spearman ρ (TTS, gelöste) | p |
 |---|---|---|---|---|---|---|---|---|---|
-| max. Chain-Länge | 98 | -0.66 | <0.001 | <0.001 | 3.36 | 0.78 | 0.98 | 0.87 | <0.001 |
-| Härte L | 98 | -0.59 | <0.001 | <0.001 | 3.58 | 0.54 | 0.94 | 0.73 | <0.001 |
-| Gittergröße N | 98 | -0.50 | <0.001 | <0.001 | 24.06 | 0.27 | 0.86 | 0.18 | 0.464 |
-| physikalische Qubits | 98 | -0.66 | <0.001 | <0.001 | 168 | 0.82 | 0.99 | 0.88 | <0.001 |
-| QUBO-Variablen | 98 | -0.66 | <0.001 | nicht vorab | 114 | 0.81 | 0.99 | 0.87 | <0.001 |
+| max. Chain-Länge | 98 | -0.66 | <0.001 | <0.001 | 3.68 | 0.73 | 0.98 | 0.90 | <0.001 |
+| Härte L | 98 | -0.61 | <0.001 | <0.001 | 3.69 | 0.53 | 0.95 | 0.59 | 0.008 |
+| Gittergröße N | 98 | -0.50 | <0.001 | <0.001 | 25.59 | 0.30 | 0.85 | 0.19 | 0.448 |
+| physikalische Qubits | 98 | -0.67 | <0.001 | <0.001 | 191 | 0.79 | 0.99 | 0.86 | <0.001 |
+| QUBO-Variablen | 98 | -0.67 | <0.001 | nicht vorab | 125 | 0.79 | 0.98 | 0.85 | <0.001 |
 
 AUC = Wahrscheinlichkeit, dass eine nie gelöste Instanz einen größeren Wert hat als eine gelöste (1 = trennt perfekt). Spearman der TTS nur auf gelösten Instanzen.
 
@@ -19,9 +19,9 @@ AUC = Wahrscheinlichkeit, dass eine nie gelöste Instanz einen größeren Wert h
 | max. Chain | Instanzen | gelöste Runs / Runs | Rate | Wilson-95-%-KI | Instanzen gelöst > 0 |
 |---|---|---|---|---|---|
 | 2 | 9 | 90 / 90 | 1.000 | [0.959, 1.000] | 9 |
-| 3 | 4 | 24 / 40 | 0.600 | [0.446, 0.737] | 4 |
-| 4 | 8 | 12 / 80 | 0.150 | [0.088, 0.244] | 3 |
-| 5 | 8 | 5 / 80 | 0.062 | [0.027, 0.138] | 2 |
+| 3 | 4 | 28 / 40 | 0.700 | [0.546, 0.819] | 3 |
+| 4 | 8 | 22 / 80 | 0.275 | [0.189, 0.381] | 4 |
+| 5 | 8 | 13 / 80 | 0.163 | [0.097, 0.258] | 3 |
 | 6 | 6 | 0 / 60 | 0.000 | [0.000, 0.060] | 0 |
 | 7 | 5 | 0 / 50 | 0.000 | [0.000, 0.071] | 0 |
 | 8 | 11 | 0 / 110 | 0.000 | [0.000, 0.034] | 0 |
@@ -45,5 +45,5 @@ AUC = Wahrscheinlichkeit, dass eine nie gelöste Instanz einen größeren Wert h
 | Achse | größte gelöste (Instanz, Wert) | erste nie gelöste (Instanz, Wert) | größte einbettbare (Instanz, Wert) |
 |---|---|---|---|
 | Gittergröße N | 6x6_normal_v13 (36) | 5x5_normal_v12 (25) | 9x9_normal_v2 (81) |
-| Härte L | 5x5_normal_v11 (4.25) | 6x6_normal_v30 (3.14) | 8x8_normal_v3 (10.80) |
-| max. Chain-Länge | 5x5_normal_v15 (5) | 5x5_normal_v12 (4) | 9x9_normal_v2 (25) |
+| Härte L | 5x5_normal_v11 (4.25) | 5x7_normal_v2 (3.83) | 8x8_normal_v3 (10.80) |
+| max. Chain-Länge | 5x5_normal_v15 (5) | 5x5_normal_v4 (3) | 9x9_normal_v2 (25) |

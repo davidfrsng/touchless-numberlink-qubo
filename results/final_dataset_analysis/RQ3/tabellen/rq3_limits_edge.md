@@ -1,6 +1,6 @@
-# Largest solved / embeddable instances and the wall beyond them (edge, QA 20 µs)
+# Largest solved / embeddable instances and the wall beyond them (edge, QA 400 µs)
 
-103 instances, 97 embeddable, 24 solved (at least one valid run out of 10).
+103 instances, 97 embeddable, 26 solved (at least one valid run out of 10).
 
 | Metric | Record (instance, value) | Wall (instance, value) |
 |---|---|---|

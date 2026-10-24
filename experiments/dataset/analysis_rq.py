@@ -7,7 +7,8 @@ und Zahl fuer Zahl mit dessen analysis.json verglichen. Neue Metriken aus den
 Reads (korrekte Zellen, Verletzungen des besten Reads, Zeiten) stehen als
 zusaetzliche Zeilen mit eigener Holm-Familie in den Tabellen.
 
-QA immer bei der vorab gewaehlten Annealing-Zeit 20 µs; nicht einbettbar =
+QA immer bei der fest gewaehlten Annealing-Zeit QA_T = 400 µs (Abweichung von
+der Vorab-Regel, siehe METHODS.md Abschnitt 13); nicht einbettbar =
 nicht geloest (Erfolgsrate 0, TTS unendlich), Embedding-Metriken nur auf
 einbettbaren Instanzen.
 """
@@ -23,11 +24,11 @@ import matplotlib.pyplot as plt
 from final_experiment.analyze import (auc_lower_is_better, finite, holm, logit_fit, median,
                                       paired, rq3_for, spearman, tts99, wilcoxon)
 
-QA_T = 20
+QA_T = 400   # fest gewaehlt; analyze.py mit --qa-time=400 rechnen
 CELL_COL, EDGE_COL = "#d62728", "#1f77b4"     # wie in der Bachelorarbeit
 SA_COL, QA_COL = "#2ca02c", "#9467bd"
 ENC_STYLE = {"cell": (CELL_COL, "s", "cell"), "edge": (EDGE_COL, "o", "edge")}
-SOL_STYLE = {"SA": (SA_COL, "s", "SA"), "QA": (QA_COL, "o", "QA (20 µs)")}
+SOL_STYLE = {"SA": (SA_COL, "s", "SA"), "QA": (QA_COL, "o", f"QA ({QA_T} µs)")}
 
 
 # ------------------------------------------------------------ Daten
@@ -484,14 +485,14 @@ def rq1(Q, insts, ids, R, both_emb, out):
         sub_s = (f"Mittel: cell {pr['success']['mean_x']:.3f} / edge {pr['success']['mean_y']:.3f}, "
                  f"Wilcoxon p = {fp(pr['success']['p'])}")
         cactus(d / solver / "1_erfolgsrate.png",
-               f"RQ1 {solver}{' (20 µs)' if solver == 'QA' else ''}: Erfolgsrate, cell gegen edge",
+               f"RQ1 {solver}{f' ({QA_T} µs)' if solver == 'QA' else ''}: Erfolgsrate, cell gegen edge",
                sub_s, "Erfolgsrate (gelöste Runs / Runs)",
                [([DX[i]["success"] for i in ids], *ENC_STYLE["cell"][:2], f"cell ({len(ids)} Instanzen)"),
                 ([DY[i]["success"] for i in ids], *ENC_STYLE["edge"][:2], f"edge ({len(ids)} Instanzen)")])
         nx = sum(finite(DX[i]["tts_qpu"]) for i in ids)
         ny = sum(finite(DY[i]["tts_qpu"]) for i in ids)
         cactus(d / solver / "2_tts99.png",
-               f"RQ1 {solver}{' (20 µs)' if solver == 'QA' else ''}: TTS99 {t} (nur gelöste Instanzen)",
+               f"RQ1 {solver}{f' ({QA_T} µs)' if solver == 'QA' else ''}: TTS99 {t} (nur gelöste Instanzen)",
                f"pro Instanz, beide gelöst ({lt['n']}): Wilcoxon (log) p = {fp(lt['p'])}",
                f"TTS99 {t} [s]",
                [([DX[i]["tts_qpu"] for i in ids], *ENC_STYLE["cell"][:2], f"cell: {nx} von {len(ids)} gelöst"),
@@ -555,14 +556,14 @@ def rq2(Q, insts, ids, R, out):
                f"Mittel: SA {s['mean_x']:.3f} / QA {s['mean_y']:.3f}, Wilcoxon p = {fp(s['p'])}",
                "Erfolgsrate (gelöste Runs / Runs)",
                [([DS[i]["success"] for i in ids], *SOL_STYLE["SA"][:2], f"SA ({len(ids)} Instanzen)"),
-                ([DQ[i]["success"] for i in ids], *SOL_STYLE["QA"][:2], f"QA 20 µs ({len(ids)} Instanzen)")])
+                ([DQ[i]["success"] for i in ids], *SOL_STYLE["QA"][:2], f"QA {QA_T} µs ({len(ids)} Instanzen)")])
         ch = [insts[i]["embedding"][enc]["max_chain_length"] for i in emb]
         success_by_chain(d / enc / "2_erfolgsrate_vs_max_chain.png",
                          f"RQ2 {enc}: mittlere Erfolgsrate je max. Chain-Länge",
                          f"{len(emb)} in QA einbettbare Instanzen\nSA nutzt kein Embedding, "
                          "die Chain-Länge dient nur als Härte-Achse", ch,
                          [([DS[i]["success"] for i in emb], *SOL_STYLE["SA"][:2], "SA"),
-                          ([DQ[i]["success"] for i in emb], *SOL_STYLE["QA"][:2], "QA (20 µs)")])
+                          ([DQ[i]["success"] for i in emb], *SOL_STYLE["QA"][:2], f"QA ({QA_T} µs)")])
 
 
 # ------------------------------------------------------------ RQ3
@@ -592,12 +593,12 @@ def rq3(Q, insts, ids, R, out):
                                ENC_STYLE[enc][0], ENC_STYLE[enc][1], enc))
             if metric == "success":
                 scatter_fit(d / f"{k}_erfolgsrate_vs_{ax}.png",
-                            f"RQ3 QA (20 µs): Erfolgsrate gegen {lab}\n"
+                            f"RQ3 QA ({QA_T} µs): Erfolgsrate gegen {lab}\n"
                             "Punkte = einbettbare Instanzen, Linie = logistischer Trend, Band = 95 % Bootstrap",
                             lab, "Erfolgsrate (gelöste Runs / Runs)", series, "logit", logx, jit)
             else:
                 scatter_fit(d / f"{k}_tts99_vs_{ax}.png",
-                            f"RQ3 QA (20 µs): TTS99 QPU gegen {lab}\n"
+                            f"RQ3 QA ({QA_T} µs): TTS99 QPU gegen {lab}\n"
                             "Punkte = gelöste Instanzen, Linie = log-linearer Trend, Band = 95 % Bootstrap",
                             lab, "TTS99 QPU [s]", series, "loglin", logx, jit)
             k += 1
@@ -660,7 +661,7 @@ def short(i):
 
 def limits(Q, insts, ids, enc):
     """Rekorde und Wand wie in der Thesis (Tabelle limitations_records):
-    geloest = mindestens ein gueltiger Run (QA, 20 µs); Wand = erste nie
+    geloest = mindestens ein gueltiger Run (QA, QA_T); Wand = erste nie
     geloeste Instanz mit groesserem Wert als der Rekord; bei 'embeddable' ist
     die Wand die kleinste nicht einbettbare Instanz (nach BQM-Variablen).
     Gleichstaende: Reihenfolge der Instanzen wie analyze.py (N, L, id)."""

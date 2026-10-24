@@ -16,6 +16,9 @@ Definitionen:
                 sekundaer nur beidseitig einbettbare Instanzen
   QA-Zeit pro Encoding: niedrigste Median-TTS99 (QPU) ueber alle Instanzen,
                 bei Gleichstand die kuerzere Zeit
+  --qa-time=T   feste QA-Zeit fuer die Vergleiche (Paper: 400 µs). Die Vorab-Regel
+                ist im Hauptlauf nicht definiert (Median-TTS99 = unendlich bei allen
+                Zeiten); sie wird weiter berechnet und im Report dokumentiert.
 
 Tests gepaart: Wilcoxon signed-rank (stetig, TTS auf log10), McNemar exakt
 (geloest bei > 0 %, >= 50 %, 100 %), Holm innerhalb jeder RQ, Wilson-95-%-KI.
@@ -374,7 +377,9 @@ def report(R):
     a("|---|" + "---|" * (len(R["times"]) + 1))
     for enc, s in R["anneal_selection"].items():
         a(f"| {enc}: Median-TTS99 [s] | " + " | ".join(fs(s["median_tts"][str(t)]) for t in R["times"])
-          + f" | **{s['chosen']} µs**{' (Gleichstand)' if s['tie'] else ''} |")
+          + f" | **{s['chosen']} µs**"
+          + (f" (fest gewählt; Regel: {s['rule_choice']} µs{', Gleichstand' if s['tie'] else ''})"
+             if s.get("fixed") else (' (Gleichstand)' if s['tie'] else '')) + " |")
         a(f"| {enc}: Instanzen mit p_gs > 0 | " + " | ".join(str(s["inst_gt0"][str(t)]) for t in R["times"]) + " | |")
         a(f"| {enc}: geom. Mittel TTS99 auf {s['common_n']} überall lösbaren [s] | "
           + " | ".join(fs(s["geomean_common"][str(t)]) for t in R["times"]) + " | |")
@@ -529,7 +534,7 @@ def clean(o):
     return o
 
 
-def main(rd):
+def main(rd, qa_time=None):
     rd = Path(rd)
     cfg = json.load(open(rd / "config.json", encoding="utf-8"))
     man = json.load(open(rd / "manifest.json", encoding="utf-8"))
@@ -544,10 +549,14 @@ def main(rd):
     for enc in ("cell", "edge"):
         D = A[f"qa_{enc}"]
         med = {t: median([D[t][i]["tts_qpu"] for i in ids]) for t in times}
-        chosen = min(times, key=lambda t: (med[t], t))
+        rule = min(times, key=lambda t: (med[t], t))
+        if qa_time is not None and qa_time not in times:
+            raise SystemExit(f"--qa-time={qa_time} ist keine gemessene Zeit {times}")
+        chosen = qa_time if qa_time is not None else rule
         common = [i for i in ids if all(finite(D[t][i]["tts_qpu"]) for t in times)]
         sel[enc] = dict(
-            chosen=chosen, tie=sum(med[t] == med[chosen] for t in times) > 1,
+            chosen=chosen, rule_choice=rule, fixed=qa_time is not None,
+            tie=sum(med[t] == med[rule] for t in times) > 1,
             median_tts={str(t): med[t] for t in times},
             inst_gt0={str(t): sum(D[t][i]["p_gs"] > 0 for i in ids) for t in times},
             common_n=len(common),
@@ -641,4 +650,6 @@ def main(rd):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    args = [a for a in sys.argv[1:] if not a.startswith("--qa-time=")]
+    qt = next((int(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--qa-time=")), None)
+    main(args[0], qa_time=qt)
