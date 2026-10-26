@@ -2,11 +2,14 @@
 
 Aufruf (Repo-Root): python experiments/dataset/analysis.py [<datensatz_dir>]
 Schreibt nach results/final_dataset_analysis/:
-  cegar_vs_control/<arm>/      je Arm 4 quadratische Plots (1_zyklen, 2_erfolgsrate,
+  cegar_vs_control/<arm>/      je Arm 6 quadratische Plots (1_zyklen, 2_erfolgsrate,
                                3_arpd, 4_tts99): CEGAR und Kontrolle als Kurven,
                                jede fuer sich aufsteigend sortiert (Cactus-Plot);
                                TTS99 nur geloeste Instanzen (Kurvenlaenge =
-                               Anzahl geloester); Paarvergleich pro Instanz im Titel
+                               Anzahl geloester); Paarvergleich pro Instanz im Titel;
+                               5_erfolgsrate_vs_iteration, 6_zyklen_vs_iteration:
+                               je Iteration Mittel ueber die Instanzen (pro Instanz
+                               ueber ihre Runs), letzte Iteration = Plot 2 bzw. 1
   report.md, results.json      Kennzahlen, Tests, RQ1-RQ3, Pruefungen
 
 CEGAR gegen Kontrolle (gueltige Zyklus-Laeufe, primary, Runs mit Ausloeser):
@@ -147,6 +150,61 @@ def cegar_vs_control(T, best):
     return per, best
 
 
+def iteration_curves(T, per):
+    """Pro Arm und Iteration t (1 = gescheiterter Basis-Run): Anteil geloester Runs
+    bis t und echte Zyklen im besten Read bis t (niedrigste Basis-Energie ueber die
+    Iterationen 1..t, erster bei Gleichstand wie in best_reads). Je Instanz ueber
+    ihre Runs gemittelt, dann ueber die Instanzen; nach dem Ende eines Zweigs bleibt
+    der Stand. Bei der letzten Iteration gleich success_* bzw. cycles_* aus per."""
+    it, cr, reads = T["iterations"], T["cycle_runs"], T["reads"]
+    done = cr[(cr.status == "done") & cr.primary]
+    base = it[it.branch == "base"].set_index("run_uid").iteration_uid
+    t_max = int(done.max_iter.max())
+    rows = []
+    for _, r in done.iterrows():
+        for b in ("cegar", "control"):
+            its = it[(it.run_uid == r.run_uid) & (it.cycle_run == r.cycle_run) & (it.branch == b)]
+            rows.append((r.run_uid, r.cycle_run, b, int(base.loc[r.run_uid]), 1))
+            rows += [(r.run_uid, r.cycle_run, b, int(u), int(k)) for u, k in zip(its.iteration_uid, its.it)]
+    m = pd.DataFrame(rows, columns=["run_uid", "cycle_run", "branch", "iteration_uid", "it"])
+    sub = reads[reads.iteration_uid.isin(set(m.iteration_uid))][["iteration_uid", "read", "base_energy",
+                                                                 "n_cycles"]]
+    j = m.merge(sub, on="iteration_uid").sort_values(["run_uid", "cycle_run", "branch", "it", "read"])
+    k = j.loc[j.groupby(["run_uid", "cycle_run", "branch", "it"]).base_energy.idxmin()]
+    cyc = {}                                           # (run_uid, cycle_run, branch) -> Zyklen je t
+    for key, g in k.sort_values("it").groupby(["run_uid", "cycle_run", "branch"]):
+        best_e, best_c, cur, out = np.inf, np.nan, {}, []
+        for e, c, tt in zip(g.base_energy, g.n_cycles, g.it):
+            if e < best_e:                             # Gleichstand: frueherer Read bleibt
+                best_e, best_c = e, c
+            cur[tt] = best_c
+        last = np.nan
+        for tt in range(1, t_max + 1):
+            last = cur.get(tt, last)
+            out.append(last)
+        cyc[key] = out
+    curves = {}
+    for arm in ARMS:
+        x = done[done.arm == arm]
+        res = {}
+        for b in ("cegar", "control"):
+            sit = x[f"{b}_solved_it"].fillna(np.inf).values
+            s = pd.DataFrame([(sit <= tt).astype(float) for tt in range(1, t_max + 1)],
+                             columns=x.instance.values).T.groupby(level=0).mean().mean()
+            c = pd.DataFrame([cyc[(u, cid, b)] for u, cid in zip(x.run_uid, x.cycle_run)],
+                             index=x.instance.values).groupby(level=0).mean().mean()
+            res[f"success_{b}"] = s.values
+            res[f"cycles_{b}"] = c.values
+            check(f"{LABEL[arm]} {b}: Iterationskurven bei Iteration {t_max} = Erfolgsrate und Zyklen "
+                  "bester Read (Mittel ueber die Instanzen)",
+                  np.isclose(s.values[-1], per[arm][f"success_{b}"].mean())
+                  and np.isclose(c.values[-1], per[arm][f"cycles_{b}"].mean()),
+                  f"{s.values[-1]} / {per[arm][f'success_{b}'].mean()}, "
+                  f"{c.values[-1]} / {per[arm][f'cycles_{b}'].mean()}")
+        curves[arm] = pd.DataFrame(res, index=pd.Index(range(1, t_max + 1), name="it"))
+    return curves
+
+
 def verify_cegar(T, per, best, d):
     cia = T["cycle_instance_arm"]
     cia = cia[cia.primary].set_index(["instance", "arm"])
@@ -263,8 +321,28 @@ def _plot_metric(df, m, title, ylab, sub, path):
     plt.close(fig)
 
 
-def plot_cegar(per, ct):
-    """cegar_vs_control/<arm>/<metrik>.png: 4 Arme x 4 Metriken = 16 Plots."""
+def _plot_iter(cv, m, title, ylab, sub, path):
+    """Quadratischer Plot: CEGAR und Kontrolle je Iteration (Mittel ueber die Instanzen)."""
+    fig, ax = plt.subplots(figsize=(6.4, 6.4))
+    for b, col, mk, name in CURVES:
+        ax.plot(cv.index, cv[f"{m}_{b}"], "-" + mk, color=col, ms=4.5, lw=1.6, label=name)
+    ax.set_xlabel("Iteration (1 = gescheiterter Basis-Run)")
+    ax.set_xticks(cv.index)
+    ax.set_xlim(cv.index.min() - 0.3, cv.index.max() + 0.3)
+    ax.set_ylim(bottom=0)
+    ax.set_ylabel(ylab)
+    ax.set_title(f"{title}\n{sub}", fontsize=10)
+    ax.grid(alpha=0.3)
+    # Erfolg steigt (links oben frei), Zyklen fallen bzw. bleiben (links unten frei)
+    ax.legend(loc="upper left" if m == "success" else "lower left", frameon=True, framealpha=0.9,
+              fontsize=9)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def plot_cegar(per, ct, curves):
+    """cegar_vs_control/<arm>/<metrik>.png: 4 Arme x 6 Plots = 24 Plots."""
     d = OUT / "cegar_vs_control"
     for old in list(OUT.glob("cegar_vs_control_*.png")) + list(d.glob("*.png")):
         old.unlink()                                  # fruehere Plot-Varianten ersetzen
@@ -287,6 +365,18 @@ def plot_cegar(per, ct):
                        f"Wilcoxon p = {fp(x['p'])}")
             p = d / arm / f"{fname}.png"
             _plot_metric(df, m, f"{head}: {title}", ylab, sub, p)
+            files.append(p)
+        cv, n_it = curves[arm], curves[arm].index.max()
+        for m, fname, title, ylab, nd in (
+                ("success", "5_erfolgsrate_vs_iteration", "Erfolgsrate über die Iterationen",
+                 "Anteil gelöster Runs (Mittel über die Instanzen)", 3),
+                ("cycles", "6_zyklen_vs_iteration", "Echte Zyklen im besten Read über die Iterationen",
+                 "echte Zyklen im besten Read bis zur Iteration (Mittel über die Instanzen)", 2)):
+            sub = (f"Mittel über {len(df)} Instanzen (je Instanz über ihre Runs); "
+                   f"nach Iteration {n_it}: CEGAR {fmt(cv[f'{m}_cegar'].iloc[-1], nd)} / "
+                   f"Kontrolle {fmt(cv[f'{m}_control'].iloc[-1], nd)}")
+            p = d / arm / f"{fname}.png"
+            _plot_iter(cv, m, f"{head}: {title}", ylab, sub, p)
             files.append(p)
     return files
 
@@ -426,9 +516,10 @@ def report(per, ct, files):
                  f"{tb['x_better']} / {tb['y_better']} (n={tb['n']}), {fp(tb['p'])} | "
                  f"{to['cegar']} / {to['control']}, {fp(to['p'])} |")
     a += ["", f"Plots ({len(files)}): `cegar_vs_control/<arm>/1_zyklen.png`, `2_erfolgsrate.png`, "
-          "`3_arpd.png`, `4_tts99.png`", ""]
+          "`3_arpd.png`, `4_tts99.png`, `5_erfolgsrate_vs_iteration.png`, "
+          "`6_zyklen_vs_iteration.png`", ""]
     a += ["## RQ1-RQ3 und Preprocessing", "",
-          "Plots und Tabellen (Markdown, CSV, LaTeX) in `RQ1/`, `RQ2/`, `RQ3/` und `preprocessing/`; "
+          "Plots und Tabellen (Markdown, CSV, LaTeX) in `RQ1/`, `RQ2/`, `limitations/` und `preprocessing/`; "
           "die vorab festgelegten Tests sind dort identisch zu src/final_experiment/analyze.py "
           "(siehe Pruefungen).", ""]
     a += ["## Pruefungen", "", "| Pruefung | Ergebnis |", "|---|---|"]
@@ -438,7 +529,7 @@ def report(per, ct, files):
 
 
 def rq_folders(T, rm, best):
-    """RQ1/, RQ2/, RQ3/, preprocessing/ mit Plots und Tabellen (analysis_rq.py);
+    """RQ1/, RQ2/, limitations/, preprocessing/ mit Plots und Tabellen (analysis_rq.py);
     vorab festgelegte Tests muessen exakt der bisherigen Auswertung entsprechen."""
     import analysis_rq as AR
     Q, insts, ids = AR.build(T, rm)
@@ -491,13 +582,15 @@ def main():
     per, best = cegar_vs_control(T, best)
     verify_cegar(T, per, best, d)
     ct = cegar_tests(per)
-    files = plot_cegar(per, ct)
+    curves = iteration_curves(T, per)
+    files = plot_cegar(per, ct, curves)
     rm, _ = read_metrics(T)
     verify_rq(T, rm, d)
     rq_folders(T, rm, best)
     report(per, ct, files)
     (OUT / "results.json").write_text(json.dumps(
         {"cegar_vs_control": ct, "checks": CHECKS,
+         "iteration_curves": {a: c.reset_index().to_dict("records") for a, c in curves.items()},
          "per_instance": {a: df.replace(np.inf, None).to_dict("records") for a, df in per.items()}},
         indent=1, default=float), encoding="utf-8")
     for name, ok, det in CHECKS:

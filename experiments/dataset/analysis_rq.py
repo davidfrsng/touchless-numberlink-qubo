@@ -569,7 +569,7 @@ def rq2(Q, insts, ids, R, out):
 # ------------------------------------------------------------ RQ3
 
 def rq3(Q, insts, ids, R, out):
-    d = out / "RQ3"
+    d = out / "limitations"
     axes = [("max_chain", "max. Chain-Länge des Embeddings", False, 0.15),
             ("variables", "QUBO-Variablen (nach Preprocessing)", True, 0.0),
             ("N", "Gittergröße N (Zellen)", False, 0.0), ("L", "Härte L", False, 0.0)]

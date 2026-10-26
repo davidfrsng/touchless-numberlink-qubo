@@ -9,11 +9,11 @@
 | QA cell | 56 | 180 | 0.98 / 1.28 | 0.038 | 0.008 / 0.000 | 0.500 | 33.77 / 34.86 | 0.087 | 0 / 0 (n=0), – | 2 / 0, 0.500 |
 | QA edge | 53 | 176 | 0.15 / 0.10 | 0.145 | 0.055 / 0.030 | 0.625 | 14.73 / 15.29 | 0.066 | 1 / 1 (n=2), 1.000 | 2 / 0, 0.500 |
 
-Plots (16): `cegar_vs_control/<arm>/1_zyklen.png`, `2_erfolgsrate.png`, `3_arpd.png`, `4_tts99.png`
+Plots (24): `cegar_vs_control/<arm>/1_zyklen.png`, `2_erfolgsrate.png`, `3_arpd.png`, `4_tts99.png`, `5_erfolgsrate_vs_iteration.png`, `6_zyklen_vs_iteration.png`
 
 ## RQ1-RQ3 und Preprocessing
 
-Plots und Tabellen (Markdown, CSV, LaTeX) in `RQ1/`, `RQ2/`, `RQ3/` und `preprocessing/`; die vorab festgelegten Tests sind dort identisch zu src/final_experiment/analyze.py (siehe Pruefungen).
+Plots und Tabellen (Markdown, CSV, LaTeX) in `RQ1/`, `RQ2/`, `limitations/` und `preprocessing/`; die vorab festgelegten Tests sind dort identisch zu src/final_experiment/analyze.py (siehe Pruefungen).
 
 ## Pruefungen
 
@@ -53,6 +53,14 @@ Plots und Tabellen (Markdown, CSV, LaTeX) in `RQ1/`, `RQ2/`, `RQ3/` und `preproc
 | SA edge control: Erfolgsrate = Original-Records (2026-10-20_13-38-17_job224683) | ok |
 | beste Reads (2224): Basis-Energie aus dem Bitstring neu berechnet | ok |
 | beste Reads (2224): echte Zyklen aus dem Bitstring neu berechnet | ok |
+| SA cell cegar: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen) | ok |
+| SA cell control: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen) | ok |
+| SA edge cegar: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen) | ok |
+| SA edge control: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen) | ok |
+| QA cell cegar: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen) | ok |
+| QA cell control: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen) | ok |
+| QA edge cegar: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen) | ok |
+| QA edge control: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen) | ok |
 | SA cell: Erfolgsrate, p_gs, TTS99 = bisherige Auswertung (analysis.json) | ok |
 | SA cell: geloeste Runs aller Zeiten = Records | ok |
 | SA edge: Erfolgsrate, p_gs, TTS99 = bisherige Auswertung (analysis.json) | ok |

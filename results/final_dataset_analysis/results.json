@@ -377,6 +377,46 @@
    "0 Abweichungen"
   ],
   [
+   "SA cell cegar: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen)",
+   true,
+   "0.4275017253278123 / 0.42750172532781233, 1.4969346675868413 / 1.4969346675868416"
+  ],
+  [
+   "SA cell control: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen)",
+   true,
+   "0.24867149758454107 / 0.24867149758454105, 1.8009661835748794 / 1.8009661835748791"
+  ],
+  [
+   "SA edge cegar: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen)",
+   true,
+   "0.6835377585377584 / 0.6835377585377584, 0.24549062049062048 / 0.24549062049062048"
+  ],
+  [
+   "SA edge control: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen)",
+   true,
+   "0.559920634920635 / 0.5599206349206349, 0.2714045214045214 / 0.27140452140452137"
+  ],
+  [
+   "QA cell cegar: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen)",
+   true,
+   "0.008035714285714287 / 0.008035714285714287, 0.9803146258503401 / 0.9803146258503401"
+  ],
+  [
+   "QA cell control: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen)",
+   true,
+   "0.0 / 0.0, 1.2848072562358277 / 1.2848072562358277"
+  ],
+  [
+   "QA edge cegar: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen)",
+   true,
+   "0.05525606469002696 / 0.05525606469002696, 0.1538409703504043 / 0.1538409703504043"
+  ],
+  [
+   "QA edge control: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen)",
+   true,
+   "0.029649595687331536 / 0.029649595687331536, 0.1041404612159329 / 0.1041404612159329"
+  ],
+  [
    "SA cell: Erfolgsrate, p_gs, TTS99 = bisherige Auswertung (analysis.json)",
    true,
    "max. Abweichung Erfolg 0.0e+00, p_gs 0.0e+00"
@@ -477,6 +517,296 @@
    "TTS ok, Erfolg ok"
   ]
  ],
+ "iteration_curves": {
+  "sa_cell": [
+   {
+    "it": 1,
+    "success_cegar": 0.0,
+    "cycles_cegar": 2.161197377501725,
+    "success_control": 0.0,
+    "cycles_control": 2.161197377501725
+   },
+   {
+    "it": 2,
+    "success_cegar": 0.22172187715665978,
+    "cycles_cegar": 1.9340522199217847,
+    "success_control": 0.17952035886818493,
+    "cycles_control": 1.9704106280193239
+   },
+   {
+    "it": 3,
+    "success_cegar": 0.3031976075454336,
+    "cycles_cegar": 1.817834138486312,
+    "success_control": 0.20659075224292617,
+    "cycles_control": 1.936237635150679
+   },
+   {
+    "it": 4,
+    "success_cegar": 0.3407349896480331,
+    "cycles_cegar": 1.7421727628249364,
+    "success_control": 0.21419944789510004,
+    "cycles_control": 1.9295548654244306
+   },
+   {
+    "it": 5,
+    "success_cegar": 0.3656314699792961,
+    "cycles_cegar": 1.6780883367839887,
+    "success_control": 0.2281228433402346,
+    "cycles_control": 1.8755175983436851
+   },
+   {
+    "it": 6,
+    "success_cegar": 0.3945134575569358,
+    "cycles_cegar": 1.618127444214401,
+    "success_control": 0.23635265700483093,
+    "cycles_control": 1.8534621578099837
+   },
+   {
+    "it": 7,
+    "success_cegar": 0.3981941568898091,
+    "cycles_cegar": 1.5995916724177597,
+    "success_control": 0.24359903381642511,
+    "cycles_control": 1.824315619967794
+   },
+   {
+    "it": 8,
+    "success_cegar": 0.409949390384173,
+    "cycles_cegar": 1.550356567747872,
+    "success_control": 0.24541062801932367,
+    "cycles_control": 1.8177938808373588
+   },
+   {
+    "it": 9,
+    "success_cegar": 0.4179204048769266,
+    "cycles_cegar": 1.526443524269611,
+    "success_control": 0.24867149758454107,
+    "cycles_control": 1.8096618357487924
+   },
+   {
+    "it": 10,
+    "success_cegar": 0.4275017253278123,
+    "cycles_cegar": 1.4969346675868413,
+    "success_control": 0.24867149758454107,
+    "cycles_control": 1.8009661835748794
+   }
+  ],
+  "sa_edge": [
+   {
+    "it": 1,
+    "success_cegar": 0.0,
+    "cycles_cegar": 0.5145262145262146,
+    "success_control": 0.0,
+    "cycles_control": 0.5145262145262146
+   },
+   {
+    "it": 2,
+    "success_cegar": 0.363936988936989,
+    "cycles_cegar": 0.36063011063011063,
+    "success_control": 0.34773929773929774,
+    "cycles_control": 0.37437469937469936
+   },
+   {
+    "it": 3,
+    "success_cegar": 0.49799182299182304,
+    "cycles_cegar": 0.324987974987975,
+    "success_control": 0.4561207311207311,
+    "cycles_control": 0.30179172679172683
+   },
+   {
+    "it": 4,
+    "success_cegar": 0.5632515632515633,
+    "cycles_cegar": 0.3127465127465128,
+    "success_control": 0.5082972582972584,
+    "cycles_control": 0.27931697931697935
+   },
+   {
+    "it": 5,
+    "success_cegar": 0.5851250601250602,
+    "cycles_cegar": 0.2756253006253006,
+    "success_control": 0.5273569023569024,
+    "cycles_control": 0.2714045214045214
+   },
+   {
+    "it": 6,
+    "success_cegar": 0.6237012987012986,
+    "cycles_cegar": 0.2614838864838865,
+    "success_control": 0.5380832130832132,
+    "cycles_control": 0.2744348244348245
+   },
+   {
+    "it": 7,
+    "success_cegar": 0.6351851851851852,
+    "cycles_cegar": 0.25811688311688313,
+    "success_control": 0.5538600288600288,
+    "cycles_control": 0.27140452140452137
+   },
+   {
+    "it": 8,
+    "success_cegar": 0.6538720538720538,
+    "cycles_cegar": 0.25054112554112556,
+    "success_control": 0.5538600288600288,
+    "cycles_control": 0.27140452140452137
+   },
+   {
+    "it": 9,
+    "success_cegar": 0.6741582491582491,
+    "cycles_cegar": 0.25054112554112556,
+    "success_control": 0.559920634920635,
+    "cycles_control": 0.2714045214045214
+   },
+   {
+    "it": 10,
+    "success_cegar": 0.6835377585377584,
+    "cycles_cegar": 0.24549062049062048,
+    "success_control": 0.559920634920635,
+    "cycles_control": 0.2714045214045214
+   }
+  ],
+  "qa_cell": [
+   {
+    "it": 1,
+    "success_cegar": 0.0,
+    "cycles_cegar": 1.0440901360544217,
+    "success_control": 0.0,
+    "cycles_control": 1.0440901360544217
+   },
+   {
+    "it": 2,
+    "success_cegar": 0.0,
+    "cycles_cegar": 1.1625850340136055,
+    "success_control": 0.0,
+    "cycles_control": 1.2482851473922902
+   },
+   {
+    "it": 3,
+    "success_cegar": 0.008035714285714287,
+    "cycles_cegar": 0.9335034013605442,
+    "success_control": 0.0,
+    "cycles_control": 1.206575963718821
+   },
+   {
+    "it": 4,
+    "success_cegar": 0.008035714285714287,
+    "cycles_cegar": 0.9663690476190476,
+    "success_control": 0.0,
+    "cycles_control": 1.261890589569161
+   },
+   {
+    "it": 5,
+    "success_cegar": 0.008035714285714287,
+    "cycles_cegar": 0.9744472789115646,
+    "success_control": 0.0,
+    "cycles_control": 1.291354875283447
+   },
+   {
+    "it": 6,
+    "success_cegar": 0.008035714285714287,
+    "cycles_cegar": 0.9690901360544217,
+    "success_control": 0.0,
+    "cycles_control": 1.287783446712018
+   },
+   {
+    "it": 7,
+    "success_cegar": 0.008035714285714287,
+    "cycles_cegar": 0.9803146258503401,
+    "success_control": 0.0,
+    "cycles_control": 1.2848072562358277
+   },
+   {
+    "it": 8,
+    "success_cegar": 0.008035714285714287,
+    "cycles_cegar": 0.9803146258503401,
+    "success_control": 0.0,
+    "cycles_control": 1.2848072562358277
+   },
+   {
+    "it": 9,
+    "success_cegar": 0.008035714285714287,
+    "cycles_cegar": 0.9803146258503401,
+    "success_control": 0.0,
+    "cycles_control": 1.2848072562358277
+   },
+   {
+    "it": 10,
+    "success_cegar": 0.008035714285714287,
+    "cycles_cegar": 0.9803146258503401,
+    "success_control": 0.0,
+    "cycles_control": 1.2848072562358277
+   }
+  ],
+  "qa_edge": [
+   {
+    "it": 1,
+    "success_cegar": 0.0,
+    "cycles_cegar": 0.26540880503144654,
+    "success_control": 0.0,
+    "cycles_control": 0.26540880503144654
+   },
+   {
+    "it": 2,
+    "success_cegar": 0.03557951482479784,
+    "cycles_cegar": 0.22438604372566637,
+    "success_control": 0.02021563342318059,
+    "cycles_control": 0.1570754716981132
+   },
+   {
+    "it": 3,
+    "success_cegar": 0.03827493261455525,
+    "cycles_cegar": 0.14831536388140162,
+    "success_control": 0.029649595687331536,
+    "cycles_control": 0.10518867924528302
+   },
+   {
+    "it": 4,
+    "success_cegar": 0.05525606469002696,
+    "cycles_cegar": 0.14569481880802634,
+    "success_control": 0.029649595687331536,
+    "cycles_control": 0.10728511530398324
+   },
+   {
+    "it": 5,
+    "success_cegar": 0.05525606469002696,
+    "cycles_cegar": 0.14988769092542678,
+    "success_control": 0.029649595687331536,
+    "cycles_control": 0.1041404612159329
+   },
+   {
+    "it": 6,
+    "success_cegar": 0.05525606469002696,
+    "cycles_cegar": 0.15366127583108716,
+    "success_control": 0.029649595687331536,
+    "cycles_control": 0.1041404612159329
+   },
+   {
+    "it": 7,
+    "success_cegar": 0.05525606469002696,
+    "cycles_cegar": 0.15366127583108716,
+    "success_control": 0.029649595687331536,
+    "cycles_control": 0.1041404612159329
+   },
+   {
+    "it": 8,
+    "success_cegar": 0.05525606469002696,
+    "cycles_cegar": 0.15006738544474393,
+    "success_control": 0.029649595687331536,
+    "cycles_control": 0.1041404612159329
+   },
+   {
+    "it": 9,
+    "success_cegar": 0.05525606469002696,
+    "cycles_cegar": 0.1538409703504043,
+    "success_control": 0.029649595687331536,
+    "cycles_control": 0.1041404612159329
+   },
+   {
+    "it": 10,
+    "success_cegar": 0.05525606469002696,
+    "cycles_cegar": 0.1538409703504043,
+    "success_control": 0.029649595687331536,
+    "cycles_control": 0.1041404612159329
+   }
+  ]
+ },
  "per_instance": {
   "sa_cell": [
    {
