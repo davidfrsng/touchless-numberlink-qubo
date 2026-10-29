@@ -4,10 +4,12 @@ square, small legend, axes fitted to the data).
 RQ1: TTS99 per solved instance, cell vs edge, (a) SA and (b) QA at 400 us. Same data and
      cactus layout as results/final_dataset_analysis/RQ1/{SA,QA}/2_tts99.png
      (results/dataset/instance_arm.parquet of the joined dataset); blue = edge, orange = cell.
-RQ3: CEGAR vs control for SA cell, the six plots of
-     results/final_dataset_analysis/cegar_vs_control/sa_cell/ (per_instance and
-     iteration_curves of results/final_dataset_analysis/results.json);
-     green = CEGAR, violet = control. Line widths and markers as RQ1, fonts x1.4.
+RQ3: CEGAR vs control (per_instance and iteration_curves of
+     results/final_dataset_analysis/results.json); green = CEGAR, violet = control. Line
+     widths and markers as RQ1, fonts x1.4. In the paper: success over the iterations for
+     SA cell and SA edge; the cactus plots and cycles over the iterations of SA cell go to
+     results/final_dataset_analysis/plots_staged.
+Limitations: fitted QA success rate vs. grid size N (experiments/dataset/scaling.py).
 
 Usage (repo root): python experiments/dataset/paper_figures.py . <paper_pictures_dir>"""
 import json
@@ -75,11 +77,15 @@ def _rq3_finish(ax, path, loc="lower right"):
     print(path.name, "y:", ax.get_ylim())
 
 
-def rq3_cegar(root, out, arm="sa_cell"):
+def rq3_cegar(root, out, staged, arm="sa_cell"):
+    """Paper: success over the iterations for SA cell and SA edge (shared y-axis). Staged
+    (results/final_dataset_analysis/plots_staged, no longer in the paper): the four cactus
+    plots of SA cell and its cycles over the iterations."""
     r = json.load(open(root / "results/final_dataset_analysis/results.json", encoding="utf-8"))
     per = r["per_instance"][arm]
     n = len(per)
-    # plots 1-4: cactus over the instances, each curve sorted on its own
+    staged.mkdir(parents=True, exist_ok=True)
+    # plots 1-4 (staged): cactus over the instances, each curve sorted on its own
     for m, fname in (("cycles", "rq3_cegar_cycles.png"), ("success", "rq3_cegar_success.png"),
                      ("arpd", "rq3_cegar_arpd.png"), ("tts", "rq3_cegar_tts.png")):
         with plt.rc_context(RQ3_RC):
@@ -100,11 +106,17 @@ def rq3_cegar(root, out, arm="sa_cell"):
                 ax.set_ylim(0, max(allv) * 1.05)
             ax.set_xlim(0.5, xmax + 0.5)
             # cactus curves rise to the right -> upper left is free; ARPD also lower right
-            _rq3_finish(ax, out / fname, loc="lower right" if m == "arpd" else "upper left")
-    # plots 5-6: mean over the instances per iteration
-    cv = r["iteration_curves"][arm]
-    its = [row["it"] for row in cv]
-    for m, fname in (("success", "rq3_cegar_success_iter.png"), ("cycles", "rq3_cegar_cycles_iter.png")):
+            _rq3_finish(ax, staged / fname, loc="lower right" if m == "arpd" else "upper left")
+    # mean over the instances per iteration: success for SA cell and SA edge side by side in the
+    # paper (same y-axis, so the two panels are directly comparable), cycles of SA cell staged
+    plots = (("success", "sa_cell", out / "rq3_cegar_success_iter.png"),
+             ("success", "sa_edge", out / "rq3_cegar_success_iter_edge.png"),
+             ("cycles", "sa_cell", staged / "rq3_cegar_cycles_iter.png"))
+    top_success = max(row[f"success_{b}"] for a in ("sa_cell", "sa_edge")
+                      for row in r["iteration_curves"][a] for b in ("cegar", "control"))
+    for m, a, path in plots:
+        cv = r["iteration_curves"][a]
+        its = [row["it"] for row in cv]
         with plt.rc_context(RQ3_RC):
             fig, ax = plt.subplots(figsize=(6.4, 6.4))
             top = 0
@@ -114,12 +126,26 @@ def rq3_cegar(root, out, arm="sa_cell"):
                 ax.plot(its, y, "-" + mk, color=col, ms=3.5, lw=1.6, label=name)
             ax.set_xticks(its)
             ax.set_xlim(min(its) - 0.3, max(its) + 0.3)
-            ax.set_ylim(1 if m == "cycles" else 0, top * 1.05)    # cycles stay between 1.5 and 2.2
-            _rq3_finish(ax, out / fname)
+            if m == "success":
+                ax.set_ylim(0, top_success * 1.05)
+            else:
+                ax.set_ylim(1, top * 1.05)                     # cycles stay between 1.5 and 2.2
+            _rq3_finish(ax, path)
     print(arm, "instances:", n)
+
+
+def limits_qa(out):
+    """Limitations: fitted QA success rate vs. N, cell and edge, without bands and points
+    (= results/final_dataset_analysis/scaling/erfolgsrate_vs_N_qa_zoom_ohne_band.png)."""
+    import scaling
+    rows = scaling.load()
+    scaling.check(rows)
+    scaling.plot_zoom(out, rows, labels=False, bands=(False,), fname="limits_qa_success_vs_N.png")
+    print("limits_qa_success_vs_N.png")
 
 
 if __name__ == "__main__":
     root, out = Path(sys.argv[1]), Path(sys.argv[2])
     rq1_tts(root, out)
-    rq3_cegar(root, out)
+    rq3_cegar(root, out, root / "results/final_dataset_analysis/plots_staged")
+    limits_qa(out)

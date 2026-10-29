@@ -25,6 +25,8 @@ distributed separately (see the top-level [`README.md`](../README.md)).
 | `preprocessing/` | QUBO variables before and after preprocessing |
 | `annealing_experiment/` | success rate, TTS99 and violations vs. the five annealing times, without and with CEGAR |
 | `cegar_vs_control/` | CEGAR vs. matched control on failed runs per arm: cycles, success rate, ARPD, TTS99, and success rate and cycles over the iterations |
+| `scaling/` | success rate (logistic fit, x50), ARPD (LOWESS) and TTS99 (log-linear) vs. grid size `N` and hardness `L` for SA and QA, both encodings, with 95% bootstrap bands; fit table in `tabellen/` (`experiments/dataset/scaling.py`) |
+| `plots_staged/` | CEGAR vs. control plots that were taken out of the paper (cactus plots of SA cell, cycles over the iterations); written by `experiments/dataset/paper_figures.py` |
 | `cycle_6x5_PoC/` | proof figure (ground states of the cycle instance), per-batch and per-run results, tables |
 | `report.md`, `results.json` | all numbers and tests, and the list of cross-checks against the original records and raw data |
 
