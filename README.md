@@ -7,12 +7,13 @@ formulates the puzzle **Flow Free** as a QUBO in two encodings (*cell* and
 solver (Glucose3) as exact reference, and removes disconnected cycles with
 **CEGAR** (counterexample-guided abstraction refinement).
 
-| Research question | Experiment |
+| Paper section | Experiment |
 |---|---|
-| RQ1 cell vs. edge encoding | [`experiments/final_experiment`](experiments/final_experiment) |
-| RQ2 SA vs. QA and scaling | [`experiments/final_experiment`](experiments/final_experiment) |
-| RQ3 limits of QA (chain length, hardness, embeddability) | [`experiments/final_experiment`](experiments/final_experiment) |
-| RQ4 cycle handling with CEGAR | [`experiments/cycle_PoC`](experiments/cycle_PoC) (ground state contains a cycle), [`experiments/cycle_static_local`](experiments/cycle_static_local) (CEGAR on failed runs vs. a matched control) |
+| Cell vs. Edge Encoding | [`experiments/final_experiment`](experiments/final_experiment) |
+| Simulated vs. Quantum Annealing, scaling | [`experiments/final_experiment`](experiments/final_experiment) |
+| Limits of QA (chain length, hardness, embeddability) | [`experiments/final_experiment`](experiments/final_experiment) |
+| CEGAR for Formal Correctness | [`experiments/cycle_PoC`](experiments/cycle_PoC) (ground state contains a cycle) |
+| CEGAR for Solution Quality | [`experiments/cycle_static_local`](experiments/cycle_static_local) (CEGAR on failed runs vs. a matched control) |
 | Hyperparameters (penalties, SA, QA) | [`experiments/*_tuning_*`](experiments/run_all_tuning) |
 
 All results of the paper are computed from one joined dataset
@@ -24,7 +25,7 @@ are in [`results/final_dataset_analysis`](results/final_dataset_analysis).
 ## Installation
 
 ```bash
-git clone <repo-url> && cd Repo-FlowFreeQUBO
+git clone https://github.com/davidfrsng/paper-flowfreeQUBO.git && cd paper-flowfreeQUBO
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -53,9 +54,9 @@ python src/variables_theoretical.py                            # variable counts
 | Step | Command | Needs |
 |---|---|---|
 | 1 Hyperparameters | `python experiments/run_all_tuning/run.py` | token (QA stages) |
-| 2 Main experiment (RQ1–RQ3) | `sbatch slurm/final_main.sbatch` | token, ~6 h on 12 cores |
+| 2 Main experiment | `sbatch slurm/final_main.sbatch` | token, ~6 h on 12 cores |
 | 3 CEGAR on failed runs | `sbatch slurm/cycle_static_local.sbatch` | token, raw data of step 2 |
-| 4 Cycle proof of concept (RQ4) | `sbatch slurm/cycle_poc_full.sbatch` | token |
+| 4 Cycle proof of concept | `sbatch slurm/cycle_poc_full.sbatch` | token |
 | 5 Joined dataset | `sbatch slurm/dataset.sbatch` | raw data of steps 2 and 3 |
 | 6 Analysis, figures, tables | `python experiments/dataset/analysis.py [<dataset_dir>]` and `python experiments/cycle_PoC/analysis.py` | dataset (step 5) |
 
@@ -66,7 +67,8 @@ The pre-registered statistics of the main run are computed by
 
 **Data.** The joined dataset (every read of every run with its bitstring, all
 parameters, instances, embeddings and the original run records; ~400 MB,
-Parquet) is distributed separately, see the paper for the link. Place it in
+Parquet) is not part of the repository because of its size and is available on
+request. Place it in
 `results/dataset/` to rerun step 6 without any QPU access. The repository
 contains the analysis output (`results/final_dataset_analysis/`), the tuning
 results and the summaries of the cycle proof of concept.
@@ -104,7 +106,7 @@ the Hamiltonians of both encodings are written out in
 |---|---|
 | `data/` | Flow Free instances by grid size and category (see [`data/README.md`](data/README.md)) |
 | `src/` | library code: QUBO encodings, CEGAR, solvers, preprocessing, experiment cores, dataset builder (see [`src/README.md`](src/README.md)) |
-| `experiments/` | one folder per experiment or tool, each with a `README.md` and a `run.py` (see [`experiments/README.md`](experiments/README.md)) |
+| `experiments/` | one folder per experiment or tool, each with a `README.md` (see [`experiments/README.md`](experiments/README.md)) |
 | `slurm/` | job scripts for the cluster runs |
 | `results/` | analysis output and tuning results (see [`results/README.md`](results/README.md)) |
 | `docs/` | Hamiltonians of both encodings |
@@ -113,7 +115,7 @@ the Hamiltonians of both encodings are written out in
 ## Tests
 
 ```bash
-python experiments/dataset/tests/test_violations.py                   # violation definitions
+python experiments/dataset/tests/test_violations.py                   # violation definitions (3 tests need the raw run data)
 python experiments/dataset/tests/test_build.py                        # dataset builder
 python experiments/cycle_static_local/tests/test_core.py              # CEGAR vs. control core
 python experiments/final_experiment/tests/audit_run.py <run_dir>       # main run vs. raw SampleSets
