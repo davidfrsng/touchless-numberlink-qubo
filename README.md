@@ -108,6 +108,7 @@ the Hamiltonians of both encodings are written out in
 | `slurm/` | job scripts for the cluster runs |
 | `results/` | analysis output and tuning results (see [`results/README.md`](results/README.md)) |
 | `docs/` | Hamiltonians of both encodings |
+| `lean/` | Lean 4 proof of the reduction from Zig-Zag Numberlink to Flow Free (NP-completeness, see [`lean/README.md`](lean/README.md)) |
 
 ## Tests
 
