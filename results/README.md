@@ -14,6 +14,7 @@ distributed separately (see the top-level [`README.md`](../README.md)).
 | `qa_tuning_{cell,edge}/` | chain strength and annealing time × reads tuning; two runs each (the TTS comparison and the chain-strength sweep come from different runs) | `experiments/qa_tuning_*` |
 | `variables_theoretical/` | variable counts per colour of both encodings | `src/variables_theoretical.py` |
 | `pipeline_figure/` | solving pipeline figure | — |
+| `embedding_chains/<timestamp>/` | check of the chain-length statement of Sec. 6.3 (cell vs. edge embeddings, not reported in the paper) | `experiments/embedding_chains/run.py`, `slurm/embedding_chains.sbatch` |
 
 ## `final_dataset_analysis/`
 

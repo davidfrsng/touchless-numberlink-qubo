@@ -5,7 +5,7 @@ Instances are grouped by grid size (`WIDTHxHEIGHT`, e.g. `6x8` = 6 columns,
 
 | Category | Count | Contents |
 |---|---|---|
-| `normal/` | 111 | levels copied 1:1 from the Flow Free game, plus four self-created instances (see below) |
+| `normal/` | 111 | levels copied 1:1 from the Flow Free game (a random sample of its levels), plus four self-created instances (see below) |
 | `reserve/` | 6 | further valid game levels, kept out of the benchmark |
 | `mehrere_loesungen/` | 6 | instances with more than one solution |
 | `keine_loesung/` | 3 | infeasible instances |

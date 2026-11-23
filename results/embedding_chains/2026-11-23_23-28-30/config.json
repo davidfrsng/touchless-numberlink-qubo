@@ -1,0 +1,28 @@
+{
+ "created": "2026-11-23T22:28:30+00:00",
+ "code": {
+  "commit": "b12a0c3cb63dbd349f0fdbde9544a5bedd97b3d2",
+  "dirty_files": [
+   "?? experiments/embedding_chains/",
+   "?? slurm/embedding_chains.sbatch"
+  ]
+ },
+ "run_py_sha256": "8c3ca54c408a73af8f0c740c0be5da5901c52b1f1c3deb1f079ac324f8c21ee3",
+ "dataset_manifest_sha256": "9854b792660ec4402878f84ffc9006b7f9635488a21290e304bd37ba6955158c",
+ "seeds": [
+  100,
+  101,
+  102,
+  103,
+  104
+ ],
+ "instances_filter": null,
+ "qa_time_us": 400,
+ "embedding": {
+  "tries": 20,
+  "chainlength_patience": 30,
+  "timeout_s": 100,
+  "hardware_graph": "results/final_experiment/2026-10-18_17-59-00/hardware_graph.json"
+ },
+ "bootstrap": 300
+}

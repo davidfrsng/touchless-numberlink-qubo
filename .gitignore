@@ -37,3 +37,4 @@ results/*
 !results/qa_tuning_edge/
 !results/variables_theoretical/
 !results/pipeline_figure/
+!results/embedding_chains/
