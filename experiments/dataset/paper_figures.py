@@ -245,6 +245,7 @@ def limits_qa_chain(root, out):
 # the p-values are printed when the figures are made and stated in the text of the paper.
 FREE_ENC = (("cell", "#1f77b4", "s", "Cell"), ("edge", "#ff7f0e", "o", "Edge"))   # Fig. 5: cell blue, edge orange
 FREE_SOL = (("sa", "#2ca02c", "s", "SA"), ("qa", "#9467bd", "o", "QA"))
+SAT_COLOR = "#d62728"      # Fig. 7: SAT reference line (red, free in this figure)
 FREE_XMAX = 70           # success panels: right end of the x-axis (only the unsolved 10x10 level lies beyond)
 FREE_BOOT = 1000
 
@@ -305,10 +306,13 @@ def _free_panel(ax, series, kind, rng):
     return entries
 
 
-def _panel_legend(ax, entries, loc):
-    """Legend of one panel: marker and line per curve, label with Spearman rho."""
+def _panel_legend(ax, entries, loc, extra=(), anchor=None):
+    """Legend of one panel: marker and line per curve, label with Spearman rho; extra = further handles,
+    anchor = bbox_to_anchor in axes coordinates."""
     handles = [plt.Line2D([], [], color=col, marker=mk, lw=2.6, ms=8, label=lab) for col, mk, lab in entries]
-    ax.legend(handles=handles, loc=loc, frameon=True, framealpha=0.85, fontsize=16, handlelength=1.5)
+    handles += list(extra)
+    ax.legend(handles=handles, loc=loc, frameon=True, framealpha=0.85, fontsize=16, handlelength=1.5,
+              **({"bbox_to_anchor": anchor} if anchor else {}))
 
 
 def _free_save(fig, ax, path):
@@ -342,8 +346,12 @@ def rq1_tts_free(root, out):
 def limits_success_free(root, out):
     """Fig. 7: success rate over the free cells F = mn - 2k, SA vs QA at 400 us (not embeddable = unsolved),
     (a) cell and (b) edge encoding; points (jittered), logistic fit, 95 % bootstrap band; x-axis
-    up to FREE_XMAX (fit and rho over all 103 instances)."""
+    up to FREE_XMAX (fit and rho over all 103 instances). The SAT solver (state of the art) is drawn as a
+    horizontal line at its success rate over all instances (1: it solves every instance), below the points."""
     d, rng = _free_data(root), np.random.default_rng(11)
+    sat = pd.read_parquet(root / "results/dataset/instances.parquet", columns=["sat_feasible"]).sat_feasible
+    sat_rate = float(sat.astype(bool).mean())
+    print(f"  SAT: {int(sat.sum())}/{len(sat)} instances solved, success rate {sat_rate}")
     for enc, fname in (("cell", "limits_success_free_cell.png"), ("edge", "limits_success_free_edge.png")):
         print(fname)
         with plt.rc_context(RQ3_RC):
@@ -351,9 +359,12 @@ def limits_success_free(root, out):
             series = [(d[f"{s}_{enc}"].free_cells, d[f"{s}_{enc}"].success_rate, d[f"{s}_{enc}"].n_solved,
                        d[f"{s}_{enc}"].n_runs, col, mk, name) for s, col, mk, name in FREE_SOL]
             entries = _free_panel(ax, series, "logit", rng)
+            ax.axhline(sat_rate, color=SAT_COLOR, ls="--", lw=2.0, zorder=1)   # below points and fits
             ax.set_xlim(min(series[0][0]) - 2, FREE_XMAX)
             ax.set_ylim(-0.03, 1.03)                    # scale ends at 1.0 (margin only for the points at 1)
-            _panel_legend(ax, entries, "upper right")
+            _panel_legend(ax, entries, "upper right",
+                          extra=[plt.Line2D([], [], color=SAT_COLOR, ls="--", lw=2.0, label="SAT")],
+                          anchor=(1.0, 0.955))           # top of the legend just below the SAT line at 1
             _free_save(fig, ax, out / fname)
 
 

@@ -118,9 +118,7 @@ results and the summaries of the cycle proof of concept.
   main run, also Holm-corrected ones.
 
 The full specification of the main experiment is
-[`experiments/final_experiment/METHODS.md`](experiments/final_experiment/METHODS.md);
-the Hamiltonians of both encodings are written out in
-[`docs/hamiltonians.pdf`](docs/hamiltonians.pdf).
+[`experiments/final_experiment/METHODS.md`](experiments/final_experiment/METHODS.md).
 
 ## Repository structure
 
@@ -131,7 +129,6 @@ the Hamiltonians of both encodings are written out in
 | `experiments/` | one folder per experiment or tool, each with a `README.md` (see [`experiments/README.md`](experiments/README.md)) |
 | `slurm/` | job scripts for the cluster runs |
 | `results/` | analysis output and tuning results (see [`results/README.md`](results/README.md)) |
-| `docs/` | Hamiltonians of both encodings |
 | `lean/` | Lean 4 proof of the reduction from Zig-Zag Numberlink to Touchless Numberlink (NP-completeness, see [`lean/README.md`](lean/README.md)) |
 
 ## Tests
