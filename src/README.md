@@ -17,7 +17,7 @@ Shared logic imported by the experiments in `experiments/`.
 | Path | Contents |
 |---|---|
 | `final_experiment/` | main experiment: configuration, benchmark manifest, preflight gates, embedding, QPU estimate and budget, run semantics, I/O, pre-registered analysis (`analyze.py`) |
-| `cycle_static_local/` | CEGAR on the lowest-energy reads of failed runs vs. a matched control |
+| `cycle_static_local/` | CEGAR on the lowest-energy reads of failed runs vs. a matched control (both cycle terms; `experiments/cycle_static_log` uses the logarithmic one) |
 | `dataset/` | builder of the joined dataset: configuration, Parquet schema with data dictionary, records, reads, generated README |
 | `instance_audit/` | encoding-specific hardness audit per instance |
 | `instance_creator/` | interactive instance editor |

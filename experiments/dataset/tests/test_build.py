@@ -1,8 +1,8 @@
 """Tests fuer src/dataset (ohne pytest).
 
 Aufruf: python experiments/dataset/tests/test_build.py
-Braucht den lokalen Hauptlauf und die Zyklus-Laeufe 2026-10-19_15-19-14 und
-2026-10-20_13-38-17_job224683 unter results/.
+Braucht den lokalen Hauptlauf und die Zyklus-Laeufe 2026-11-14_16-03-10_job228753
+(SA cell) und 2026-11-14_16-03-10_job228754 (SA edge) unter results/.
 
   - Flatten/Schema: unbekanntes Feld, widerspruechliche Werte, Typen
   - Abgleich Record <-> Rohdaten: jede manipulierte Kennzahl wird erkannt
@@ -32,7 +32,7 @@ from dataset.schema import arrow_schema  # noqa: E402
 import check_dataset as CD  # noqa: E402
 
 INST = "5x7_normal_v5"
-CRUNS = ["2026-10-19_15-19-14", "2026-10-20_13-38-17_job224683"]
+CRUNS = ["2026-11-14_16-03-10_job228753", "2026-11-14_16-03-10_job228754"]
 OUT = C.OUT_DIRS["test"] / "_unittest"
 
 
@@ -94,7 +94,7 @@ def job(arm, branch, cycle_run=None, cond=lambda it: True):
 
 def test_untouched_iterations_pass():
     for arm, branch in (("sa_cell", "base"), ("qa_edge", "base"), ("sa_edge", "cegar"),
-                        ("qa_cell", "cegar"), ("qa_edge", "control")):
+                        ("sa_cell", "cegar"), ("sa_edge", "control")):
         res = process_group(job(arm, branch))
         (uid, part), = res["parts"]
         assert len(part["energy"]) == res["derived"][uid]["n_rows"]
@@ -107,9 +107,9 @@ def test_manipulated_record_is_detected():
         ("qa_edge", "base", "energies_std", lambda v: v * 1.001, "energies_std"),
         ("qa_edge", "base", "E_best", lambda v: v - 1, "E_best"),
         ("qa_edge", "base", "n_reads_at_E_min", lambda v: v + 1, "E_min"),
-        ("qa_cell", "cegar", "reads_at_E_min_by_class_valid", lambda v: v + 1, "Loesungs-Reads"),
+        ("sa_cell", "cegar", "reads_at_E_min_by_class_valid", lambda v: v + 1, "Loesungs-Reads"),
         ("qa_edge", "base", "chain_break_fraction_mean", lambda v: v + 1e-3, "chain_break"),
-        ("qa_cell", "cegar", "chain_break_fraction_max", lambda v: v + 1e-3, "chain_break"),
+        ("qa_cell", "base", "chain_break_fraction_max", lambda v: v + 1e-3, "chain_break"),
         ("sa_edge", "cegar", "beta_range", lambda v: [v[0] * 1.01, v[1]], "beta_range"),
     ]
     for arm, branch, field, f, text in cases:

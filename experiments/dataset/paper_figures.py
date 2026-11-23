@@ -1,15 +1,23 @@
 """Paper figures (no title and no axis labels - both are set in LaTeX via \\plotaxes in main.tex;
 square, small legend, axes fitted to the data).
 
-RQ1: TTS99 per solved instance, cell vs edge, (a) SA and (b) QA at 400 us. Same data and
-     cactus layout as results/final_dataset_analysis/RQ1/{SA,QA}/2_tts99.png
-     (results/dataset/instance_arm.parquet of the joined dataset); blue = edge, orange = cell.
+RQ1 (Fig. 5): TTS99 of the solved instances over the free cells mn - 2k, cell vs edge, (a) SA and
+     (b) QA at 400 us (rq1_tts_free; same data and fits as
+     results/final_dataset_analysis/RQ1/free_cell); blue = cell, orange = edge. The former
+     cactus plot (rq1_tts) is no longer in the paper.
 RQ3: CEGAR vs control (per_instance and iteration_curves of
      results/final_dataset_analysis/results.json); green = CEGAR, violet = control. Line
      widths and markers as RQ1, fonts x1.4. In the paper: success over the iterations for
-     SA cell and SA edge; the cactus plots and cycles over the iterations of SA cell go to
-     results/final_dataset_analysis/plots_staged.
-Limitations: fitted QA success rate vs. grid size N (experiments/dataset/scaling.py).
+     SA cell and SA edge with the control and all CEGAR variants of the dataset, colours as in
+     results/final_dataset_analysis/cegar_variants (orange = Control, blue = CEGAR-C (cascade),
+     green = CEGAR-L (log term), red = CEGAR-LA (log term in all colours); the control is the
+     same in every variant); the cactus plots and
+     cycles over the iterations of SA cell go to results/final_dataset_analysis/plots_staged.
+     Also cycles in the lowest-energy read of each iteration, unsolved runs only, for SA cell
+     and SA edge (low_cyc_unsolved_* of the iteration curves; same colours and y-axis).
+Limitations (Fig. 7): success rate over the free cells mn - 2k, SA vs QA, (a) cell and (b) edge
+(limits_success_free; green = SA, violet = QA). The former QA fits over N and the maximum chain
+length (limits_qa, limits_qa_chain, experiments/dataset/scaling.py) are no longer in the paper.
 
 Usage (repo root): python experiments/dataset/paper_figures.py . <paper_pictures_dir>"""
 import json
@@ -37,8 +45,8 @@ def rq1_tts(root, out, qa_time=400):
                          columns=["instance", "arm", "annealing_time_us", "tts99_s"])
     style = {"cell": ("#ff7f0e", "s", "Cell encoding"), "edge": ("#1f77b4", "o", "Edge encoding")}
     for solver, fname in (("sa", "rq1_tts_sa.png"), ("qa", "rq1_tts_qa.png")):
-        with plt.rc_context({"font.size": 17, "axes.labelsize": 18, "xtick.labelsize": 16,
-                             "ytick.labelsize": 16}):
+        # printed side by side in one column like the RQ3 pair -> same fonts as RQ3
+        with plt.rc_context(RQ3_RC):
             fig, ax = plt.subplots(figsize=(6.4, 6.4))
             allv, xmax = [], 0
             for enc in ("cell", "edge"):
@@ -54,7 +62,7 @@ def rq1_tts(root, out, qa_time=400):
             _log_fit(ax, allv)
             ax.set_xlim(0.5, xmax + 0.5)
             ax.grid(alpha=0.3)
-            ax.legend(loc="lower right", frameon=True, framealpha=0.9, fontsize=11)
+            ax.legend(loc="lower right", frameon=True, framealpha=0.9, fontsize=15)
             fig.tight_layout(pad=0.3)    # small margin, axis labels come from LaTeX
             fig.tight_layout(pad=0.3)    # 2nd pass: the larger axes may get wider tick labels
             fig.savefig(out / fname, dpi=300)
@@ -62,14 +70,20 @@ def rq1_tts(root, out, qa_time=400):
             print(fname, "y:", ax.get_ylim(), "solved:", xmax)
 
 
-# RQ1 fonts x1.4: the RQ3 plots are printed at column width (2x2), RQ1 at 0.42 page width
-RQ3_RC = {"font.size": 24, "axes.labelsize": 25, "xtick.labelsize": 22, "ytick.labelsize": 22}
+# fonts x1.4 of the former RQ1 setting: these plots are printed in pairs at column width
+RQ3_RC ={"font.size": 24, "axes.labelsize": 25, "xtick.labelsize": 22, "ytick.labelsize": 22}
 RQ3_CURVES = (("cegar", "#2ca02c", "o", "CEGAR"), ("control", "#9467bd", "s", "Control"))
+# success over the iterations in the paper: CEGAR variants (results.json "variants"), then control
+RQ3_VARIANTS = (("cascade", "#1f77b4", "o", "CEGAR-C"), ("log", "#2ca02c", "D", "CEGAR-L"),
+                ("log_allcolors", "#d62728", "^", "CEGAR-LA"))
+RQ3_CONTROL = ("control", "#ff7f0e", "s", "Control")
 
 
 def _rq3_finish(ax, path, loc="lower right"):
+    """loc=None: no legend (the paper's 2x2 CEGAR figure shows one legend, in panel (b))."""
     ax.grid(alpha=0.3)
-    ax.legend(loc=loc, frameon=True, framealpha=0.9, fontsize=15)
+    if loc:
+        ax.legend(loc=loc, frameon=True, framealpha=0.9, fontsize=15)
     ax.figure.tight_layout(pad=0.3)
     ax.figure.tight_layout(pad=0.3)    # 2nd pass: the larger axes may get wider tick labels
     ax.figure.savefig(path, dpi=300)
@@ -78,7 +92,8 @@ def _rq3_finish(ax, path, loc="lower right"):
 
 
 def rq3_cegar(root, out, staged, arm="sa_cell"):
-    """Paper: success over the iterations for SA cell and SA edge (shared y-axis). Staged
+    """Paper: success over the iterations for SA cell and SA edge (y-axis per encoding up to the next 0.1), all CEGAR
+    variants and the control. Staged
     (results/final_dataset_analysis/plots_staged, no longer in the paper): the four cactus
     plots of SA cell and its cycles over the iterations."""
     r = json.load(open(root / "results/final_dataset_analysis/results.json", encoding="utf-8"))
@@ -112,26 +127,76 @@ def rq3_cegar(root, out, staged, arm="sa_cell"):
     plots = (("success", "sa_cell", out / "rq3_cegar_success_iter.png"),
              ("success", "sa_edge", out / "rq3_cegar_success_iter_edge.png"),
              ("cycles", "sa_cell", staged / "rq3_cegar_cycles_iter.png"))
-    top_success = max(row[f"success_{b}"] for a in ("sa_cell", "sa_edge")
-                      for row in r["iteration_curves"][a] for b in ("cegar", "control"))
+    var = r["variants"]
+
+    def curves(m, a):
+        """(y, colour, marker, label) per curve: success -> the control, then every variant with
+        arm a (the control is identical in all variants, checked by analysis.py); cycles ->
+        cascade only."""
+        if m != "success":
+            return [([row[f"{m}_{b}"] for row in r["iteration_curves"][a]], col, mk, name)
+                    for b, col, mk, name in RQ3_CURVES]
+        out = [([row["success_cegar"] for row in var[v]["iteration_curves"][a]], col, mk, name)
+               for v, col, mk, name in RQ3_VARIANTS if a in var.get(v, {}).get("iteration_curves", {})]
+        b, col, mk, name = RQ3_CONTROL            # legend order: Control, CEGAR-C, CEGAR-L, CEGAR-LA
+        return [([row["success_control"] for row in r["iteration_curves"][a]], col, mk, name)] + out
+
     for m, a, path in plots:
         cv = r["iteration_curves"][a]
         its = [row["it"] for row in cv]
         with plt.rc_context(RQ3_RC):
             fig, ax = plt.subplots(figsize=(6.4, 6.4))
             top = 0
-            for b, col, mk, name in RQ3_CURVES:
-                y = [row[f"{m}_{b}"] for row in cv]
+            for y, col, mk, name in curves(m, a):
                 top = max(top, max(y))
                 ax.plot(its, y, "-" + mk, color=col, ms=3.5, lw=1.6, label=name)
             ax.set_xticks(its)
             ax.set_xlim(min(its) - 0.3, max(its) + 0.3)
             if m == "success":
-                ax.set_ylim(0, top_success * 1.05)
+                ax.set_ylim(0, math.ceil(top * 1.05 * 10) / 10)   # own axis per encoding, next 0.1
             else:
                 ax.set_ylim(1, top * 1.05)                     # cycles stay between 1.5 and 2.2
-            _rq3_finish(ax, path)
+            # 2x2 figure in the paper: only the SA edge success panel (all four curves) has a legend
+            _rq3_finish(ax, path, loc=None if path.name.startswith("rq3_cegar_success_iter") else "lower right")
     print(arm, "instances:", n)
+
+
+def rq3_legend(out):
+    """Shared one-row legend above the paper's CEGAR figure (Control and the CEGAR variants);
+    the four panels themselves carry no legend. Sized for the column width (7 pt font)."""
+    handles = [plt.Line2D([], [], color=col, marker=mk, lw=1.6, ms=3.5, label=name)
+               for _, col, mk, name in (RQ3_CONTROL,) + RQ3_VARIANTS]
+    fig = plt.figure(figsize=(3.3, 0.22))
+    fig.legend(handles=handles, loc="center", ncol=len(handles), frameon=False, fontsize=7,
+               handlelength=2.2, columnspacing=1.6)
+    fig.savefig(out / "rq3_legend.png", dpi=600, bbox_inches="tight", pad_inches=0.01)
+    plt.close(fig)
+    print("rq3_legend.png")
+
+
+def rq3_cycles_unsolved(root, out):
+    """Paper: cycles in the lowest-energy read of each iteration (sampled QUBO with cycle terms;
+    edge: edge view, as CEGAR detects them), only runs the branch leaves unsolved; control and
+    all CEGAR variants, shared y-axis for SA cell and SA edge."""
+    var = json.load(open(root / "results/final_dataset_analysis/results.json", encoding="utf-8"))["variants"]
+    data = {}
+    for a, fname in (("sa_cell", "rq3_cycles_unsolved.png"), ("sa_edge", "rq3_cycles_unsolved_edge.png")):
+        have = [v for v, *_ in RQ3_VARIANTS if a in var.get(v, {}).get("iteration_curves", {})]
+        cv0 = var[have[0]]["iteration_curves"][a]
+        curves = [([row["low_cyc_unsolved_control"] for row in cv0],) + RQ3_CONTROL[1:]]
+        curves += [([row["low_cyc_unsolved_cegar"] for row in var[v]["iteration_curves"][a]], col, mk, name)
+                   for v, col, mk, name in RQ3_VARIANTS if v in have]
+        data[a] = ([row["it"] for row in cv0], curves, out / fname)
+    top = max(max(y) for its, curves, _ in data.values() for y, *_ in curves)
+    for its, curves, path in data.values():
+        with plt.rc_context(RQ3_RC):
+            fig, ax = plt.subplots(figsize=(6.4, 6.4))
+            for y, col, mk, name in curves:
+                ax.plot(its, y, "-" + mk, color=col, ms=3.5, lw=1.6, label=name)
+            ax.set_xticks(its)
+            ax.set_xlim(min(its) - 0.3, max(its) + 0.3)
+            ax.set_ylim(0, top * 1.05)
+            _rq3_finish(ax, path, loc=None)          # legend in the success panel of SA edge
 
 
 def limits_qa(out):
@@ -140,12 +205,162 @@ def limits_qa(out):
     import scaling
     rows = scaling.load()
     scaling.check(rows)
-    scaling.plot_zoom(out, rows, labels=False, bands=(False,), fname="limits_qa_success_vs_N.png")
+    scaling.plot_zoom(out, rows, labels=False, bands=(False,), fname="limits_qa_success_vs_N.png", stats=True)
     print("limits_qa_success_vs_N.png")
+
+
+def limits_qa_chain(root, out):
+    """Limitations (b): fitted QA success rate (400 us) vs. the maximum chain length of the
+    embedding, cell and edge, embeddable instances only (instances that cannot be embedded have
+    no chain length). Same logistic fit, style and colours as limits_qa, no bands, no points."""
+    import scaling
+    ia = pd.read_parquet(root / "results/dataset/instance_arm.parquet",
+                         columns=["instance", "arm", "annealing_time_us", "embeddable",
+                                  "embedding_max_chain_length", "n_runs", "n_solved", "success_rate"])
+    with plt.rc_context(scaling.RC):
+        fig, ax = plt.subplots(figsize=(6.4, 6.4))
+        for enc, color, mk, name in scaling.ENC:
+            r = ia[(ia.arm == f"qa_{enc}") & (ia.annealing_time_us == scaling.QA_T)
+                   & ia.embeddable.fillna(False).astype(bool)].copy()
+            r["max_chain"] = r.embedding_max_chain_length.astype(float)
+            grid, yv, _, par = scaling.fit(r, "max_chain", "success", "success_rate")
+            ax.plot(grid, yv, "-", color=color, lw=2.0, zorder=3, label=scaling.stats_label(name, par))
+            print(f"limits_qa_success_vs_chain {enc}: n = {par['n']}, "
+                  f"McFadden R2 = {par['fit_quality']:.3f}, x50 = {par['x50']:.2f}, "
+                  f"rho = {par['spearman_rho']:.4f}, p = {par['spearman_p']:.3g}")
+        ax.set_xlim(2, 8)                           # shortest max. chain is 2; both ~0 beyond 7
+        ax.set_ylim(0, 1.03)
+        ax.grid(alpha=0.3)
+        ax.legend(loc="upper right", frameon=True, framealpha=0.9, fontsize=11)
+        fig.tight_layout(pad=0.3)
+        fig.savefig(out / "limits_qa_success_vs_chain.png", dpi=300)
+        plt.close(fig)
+
+
+# ------------------------------------------ free cells F = mn - 2k (Fig. 5 and Fig. 7 of the paper)
+# Same data, fits and bands as results/final_dataset_analysis/RQ1/free_cell (analysis_rq.free_cells_plots):
+# points = instances, line = fit over all instances, band = 95 % bootstrap over the instances.
+# Paper style: no title, no axis labels (\plotaxes in main.tex), square, fonts as RQ3 (pairs at
+# column width), legend with Spearman rho in every panel (Fig. 5 lower right, Fig. 7 upper right);
+# the p-values are printed when the figures are made and stated in the text of the paper.
+FREE_ENC = (("cell", "#1f77b4", "s", "Cell"), ("edge", "#ff7f0e", "o", "Edge"))   # Fig. 5: cell blue, edge orange
+FREE_SOL = (("sa", "#2ca02c", "s", "SA"), ("qa", "#9467bd", "o", "QA"))
+FREE_XMAX = 70           # success panels: right end of the x-axis (only the unsolved 10x10 level lies beyond)
+FREE_BOOT = 1000
+
+
+def _free_data(root, qa_time=400):
+    """instance_arm rows of the four arms (QA at qa_time) with free_cells = mn - 2k, all 103 instances."""
+    ia = pd.read_parquet(root / "results/dataset/instance_arm.parquet",
+                         columns=["instance", "arm", "annealing_time_us", "n_runs", "n_solved",
+                                  "success_rate", "tts99_s"])
+    inst = pd.read_parquet(root / "results/dataset/instances.parquet", columns=["instance", "free_cells"])
+    d = {}
+    for arm in ("sa_cell", "sa_edge", "qa_cell", "qa_edge"):
+        r = ia[(ia.arm == arm) & ((ia.annealing_time_us == qa_time) if arm.startswith("qa")
+                                  else ia.annealing_time_us.isna())].merge(inst, on="instance")
+        assert len(r) == 103 and r.instance.is_unique, (arm, len(r))
+        d[arm] = r.sort_values("instance").reset_index(drop=True)
+    return d
+
+
+def _free_label(name, sp):
+    """Legend label with Spearman rho only; the p-values are given in the text of the paper."""
+    return f"{name} ($\\rho$ = {sp['rho']:.2f})".replace("-", "−")
+
+
+def _free_panel(ax, series, kind, rng):
+    """series: (x, y, k, n, colour, marker, name); kind 'logit' (success rate, binomial logistic
+    fit over the runs) or 'loglin' (TTS99 of the solved instances, log10 linear in x).
+    Returns the legend entries (colour, marker, label with Spearman rho)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+    from final_experiment.analyze import logit_fit, spearman
+    entries = []
+    for x, y, k, n, col, mk, name in series:
+        x, y = np.asarray(x, float), np.asarray(y, float)
+        if kind == "loglin":
+            ok = np.isfinite(y)
+            x, y = x[ok], y[ok]
+        else:
+            k, n = np.asarray(k, float), np.asarray(n, float)
+        jx = x + (rng.uniform(-0.4, 0.4, len(x)) if kind == "logit" else 0)
+        ax.plot(jx, y, mk, color=col, ms=9, alpha=0.5, mew=0, zorder=2)   # ~2 pt when printed
+        grid = np.linspace(x.min(), x.max(), 300)
+
+        def curve(idx):
+            if kind == "logit":
+                f = logit_fit(x[idx], k[idx], n[idx])
+                return 1 / (1 + np.exp(-(f["intercept"] + f["slope"] * grid)))
+            b, a = np.polyfit(x[idx], np.log10(y[idx]), 1)
+            return 10 ** (a + b * grid)
+
+        boots = [curve(idx) for idx in (rng.integers(0, len(x), len(x)) for _ in range(FREE_BOOT))
+                 if len(set(x[idx])) > 1]
+        lo, hi = np.percentile(np.array(boots), [2.5, 97.5], axis=0)
+        ax.fill_between(grid, lo, hi, color=col, alpha=0.15, lw=0, zorder=1)
+        ax.plot(grid, curve(np.arange(len(x))), "-", color=col, lw=3.0, zorder=3)
+        sp = spearman(list(x), list(y))
+        entries.append((col, mk, _free_label(name, sp)))
+        print(f"  {name}: n = {len(x)}, rho = {sp['rho']:.4f}, p = {sp['p']:.3g}")
+    return entries
+
+
+def _panel_legend(ax, entries, loc):
+    """Legend of one panel: marker and line per curve, label with Spearman rho."""
+    handles = [plt.Line2D([], [], color=col, marker=mk, lw=2.6, ms=8, label=lab) for col, mk, lab in entries]
+    ax.legend(handles=handles, loc=loc, frameon=True, framealpha=0.85, fontsize=16, handlelength=1.5)
+
+
+def _free_save(fig, ax, path):
+    ax.grid(alpha=0.3)
+    fig.tight_layout(pad=0.3)
+    fig.tight_layout(pad=0.3)    # 2nd pass: the larger axes may get wider tick labels
+    fig.savefig(path, dpi=300)
+    plt.close(fig)
+    print(path.name, "x:", ax.get_xlim(), "y:", ax.get_ylim())
+
+
+def rq1_tts_free(root, out):
+    """Fig. 5: TTS99 of the solved instances over the free cells F = mn - 2k, cell vs edge, (a) SA (CPU time)
+    and (b) QA at 400 us (QPU time); points, log-linear fit, 95 % bootstrap band."""
+    d, rng = _free_data(root), np.random.default_rng(11)
+    for solver, fname in (("sa", "rq1_tts_free_sa.png"), ("qa", "rq1_tts_free_qa.png")):
+        print(fname)
+        with plt.rc_context(RQ3_RC):
+            fig, ax = plt.subplots(figsize=(6.4, 6.4))
+            series = [(d[f"{solver}_{enc}"].free_cells, d[f"{solver}_{enc}"].tts99_s, None, None, col, mk,
+                       name) for enc, col, mk, name in FREE_ENC]
+            entries = _free_panel(ax, series, "loglin", rng)
+            ys = [v for s in series for v in s[1] if v is not None and math.isfinite(v)]
+            _log_fit(ax, ys)
+            xs = [x for s in series for x, v in zip(s[0], s[1]) if v is not None and math.isfinite(v)]
+            ax.set_xlim(min(xs) - 1.5, max(xs) + 1.5)
+            _panel_legend(ax, entries, "lower right")
+            _free_save(fig, ax, out / fname)
+
+
+def limits_success_free(root, out):
+    """Fig. 7: success rate over the free cells F = mn - 2k, SA vs QA at 400 us (not embeddable = unsolved),
+    (a) cell and (b) edge encoding; points (jittered), logistic fit, 95 % bootstrap band; x-axis
+    up to FREE_XMAX (fit and rho over all 103 instances)."""
+    d, rng = _free_data(root), np.random.default_rng(11)
+    for enc, fname in (("cell", "limits_success_free_cell.png"), ("edge", "limits_success_free_edge.png")):
+        print(fname)
+        with plt.rc_context(RQ3_RC):
+            fig, ax = plt.subplots(figsize=(6.4, 6.4))
+            series = [(d[f"{s}_{enc}"].free_cells, d[f"{s}_{enc}"].success_rate, d[f"{s}_{enc}"].n_solved,
+                       d[f"{s}_{enc}"].n_runs, col, mk, name) for s, col, mk, name in FREE_SOL]
+            entries = _free_panel(ax, series, "logit", rng)
+            ax.set_xlim(min(series[0][0]) - 2, FREE_XMAX)
+            ax.set_ylim(-0.03, 1.03)                    # scale ends at 1.0 (margin only for the points at 1)
+            _panel_legend(ax, entries, "upper right")
+            _free_save(fig, ax, out / fname)
 
 
 if __name__ == "__main__":
     root, out = Path(sys.argv[1]), Path(sys.argv[2])
-    rq1_tts(root, out)
+    rq1_tts_free(root, out)            # Fig. 5 (replaces rq1_tts)
     rq3_cegar(root, out, root / "results/final_dataset_analysis/plots_staged")
-    limits_qa(out)
+    rq3_cycles_unsolved(root, out)
+    rq3_legend(out)
+    limits_success_free(root, out)     # Fig. 7 (replaces limits_qa and limits_qa_chain)

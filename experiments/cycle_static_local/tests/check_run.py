@@ -29,10 +29,11 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "src"))
 import cycle_static_local  # noqa: E402,F401
 from cycle_static_local import config as C  # noqa: E402
-from cycle_static_local.core import sa_beta_range  # noqa: E402
+from cycle_static_local.core import expand_all_colors, sa_beta_range  # noqa: E402
 from final_experiment.config import cycle_penalty, sa_seed  # noqa: E402
 from final_experiment.model import Model, load_instance, preprocess, to_bqm  # noqa: E402
 from qubo import add_cycle_penalty, reconstruct  # noqa: E402
+from qubo.cycle_log import add_cycle_penalty_log  # noqa: E402
 from qubo.cycles import find_genuine_cycles  # noqa: E402
 
 import dimod  # noqa: E402
@@ -86,6 +87,12 @@ def main(rd):
     eps, T, max_iter = cfg["gs_eps"], cfg["qa_annealing_time_us"], cfg["cegar_max_iter"]
     # ab 2026-10-20: SA in beiden Zweigen mit festem beta_range des Basis-QUBOs
     fixed_beta = str(cfg.get("sa_beta_range", "")).startswith("fest")
+    # ab 2026-11-14: beide Zweige immer alle Iterationen bis max_iter
+    fixed_iters = str(cfg.get("iteration_rule", "")).startswith("fixed")
+    # Zyklus-Term (fehlt in Laeufen vor 2026-11-15: Kaskade)
+    add_term = (add_cycle_penalty_log if cfg.get("cycle_term", "cascade") == "log"
+                else add_cycle_penalty)
+    all_colors = cfg.get("cycle_colors", "found") == "all"
     inst_f, run_f = cfg.get("instances_filter"), cfg.get("run_indices_filter")
     issues, checked = [], Counter()
     models = {}
@@ -140,28 +147,49 @@ def main(rd):
                     key = (c["color"], frozenset(c["var_ids"]))
                     if key not in pen:
                         pen.add(key)
-                        add_cycle_penalty(Q, list(c["var_ids"]), na, cycle_penalty(enc))
-            add(t["cycles"])
+                        add_term(Q, list(c["var_ids"]), na, cycle_penalty(enc))
+            # Ausloeser-Zyklen: bei cycle_colors "all" in allen Farben, wie in RunState
+            # (die Iterationen zeichnen ihre Terme schon vollstaendig auf)
+            add(expand_all_colors(t["cycles"], m.var_of, m.inst.NUM_COLORS)
+                if all_colors else t["cycles"])
             ci, ki = r["cegar"]["iterations"], r["control"]["iterations"]
             for name, its in (("cegar", ci), ("control", ki)):
                 if [i["it"] for i in its] != list(range(2, 2 + len(its))):
                     issues.append(f"{tag}: {name}-Iterationen nicht fortlaufend")
             cs, ks = r["cegar"]["status"], r["control"]["status"]
-            if ks == "solved":
-                if len(ki) > len(ci) or not ki or ki[-1]["n_valid_ground_states"] == 0:
-                    issues.append(f"{tag}: Kontrolle solved inkonsistent")
-            elif len(ki) != len(ci):
-                issues.append(f"{tag}: Gleichschritt verletzt ({len(ci)} cegar, {len(ki)} Kontrolle)")
-            last = ci[-1] if ci else None
-            # Abbruch ohne neuen Zyklus nur nach zwei solchen Iterationen in Folge
-            idle2 = len(ci) >= 2 and not ci[-1]["cycles_added"] and not ci[-2]["cycles_added"]
-            ok = {"solved": last and last["n_valid_ground_states"] > 0,
-                  "no_cycle": idle2 and last["lowest_energy_reads"]["n_cycles"] == 0,
-                  "no_new_cycle": idle2 and last["lowest_energy_reads"]["n_cycles"] > 0,
-                  "exhausted": last and last["it"] == max_iter,
-                  "reembed_failed": bool(r["cegar"]["events"])}.get(cs)
-            if not ok:
-                issues.append(f"{tag}: cegar-Status {cs} passt nicht zur letzten Iteration")
+            if fixed_iters:
+                # beide Zweige alle Iterationen (cegar nur bei reembed_failed kuerzer);
+                # Status solved genau dann, wenn eine Iteration geloest hat
+                if len(ki) != max_iter - 1:
+                    issues.append(f"{tag}: Kontrolle {len(ki)} statt {max_iter - 1} Iterationen")
+                if cs != "reembed_failed" and len(ci) != max_iter - 1:
+                    issues.append(f"{tag}: cegar {len(ci)} statt {max_iter - 1} Iterationen")
+                for name, its, s in (("cegar", ci, cs), ("control", ki, ks)):
+                    any_ok = any(i["n_valid_ground_states"] > 0 for i in its)
+                    if (s == "solved") != any_ok:
+                        issues.append(f"{tag}: {name}-Status {s}, geloeste Iteration: {any_ok}")
+                if cs not in ("solved", "exhausted", "reembed_failed"):
+                    issues.append(f"{tag}: cegar-Status {cs} bei fester Iterationszahl")
+                if cs == "reembed_failed" and not r["cegar"]["events"]:
+                    issues.append(f"{tag}: reembed_failed ohne Ereignis")
+                if cs != "reembed_failed" and ci and ci[-1]["cycles_added"]:
+                    issues.append(f"{tag}: Zyklus-Terme in der letzten Iteration")
+            else:
+                if ks == "solved":
+                    if len(ki) > len(ci) or not ki or ki[-1]["n_valid_ground_states"] == 0:
+                        issues.append(f"{tag}: Kontrolle solved inkonsistent")
+                elif len(ki) != len(ci):
+                    issues.append(f"{tag}: Gleichschritt verletzt ({len(ci)} cegar, {len(ki)} Kontrolle)")
+                last = ci[-1] if ci else None
+                # Abbruch ohne neuen Zyklus nur nach zwei solchen Iterationen in Folge
+                idle2 = len(ci) >= 2 and not ci[-1]["cycles_added"] and not ci[-2]["cycles_added"]
+                ok = {"solved": last and last["n_valid_ground_states"] > 0,
+                      "no_cycle": idle2 and last["lowest_energy_reads"]["n_cycles"] == 0,
+                      "no_new_cycle": idle2 and last["lowest_energy_reads"]["n_cycles"] > 0,
+                      "exhausted": last and last["it"] == max_iter,
+                      "reembed_failed": bool(r["cegar"]["events"])}.get(cs)
+                if not ok:
+                    issues.append(f"{tag}: cegar-Status {cs} passt nicht zur letzten Iteration")
             for name, its in (("cegar", ci), ("control", ki)):
                 for it in its:
                     bqm = to_bqm(Q, m.inst, enc) if name == "cegar" else m.bqm

@@ -13,12 +13,18 @@ venv/
 *.log
 slurm/logs/
 
+# Local working files in the repository root (papers, slides, test plots)
+/*.pdf
+/*.pptx
+/*.png
+/test_*
+
 # Editor settings
 .vscode/
 .idea/
 
 # Results: only the paper analysis and the tuning summaries are versioned.
-# Experiment runs and the joined dataset (~400 MB) are distributed separately
+# Experiment runs and the joined dataset (~590 MB) are distributed separately
 # (see README.md).
 results/*
 !results/README.md

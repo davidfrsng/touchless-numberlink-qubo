@@ -47,10 +47,11 @@ def sampleset(bqm, samples):
     return dimod.SampleSet.from_samples_bqm(rows, bqm)
 
 
-def make_state(enc, trigger_state, max_iter=C.CEGAR_MAX_ITER):
+def make_state(enc, trigger_state, max_iter=C.CEGAR_MAX_ITER, term="cascade", colors="found"):
     inst, model, ref, _, _ = demo(enc)
     spec = {"instance": {"id": "6x5_normal_v1", "unique_solution": True},
-            "E_min": model.e_min(ref), "max_iter": max_iter, "arm": f"sa_{enc}"}
+            "E_min": model.e_min(ref), "max_iter": max_iter, "arm": f"sa_{enc}",
+            "cycle_term": term, "cycle_colors": colors}
     trig = {"cycles": [K.cycle_json(c) for c in trigger_state["cycles"]]}
     return K.RunState(spec, inst, model, ref, trig)
 
@@ -72,19 +73,23 @@ def test_pending_steps():
     N = None
     P = lambda c, k, sc, sk, m=10: K.pending_steps(  # noqa: E731
         {"cegar": c, "control": k}, {"cegar": sc, "control": sk}, m)
+    # ITERATION_RULE "fixed": beide Zweige immer bis max_iter
     assert P(1, 1, N, N) == [("cegar", 2), ("control", 2)]
-    # Kontrolle geloest -> nur noch cegar
-    assert P(2, 2, N, "solved") == [("cegar", 3)]
-    # cegar fertig, Kontrolle hat aufgeholt -> nichts mehr
-    assert P(3, 3, "no_cycle", N) == []
-    # Abbruch zwischen cegar und Kontrolle -> Kontrolle holt auf
+    # eine Loesung beendet keinen Zweig (bis 2026-11-14: doch)
+    assert P(2, 2, N, "solved") == [("cegar", 3), ("control", 3)]
+    assert P(3, 3, "solved", N) == [("cegar", 4), ("control", 4)]
+    assert P(3, 3, "solved", "solved") == [("cegar", 4), ("control", 4)]
+    # Abbruch zwischen den Zweigen -> der zurueckliegende Zweig holt auf
     assert P(3, 2, N, N) == [("control", 3)]
-    assert P(3, 2, "no_cycle", N) == [("control", 3)]
-    # Kontrolle schon geloest -> kein Aufholen
-    assert P(3, 2, "no_cycle", "solved") == []
+    assert P(3, 2, "solved", "solved") == [("control", 3)]
+    assert P(2, 3, N, N) == [("cegar", 3)]
+    # reembed_failed (nur QA) beendet nur cegar
+    assert P(3, 3, "reembed_failed", N) == [("control", 4)]
     # max_iter erreicht
-    assert P(10, 10, N, N) == []
+    assert P(10, 10, "solved", N) == []
+    assert P(10, 10, "exhausted", "solved") == []
     assert P(9, 9, N, N) == [("cegar", 10), ("control", 10)]
+    assert P(10, 9, "exhausted", N) == [("control", 10)]
 
 
 def test_lowest_energy_cycles():
@@ -109,9 +114,11 @@ def test_lowest_energy_cycles():
 
 
 def test_add_cycles_and_statuses():
-    for enc in ("cell", "edge"):
+    """ITERATION_RULE "fixed": kein Zweig endet vorzeitig, "solved" bleibt ab der
+    ersten Loesung, cegar ohne Loesung -> "exhausted" nach max_iter."""
+    for enc, term in [(e, t) for e in ("cell", "edge") for t in C.CYCLE_TERMS]:
         inst, model, ref, valid, cyclic = demo(enc)
-        st = make_state(enc, cyclic[0])
+        st = make_state(enc, cyclic[0], max_iter=5, term=term)
         n0 = len(st.penalized)
         assert n0 == len(cyclic[0]["cycles"]) and st.cascades
         # derselbe Zyklus ein zweites Mal -> kein neuer Term
@@ -119,53 +126,108 @@ def test_add_cycles_and_statuses():
         # cegar-BQM hat Aux-Variablen mehr, E_min unveraendert (sonst BugAbort)
         assert st.bqm("cegar").num_variables > model.bqm.num_variables
         assert st.bqm("control") is model.bqm
-        # Read mit nur bekannten Zyklen: erst noch eine Iteration, beim zweiten
-        # Mal in Folge -> no_new_cycle
-        hi = higher_energy_cyclic(model, cyclic[0])
         bqm = st.bqm("cegar")
-        rec = st.apply("cegar", 2, bqm, sampleset(bqm, [hi]), {}, "x")
-        assert rec["status_after"] is None and st.idle_streak() == 1, enc
-        assert st.pending() == [("control", 2)]
-        # Kontrolle findet die Loesung -> solved; cegar laeuft allein weiter
-        rec = st.apply("control", 2, model.bqm,
-                       sampleset(model.bqm, [state_sample(model, valid[0])]), {}, "y")
-        assert rec["status_after"] == "solved" and st.pending() == [("cegar", 3)]
-        rec = st.apply("cegar", 3, bqm, sampleset(bqm, [hi]), {}, "x3")
-        assert rec["status_after"] == "no_new_cycle" and st.finished(), enc
-        out = st.record({"instance": "6x5_normal_v1"})
-        assert out["cegar"]["status"] == "no_new_cycle" and out["control"]["success"]
-        assert out["extra_iterations"] == 2 and out["control"]["iterations_used"] == 1
-        # ohne Zyklus in den Reads mit der niedrigsten Energie: zweimal -> no_cycle
-        st = make_state(enc, cyclic[0])
-        bad = dict(state_sample(model, valid[0]))
+        hi = higher_energy_cyclic(model, cyclic[0])     # nur schon bestrafte Zyklen
+        bad = dict(state_sample(model, valid[0]))       # gueltig bis auf eine Zelle
         v = next(v for v in sorted(model.bqm.variables)    # Terminals sind fixiert
                  if v < model.n_logical and bad.get(v, 0) == 1)
         bad[v] = 0
-        bqm = st.bqm("cegar")
-        rec = st.apply("cegar", 2, bqm, sampleset(bqm, [bad]), {}, "z")
+        # it 2: cegar ohne neuen Zyklus, Kontrolle loest -> beide laufen weiter
+        rec = st.apply("cegar", 2, bqm, sampleset(bqm, [hi]), {}, "c2")
+        assert rec["status_after"] is None and rec["cycles_added"] == [], enc
+        rec = st.apply("control", 2, model.bqm,
+                       sampleset(model.bqm, [state_sample(model, valid[0])]), {}, "k2")
+        assert rec["status_after"] == "solved", enc
+        assert st.pending() == [("cegar", 3), ("control", 3)], enc
+        # it 3: wieder kein neuer Zyklus (frueher no_new_cycle) -> kein Abbruch;
+        # Kontrolle ohne Loesung -> bleibt solved
+        rec = st.apply("cegar", 3, bqm, sampleset(bqm, [hi]), {}, "c3")
         assert rec["status_after"] is None, (enc, rec["status_after"])
-        st.apply("control", 2, model.bqm, sampleset(model.bqm, [bad]), {}, "z2")
-        rec = st.apply("cegar", 3, bqm, sampleset(bqm, [bad]), {}, "z3")
-        assert rec["status_after"] == "no_cycle", (enc, rec["status_after"])
-        assert st.pending() == [("control", 3)]
-        # ein neuer Zyklus setzt die Zaehlung zurueck
-        st = make_state(enc, cyclic[0])
+        rec = st.apply("control", 3, model.bqm, sampleset(model.bqm, [bad]), {}, "k3")
+        assert rec["status_after"] == "solved", enc
+        assert st.pending() == [("cegar", 4), ("control", 4)], enc
+        # it 4: cegar loest; it 5 (= max_iter) ohne Loesung -> bleibt solved
+        good = st.ref_sample()
+        rec = st.apply("cegar", 4, bqm, sampleset(bqm, [good]), {}, "c4")
+        assert rec["status_after"] == "solved", (enc, rec["status_after"])
+        st.apply("control", 4, model.bqm, sampleset(model.bqm, [bad]), {}, "k4")
+        rec = st.apply("cegar", 5, bqm, sampleset(bqm, [hi]), {}, "c5")
+        assert rec["status_after"] == "solved" and rec["cycles_added"] == [], enc
+        st.apply("control", 5, model.bqm, sampleset(model.bqm, [bad]), {}, "k5")
+        assert st.finished(), enc
+        out = st.record({"instance": "6x5_normal_v1"})
+        assert out["cegar"]["success"] and out["control"]["success"], enc
+        assert out["extra_iterations"] == 4 and out["control"]["iterations_used"] == 4
+        # neue Zyklen werden vor max_iter aufgenommen; ohne Loesung -> exhausted /
+        # unsolved nach max_iter
+        st = make_state(enc, cyclic[0], max_iter=3, term=term)
         bqm = st.bqm("cegar")
-        st.apply("cegar", 2, bqm, sampleset(bqm, [bad]), {}, "a")
-        st.apply("control", 2, model.bqm, sampleset(model.bqm, [bad]), {}, "b")
-        if len(cyclic) > 1 and {K.cycle_key(c) for c in cyclic[-1]["cycles"]} - st.penalized:
-            bqm = st.bqm("cegar")
-            rec = st.apply("cegar", 3, bqm,
-                           sampleset(bqm, [higher_energy_cyclic(model, cyclic[-1])]), {}, "c")
-            assert rec["cycles_added"] and rec["status_after"] is None
-            assert st.idle_streak() == 0, enc
-        # letzte Iteration -> exhausted, wenn weiter Zyklen da sind
-        st = make_state(enc, cyclic[0], max_iter=2)
         other = cyclic[-1]
-        bqm = st.bqm("cegar")
+        new = {K.cycle_key(c) for c in other["cycles"]} - st.penalized
         rec = st.apply("cegar", 2, bqm, sampleset(bqm, [higher_energy_cyclic(model, other)]),
-                       {}, "w")
+                       {}, "a2")
+        assert bool(rec["cycles_added"]) == bool(new) and rec["status_after"] is None, enc
+        st.apply("control", 2, model.bqm, sampleset(model.bqm, [bad]), {}, "b2")
+        bqm = st.bqm("cegar")
+        rec = st.apply("cegar", 3, bqm, sampleset(bqm, [bad]), {}, "a3")
         assert rec["status_after"] == "exhausted", (enc, rec["status_after"])
+        st.apply("control", 3, model.bqm, sampleset(model.bqm, [bad]), {}, "b3")
+        assert st.finished(), enc
+        out = st.record({})
+        assert out["cegar"]["status"] == "exhausted" and out["control"]["status"] == "unsolved"
+
+
+def test_log_cycle_term():
+    """Zyklus-Term "log": dieselben Zyklen wie die Kaskade, ceil(log2 r) - 1 Aux pro
+    Zyklus, Referenzloesung bei E_min, ein bestrafter Zyklus-Grundzustand mindestens
+    P darueber."""
+    import math
+    from qubo.cycle_log import log_aux_values
+    for enc in ("cell", "edge"):
+        _, model, ref, _, cyclic = demo(enc)
+        a = make_state(enc, cyclic[0], term="cascade")
+        b = make_state(enc, cyclic[0], term="log")
+        assert a.penalized == b.penalized, enc
+        for var_ids, aux in b.cascades:
+            assert len(aux) == math.ceil(math.log2(len(var_ids))) - 1, enc
+        bqm = b.bqm("cegar")
+        assert bqm.num_variables < a.bqm("cegar").num_variables, enc
+        e_min = model.e_min(ref)
+        assert abs(bqm.energy(restrict(b.ref_sample(), bqm)) - e_min) <= GS_EPS, enc
+        s = dict(state_sample(model, cyclic[0]))
+        for var_ids, aux in b.cascades:
+            s.update(zip(aux, log_aux_values([s.get(v, 0) for v in var_ids])))
+        assert bqm.energy(restrict(s, bqm)) >= e_min + b.P - GS_EPS, enc
+
+
+def test_all_colors_edge():
+    """cycle_colors "all" (nur edge): jede gefundene Schleife zusaetzlich in jeder Farbe,
+    in der alle ihre Kanten eine Variable haben; dieselben Schleifen wie ohne; jede
+    Variable eines Terms hat dessen Farbe; Referenzloesung bleibt bei E_min."""
+    _, model, ref, _, cyclic = demo("edge")
+    inv = {vid: (a, b, c) for (a, b, c), vid in model.var_of.items()}
+    a = make_state("edge", cyclic[0], term="log")
+    b = make_state("edge", cyclic[0], term="log", colors="all")
+    assert a.penalized <= b.penalized
+    for color, vids in b.penalized:
+        assert all(inv[v][2] == color for v in vids)
+    geom = lambda pen: {frozenset(inv[v][:2] for v in vids) for _, vids in pen}  # noqa: E731
+    assert geom(b.penalized) == geom(a.penalized)
+    n_want = 0
+    for _, vids in a.penalized:
+        edges = [inv[v][:2] for v in vids]
+        n_want += sum(all((x, y, k) in model.var_of for x, y in edges)
+                      for k in range(model.inst.NUM_COLORS))
+    assert len(b.penalized) == n_want, (len(b.penalized), n_want)
+    bqm = b.bqm("cegar")
+    assert abs(bqm.energy(restrict(b.ref_sample(), bqm)) - model.e_min(ref)) <= GS_EPS
+    print(f"    edge 6x5_1: {len(a.penalized)} gefundene Zyklen -> {len(b.penalized)} Terme")
+    _, _, _, _, cyc_cell = demo("cell")
+    try:
+        make_state("cell", cyc_cell[0], colors="all")
+        raise AssertionError("cell mit cycle_colors 'all' nicht abgelehnt")
+    except ValueError:
+        pass
 
 
 def test_replay_reproduces_state():
@@ -196,12 +258,13 @@ def test_replay_reproduces_state():
         pass
 
 
-def test_reembed_failure_keeps_lockstep():
+def test_reembed_failure_stops_only_cegar():
     enc = "cell"
     _, _, _, _, cyclic = demo(enc)
     st = make_state(enc, cyclic[0])
     st.fail_reembed(2, {"success": False})
-    assert st.status["cegar"] == "reembed_failed" and st.finished()
+    assert st.status["cegar"] == "reembed_failed"
+    assert st.pending() == [("control", 2)] and not st.finished()
     out = st.record({})
     assert out["extra_iterations"] == 0 and out["control"]["iterations_used"] == 0
     assert out["control"]["status"] == "unsolved"
@@ -258,7 +321,7 @@ def test_trigger_on_base_data():
 
 
 TESTS = [test_pending_steps, test_lowest_energy_cycles, test_add_cycles_and_statuses,
-         test_replay_reproduces_state, test_reembed_failure_keeps_lockstep,
+         test_log_cycle_term, test_all_colors_edge, test_replay_reproduces_state, test_reembed_failure_stops_only_cegar,
          test_sa_beta_range_matches_default, test_trigger_on_base_data]
 
 if __name__ == "__main__":

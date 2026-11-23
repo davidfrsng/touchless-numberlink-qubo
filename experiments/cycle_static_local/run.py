@@ -76,7 +76,9 @@ class Ctx:
         self.mode = "mock" if self.mock else ("smoke" if args.smoke else "main")
         if (args.instances or args.run_indices) and self.mode == "main":
             sys.exit("[X] --instances/--run_indices nur zusammen mit --smoke oder --mock-qpu")
-        base = C.RESULTS_DIRS[self.mode]
+        self.cycle_term = args.cycle_term
+        self.cycle_colors = args.cycle_colors
+        base = C.results_dir(self.mode, self.cycle_term, self.cycle_colors)
         if args.resume:
             p = Path(args.resume)
             self.run_dir = p if p.is_absolute() or p.exists() else base / args.resume
@@ -95,6 +97,8 @@ class Ctx:
         self.arms = [a.strip() for a in args.arms.split(",") if a.strip()]
         if set(self.arms) - set(C.ARMS):
             sys.exit(f"[X] Unbekannte Arme: {set(self.arms) - set(C.ARMS)}")
+        if self.cycle_colors == "all" and any(not a.endswith("_edge") for a in self.arms):
+            sys.exit("[X] --cycle_colors=all nur mit Edge-Armen (z. B. --arms=sa_edge)")
         self.workers = args.workers or int(os.environ.get(
             "SLURM_CPUS_PER_TASK", max(1, (os.cpu_count() or 2) - 1)))
         self.token = os.environ.get("DWAVE_API_TOKEN")
@@ -119,7 +123,12 @@ class Ctx:
             "base_failed_status": C.BASE_FAILED_STATUS,
             "params": FC.PARAMS,
             "cycle_penalty_P": {e: FC.cycle_penalty(e) for e in FC.ENCODINGS},
-            "M_ros": "2P (fest in qubo.add_cycle_penalty)",
+            "cycle_term": self.cycle_term,
+            "cycle_colors": self.cycle_colors,
+            "cycle_term_detail": ("Rosenberg-Kaskade, r - 1 Aux, M_ros = 2P "
+                                  "(qubo.add_cycle_penalty)" if self.cycle_term == "cascade"
+                                  else "P/2 x(x-1), x = sum z - 2t, ceil(log2 r) - 1 Aux "
+                                       "(qubo.cycle_log.add_cycle_penalty_log)"),
             "qa_num_reads": FC.QA_NUM_READS, "sa_num_reads": FC.SA_NUM_READS,
             "sa_num_sweeps": FC.SA_NUM_SWEEPS, "gs_eps": FC.GS_EPS,
             "sa_beta_range": "fest: Standard-beta_range des Basis-QUBOs in beiden Zweigen"
@@ -128,10 +137,13 @@ class Ctx:
                        "Reads mit der niedrigsten Energie der vorigen Iteration",
             "branches": {
                 "cegar": "Basis-QUBO + ein Zyklus-Term pro noch nicht bestraftem "
-                         "Zyklus; Ende: geloest | no_cycle | no_new_cycle | "
+                         "Zyklus; Status: solved (ab der ersten Loesung) | "
                          "exhausted | reembed_failed",
-                "control": "Basis-QUBO; Iteration i genau dann, wenn cegar "
-                           "Iteration i macht; Ende bei der ersten Loesung"},
+                "control": "Basis-QUBO; Status: solved (ab der ersten Loesung) | "
+                           "unsolved"},
+            "iteration_rule": C.ITERATION_RULE + ": beide Zweige immer alle "
+                              "Iterationen 2..max_iter im Gleichschritt, kein "
+                              "Abbruch bei Loesung oder ohne neuen Zyklus",
             "seeds": {"sa": "42 + r + 1000(i - 1), gleich in beiden Zweigen",
                       "reembedding": "Warmstart vom bisherigen Embedding des "
                                      "Zweigs, Seed des Basis-Embeddings",
@@ -145,7 +157,7 @@ class Ctx:
             fixed = ("mode", "arms", "base_run", "instances_filter",
                      "run_indices_filter", "cegar_max_iter", "qa_annealing_time_us",
                      "params", "qa_num_reads", "sa_num_reads", "sa_num_sweeps",
-                     "sa_beta_range")
+                     "sa_beta_range", "iteration_rule", "cycle_term", "cycle_colors")
             diff = [k for k in fixed if old.get(k) != roundtrip(new[k])]
             if diff:
                 sys.exit(f"[X] Resume mit anderer Konfiguration ({diff}); "
@@ -303,7 +315,7 @@ def _spec(ctx, rec, pf, arm, run_index, trigger=None):
             "E_min": p["E_min"], "bqm_sha256": p["bqm_sha256"],
             "max_iter": C.CEGAR_MAX_ITER, "run_dir": ctx.run_dir,
             "base_run": str(ctx.base_dir), "base_status": C.BASE_FAILED_STATUS,
-            "trigger": trigger}
+            "trigger": trigger, "cycle_term": ctx.cycle_term, "cycle_colors": ctx.cycle_colors}
 
 
 def new_stats(total):
@@ -681,6 +693,10 @@ def parse_args(argv):
     ap.add_argument("--resume", default=None)
     ap.add_argument("--base", default=None)
     ap.add_argument("--arms", default=",".join(C.ARMS))
+    ap.add_argument("--cycle_term", default="cascade", choices=C.CYCLE_TERMS,
+                    help="Zyklus-Term des cegar-Zweigs (log: experiments/cycle_static_log)")
+    ap.add_argument("--cycle_colors", default="found", choices=C.CYCLE_COLORS,
+                    help="all: jeden Zyklus in allen Farben verbieten (nur Edge-Arme)")
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--budget_s", type=float, default=None)
     ap.add_argument("--instances", default=None,

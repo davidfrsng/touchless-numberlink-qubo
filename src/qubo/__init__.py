@@ -10,7 +10,8 @@ Gemeinsame, encoding-bewusste API:
   qubo_stats(inst, encoding=..., A, B, M, allowed)    -> dict
   build_bqm_fixed(inst, encoding=..., A, B, M, allowed) -> dimod BQM
   reconstruct(inst, sample, encoding=..., allowed)    -> {(x,y): color}
-  add_cycle_penalty(...)  -> nur Cell-Encoding (Re-Export)
+  add_cycle_penalty(...)  -> Zyklus-No-Good als Rosenberg-Kaskade, beide Encodings
+  add_cycle_penalty_log(...) -> derselbe No-Good mit ceil(log2 r) - 1 Aux (cycle_log.py)
 
 Default-Encoding ist "edge". Per Aufruf (CLI --qubo=cell|edge in den
 Experimenten) waehlbar.
@@ -22,8 +23,9 @@ from .ground_state import theoretical_min_energy, reference_solution
 DEFAULT_ENCODING = "edge"
 ENCODINGS = ("cell", "edge")
 
-# Re-Export Cell-spezifischer No-Good-Penalty (CEGAR/Zyklen)
+# Zyklus-No-Good (CEGAR) fuer beide Encodings: ein Produkt beliebiger Binaervariablen
 add_cycle_penalty = qubo_cell.add_cycle_penalty
+from .cycle_log import add_cycle_penalty_log  # noqa: E402,F401
 
 
 def _check(encoding):

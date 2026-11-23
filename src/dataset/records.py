@@ -124,23 +124,34 @@ class Sources:
                         raise DataError(f"doppelter Basis-Run {k}")
                     self.base_runs[k] = rec
         self.cycle = {}
+        seen = set()
         for cr in (cycle_runs or list(C.CYCLE_RUNS)):
-            d = C.RESULTS / C.CYCLE_DIR / cr
+            d = C.RESULTS / C.cycle_dir(cr) / cr
             cfg = json.loads((d / "config.json").read_text(encoding="utf-8"))
             if Path(cfg["base_run"]).name != Path(C.BASE_RUN).name:
                 raise DataError(f"{cr}: Basislauf {cfg['base_run']} ist nicht {C.BASE_RUN}")
-            if not set(C.CYCLE_RUNS[cr]) <= set(cfg["arms"]):
-                raise DataError(f"{cr}: primaere Arme {C.CYCLE_RUNS[cr]} fehlen im Lauf")
+            if not set(C.cycle_arms(cr)) <= set(cfg["arms"]):
+                raise DataError(f"{cr}: Arme {C.cycle_arms(cr)} fehlen im Lauf")
             temp = "base" if str(cfg.get("sa_beta_range", "")).startswith("fest") else "auto"
+            rule = "fixed" if str(cfg.get("iteration_rule", "")).startswith("fixed") else "with_cegar"
+            variant = C.variant_of(cfg)
+            if variant not in C.VARIANTS:
+                raise DataError(f"{cr}: unbekannte Variante {variant}")
+            for arm in C.cycle_arms(cr):
+                if (variant, arm) in seen:
+                    raise DataError(f"{cr}: Variante {variant}, Arm {arm} doppelt")
+                seen.add((variant, arm))
             recs = {}
-            for arm in cfg["arms"]:
+            for arm in C.cycle_arms(cr):
                 for rec in jl(d / f"runs_{arm}.jsonl"):
                     if rec["instance"] in ids:
                         k = (rec["instance"], arm, rec.get("annealing_time_us"), rec["run_index"])
                         if k in recs:
                             raise DataError(f"{cr}: doppelter Run {k}")
                         recs[k] = rec
-            self.cycle[cr] = {"dir": d, "cfg": cfg, "sa_temperature": temp, "runs": recs}
+            self.cycle[cr] = {"dir": d, "cfg": cfg, "sa_temperature": temp,
+                              "iteration_rule": rule, "variant": variant,
+                              "primary": variant == C.PAPER_VARIANT, "runs": recs}
 
     def rel(self, run_dir, path):
         """Pfad relativ zu results/ (fuer raw_file, embedding_file)."""
@@ -243,7 +254,8 @@ def run_rows(src):
     return rows, uid
 
 
-def _iteration_row(src, flat, key, run_uid, cycle_run, run_dir, solver, enc, primary, temp):
+def _iteration_row(src, flat, key, run_uid, cycle_run, run_dir, solver, enc, primary, temp,
+                   rule=None, variant=None):
     inst, arm, t, r = key
     raw = flat.pop("raw_file", None)
     emb = flat.pop("embedding_file", None)
@@ -251,6 +263,7 @@ def _iteration_row(src, flat, key, run_uid, cycle_run, run_dir, solver, enc, pri
     extra = {"run_uid": run_uid, "instance": inst, "arm": arm, "annealing_time_us": t,
              "run_index": r, "cycle_run": cycle_run, "solver": solver, "encoding": enc,
              "primary": primary, "sa_temperature": temp if solver == "SA" else None,
+             "iteration_rule": rule, "cycle_variant": variant,
              "raw_file": src.rel(run_dir, raw), "embedding_file": src.rel(run_dir, emb)}
     row = take("iterations", flat, extra=extra,
                rename={k: k.replace("qubo_size_before_", "qubo_size_")
@@ -280,7 +293,8 @@ def iteration_rows(src, run_uid):
                         raise DataError(f"{cr} {k}: Iteration im falschen Zweig")
                     rows.append(_iteration_row(src, flat, k, run_uid[k], cr, c["dir"],
                                                rec["solver"], rec["encoding"],
-                                               k[1] in C.CYCLE_RUNS[cr], c["sa_temperature"]))
+                                               c["primary"], c["sa_temperature"],
+                                               c["iteration_rule"], c["variant"]))
     corder = {C.BASE: -1, **{cr: i for i, cr in enumerate(C.CYCLE_RUNS)}}
     rows.sort(key=lambda r: (run_sort_key(r["instance"], r["arm"], r["annealing_time_us"],
                                           r["run_index"]),
@@ -313,8 +327,9 @@ def cycle_run_rows(src, run_uid):
                     flat.update(flatten({x: v for x, v in rec[b].items() if x != "iterations"},
                                         f"{b}_"))
             rows.append(take("cycle_runs", flat, extra={
-                "run_uid": run_uid[k], "cycle_run": cr, "primary": k[1] in C.CYCLE_RUNS[cr],
-                "sa_temperature": c["sa_temperature"] if rec["solver"] == "SA" else None}))
+                "run_uid": run_uid[k], "cycle_run": cr, "primary": c["primary"],
+                "sa_temperature": c["sa_temperature"] if rec["solver"] == "SA" else None,
+                "iteration_rule": c["iteration_rule"], "cycle_variant": c["variant"]}))
     return rows
 
 
@@ -362,6 +377,11 @@ def finish_cycle_runs(cycle_rows, iterations):
             row[f"{b}_qpu_access_time_us_total"] = (sum(x["qpu_access_time_us"] for x in its)
                                                     if qa else None)
             row[f"{b}_cpu_time_s_total"] = None if qa else sum(x["cpu_time_s"] for x in its)
+            # bis einschliesslich der eigenen ersten Loesung (ungeloest: alle Iterationen)
+            upto = [x for x in its if not solved or x["it"] <= solved[0]]
+            row[f"{b}_qpu_access_time_us_to_solve"] = (sum(x["qpu_access_time_us"] for x in upto)
+                                                       if qa else None)
+            row[f"{b}_cpu_time_s_to_solve"] = None if qa else sum(x["cpu_time_s"] for x in upto)
             walls = [x.get("wall_time_s") for x in its]
             row[f"{b}_wall_time_s_total"] = None if None in walls else sum(walls)
             row[f"{b}_best_base_energy"] = min([e1] + [x["base_energy_min"] for x in its])
@@ -388,6 +408,7 @@ def cycle_instance_arm_rows(cycle_rows, e_min):
         row = {"instance": inst, "arm": arm, "annealing_time_us": t, "cycle_run": cr,
                "solver": rows[0]["solver"], "encoding": rows[0]["encoding"],
                "sa_temperature": rows[0]["sa_temperature"], "primary": rows[0]["primary"],
+               "iteration_rule": rows[0]["iteration_rule"], "cycle_variant": rows[0]["cycle_variant"],
                "n_base_failed": len(rows), "n_no_trigger": len(rows) - len(trig),
                "n_triggered": len(trig), "n_cegar_solved": sum(c_ok), "n_control_solved": sum(k_ok),
                "n_both_solved": sum(a and b for a, b in zip(c_ok, k_ok)),
@@ -408,8 +429,8 @@ def cycle_instance_arm_rows(cycle_rows, e_min):
                          if r[f"{b}_mean_base_energy"] is not None]
                 row[f"arpd_mean_{b}_pct"] = float(np.mean(means)) if means else None
                 qa = row["solver"] == "QA"
-                t_run = float(np.mean([(r[f"{b}_qpu_access_time_us_total"] / 1e6) if qa
-                                       else r[f"{b}_cpu_time_s_total"] for r in trig]))
+                t_run = float(np.mean([(r[f"{b}_qpu_access_time_us_to_solve"] / 1e6) if qa
+                                       else r[f"{b}_cpu_time_s_to_solve"] for r in trig]))
                 row[f"t_run_{b}_s"] = t_run
                 row[f"tts99_{b}_s"] = tts99(t_run, s)
         out.append(take("cycle_instance_arm", {}, extra=row))

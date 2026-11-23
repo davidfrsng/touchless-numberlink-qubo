@@ -156,10 +156,14 @@ def extract_reads(src, iterations, out, workers, e_min, log):
 
 def copy_meta(src, out):
     meta = out / "meta"
-    dirs = [src.base_dir] + [c["dir"] for c in src.cycle.values()]
-    for d in dirs:
-        dst = meta / d.relative_to(C.RESULTS)
-        shutil.copytree(d, dst, ignore=shutil.ignore_patterns(*C.META_SKIP_DIRS))
+    shutil.copytree(src.base_dir, meta / src.base_dir.relative_to(C.RESULTS),
+                    ignore=shutil.ignore_patterns(*C.META_SKIP_DIRS))
+    for cr, c in src.cycle.items():
+        # nur die Dateien der gelesenen Arme (z. B. nicht die SA-Arme des QA-Laufs)
+        other = [a for a in c["cfg"]["arms"] if a not in C.cycle_arms(cr)]
+        skip = [*C.META_SKIP_DIRS, *(f"*_{a}.jsonl" for a in other)]
+        shutil.copytree(c["dir"], meta / c["dir"].relative_to(C.RESULTS),
+                        ignore=shutil.ignore_patterns(*skip))
     docs = meta / "docs"
     docs.mkdir(parents=True, exist_ok=True)
     for rel in ("experiments/final_experiment/README.md", "experiments/final_experiment/METHODS.md",
@@ -245,9 +249,12 @@ def build(out, cycle_runs=None, instances=None, workers=1, log=print):
         "build_wall_s": round(time.time() - t0, 1),
         "code": git_info(),
         "sources": {"base_run": C.BASE_RUN,
-                    "cycle_runs": {cr: {"primary_arms": list(C.CYCLE_RUNS[cr]),
-                                        "arms": c["cfg"]["arms"],
-                                        "sa_temperature": c["sa_temperature"]}
+                    "cycle_runs": {cr: {"dir": C.cycle_dir(cr),
+                                        "arms": list(C.cycle_arms(cr)),
+                                        "variant": c["variant"],
+                                        "primary": c["primary"],
+                                        "sa_temperature": c["sa_temperature"],
+                                        "iteration_rule": c["iteration_rule"]}
                                    for cr, c in src.cycle.items()},
                     "instances_filter": instances},
         "tables": {n: {"rows": counts[n], "columns": columns(n), "key": KEYS[n]}

@@ -1,7 +1,8 @@
 # Joined dataset and analysis
 
-`run.py` joins the main run (`final_experiment`) and all `cycle_static_local`
-runs into one dataset: every instance, run, iteration and **every single read
+`run.py` joins the main run (`final_experiment`) and the SA cycle runs
+(`cycle_static_local`, `cycle_static_log`, `cycle_static_log_allcolors`) into one
+dataset: every instance, run, iteration and **every single read
 with its bitstring**, all parameters, embeddings and the original records. The
 dataset ships with its own README and data dictionary (generated from
 `src/dataset/schema.py` and `src/dataset/readme.py`). `analysis.py` computes
@@ -9,15 +10,25 @@ all figures and tables of the paper from it.
 
 ## Sources
 
-| Run | Arms | Used for |
-|---|---|---|
-| `final_experiment/2026-10-18_17-59-00` | all 4, all annealing times | everything |
-| `cycle_static_local/2026-10-19_15-19-14` | all 4 (SA with the automatic beta range) | QA cell, QA edge |
-| `cycle_static_local/2026-10-20_13-38-17_job224682` | SA cell (fixed beta range) | SA cell |
-| `cycle_static_local/2026-10-20_13-38-17_job224683` | SA edge (fixed beta range) | SA edge |
+| Run | Arms read | Variant (`cycle_variant`) | Name in the paper |
+|---|---|---|---|
+| `final_experiment/2026-10-18_17-59-00` | all 4, all annealing times | (one iteration per run) | main run |
+| `cycle_static_local/2026-11-14_16-03-10_job228753` | SA cell | `cascade` | CEGAR-C |
+| `cycle_static_local/2026-11-14_16-03-10_job228754` | SA edge | `cascade` | CEGAR-C |
+| `cycle_static_log/2026-11-15_13-03-57_job228885` | SA cell | `log` | CEGAR-L |
+| `cycle_static_log/2026-11-15_13-07-26_job228884` | SA edge | `log` | CEGAR-L |
+| `cycle_static_log_allcolors/2026-11-15_17-46-32_job228942` | SA edge | `log_allcolors` | CEGAR-LA |
 
-All runs are included completely; `primary` marks the run used per arm and
-`sa_temperature` the SA variant.
+All cycle runs use the iteration rule `fixed`. Exactly one run per variant and
+SA arm is read (`src/dataset/config.py`, `CYCLE_RUNS`); `primary` marks the
+main variant of the paper (`cascade`, CEGAR-C); CEGAR-L and CEGAR-LA are its
+supporting variants. The control branch is the same in all
+variants (same failed runs, seeds and base QUBOs).
+`fixed`: both branches always run iterations 2..10, a branch counts as solved
+from its first solved iteration. `t_run` and the TTS99 of a branch count its
+iterations up to its own first solution. The only QA cycle run used an earlier
+rule (the control also stopped whenever CEGAR stopped) and is not included; no
+QPU time was left for a rerun.
 
 ## Tables (Parquet)
 
@@ -49,11 +60,13 @@ violated, but their degree is checked. For the edge encoding the edge view
 ## Running
 
 ```bash
-# on the cluster, where the raw data lives (about 1–2 h)
+# on the cluster, where the raw data lives (about 30 min including the check)
 cd slurm && sbatch dataset.sbatch                       # -> results/dataset
 # small local test build
 python experiments/dataset/run.py --test --instances=5x7_normal_v5 \
-       --cycle_runs=2026-10-19_15-19-14,2026-10-20_13-38-17_job224683
+       --cycle_runs=2026-11-14_16-03-10_job228753,2026-11-14_16-03-10_job228754
+# the analysis needs the annealing time of the pre-registered analysis of the main run
+python src/final_experiment/analyze.py results/final_experiment/2026-10-18_17-59-00 --qa-time=400
 
 # analysis of the paper -> results/final_dataset_analysis/
 python experiments/dataset/analysis.py [<dataset_dir>]
@@ -66,7 +79,8 @@ hashes, `E_min`, instance hashes). It writes to `<out>.partial` and renames at
 the end.
 
 `analysis.py` (with `analysis_rq.py`) writes the RQ1–RQ3 figures and tables,
-the preprocessing and annealing-time analysis, CEGAR vs. control and the
+the preprocessing and annealing-time analysis, CEGAR vs. control (one folder
+per variant, plus `cegar_variants/` with all variants in one plot) and the
 limits table, and checks every number against an independent source: the
 original records, the pre-registered analysis (`src/final_experiment/analyze.py`)
 and a recomputation from the raw bitstrings (`report.md`, section of checks).

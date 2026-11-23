@@ -43,8 +43,9 @@ def build(T, rm):
     base = it[it.branch == "base"]
     Q, insts = {}, {}
     for i, r in inst.iterrows():
-        insts[i] = {"id": i, "L": float(r.L), "N": int(r.N), "width": int(r.width),
-                    "height": int(r.height), "embedding": {}, "qubo": {}}
+        insts[i] = {"id": i, "L": float(r.L), "N": int(r.N), "k": int(r.k), "F": int(r.free_cells), "width": int(r.width),
+                    "height": int(r.height), "embedding": {}, "qubo": {},
+                    "sat_propagations": float(r.sat_propagations)}
     for arm in ("sa_cell", "sa_edge", "qa_cell", "qa_edge"):
         qa = arm.startswith("qa_")
         enc = arm.split("_")[1]
@@ -323,7 +324,7 @@ def _boot(rng, n, B=300):
     return [rng.integers(0, n, n) for _ in range(B)]
 
 
-def scatter_fit(path, title, xlab, ylab, series, kind, logx=False, jitter=0.0):
+def scatter_fit(path, title, xlab, ylab, series, kind, logx=False, jitter=0.0, xmax=None):
     """Instanzen als Punkte, Trend als Linie mit 95-%-Bootstrap-Band.
     kind 'logit': Erfolgsrate, binomial-logistisch ueber die Runs (wie analyze.logit_fit);
     kind 'loglin': TTS99 der geloesten Instanzen, log10(TTS) linear in x."""
@@ -375,6 +376,15 @@ def scatter_fit(path, title, xlab, ylab, series, kind, logx=False, jitter=0.0):
         ally += list(y)
     if logx:
         ax.set_xscale("log")
+        if allx and max(allx) / max(min(allx), 1e-9) < 8:     # kurzer Bereich: lesbare Ticks statt 2x10^1
+            from matplotlib import ticker
+            lo_, hi_ = min(allx), max(allx)
+            ax.set_xticks([c for c in (10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 100, 150, 200, 300, 400, 600, 800, 1000)
+                           if lo_ * 0.95 <= c <= hi_ * 1.05])
+            ax.xaxis.set_major_formatter(ticker.ScalarFormatter())
+            ax.xaxis.set_minor_formatter(ticker.NullFormatter())
+    if xmax is not None:                  # Achse rechts begrenzen (Fit und Spearman ueber alle Instanzen)
+        ax.set_xlim(right=xmax)
     if kind == "loglin":
         _log_axis(ax, ally)
     else:
@@ -428,6 +438,266 @@ def _pre_rows(pr, sel_n, solver):
                     g.get("p_holm"), True, nd=4))
     lt = pr["log10_tts_qpu"]
     return rows, lt, t
+
+
+def _quantile_inf(vals, q):
+    """Empirisches q-Quantil (kleinster Wert mit Anteil >= q, keine Interpolation), inf erlaubt."""
+    v = np.sort(np.asarray(vals, float))
+    return v[max(int(np.ceil(q * len(v))) - 1, 0)]
+
+
+def _logit_poly(x, k, n, deg):
+    """Binomiale logistische Regression success ~ Polynom(x) vom Grad deg (wie analyze.logit_fit,
+    x standardisiert). Rueckgabe: Log-Likelihood, Vorhersagefunktion, Koeffizienten, mu, sd."""
+    from scipy import optimize
+    x, k, n = (np.asarray(v, float) for v in (x, k, n))
+    mu, sd = x.mean(), x.std() or 1.0
+
+    def design(v):
+        z = (np.asarray(v, float) - mu) / sd
+        return np.vstack([z ** j for j in range(deg + 1)]).T
+
+    X = design(x)
+
+    def nll(b):
+        eta = X @ b
+        return -np.sum(k * eta - n * np.logaddexp(0, eta))
+
+    res = optimize.minimize(nll, np.zeros(deg + 1), method="BFGS")
+    return -res.fun, (lambda g: 1 / (1 + np.exp(-(design(g) @ res.x)))), res.x, mu, sd
+
+
+def success_vs_k(Q, insts, ids, d):
+    """RQ1/SA/1_erfolgsrate_vs_k.png: SA-Erfolgsrate gegen die Farbanzahl k, cell und edge.
+    Punkte: Instanzen; Linie mit Fehlerbalken: Mittel der Instanz-Erfolgsraten je k mit
+    95-%-Bootstrap-KI ueber die Instanzen; gestrichelt: quadratischer binomialer Logit-Fit.
+    Kruemmungstest: quadratisch gegen linear, Likelihood-Quotient mit Quasi-Binomial-Korrektur
+    (Dispersion aus dem quadratischen Modell, F-Test), weil die Runs einer Instanz nicht
+    unabhaengig sind. Scheitel nur genannt, wenn er im Datenbereich liegt."""
+    from scipy import stats as st
+    rng = np.random.default_rng(7)
+    ks = sorted({insts[i]["k"] for i in ids})
+    cnt = {kk: sum(insts[i]["k"] == kk for i in ids) for kk in ks}
+    fig, ax = plt.subplots(figsize=(6.4, 6.4))
+    for enc, off in (("cell", -0.12), ("edge", 0.12)):
+        D = Q[f"sa_{enc}"]
+        col, mk = ENC_STYLE[enc][:2]
+        x = np.array([insts[i]["k"] for i in ids], float)
+        y = np.array([D[i]["success"] for i in ids], float)
+        kk_ = np.array([D[i]["n_solved"] for i in ids], float)
+        nn_ = np.array([D[i]["n_runs"] for i in ids], float)
+        ax.plot(x + off + rng.uniform(-0.06, 0.06, len(x)), y, mk, color=col, ms=3.5,
+                alpha=0.3, mew=0)
+        means, lo, hi = [], [], []
+        for kv in ks:
+            v = y[x == kv]
+            means.append(v.mean())
+            if len(v) > 1:
+                bs = [rng.choice(v, len(v)).mean() for _ in range(2000)]
+                lo.append(v.mean() - np.percentile(bs, 2.5))
+                hi.append(np.percentile(bs, 97.5) - v.mean())
+            else:
+                lo.append(0.0)
+                hi.append(0.0)
+        sp = spearman(list(x), list(y))
+        ax.errorbar(np.array(ks) + off, means, yerr=[lo, hi], fmt="-" + mk, color=col, lw=2,
+                    ms=7, capsize=3, label=nice(f"SA {enc}: Mittel je k (95-%-KI), "
+                                                f"ρ = {sp['rho']:.2f}, p = {fp(sp['p'])}"))
+        ll1 = _logit_poly(x, kk_, nn_, 1)[0]
+        ll2, pred, b, mu, sd = _logit_poly(x, kk_, nn_, 2)
+        p2 = np.clip(pred(x), 1e-9, 1 - 1e-9)
+        phi = max(1.0, float(np.sum((kk_ - nn_ * p2) ** 2 / (nn_ * p2 * (1 - p2)))) / (len(x) - 3))
+        Fv = max(0.0, 2 * (ll2 - ll1)) / phi
+        pq = float(st.f.sf(Fv, 1, len(x) - 3))
+        vert = mu - sd * b[1] / (2 * b[2]) if b[2] != 0 else None
+        shape = ("∩-förmig" if b[2] < 0 else "∪-förmig") if pq < 0.05 else "keine sign. Krümmung"
+        vtxt = (f", Scheitel k ≈ {vert:.1f}" if pq < 0.05 and vert is not None
+                and min(ks) <= vert <= max(ks) else "")
+        grid = np.linspace(min(ks), max(ks), 300)
+        ax.plot(grid, pred(grid), "--", color=col, lw=1.4,
+                label=nice(f"SA {enc}: quadr. Logit-Fit, Krümmung p = {fp(pq)} ({shape}{vtxt})"))
+        print(f"KPLOT {enc} spearman={sp['rho']:.3f} p={sp['p']:.3g} quad_p={pq:.3g} b2={b[2]:.3f} "
+              f"phi={phi:.2f} vertex={vert} means=" + ", ".join(f"{kv}:{m:.2f}(n={cnt[kv]})"
+                                                               for kv, m in zip(ks, means)))
+    ax.set_xticks(ks)
+    ax.set_xticklabels([f"{kv}\n({cnt[kv]})" for kv in ks])
+    ax.set_ylim(-0.05, 1.12)
+    ax.set_xlabel("Farbanzahl k (in Klammern: Instanzen je k)")
+    ax.set_ylabel("Erfolgsrate (gelöste Runs / Runs)")
+    ax.set_title("RQ1 SA: Erfolgsrate gegen die Farbanzahl k\n(alle 103 Instanzen, cell und edge)",
+                 fontsize=10)
+    ax.grid(alpha=0.3)
+    ax.legend(loc="upper right", frameon=True, framealpha=0.9, fontsize=7)
+    fig.tight_layout()
+    path = d / "SA" / "1_erfolgsrate_vs_k.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+FREE_LAB = "freie Zellen N_free = m·n − 2k"
+
+
+def free_cells_plots(Q, insts, ids, out):
+    """Encoding-unabhaengiges Groessenmass N_free = m·n − 2k (Zellen ohne Endpunkt, die gefuellt
+    werden muessen). In RQ1/free_cell/ (lineare x-Achse) und RQ1/free_cell_log/ (logarithmische
+    x-Achse, staucht den duennen Bereich grosser N_free; Fits unveraendert, nur die Achse):
+    1_erfolgsrate_<enc>_sa_vs_qa.png: Erfolgsrate SA und QA je Encoding, logistischer Fit
+    (Limitations, SA gegen QA); 2_tts99_<solver>_cell_vs_edge.png: TTS99 cell und edge je
+    Solver, nur geloeste Instanzen, log-linearer Fit (cell gegen edge)."""
+    for logx, sub in ((False, "free_cell"), (True, "free_cell_log")):
+        xl = FREE_LAB + (" (log. Achse)" if logx else "")
+        for enc in ("cell", "edge"):
+            series = []
+            for solver in ("SA", "QA"):
+                D = Q[f"{solver.lower()}_{enc}"]
+                series.append(([insts[i]["F"] for i in ids], [D[i]["success"] for i in ids],
+                               [D[i]["n_solved"] for i in ids], [D[i]["n_runs"] for i in ids],
+                               *SOL_STYLE[solver]))
+            scatter_fit(out / "RQ1" / sub / f"1_erfolgsrate_{enc}_sa_vs_qa.png",
+                        f"RQ2 {enc}: Erfolgsrate gegen {FREE_LAB}, SA und QA\n"
+                        f"(alle {len(ids)} Instanzen, QA: nicht einbettbar = ungelöst)",
+                        xl, "Erfolgsrate (gelöste Runs / Runs)", series, "logit",
+                        logx=logx, jitter=0.0 if logx else 0.4, xmax=70)
+        for solver in ("SA", "QA"):
+            t = "QPU" if solver == "QA" else "CPU"
+            series = [([insts[i]["F"] for i in ids], [Q[f"{solver.lower()}_{enc}"][i]["tts_qpu"] for i in ids],
+                       None, None, *ENC_STYLE[enc]) for enc in ("cell", "edge")]
+            scatter_fit(out / "RQ1" / sub / f"2_tts99_{solver.lower()}_cell_vs_edge.png",
+                        f"RQ1 {solver}{f' ({QA_T} µs)' if solver == 'QA' else ''}: TTS99 {t} gegen "
+                        f"{FREE_LAB}\n(nur gelöste Instanzen)",
+                        xl, f"TTS99 {t} [s]", series, "loglin", logx=logx)
+
+
+N_CLASSES = ((25, 25), (30, 36), (40, 49), (54, 64), (81, 100))    # Groessenklassen der Gitter
+
+
+def tts_quantile_by_n(Q, insts, ids, d):
+    """TTS99 je Groessenklasse von N, belastbarer als ein Fit ueber die geloesten Instanzen:
+    Median (und 25-%-Quantil) ueber ALLE Instanzen der Klasse, ungeloeste (QA: auch nicht
+    einbettbare) als unendlich; ein Punkt erscheint nur, solange das Quantil endlich ist. Klassen
+    statt einzelner N, weil viele Gittergroessen nur 1-5 Instanzen haben. Dateien: SA/ und
+    QA/2_tts99_vs_N_quantile.png (Median und 25-%-Quantil), 2_tts99_vs_N_quantile_sa_qa.png
+    (Median, SA und QA)."""
+    cls = [(lo, hi, [i for i in ids if lo <= insts[i]["N"] <= hi]) for lo, hi in N_CLASSES]
+    cls = [c for c in cls if c[2]]
+    pos = np.arange(len(cls))
+    labels = [(f"{lo}" if lo == hi else f"{lo}–{hi}") + f"\n(n = {len(m)})" for lo, hi, m in cls]
+    for solvers, rel in ((("SA",), "SA/2_tts99_vs_N_quantile.png"), (("QA",), "QA/2_tts99_vs_N_quantile.png"),
+                         (("SA", "QA"), "2_tts99_vs_N_quantile_sa_qa.png")):
+        fig, ax = plt.subplots(figsize=(6.4, 6.4))
+        ally = []
+        for solver in solvers:
+            for enc in ("cell", "edge"):
+                D = Q[f"{solver.lower()}_{enc}"]
+                col, mk = ENC_STYLE[enc][:2]
+                for q in ((0.5,) if len(solvers) > 1 else (0.5, 0.25)):
+                    ys = []
+                    for _, _, members in cls:     # unendliches Quantil -> NaN, die Linie bricht dort ab
+                        v = [D[i]["tts_qpu"] if finite(D[i]["tts_qpu"]) else np.inf for i in members]
+                        val = _quantile_inf(v, q)
+                        ys.append(val if np.isfinite(val) else np.nan)
+                    if not np.isfinite(ys).any():
+                        continue
+                    ls = ("-" if solver == "SA" else "--") if q == 0.5 else ":"
+                    lab = (f"{solver}{f' ({QA_T} µs)' if solver == 'QA' else ''} {enc}: "
+                           + ("Median" if q == 0.5 else "25-%-Quantil"))
+                    hollow = q != 0.5 or (len(solvers) > 1 and solver == "QA")
+                    ax.plot(pos, ys, ls + mk, color=col, lw=1.8, ms=6,
+                            mfc="white" if hollow else col, label=lab)
+                    ally += [y for y in ys if np.isfinite(y)]
+        _log_axis(ax, ally)
+        ax.set_xticks(pos)
+        ax.set_xticklabels(labels)
+        ax.set_xlim(-0.4, len(cls) - 0.6)
+        ax.set_xlabel("Gittergröße N (Zellen), Größenklassen")
+        ax.set_ylabel("TTS99 [s]" + (" (SA: CPU, QA: QPU)" if len(solvers) > 1
+                                      else (" QPU" if solvers == ("QA",) else " CPU")))
+        what = "Median" if len(solvers) > 1 else "Median und 25-%-Quantil"
+        ax.set_title(f"RQ1 {'SA und QA' if len(solvers) > 1 else solvers[0]}: {what} der TTS99 je Größenklasse\n"
+                     "über alle Instanzen, ungelöst = ∞; kein Punkt = Quantil unendlich", fontsize=10)
+        ax.grid(alpha=0.3)
+        ax.legend(loc="upper left", frameon=True, framealpha=0.9, fontsize=8)
+        fig.tight_layout()
+        path = d / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(path, dpi=150)
+        plt.close(fig)
+
+
+def tts_combined(Q, insts, ids, d):
+    """RQ1/2_tts99_vs_<N|L>_sa_qa.png: TTS99 gegen N bzw. L, SA und QA, beide Encodings in einem
+    Plot. Nur geloeste Instanzen als blasse Punkte; Linie: log10(TTS99) linear in x je Arm (wie
+    scatter_fit 'loglin'); SA durchgezogen (CPU-Zeit), QA gestrichelt (QPU-Zeit), Zeiten der
+    beiden Solver nicht direkt vergleichbar; Spearman rho in der Legende."""
+    for key, xlab in (("N", "Gittergröße N (Zellen)"), ("L", "Härte L")):
+        fig, ax = plt.subplots(figsize=(6.4, 6.4))
+        ally = []
+        for solver, ls in (("SA", "-"), ("QA", "--")):
+            for enc in ("cell", "edge"):
+                D = Q[f"{solver.lower()}_{enc}"]
+                pts = [(insts[i][key], D[i]["tts_qpu"]) for i in ids if finite(D[i]["tts_qpu"])]
+                x = np.array([a for a, _ in pts], float)
+                y = np.array([b for _, b in pts], float)
+                col, mk = ENC_STYLE[enc][:2]
+                ax.plot(x, y, mk, color=col, ms=3.5, alpha=0.35, mew=0,
+                        mfc=col if solver == "SA" else "none", mec=col)
+                sp = spearman(list(x), list(y))
+                rho = "–" if sp["rho"] is None else f"{sp['rho']:.2f}"
+                lab = (f"{solver}{f' ({QA_T} µs)' if solver == 'QA' else ''} {enc} (n = {len(x)}): "
+                       f"ρ = {rho}, p = {fp(sp['p'])}")
+                if len(set(x)) > 1:
+                    b, a = np.polyfit(x, np.log10(y), 1)
+                    grid = np.linspace(x.min(), x.max(), 200)
+                    ax.plot(grid, 10 ** (a + b * grid), ls, color=col, lw=2.2, label=nice(lab))
+                ally += list(y)
+        _log_axis(ax, ally)
+        ax.set_xlabel(xlab)
+        ax.set_ylabel("TTS99 [s] (SA: CPU, QA: QPU)")
+        ax.set_title(f"RQ1: TTS99 gegen {xlab}, SA und QA (nur gelöste Instanzen)\n"
+                     "SA-CPU- und QA-QPU-Zeiten nicht direkt vergleichbar", fontsize=10)
+        ax.grid(alpha=0.3)
+        ax.legend(loc="lower right", frameon=True, framealpha=0.9, fontsize=7.5)
+        fig.tight_layout()
+        path = d / f"2_tts99_vs_{key}_sa_qa.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(path, dpi=150)
+        plt.close(fig)
+
+
+def success_combined(Q, insts, ids, d):
+    """RQ1/1_erfolgsrate_vs_<N|L>_sa_qa.png: Erfolgsrate gegen N bzw. L, SA und QA, beide
+    Encodings in einem Plot. Logistische Fits ueber alle Instanzen (binomial ueber die Runs wie
+    analyze.logit_fit; QA: nicht einbettbar = 0 von 10 Runs), ohne Punkte; SA durchgezogen,
+    QA gestrichelt; Spearman rho der Erfolgsrate je Instanz in der Legende."""
+    for key, xlab in (("N", "Gittergröße N (Zellen)"), ("L", "Härte L")):
+        x = np.array([insts[i][key] for i in ids], float)
+        grid = np.linspace(x.min(), x.max(), 300)
+        fig, ax = plt.subplots(figsize=(6.4, 6.4))
+        for solver, ls in (("SA", "-"), ("QA", "--")):
+            for enc in ("cell", "edge"):
+                D = Q[f"{solver.lower()}_{enc}"]
+                k = [D[i]["n_solved"] for i in ids]
+                n = [D[i]["n_runs"] for i in ids]
+                f = logit_fit(x, k, n)
+                yv = 1 / (1 + np.exp(-(f["intercept"] + f["slope"] * grid)))
+                sp = spearman(list(x), [D[i]["success"] for i in ids])
+                rho = "–" if sp["rho"] is None else f"{sp['rho']:.2f}"
+                lab = f"{solver}{f' ({QA_T} µs)' if solver == 'QA' else ''} {enc}: ρ = {rho}, p = {fp(sp['p'])}"
+                ax.plot(grid, yv, ls, color=ENC_STYLE[enc][0], lw=2.2, label=nice(lab))
+        ax.set_xlabel(xlab)
+        ax.set_ylabel("Erfolgsrate (gelöste Runs / Runs)")
+        ax.set_ylim(-0.03, 1.03)
+        ax.set_title(f"RQ1: Erfolgsrate gegen {xlab}, SA und QA\n"
+                     f"logistische Fits über alle {len(ids)} Instanzen (QA: nicht einbettbar = ungelöst)",
+                     fontsize=10)
+        ax.grid(alpha=0.3)
+        ax.legend(loc="upper right", frameon=True, framealpha=0.9, fontsize=8)
+        fig.tight_layout()
+        path = d / f"1_erfolgsrate_vs_{key}_sa_qa.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(path, dpi=150)
+        plt.close(fig)
 
 
 def rq1(Q, insts, ids, R, both_emb, out):
@@ -498,6 +768,39 @@ def rq1(Q, insts, ids, R, both_emb, out):
                [([DX[i]["tts_qpu"] for i in ids], *ENC_STYLE["cell"][:2], f"cell: {nx} von {len(ids)} gelöst"),
                 ([DY[i]["tts_qpu"] for i in ids], *ENC_STYLE["edge"][:2], f"edge: {ny} von {len(ids)} gelöst")],
                log=True, finite_only=True, n_total=len(ids), legend="lower right")
+        # TTS99 gegen Instanzmerkmale: dieselben Werte wie 2_tts99 (nur geloeste Instanzen), x =
+        # Merkmal statt Rang; Linie: log10(TTS99) linear in x mit 95-%-Bootstrap-Band. SAT-Aufwand
+        # = Propagationen (Konflikte sind bei 87 von 103 Instanzen 0, Entscheidungen meist 2).
+        feats = [("L", "Härte L", lambda i, enc: insts[i]["L"], False),
+                 ("N", "Gittergröße N (Zellen)", lambda i, enc: insts[i]["N"], False),
+                 ("qubo_variablen", "QUBO-Variablen nach Preprocessing",
+                  lambda i, enc: Q[f"{solver.lower()}_{enc}"][i]["variables"], True),
+                 ("sat_aufwand", "Aufwand des SAT-Solvers (Propagationen)",
+                  lambda i, enc: insts[i]["sat_propagations"], True)]
+        if solver == "QA":
+            feats.append(("max_chain", "max. Chain-Länge des Embeddings",
+                          lambda i, enc: insts[i]["embedding"][enc].get("max_chain_length", np.nan), False))
+        # Erfolgsrate gegen N und L, cell und edge, Instanzen als Punkte, logistischer Fit
+        for key, xlab, jit in (("N", "Gittergröße N (Zellen)", 0.4), ("L", "Härte L", 0.04)):
+            series = [([insts[i][key] for i in ids], [D[i]["success"] for i in ids],
+                       [D[i]["n_solved"] for i in ids], [D[i]["n_runs"] for i in ids],
+                       *ENC_STYLE[enc][:2], enc) for enc, D in (("cell", DX), ("edge", DY))]
+            scatter_fit(d / solver / f"1_erfolgsrate_vs_{key}.png",
+                        f"RQ1 {solver}{f' ({QA_T} µs)' if solver == 'QA' else ''}: Erfolgsrate gegen "
+                        f"{xlab}\n(alle {len(ids)} Instanzen" + (", nicht einbettbar = ungelöst)"
+                                                                  if solver == "QA" else ")"),
+                        xlab, "Erfolgsrate (gelöste Runs / Runs)", series, "logit", jitter=jit)
+        for fname, xlab, fx, logx in feats:
+            series = []
+            for enc, D in (("cell", DX), ("edge", DY)):
+                pts = [(fx(i, enc), D[i]["tts_qpu"]) for i in ids]
+                pts = [(a, b) for a, b in pts if a is not None and np.isfinite(a)]
+                series.append(([a for a, _ in pts], [b for _, b in pts], None, None,
+                               *ENC_STYLE[enc][:2], enc))
+            scatter_fit(d / solver / f"2_tts99_vs_{fname}.png",
+                        f"RQ1 {solver}{f' ({QA_T} µs)' if solver == 'QA' else ''}: TTS99 {t} gegen "
+                        f"{xlab}\n(nur gelöste Instanzen)",
+                        xlab, f"TTS99 {t} [s]", series, "loglin", logx=logx)
         if solver == "QA":
             for k, fname, lab in (("max_chain_length", "3_max_chain_laenge.png", "max. Chain-Länge"),
                                   ("physical_qubits", "4_physikalische_qubits.png", "physikalische Qubits")):
@@ -510,6 +813,11 @@ def rq1(Q, insts, ids, R, both_emb, out):
                        [(vals["cell"], *ENC_STYLE["cell"][:2], f"cell ({len(vals['cell'])} einbettbar)"),
                         (vals["edge"], *ENC_STYLE["edge"][:2], f"edge ({len(vals['edge'])} einbettbar)")],
                        log=(k == "physical_qubits"))
+    success_combined(Q, insts, ids, d)
+    tts_combined(Q, insts, ids, d)
+    tts_quantile_by_n(Q, insts, ids, d)
+    success_vs_k(Q, insts, ids, d)
+    free_cells_plots(Q, insts, ids, d.parent)
     return rows_by
 
 
@@ -754,8 +1062,11 @@ def annealing(T, best, out):
         # mit CEGAR bei 400 µs: Runs nach den Wiederholungen (gueltiger Zyklus-Lauf)
         r4 = r[r.annealing_time_us == 400].set_index("run_uid")
         c = cr[(cr.arm == arm) & cr.primary].set_index("run_uid")
+        # CEGAR-Varianten nur, wenn der Datensatz QA-Zyklus-Laeufe enthaelt (seit
+        # 2026-11-15 nicht: der einzige QA-Lauf nutzte die fruehere Iterationsregel)
+        branches = ("cegar", "control") if len(c) else ()
         bb = best[(best.arm == arm)].set_index(["run_uid", "branch"])
-        for br in ("cegar", "control"):
+        for br in branches:
             x = r4.copy()
             done = c[c.status == "done"]
             ok = done[f"{br}_success"].astype(bool)
@@ -782,15 +1093,15 @@ def annealing(T, best, out):
             x = r[r.annealing_time_us == t].copy()
             x["t_run_s"] = x.qpu_access_time_us / 1e6
             base_run[t] = run_tts(x)
-        cegar_run = {br: run_tts(res[br]["runs"]) for br in ("cegar", "control")}
+        cegar_run = {br: run_tts(res[br]["runs"]) for br in branches}
         allc = [base_run[t] for t in TIMES] + list(cegar_run.values())
         common_run = [i for i in emb if all(np.isfinite(m[i]) for m in allc)]
         for t in TIMES:
             res["base"][t]["tts_run"] = _gm([base_run[t][i] for i in common_run])
-        for br in ("cegar", "control"):
+        for br in branches:
             res[br]["tts_run"] = _gm([cegar_run[br][i] for i in common_run])
         # Plots
-        for variant in ("ohne_cegar", "mit_cegar"):
+        for variant in ("ohne_cegar", "mit_cegar") if branches else ("ohne_cegar",):
             dd = d / enc / variant
             dd.mkdir(parents=True, exist_ok=True)
             mit = variant == "mit_cegar"
@@ -859,7 +1170,7 @@ def annealing(T, best, out):
                    f"{head}: mittlere Verletzungen pro Run, getrennt\nbester Read jedes Runs",
                    "mittlere Verletzungen im besten Read pro Run")
         res["common"], res["common_run"], res["emb"] = len(common), len(common_run), len(emb)
-        for br in ("cegar", "control"):
+        for br in branches:
             res[br].pop("runs")
         md = [f"# Annealing-Zeit, QA {enc} ({len(emb)} einbettbare Instanzen)", "",
               "| Zeit [µs] | Erfolgsrate | TTS99 pro Read (n = %d) [s] | TTS99 pro Run (n = %d) [s] | "
@@ -870,6 +1181,8 @@ def annealing(T, best, out):
             md.append(f"| {t} | {b['success']:.3f} | {fnum(b['tts_read'])} | {fnum(b['tts_run'])} | "
                       f"{b['coverage']:.2f} | {b['degree']:.2f} | {b['n_cycles']:.2f} | {b['total']:.2f} |")
         for br, lab_b in (("cegar", "400, nach CEGAR"), ("control", "400, Kontrolle")):
+            if br not in branches:
+                continue
             b = res[br]
             md.append(f"| {lab_b} | {b['success']:.3f} | – | {fnum(b['tts_run'])} | {b['coverage']:.2f} | "
                       f"{b['degree']:.2f} | {b['n_cycles']:.2f} | {b['total']:.2f} |")
@@ -878,7 +1191,9 @@ def annealing(T, best, out):
                "Definition (t_read = QPU-Zeit/1000), geometrisches Mittel über die bei allen 5 Zeiten "
                "gelösten Instanzen. TTS99 pro Run: QPU-Zeit aller Aufrufe eines Runs (mit CEGAR inkl. "
                "Zusatziterationen), Erfolg = gelöste Runs, geometrisches Mittel über die überall gelösten "
-               "Instanzen. CEGAR und Kontrolle nur bei 400 µs (cycle_static_local)."]
+               "Instanzen."
+               + (" CEGAR und Kontrolle nur bei 400 µs (cycle_static_local)." if branches else
+                  " Ohne CEGAR-Zeilen: der Datensatz enthaelt keine QA-Zyklus-Laeufe.")]
         (d / "tabellen").mkdir(parents=True, exist_ok=True)
         (d / "tabellen" / f"annealing_{enc}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
         summary[enc] = {"common": len(common),

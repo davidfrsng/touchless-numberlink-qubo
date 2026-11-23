@@ -9,8 +9,10 @@ Gleichschritt bis hoechstens Iteration max_iter:
            Bringt eine Iteration keinen neuen Zyklus, folgt noch genau eine;
            bringt auch die keinen, endet der Zweig.
   control  Basis-QUBO ohne Zyklus-Terme, nur neu gesampelt
-Die Kontrolle macht Iteration i genau dann, wenn cegar Iteration i macht, und
-hoert nach ihrer ersten Loesung auf. Beide Zweige bekommen pro Iteration
+Beide Zweige laufen in jedem Run immer alle Iterationen bis max_iter, im
+Gleichschritt und ohne Abbruch bei einer Loesung (config.ITERATION_RULE =
+"fixed"); erfasst wird die erste geloeste Iteration. Bis 2026-11-14 endeten die
+Zweige vorzeitig, und die Kontrolle zusaetzlich mit cegar. Beide Zweige bekommen pro Iteration
 denselben SA-Seed bzw. dasselbe Re-Embedding-Verfahren (Warmstart vom
 bisherigen Embedding des Zweigs).
 """
@@ -26,6 +28,7 @@ import numpy as np
 from dwave.samplers import SimulatedAnnealingSampler
 
 from qubo import add_cycle_penalty, reconstruct
+from qubo.cycle_log import add_cycle_penalty_log, log_aux_values
 from qubo.cycles import find_genuine_cycles
 
 from final_experiment import embed as E
@@ -35,7 +38,7 @@ from final_experiment.config import (GS_EPS, PARAMS, QA_NUM_READS, SA_NUM_READS,
 from final_experiment.io import BugAbort, dumps, now_iso, sha256_text, write_gz_json
 from final_experiment.model import bqm_sha256, bqm_size, restrict, to_bqm
 
-from .config import BRANCHES
+from .config import BRANCHES, CYCLE_COLORS, CYCLE_TERMS
 
 
 # ---------------------------------------------------------------------------
@@ -48,6 +51,29 @@ def cycle_json(c):
 
 def cycle_key(c):
     return int(c["color"]), frozenset(int(v) for v in c["var_ids"])
+
+
+def expand_all_colors(cycles, var_of, num_colors):
+    """Edge-Encoding, CYCLE_COLORS "all": jeder Zyklus zusaetzlich in jeder anderen
+    Farbe (dieselbe Schleife, also dieselben Gitterkanten). Eine Farbe faellt weg,
+    wenn eine der Kanten in ihr keine Variable hat (Vorverarbeitung). Reihenfolge:
+    pro Zyklus erst die gefundene Farbe, dann die uebrigen aufsteigend. Eine
+    geschlossene Schleife einer Farbe ist nie Teil einer gueltigen Loesung, E_min
+    bleibt also unveraendert."""
+    edge_of = {vid: (a, b) for (a, b, _), vid in var_of.items()}
+    out = []
+    for c in cycles:
+        edges = [edge_of[int(v)] for v in c["var_ids"]]
+        out.append(c)
+        for k in range(num_colors):
+            if k == int(c["color"]):
+                continue
+            vids = [var_of.get((a, b, k)) for a, b in edges]
+            if None in vids:
+                continue
+            out.append({**{x: v for x, v in c.items() if x != "aux_added"},
+                        "color": k, "var_ids": vids})
+    return out
 
 
 def lowest_energy_cycles(model, bqm, ss):
@@ -105,19 +131,24 @@ def base_energies(model, ss):
 def pending_steps(last, status, max_iter):
     """Naechste Schritte eines Runs.
     last:   {zweig: letzte erledigte Iteration} (1 = Basis-Iteration)
-    status: {zweig: Endstatus oder None}
-    Die Kontrolle holt zuerst auf (nur nach einem Abbruch noetig); danach
-    machen beide Zweige gemeinsam die naechste Iteration, die Kontrolle nur,
-    solange sie noch nicht geloest hat."""
+    status: {zweig: Status oder None}
+    ITERATION_RULE "fixed": jeder Zweig laeuft bis max_iter, ein Status (auch
+    "solved") beendet ihn nicht; nur reembed_failed (QA) beendet cegar. Ein
+    zurueckliegender Zweig holt zuerst auf (nur nach einem Abbruch noetig);
+    danach machen beide Zweige gemeinsam die naechste Iteration."""
     c, k = last["cegar"], last["control"]
-    if status["control"] is None and k < c:
+    c_open = status["cegar"] != "reembed_failed" and c < max_iter
+    k_open = k < max_iter
+    if k_open and k < c:
         return [("control", k + 1)]
-    if status["cegar"] is None and c < max_iter:
-        steps = [("cegar", c + 1)]
-        if status["control"] is None:
-            steps.append(("control", c + 1))
-        return steps
-    return []
+    if c_open and c < k:
+        return [("cegar", c + 1)]
+    steps = []
+    if c_open:
+        steps.append(("cegar", c + 1))
+    if k_open:
+        steps.append(("control", k + 1))
+    return steps
 
 
 class RunState:
@@ -131,6 +162,18 @@ class RunState:
         self.max_iter = spec["max_iter"]
         self.unique = spec["instance"].get("unique_solution", False)
         self.P = cycle_penalty(self.enc)
+        # Zyklus-Term: "cascade" (Rosenberg-Kaskade, r - 1 Aux) oder "log"
+        # (qubo/cycle_log.py, ceil(log2 r) - 1 Aux)
+        self.term = spec.get("cycle_term", "cascade")
+        if self.term not in CYCLE_TERMS:
+            raise ValueError(f"Unbekannter Zyklus-Term {self.term!r}")
+        # Farben: "found" = nur die gefundene Farbe, "all" = dieselbe Schleife in
+        # jeder Farbe (nur Edge-Encoding)
+        self.colors = spec.get("cycle_colors", "found")
+        if self.colors not in CYCLE_COLORS:
+            raise ValueError(f"Unbekannte Zyklus-Farben {self.colors!r}")
+        if self.colors == "all" and self.enc != "edge":
+            raise ValueError("cycle_colors 'all' ist nur fuer das Edge-Encoding umgesetzt")
         self.Q, self.next_aux, self.cascades = dict(model.Q), list(model.next_aux), []
         self.penalized = set()
         self.its = {b: [] for b in BRANCHES}
@@ -170,9 +213,13 @@ class RunState:
             self._bqm = to_bqm(self.Q, self.inst, self.enc)
         return self._bqm
 
-    def add_cycles(self, cycles):
-        """Ein Zyklus-Term pro noch nicht bestraftem Zyklus (Rosenberg-Kaskade
-        wie im Hauptlauf). E_min darf sich dadurch nicht aendern."""
+    def add_cycles(self, cycles, expand=True):
+        """Ein Zyklus-Term pro noch nicht bestraftem Zyklus (Term nach self.term;
+        bei self.colors "all" jeder Zyklus in allen Farben, ausser beim Replay
+        bereits aufgezeichneter Terme, expand=False). E_min darf sich dadurch
+        nicht aendern."""
+        if expand and self.colors == "all":
+            cycles = expand_all_colors(cycles, self.model.var_of, self.inst.NUM_COLORS)
         added = []
         for c in cycles:
             key = cycle_key(c)
@@ -180,7 +227,10 @@ class RunState:
                 continue
             var_ids = [int(v) for v in c["var_ids"]]
             a0 = self.next_aux[0]
-            add_cycle_penalty(self.Q, var_ids, self.next_aux, self.P)
+            if self.term == "log":
+                add_cycle_penalty_log(self.Q, var_ids, self.next_aux, self.P)
+            else:
+                add_cycle_penalty(self.Q, var_ids, self.next_aux, self.P)
             aux = list(range(a0, self.next_aux[0]))
             self.cascades.append((var_ids, aux))
             self.penalized.add(key)
@@ -189,13 +239,22 @@ class RunState:
         if added:
             self._bqm = None
             bqm = self.bqm("cegar")
-            e_ref = bqm.energy(restrict(self.model.board_sample(self.ref, self.cascades),
-                                        bqm))
+            e_ref = bqm.energy(restrict(self.ref_sample(), bqm))
             if abs(e_ref - self.e_min) > GS_EPS:
                 raise BugAbort("E_min aendert sich durch einen Zyklus-Term",
                                {"instance": self.spec["instance"]["id"],
                                 "E_ref": e_ref, "E_min": self.e_min})
         return added
+
+    def ref_sample(self):
+        """Referenzloesung ueber alle Variablen des cegar-QUBOs, Aux der Zyklus-Terme
+        auf ihren optimalen Werten (Energie muss E_min sein)."""
+        if self.term == "cascade":
+            return self.model.board_sample(self.ref, self.cascades)
+        s = dict(self.model.board_sample(self.ref))
+        for var_ids, aux in self.cascades:
+            s.update(zip(aux, log_aux_values([s.get(v, 0) for v in var_ids])))
+        return s
 
     def apply(self, branch, it, bqm, ss, extra, raw_rel):
         """Wertet den SampleSet einer Iteration aus und schreibt den Zustand fort."""
@@ -210,26 +269,27 @@ class RunState:
                "lowest_energy_reads": low,
                "qubo_size": bqm_size(bqm, self.model.n_logical),
                "stage_timings": tm, "raw_file": raw_rel, "cycles_added": []}
+        # ITERATION_RULE "fixed": "solved" ab der ersten geloesten Iteration (bleibt),
+        # cegar sonst "exhausted" nach max_iter; kein vorzeitiges Ende. cegar nimmt
+        # in jeder Iteration vor max_iter die neuen Zyklen der Reads mit der
+        # niedrigsten Energie auf (nach einer Loesung liegen diese bei E_min und
+        # sind gueltig, es kommt also nichts dazu).
         if ev["n_valid_ground_states"] > 0:
             self.status[branch] = "solved"
-        elif branch == "cegar":
-            if it >= self.max_iter:
-                self.status["cegar"] = "exhausted"
-            else:
+        if branch == "cegar":
+            if it < self.max_iter:
                 rec["cycles_added"] = (self.add_cycles(list(cycles.values()))
                                        if cycles else [])
-                # Kein neuer Zyklus: noch eine Iteration; zweimal hintereinander
-                # keiner -> Ende (Grund der letzten Iteration).
-                if not rec["cycles_added"] and self.idle_streak() >= 1:
-                    self.status["cegar"] = "no_new_cycle" if cycles else "no_cycle"
+            elif self.status["cegar"] is None:
+                self.status["cegar"] = "exhausted"
         rec["status_after"] = self.status[branch]
         self.its[branch].append(rec)
         self.best[branch] = (board, viol)
         return rec
 
     def fail_reembed(self, it, meta):
-        """cegar-Zweig nicht mehr einbettbar: Zweig endet; die Kontrolle macht
-        diese Iteration dann auch nicht (gleich viele Iterationen)."""
+        """cegar-Zweig nicht mehr einbettbar (nur QA): der cegar-Zweig endet, die
+        Kontrolle laeuft bis max_iter weiter (ITERATION_RULE "fixed")."""
         self.status["cegar"] = "reembed_failed"
         ev = {"event": "reembed_failed", "branch": "cegar", "it": it, "meta": meta}
         self.events.append(ev)
@@ -247,7 +307,7 @@ class RunState:
             raise ValueError(f"Iterations-Records nicht fortlaufend: {b} it {rec['it']} "
                              f"nach {self.last_it(b)}")
         if b == "cegar" and rec["cycles_added"]:
-            again = self.add_cycles(rec["cycles_added"])
+            again = self.add_cycles(rec["cycles_added"], expand=False)
             if len(again) != len(rec["cycles_added"]):
                 raise ValueError("Replay: Zyklus-Terme nicht reproduzierbar")
         self.its[b].append(rec)

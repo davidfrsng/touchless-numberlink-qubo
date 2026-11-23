@@ -9,6 +9,8 @@ Results are written to `results/<name>/<timestamp>/`.
 |---|---|---|
 | [`final_experiment`](final_experiment) | RQ1–RQ3: {cell, edge} × {SA, QA} on 103 instances, QA at five annealing times | yes |
 | [`cycle_static_local`](cycle_static_local) | CEGAR on the lowest-energy reads of failed runs vs. a matched control | yes |
+| [`cycle_static_log`](cycle_static_log) | the same with the logarithmic cycle term (fewer auxiliary variables) | yes |
+| [`cycle_static_log_allcolors`](cycle_static_log_allcolors) | the same, each detected cycle forbidden in all colours (edge encoding, test) | yes |
 | [`cycle_PoC`](cycle_PoC) | cycle proof of concept on an instance whose ground state contains a cycle | yes |
 | [`dataset`](dataset) | joined dataset of `final_experiment` and `cycle_static_local`, and the analysis of the paper | no |
 

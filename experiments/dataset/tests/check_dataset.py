@@ -43,6 +43,9 @@ import final_experiment  # noqa: E402,F401
 import dimod  # noqa: E402
 from final_experiment.model import Model, grid_to_board, load_instance, preprocess, to_bqm  # noqa: E402
 from qubo import add_cycle_penalty  # noqa: E402
+from qubo.cycle_log import add_cycle_penalty_log  # noqa: E402
+import cycle_static_local  # noqa: E402,F401  (setzt die Modulpfade)
+from cycle_static_local.core import expand_all_colors  # noqa: E402
 from qubo.violations import ReadChecker  # noqa: E402
 from dataset import config as C  # noqa: E402
 from dataset.schema import KEYS, TABLES, arrow_schema  # noqa: E402
@@ -206,9 +209,9 @@ def check_records(d, T, man):
     cr = T["cycle_runs"]
     crk = dict(zip(tkey(cr, KEYS["cycle_runs"]), cr.index))
     n_cr = 0
-    for crun in man["sources"]["cycle_runs"]:
-        rd = meta / C.CYCLE_DIR / crun
-        for p in sorted(rd.glob("runs_*.jsonl")):
+    for crun, info in man["sources"]["cycle_runs"].items():
+        rd = meta / info["dir"] / crun
+        for p in [rd / f"runs_{a}.jsonl" for a in info["arms"]]:
             for rec in jl(p):
                 if rec["instance"] not in insts:
                     continue
@@ -326,9 +329,21 @@ def raw_iteration(it, inst_rec, arm_row, cegar_cycles, reads, smp, var):
     if not np.allclose(reads.base_energy.values, base, atol=EPS):
         out.append(f"{tag}: base_energy != neu gebautes Basis-QUBO")
     if it["branch"] == "cegar":
-        Q, na = dict(m.Q), list(m.next_aux)
-        for c in cegar_cycles:
-            add_cycle_penalty(Q, list(c["var_ids"]), na, arm_row["cycle_penalty_P"])
+        # wie RunState: Term nach Variante (Kaskade bzw. log-Term); bei log_allcolors die
+        # Ausloeser-Zyklen in alle Farben erweitert (die Iterationen zeichnen ihre Terme schon
+        # vollstaendig auf); bereits bestrafte Zyklen werden uebersprungen
+        trig_c, added_c = cegar_cycles
+        variant = it.get("cycle_variant") or "cascade"
+        if variant == "log_allcolors":
+            trig_c = expand_all_colors(trig_c, m.var_of, inst.NUM_COLORS)
+        add_term = add_cycle_penalty_log if variant in ("log", "log_allcolors") else add_cycle_penalty
+        Q, na, seen = dict(m.Q), list(m.next_aux), set()
+        for c in list(trig_c) + list(added_c):
+            key = (int(c["color"]), frozenset(int(v) for v in c["var_ids"]))
+            if key in seen:
+                continue
+            seen.add(key)
+            add_term(Q, [int(v) for v in c["var_ids"]], na, arm_row["cycle_penalty_P"])
         bqm = to_bqm(Q, inst, enc)
         if set(bqm.variables) != set(order):
             out.append(f"{tag}: Variablen des neu gebauten CEGAR-QUBOs != Rohdatei")
@@ -384,12 +399,13 @@ def check_raw(d, T, n_sample, all_raw, workers):
     groups = defaultdict(list)
     for i in pick:
         r = it.loc[i]
-        cycles = []
+        cycles = ([], [])                 # (Ausloeser-Zyklen, in frueheren Iterationen hinzugefuegte)
         if r.branch == "cegar":
-            cycles = list(trig[(r.run_uid, r.cycle_run)])
+            prior = []
             for k, ca in added.get((r.run_uid, r.cycle_run), []):
                 if k < r.it:
-                    cycles += ca
+                    prior += ca
+            cycles = (list(trig[(r.run_uid, r.cycle_run)]), prior)
         ak = (r.instance, r.arm, -1 if pd.isna(r.annealing_time_us) else int(r.annealing_time_us))
         ir = inst.loc[r.instance].to_dict()
         ir["instance"] = r.instance
@@ -498,8 +514,8 @@ def check_derived(d, T):
                 if abs(a - row[f"arpd_best_{br}_pct"]) > 1e-9:
                     issue(f"cycle_instance_arm {k}: arpd_best_{br}_pct")
                 qa = k[1].startswith("qa_")
-                tr = np.mean(t[f"{br}_qpu_access_time_us_total"] / 1e6 if qa
-                             else t[f"{br}_cpu_time_s_total"])
+                tr = np.mean(t[f"{br}_qpu_access_time_us_to_solve"] / 1e6 if qa
+                             else t[f"{br}_cpu_time_s_to_solve"])
                 s = ok.mean()
                 tts = math.inf if s <= 0 else (tr if s >= 1 else tr * LN01 / math.log1p(-s))
                 if not (tts == row[f"tts99_{br}_s"] or abs(tts - row[f"tts99_{br}_s"]) < 1e-9 * tts):

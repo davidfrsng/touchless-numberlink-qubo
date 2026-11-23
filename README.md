@@ -1,7 +1,8 @@
-# Flow Free as a QUBO: Cell vs. Edge Encoding under Simulated and Quantum Annealing
+# Touchless Numberlink as a QUBO: Dynamic Cycle Elimination for Formal Correctness and Solution Quality
 
 This repository contains the code, instances and analysis of the paper. It
-formulates the puzzle **Flow Free** as a QUBO in two encodings (*cell* and
+formulates **Touchless Numberlink**, a variant of the puzzle behind the game
+Flow Free, as a QUBO in two encodings (*cell* and
 *edge*), solves it with **simulated annealing** (SA, `dwave-samplers`) and
 **quantum annealing** (QA, D-Wave `Advantage2_system1`), uses a **SAT**
 solver (Glucose3) as exact reference, and removes disconnected cycles with
@@ -14,6 +15,8 @@ solver (Glucose3) as exact reference, and removes disconnected cycles with
 | Limits of QA (chain length, hardness, embeddability) | [`experiments/final_experiment`](experiments/final_experiment) |
 | CEGAR for Formal Correctness | [`experiments/cycle_PoC`](experiments/cycle_PoC) (ground state contains a cycle) |
 | CEGAR for Solution Quality | [`experiments/cycle_static_local`](experiments/cycle_static_local) (CEGAR on failed runs vs. a matched control) |
+| CEGAR with fewer auxiliary variables | [`experiments/cycle_static_log`](experiments/cycle_static_log) (same experiment, logarithmic cycle term) |
+| CEGAR forbidding each cycle in all colours (edge, test) | [`experiments/cycle_static_log_allcolors`](experiments/cycle_static_log_allcolors) |
 | Hyperparameters (penalties, SA, QA) | [`experiments/*_tuning_*`](experiments/run_all_tuning) |
 
 All results of the paper are computed from one joined dataset
@@ -31,8 +34,9 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Python 3.10 or newer (tested with 3.11 and 3.12). On Windows, run Python in
-UTF-8 mode (`set PYTHONUTF8=1` or `python -X utf8 …`).
+All runs of the paper used Python 3.12.3 with the exact package versions in
+`requirements.txt`. On Windows, run Python in UTF-8 mode (`set PYTHONUTF8=1` or
+`python -X utf8 …`).
 
 **D-Wave token.** Only the QA parts need a D-Wave Leap API token. The paper
 experiments (`final_experiment`, `cycle_static_local`, `cycle_PoC`) read it
@@ -55,18 +59,31 @@ python src/variables_theoretical.py                            # variable counts
 |---|---|---|
 | 1 Hyperparameters | `python experiments/run_all_tuning/run.py` | token (QA stages) |
 | 2 Main experiment | `sbatch slurm/final_main.sbatch` | token, ~6 h on 12 cores |
-| 3 CEGAR on failed runs | `sbatch slurm/cycle_static_local.sbatch` | token, raw data of step 2 |
+| 3 CEGAR on failed runs (SA) | `sbatch slurm/cycle_static_local.sbatch --arms=sa_cell` (and `--arms=sa_edge`) | raw data of step 2 |
+| 3b Same with the logarithmic cycle term | `sbatch slurm/cycle_static_log.sbatch --arms=sa_edge` (and `--arms=sa_cell`) | raw data of step 2 |
+| 3c Same, each cycle in all colours (edge) | `sbatch slurm/cycle_static_log_allcolors.sbatch --arms=sa_edge` | raw data of step 2 |
 | 4 Cycle proof of concept | `sbatch slurm/cycle_poc_full.sbatch` | token |
 | 5 Joined dataset | `sbatch slurm/dataset.sbatch` | raw data of steps 2 and 3 |
-| 6 Analysis, figures, tables | `python experiments/dataset/analysis.py [<dataset_dir>]` and `python experiments/cycle_PoC/analysis.py` | dataset (step 5) |
+| 6 Analysis, figures, tables | `python src/final_experiment/analyze.py results/final_experiment/<run> --qa-time=400`, then `python experiments/dataset/analysis.py [<dataset_dir>]`, `python experiments/dataset/paper_figures.py . <out_dir>` and `python experiments/cycle_PoC/analysis.py` | runs of step 2, dataset (step 5) |
 
 The Slurm scripts were written for the LMU CIP pool cluster; each one only
-calls the corresponding `experiments/<name>/run.py`, which also runs locally.
-The pre-registered statistics of the main run are computed by
-`python src/final_experiment/analyze.py <run_dir>`.
+calls the corresponding `experiments/<name>/run.py`, which also runs locally,
+and ends with the check of the run against its raw data. The pre-registered
+statistics of the main run are computed by
+`python src/final_experiment/analyze.py <run_dir>`; the paper compares the
+solvers at 400 µs (`--qa-time=400`), and `analysis.py` checks its numbers against
+that output.
+
+**What reproduces exactly.** SA uses fixed seeds; with the pinned versions,
+steps 2, 3 and 3b give the same reads bit by bit (the SA arms of step 3 were
+checked against an earlier run on every shared iteration). QA on real hardware
+is stochastic: a rerun reproduces the results statistically, not read by read.
+CEGAR on failed runs (step 3) is evaluated for SA only; the only QA run of it
+used an earlier iteration rule and is not part of the dataset (see
+[`experiments/cycle_static_local/README.md`](experiments/cycle_static_local/README.md)).
 
 **Data.** The joined dataset (every read of every run with its bitstring, all
-parameters, instances, embeddings and the original run records; ~400 MB,
+parameters, instances, embeddings and the original run records; ~590 MB,
 Parquet) is not part of the repository because of its size and is available on
 request. Place it in
 `results/dataset/` to rerun step 6 without any QPU access. The repository
@@ -88,12 +105,17 @@ results and the summaries of the cycle proof of concept.
   degree consistency) remove (cell, colour) pairs before the QUBO is built.
 - **CEGAR:** the QUBO cannot forbid closed loops that are disconnected from the
   terminals. Ground-state reads are verified; genuine cycles are forbidden by a
-  no-good term (Rosenberg cascade) and the solver resamples.
+  no-good term and the solver resamples. The no-good is a Rosenberg cascade
+  (`r - 1` auxiliary variables for a cycle of `r` variables) or, in
+  `cycle_static_log`, a term with `ceil(log2 r) - 1` auxiliary variables
+  ([`src/qubo/cycle_log.py`](src/qubo/cycle_log.py)).
 - **Verification:** coverage, endpoints, degree and connectivity; only verified
   solutions count as solved.
 - **Metrics:** success rate (Wilson 95 % CI), ground-state probability per read
   `p_gs`, `TTS99 = t_read · ln(0.01) / ln(1 − p_gs)`, ARPD, chain length,
-  physical qubits; paired tests (Wilcoxon signed-rank, exact McNemar, Holm).
+  physical qubits; paired tests (Wilcoxon signed-rank, exact McNemar). The
+  tables give uncorrected p-values and, for the pre-registered tests of the
+  main run, also Holm-corrected ones.
 
 The full specification of the main experiment is
 [`experiments/final_experiment/METHODS.md`](experiments/final_experiment/METHODS.md);
@@ -110,14 +132,15 @@ the Hamiltonians of both encodings are written out in
 | `slurm/` | job scripts for the cluster runs |
 | `results/` | analysis output and tuning results (see [`results/README.md`](results/README.md)) |
 | `docs/` | Hamiltonians of both encodings |
-| `lean/` | Lean 4 proof of the reduction from Zig-Zag Numberlink to Flow Free (NP-completeness, see [`lean/README.md`](lean/README.md)) |
+| `lean/` | Lean 4 proof of the reduction from Zig-Zag Numberlink to Touchless Numberlink (NP-completeness, see [`lean/README.md`](lean/README.md)) |
 
 ## Tests
 
 ```bash
 python experiments/dataset/tests/test_violations.py                   # violation definitions (3 tests need the raw run data)
 python experiments/dataset/tests/test_build.py                        # dataset builder
-python experiments/cycle_static_local/tests/test_core.py              # CEGAR vs. control core
+python experiments/cycle_static_local/tests/test_core.py              # CEGAR vs. control core (both cycle terms)
+python experiments/cycle_static_log/tests/test_log_term.py            # logarithmic cycle term, exhaustive
 python experiments/final_experiment/tests/audit_run.py <run_dir>       # main run vs. raw SampleSets
 python experiments/cycle_static_local/tests/check_run.py <run_dir>     # cycle run vs. raw SampleSets
 python experiments/dataset/tests/check_dataset.py <dataset_dir>        # dataset vs. records and raw data

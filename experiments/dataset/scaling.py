@@ -9,6 +9,9 @@ Scatter of the single instances with a fitted curve per encoding:
   robustness iterations), since ARPD has no upper bound and levels off (no linear trend).
   ARPD is relative to E_min of the respective encoding, so cell and edge values are not
   directly comparable, only their trends.
+- correct cells of the best read (QA only, korrekte_zellen_vs_N_qa.png): fraction of the free
+  cells that carry the colour of the solution in the lowest-energy read, mean over the runs;
+  independent of the energy scale, so cell and edge are comparable. LOWESS as for the ARPD.
 - TTS99 [s] per read (SA: CPU time, QA: QPU access time; different time bases, so only the
   trend within a solver is meaningful): exponential scaling fit, i.e. least squares of
   log10 TTS on x, over the solved instances only (unsolved = infinite, not plotted).
@@ -30,7 +33,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy import stats
+from scipy import optimize, stats
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -55,7 +58,10 @@ def load():
     ia = pd.read_parquet(d / "instance_arm.parquet",
                          columns=["instance", "arm", "annealing_time_us", "embeddable", "n_runs",
                                   "n_solved", "success_rate", "arpd_best_pct", "tts99_s"])
-    inst = pd.read_parquet(d / "instances.parquet", columns=["instance", "N", "L"])
+    inst = pd.read_parquet(d / "instances.parquet", columns=["instance", "N", "L", "free_cells"])
+    it = pd.read_parquet(d / "iterations.parquet",
+                         columns=["instance", "arm", "annealing_time_us", "branch", "best_correct_cells"])
+    it = it[it.branch == "base"]                     # main run: lowest-energy read of each run
     rows = {}
     for solver in ("sa", "qa"):
         for enc, *_ in ENC:
@@ -65,6 +71,9 @@ def load():
             assert len(r) == 103 and r.instance.is_unique and (r.n_runs == 10).all(), arm
             r["tts99_s"] = r.tts99_s.where(np.isfinite(r.tts99_s))      # unsolved (inf) -> not plotted
             assert r.tts99_s.notna().sum() == SOLVED[arm], arm
+            b = it[(it.arm == arm) & ((it.annealing_time_us == QA_T) if solver == "qa"
+                                      else it.annealing_time_us.isna())]
+            r["correct_frac"] = r.instance.map(b.groupby("instance").best_correct_cells.mean()) / r.free_cells
             rows[arm] = r
     return rows
 
@@ -104,9 +113,27 @@ def _curve(m, xv, yv, k, n, grid):
     if m == "tts":                                   # exponential scaling: log10 TTS linear in x
         lr = stats.linregress(xv, np.log10(yv))
         return lr.slope, lr.intercept, None, 10 ** (lr.intercept + lr.slope * grid), lr.rvalue ** 2, True
+    r2 = lambda fitted: 1 - np.sum((yv - fitted) ** 2) / np.sum((yv - yv.mean()) ** 2)  # noqa: E731
+    if m == "frac_logit":                            # fractional logit: quasi-binomial ML, y in [0, 1]
+        def nll(p):
+            q = 1.0 / (1.0 + np.exp(-np.clip(p[0] + p[1] * xv, -30, 30)))
+            q = np.clip(q, 1e-12, 1 - 1e-12)
+            return -np.sum(yv * np.log(q) + (1 - yv) * np.log(1 - q))
+        res = optimize.minimize(nll, x0=[0.0, 0.0], method="BFGS")
+        a, b = res.x
+        h = lambda t: 1.0 / (1.0 + np.exp(-(a + b * t)))  # noqa: E731
+        return b, a, None, h(grid), r2(h(xv)), bool(res.success)
+    if m == "linear":
+        lr = stats.linregress(xv, yv)
+        return lr.slope, lr.intercept, None, lr.intercept + lr.slope * grid, lr.rvalue ** 2, True
+    if m == "exp":                                   # a * exp(b x), nonlinear least squares
+        pos = yv > 0                                 # start from the log-linear fit
+        lr = stats.linregress(xv[pos], np.log(yv[pos]))
+        (a, b), _ = optimize.curve_fit(lambda t, a, b: a * np.exp(b * t), xv, yv,
+                                       p0=(np.exp(lr.intercept), lr.slope), maxfev=20000)
+        return b, a, None, a * np.exp(b * grid), r2(a * np.exp(b * xv)), True
     curve, fitted = lowess(xv, yv, grid)
-    r2 = 1 - np.sum((yv - fitted) ** 2) / np.sum((yv - yv.mean()) ** 2)
-    return None, None, None, curve, r2, True
+    return None, None, None, curve, r2(fitted), True
 
 
 def fit(r, x, m, col):
@@ -122,10 +149,11 @@ def fit(r, x, m, col):
           for i in (rng.integers(0, len(xv), len(xv)) for _ in range(BOOT))]
     band = np.percentile(np.vstack([b[3] for b in bs]), [2.5, 97.5], axis=0)
     ci = lambda v: np.percentile([u for u in v if u is not None and np.isfinite(u)], [2.5, 97.5])
-    s_lo, s_hi = ci([b[0] for b in bs]) if m != "arpd" else (None, None)
+    s_lo, s_hi = ci([b[0] for b in bs]) if m not in ("arpd", "correct") else (None, None)
     x_lo, x_hi = ci([b[2] for b in bs]) if m == "success" else (None, None)
     rho, p = stats.spearmanr(xv, yv)
-    par = {"model": {"success": "logistic", "arpd": "lowess", "tts": "log-linear"}[m], "n": len(xv),
+    par = {"model": {"success": "logistic", "tts": "log-linear", "frac_logit": "fractional logit",
+                     "linear": "linear", "exp": "exponential"}.get(m, "lowess"), "n": len(xv),
            "slope": slope, "slope_ci_lo": s_lo, "slope_ci_hi": s_hi, "intercept": icpt,
            "x50": x50, "x50_ci_lo": x_lo, "x50_ci_hi": x_hi, "fit_quality": quality,
            "converged": conv, "spearman_rho": rho, "spearman_p": p}
@@ -180,19 +208,39 @@ def plot_combined(out, rows, labels=True):
 ZOOMS = (("qa", "N", (24, 70), (0, 0.8)),)     # (solver, x, xlim, ylim): curves only, no points
 
 
-def plot_zoom(out, rows, labels=True, bands=(True, False), fname=None):
-    """Success-rate fits (with and without their bands, no instance points) on a zoomed axis
-    range; fname overrides the file name (paper figure, one zoom and one band setting)."""
+def stats_label(name, par):
+    """Legend label with Spearman rho and its p-value (paper figures)."""
+    p = par["spearman_p"]
+    return (f"{name} ($\\rho$ = {par['spearman_rho']:.2f}".replace("-", "−") + ", "
+            + ("$p$ < 0.001)" if p < 0.001 else f"$p$ = {p:.3f})"))
+
+
+def plot_zoom(out, rows, labels=True, bands=(True, False), fname=None, points=False, stats=False):
+    """Success-rate fits (with and without their bands) on a zoomed axis range; fname overrides
+    the file name (paper figure, one zoom and one band setting). points=True adds the success
+    rate of every instance (jittered in N; the y range then extends to 1). stats=True puts
+    Spearman rho and its p-value into the legend."""
     for (solver, x, xlim, ylim), with_band in ((z, b) for z in ZOOMS for b in bands):
         with plt.rc_context(RC):
             fig, ax = plt.subplots(figsize=(6.4, 6.4))
             for enc, color, mk, name in ENC:
-                grid, yv, band, _ = fit_cached(rows, f"{solver}_{enc}", x, "success", "success_rate")
+                grid, yv, band, par = fit_cached(rows, f"{solver}_{enc}", x, "success", "success_rate")
+                lab = stats_label(name, par) if stats else name
+                if stats:
+                    print(f"{fname}: {enc} n = {par['n']}, rho = {par['spearman_rho']:.4f}, "
+                          f"p = {par['spearman_p']:.3g}, McFadden R2 = {par['fit_quality']:.3f}")
                 if with_band:
                     ax.fill_between(grid, band[0], band[1], color=color, alpha=0.2, lw=0, zorder=1)
-                ax.plot(grid, yv, "-", color=color, lw=2.0, zorder=3, label=name)
+                if points:
+                    r = rows[f"{solver}_{enc}"]
+                    jit = np.random.default_rng(0).uniform(-0.4, 0.4, len(r))            # fixed, reproducible
+                    ax.scatter(r[x] + jit, r.success_rate, s=16, marker=mk, color=color, alpha=0.45, lw=0,
+                               zorder=2)
+                ax.plot(grid, yv, "-", color=color, lw=2.0, zorder=3, label=None if points else lab)
+                if points:
+                    ax.plot([], [], "-" + mk, color=color, lw=2.0, ms=5, label=lab)     # legend handle
             ax.set_xlim(*xlim)
-            ax.set_ylim(*ylim)
+            ax.set_ylim(*((-0.03, 1.03) if points else ylim))
             if labels:
                 ax.set_xlabel(dict(XS)[x])
                 ax.set_ylabel("Success rate")
@@ -203,6 +251,36 @@ def plot_zoom(out, rows, labels=True, bands=(True, False), fname=None):
             fig.savefig(out / (fname or f"erfolgsrate_vs_{x}_{solver}_zoom{'' if with_band else '_ohne_band'}.png"),
                         dpi=300)
             plt.close(fig)
+
+
+CORRECT_FITS = (("correct", ""), ("frac_logit", "_logit"), ("linear", "_linear"), ("exp", "_exp"))
+
+
+def plot_correct(out, rows, labels=True, model="correct", suffix=""):
+    """QA: fraction of correctly coloured free cells in the lowest-energy read vs. N (embeddable
+    instances, mean over the runs). Independent of the energy scale, so cell and edge are
+    comparable, unlike the ARPD. Fit: LOWESS as for the ARPD (model "correct"), or a fractional
+    logit, a straight line or an exponential decay; bootstrap band in every case."""
+    with plt.rc_context(RC):
+        fig, ax = plt.subplots(figsize=(6.4, 6.4))
+        for enc, color, mk, name in ENC:
+            r = rows[f"qa_{enc}"].dropna(subset=["correct_frac"])
+            jit = np.random.default_rng(0).uniform(-0.4, 0.4, len(r))                # fixed, reproducible
+            ax.scatter(r.N + jit, r.correct_frac, s=16, marker=mk, color=color, alpha=0.45, lw=0, zorder=2)
+            grid, yv, band, _ = fit_cached(rows, f"qa_{enc}", "N", model, "correct_frac")
+            ax.fill_between(grid, band[0], band[1], color=color, alpha=0.2, lw=0, zorder=1)
+            ax.plot(grid, yv, "-", color=color, lw=2.0, zorder=3)
+            ax.plot([], [], "-" + mk, color=color, lw=2.0, ms=5, label=name)          # legend handle
+        ax.set_ylim(0, 1.03)
+        if labels:
+            ax.set_xlabel(dict(XS)["N"])
+            ax.set_ylabel("Correct cells of the best read")
+        ax.grid(alpha=0.3)
+        ax.legend(loc="lower left", frameon=True, framealpha=0.9, fontsize=11)
+        fig.tight_layout(pad=0.3)
+        fig.tight_layout(pad=0.3)
+        fig.savefig(out / f"korrekte_zellen_vs_N_qa{suffix}.png", dpi=300)
+        plt.close(fig)
 
 
 def plot(rows, out, labels=True):
@@ -264,6 +342,8 @@ def check(rows):
             assert abs(f["x50"] - ref.loc[name, "x50"]) < 1e-6 * abs(ref.loc[name, "x50"]), (enc, x)
     for arm, want in (("sa_cell", 0.436), ("sa_edge", 0.799), ("qa_cell", 0.149), ("qa_edge", 0.219)):
         assert abs(rows[arm].success_rate.mean() - want) < 5e-4, arm     # RQ2 table, all 103
+    for arm, want in (("qa_cell", 0.462), ("qa_edge", 0.460)):         # RQ2 table, embeddable
+        assert abs(rows[arm].correct_frac.mean() - want) < 5e-4, arm
 
 
 def main():
@@ -274,12 +354,17 @@ def main():
         plot(rows, Path(paper), labels=False)
         plot_combined(Path(paper), rows, labels=False)
         plot_zoom(Path(paper), rows, labels=False)
+        for model, suffix in CORRECT_FITS:
+            plot_correct(Path(paper), rows, labels=False, model=model, suffix=suffix)
         print("paper plots ->", paper)
         return
     out = ROOT / "results" / "final_dataset_analysis" / "scaling"
     t = plot(rows, out)
     plot_combined(out, rows)
     plot_zoom(out, rows)
+    plot_zoom(out, rows, bands=(False,), fname="erfolgsrate_vs_N_qa_zoom_punkte.png", points=True)
+    for model, suffix in CORRECT_FITS:
+        plot_correct(out, rows, model=model, suffix=suffix)
     (out / "tabellen").mkdir(exist_ok=True)
     for old in ("scaling.md", "scaling.csv"):                     # replaced by scaling_fits.*
         (out / "tabellen" / old).unlink(missing_ok=True)

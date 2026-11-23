@@ -2,7 +2,7 @@
 
 Only the results that the paper reports are versioned here. Experiment runs
 write to `results/<experiment>/<timestamp>/`; the large runs (`final_experiment`,
-`cycle_static_local`) and the joined dataset (`results/dataset/`, ~400 MB) are
+`cycle_static_local`, `cycle_static_log`, `cycle_static_log_allcolors`) and the joined dataset (`results/dataset/`, ~590 MB) are
 distributed separately (see the top-level [`README.md`](../README.md)).
 
 | Folder | Contents | Produced by |
@@ -23,8 +23,11 @@ distributed separately (see the top-level [`README.md`](../README.md)).
 | `RQ2/` | SA vs. QA per encoding: success rate per instance and vs. max chain length; tables |
 | `limitations/` | limits of QA: success rate and TTS99 vs. max chain length, number of variables, grid size `N` and hardness `L`; predictor table and limits table |
 | `preprocessing/` | QUBO variables before and after preprocessing |
-| `annealing_experiment/` | success rate, TTS99 and violations vs. the five annealing times, without and with CEGAR |
-| `cegar_vs_control/` | CEGAR vs. matched control on failed runs per arm: cycles, success rate, ARPD, TTS99, and success rate and cycles over the iterations |
+| `annealing_experiment/` | QA: success rate, TTS99 and violations vs. the five annealing times |
+| `cegar_vs_control/` | CEGAR (cascade term, as in the paper) vs. matched control on failed SA runs, per encoding: cycles, success rate, ARPD, TTS99, success rate and cycles over the iterations, and over the iterations: violations of the best read (`7`: degree, coverage, cycles), distinct cycles found in all lowest-energy reads and added to the QUBO (`8`), QUBO size relative to the base QUBO (`9`), ARPD of the best read (`10`), SA CPU time per iteration (`11`) and, for edge, cycles of the best read in the edge view, as CEGAR detects them, next to the board view (`12`) |
+| `cegar_log_vs_control/` | the same for CEGAR with the logarithmic cycle term (`cycle_static_log`), both encodings |
+| `cegar_log_allcolors_vs_control/` | the same for CEGAR with the logarithmic term, every cycle forbidden in all colours (`cycle_static_log_allcolors`), edge only |
+| `cegar_variants/<arm>/` | plots 1–13 of `cegar_vs_control/` with the control and all CEGAR variants in one plot (7: three panels; 11 and 13: each variant with the control of its own run, since run times differ between runs), plus `14_zyklen_ungeloeste_runs_vs_iteration.png`: cycles in the lowest-energy read of each iteration, unsolved runs only |
 | `scaling/` | success rate (logistic fit, x50), ARPD (LOWESS) and TTS99 (log-linear) vs. grid size `N` and hardness `L` for SA and QA, both encodings, with 95% bootstrap bands; fit table in `tabellen/` (`experiments/dataset/scaling.py`) |
 | `plots_staged/` | CEGAR vs. control plots that were taken out of the paper (cactus plots of SA cell, cycles over the iterations); written by `experiments/dataset/paper_figures.py` |
 | `cycle_6x5_PoC/` | proof figure (ground states of the cycle instance), per-batch and per-run results, tables |

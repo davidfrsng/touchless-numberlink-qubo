@@ -17,8 +17,8 @@ additional reads.
 | scope | every failed run (`no_ground_state`) of SA cell/edge and of QA cell/edge at 400 µs |
 | trigger | genuine cycles (`find_genuine_cycles`) in **all distinct lowest-energy reads** of the previous iteration, deduplicated |
 | CEGAR branch | base QUBO + one cycle term per cycle not yet penalised (P = A, cascade M_ros = 2P), resample |
-| stop without new cycle | if an iteration yields no new cycle, exactly one more iteration follows; if that one yields none either, the branch ends |
-| control branch | base QUBO without cycle terms, resampled in iteration `i` exactly when CEGAR runs iteration `i`; stops at its first solution |
+| control branch | base QUBO without cycle terms, resampled in every iteration |
+| iteration rule | `ITERATION_RULE = "fixed"`: both branches always run all iterations 2..10 in lockstep, with no stop at a solution or without a new cycle (equal budget); a branch counts as solved from its first solved iteration. Runs up to 2026-11-14 used `with_cegar`: CEGAR stopped at a solution, at iteration 10 or after two iterations without a new cycle, and the control stopped at its own solution **and whenever CEGAR stopped**, so it got no further iterations once CEGAR had solved a run, which favoured CEGAR when counting solved runs |
 | iterations | at most 10 per run, iteration 1 included |
 | re-embedding (QA) | per iteration, warm start from the branch's previous embedding, parameters and seeds as in the main run |
 | SA | seed `42 + r + 1000(i − 1)`, same seed in both branches; beta range fixed to the default range of the **base** QUBO in both branches |
@@ -34,15 +34,14 @@ it = 1: SampleSet of the main run (base QUBO)
         Z = genuine cycles in the lowest-energy reads
         Z empty -> no_trigger
 CEGAR:  Q = base + H_cycle(Z)
-for it = 2 .. 10 while CEGAR is not finished:
+for it = 2 .. 10 (always, both branches):
     CEGAR:   sample on Q
-             valid read at E_min                 -> solved
-             it = 10                             -> exhausted
-             new cycles in the lowest-energy reads -> Q += H_cycle(new cycles)
-             no new cycle twice in a row         -> no_cycle / no_new_cycle
-    control: (if not solved yet) sample on the base QUBO
-             valid read at E_min                 -> solved
-QA: CEGAR QUBO no longer embeddable -> reembed_failed (control skips that iteration)
+             valid read at E_min                 -> solved (kept from the first solved iteration)
+             it < 10: new cycles in the lowest-energy reads -> Q += H_cycle(new cycles)
+             it = 10 and never solved            -> exhausted
+    control: sample on the base QUBO
+             valid read at E_min                 -> solved (kept), otherwise unsolved
+QA: CEGAR QUBO no longer embeddable -> reembed_failed (only CEGAR stops)
 ```
 
 Any energy below `E_min`, any valid read different from the reference solution
@@ -50,30 +49,32 @@ and any change of `E_min` by a cycle term is a code error and aborts the run.
 
 ## Runs
 
-| Run directory (`results/cycle_static_local/`) | Arms used |
-|---|---|
-| `2026-10-19_15-19-14` | QA cell, QA edge |
-| `2026-10-20_13-38-17_job224682` | SA cell |
-| `2026-10-20_13-38-17_job224683` | SA edge |
+| Run directory (`results/cycle_static_local/`) | Arms used | Iteration rule |
+|---|---|---|
+| `2026-11-14_16-03-10_job228753` | SA cell | `fixed` |
+| `2026-11-14_16-03-10_job228754` | SA edge | `fixed` |
 
-The SA arms of the first run used the automatic beta range of the CEGAR QUBO,
-which the cycle terms shifted; they were rerun with the fixed base-QUBO range.
-The first run's SA arms remain in the dataset as a sensitivity variant
-(`sa_temperature = auto`, `primary = false`).
+With identical seeds, these SA runs reproduce the earlier SA runs bit by bit on
+every iteration both share (checked), so only the control's missing iterations
+were added. The QA arms ran only once (`2026-10-19_15-19-14`) with the earlier
+rule `with_cegar`, in which the control also stopped whenever CEGAR stopped; no
+QPU time was left for a rerun, so they are used neither in the dataset nor in
+the paper.
 
 ## Results
 
-Runs with a trigger; solved runs per branch (run level, exact McNemar):
+Runs with a trigger; a branch counts as solved if one of its iterations has a
+valid read at `E_min`. `p`: Wilcoxon signed-rank over the per-instance success
+rates (paired, uncorrected).
 
-| Arm | failed runs | with trigger | solved CEGAR | solved control | only CEGAR / only control | p |
-|---|---|---|---|---|---|---|
-| SA cell | 581 | 555 | 174 | 91 | 107 / 24 | 1e-13 |
-| SA edge | 207 | 201 | 107 | 87 | 43 / 23 | 0.019 |
-| QA cell | 827 | 180 | 3 | 0 | 3 / 0 | 0.25 |
-| QA edge | 744 | 176 | 16 | 6 | 11 / 1 | 0.006 |
+| Arm | rule | failed runs | with trigger | solved CEGAR | solved control | only CEGAR / only control | instances CEGAR / control better | p |
+|---|---|---|---|---|---|---|---|---|
+| SA cell | `fixed` | 581 | 555 | 192 | 147 | 68 / 23 | 22 / 3 | 0.0004 |
+| SA edge | `fixed` | 207 | 201 | 109 | 120 | 10 / 21 | 4 / 9 | 0.055 |
 
-Paired per instance, the advantage is significant for SA and not for QA; all
-instance-level tests, cycles, ARPD and TTS99 are in
+CEGAR improves SA on the cell encoding, but not on the edge encoding: there,
+the penalized cycles do not come back, but new cycles at other places or in
+other colours keep appearing. Cycles, ARPD and TTS99 per arm are in
 `results/final_dataset_analysis/cegar_vs_control/` and `report.md`.
 
 ## Running
@@ -113,7 +114,11 @@ calls sequential), `finalize`. `--resume` continues QA within a run
 - `tests/test_core.py`: branch schedule, cycles in the lowest-energy reads,
   cycle terms keep `E_min`, status logic, resume from records, triggers on
   real data of the main run.
-- `tests/check_run.py <run_dir>`: completeness, lockstep of the branches, status
-  logic, every metric recomputed from the raw data (CEGAR QUBO rebuilt
-  independently), seeds, annealing time, embedding coverage; runs
-  automatically at the end of the Slurm job.
+- `tests/check_run.py <run_dir>`: completeness, number of iterations per branch,
+  status logic (for the run's iteration rule), every metric recomputed from the
+  raw data (CEGAR QUBO rebuilt independently with the run's cycle term), seeds,
+  annealing time, embedding coverage; runs automatically at the end of the
+  Slurm job.
+
+The variant with the logarithmic cycle term is
+[`cycle_static_log`](../cycle_static_log/README.md) (`--cycle_term=log`).

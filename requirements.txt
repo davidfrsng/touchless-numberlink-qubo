@@ -1,25 +1,28 @@
-# Flow Free QUBO - complete dependencies for the whole project.
+# Flow Free QUBO - dependencies of the whole project.
 # Install everything in one step:  pip install -r requirements.txt
 #
-# Covers the experiments (src/ + experiments/), the dataset, the statistical
-# evaluation and plotting. Python 3.10+ recommended.
+# Pinned to the exact versions of the environment in which every run of the
+# paper was computed (LMU CIP cluster, Python 3.12.3). With these versions and
+# the fixed seeds, the SA runs are reproduced bit by bit; QA results on real
+# hardware are stochastic and reproducible only statistically.
 
 # --- QUBO / annealing (D-Wave Ocean) ---
-dimod>=0.12              # BQM / QUBO data model
-dwave-samplers>=1.2      # Simulated Annealing (neal) - CPU, no token needed
-dwave-system>=1.25       # D-Wave QPU access (Quantum Annealing) - needs token
-minorminer>=0.2          # minor embedding onto the Zephyr topology
+dimod==0.12.21              # BQM / QUBO data model
+dwave-samplers==1.7.0       # simulated annealing - CPU, no token needed
+dwave-system==1.34.0        # D-Wave QPU access (quantum annealing) - needs a token
+dwave-cloud-client==0.14.4  # QPU connection used by dwave-system
+minorminer==0.2.21          # minor embedding onto the Zephyr topology
 
 # --- classical reference solver ---
-python-sat>=0.1.8.dev    # PySAT / Glucose3 (SAT reference + CEGAR)
+python-sat==1.9.dev16       # PySAT / Glucose3 (SAT reference)
 
 # --- graph / numerics / stats / plots ---
-networkx>=3.0            # grid and QUBO graphs
-numpy>=1.24              # numerics
-scipy>=1.10              # Wilcoxon / McNemar (binomtest) significance tests
-pandas>=2.1              # dataset tables (results/dataset)
-pyarrow>=14              # Parquet files of the dataset
-matplotlib>=3.6          # result plots
+networkx==3.6.1             # grid and QUBO graphs
+numpy==2.4.4                # numerics
+scipy==1.17.1               # Wilcoxon / McNemar significance tests
+pandas==3.0.6               # dataset tables
+pyarrow==26.0.0             # Parquet files of the dataset
+matplotlib==3.10.9          # result plots
 
-# --- config ---
-python-dotenv>=1.0       # reads the D-Wave token from .env
+# --- config (only the tuning experiments and single-instance solvers) ---
+python-dotenv>=1.0          # reads the D-Wave token from a local .env

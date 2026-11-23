@@ -1,15 +1,18 @@
 # Auswertung auf dem Datensatz
 
-## CEGAR gegen Kontrolle (gueltige Laeufe, Instanzen gepaart)
+## CEGAR gegen Kontrolle (Instanzen gepaart)
 
-| Arm | Instanzen | Runs | Zyklen bester Read C / K | p | Erfolgsrate C / K | p | ARPD C / K [%] | p | TTS beide endlich: C schneller / langsamer, p | nur C / nur K endlich, p |
-|---|---|---|---|---|---|---|---|---|---|---|
-| SA cell | 69 | 555 | 1.50 / 1.80 | 1.5e-06 | 0.428 / 0.249 | 1.2e-06 | 2.86 / 3.65 | 1.3e-04 | 24 / 10 (n=34), 4.0e-04 | 11 / 0, 9.8e-04 |
-| SA edge | 33 | 201 | 0.25 / 0.27 | 0.245 | 0.684 / 0.560 | 0.018 | 0.33 / 0.49 | 0.023 | 11 / 15 (n=26), 0.247 | 1 / 1, 1.000 |
-| QA cell | 56 | 180 | 0.98 / 1.28 | 0.038 | 0.008 / 0.000 | 0.500 | 33.77 / 34.86 | 0.087 | 0 / 0 (n=0), – | 2 / 0, 0.500 |
-| QA edge | 53 | 176 | 0.15 / 0.10 | 0.145 | 0.055 / 0.030 | 0.625 | 14.73 / 15.29 | 0.066 | 1 / 1 (n=2), 1.000 | 2 / 0, 0.500 |
+Varianten: cascade = Rosenberg-Kaskade (Paper, `cegar_vs_control/`), log = logarithmischer Zyklus-Term (`cegar_log_vs_control/`), log_allcolors = log-Term, jeder Zyklus in allen Farben (`cegar_log_allcolors_vs_control/`); gemeinsamer Plot in `cegar_variants/`.
 
-Plots (24): `cegar_vs_control/<arm>/1_zyklen.png`, `2_erfolgsrate.png`, `3_arpd.png`, `4_tts99.png`, `5_erfolgsrate_vs_iteration.png`, `6_zyklen_vs_iteration.png`
+| Variante | Arm | Instanzen | Runs | Zyklen bester Read C / K | p | Erfolgsrate C / K | p | ARPD C / K [%] | p | TTS beide endlich: C schneller / langsamer, p | nur C / nur K endlich, p |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| cascade | SA cell | 69 | 555 | 1.43 / 1.64 | 1.8e-04 | 0.457 / 0.387 | 4.1e-04 | 2.69 / 2.91 | 0.073 | 27 / 10 (n=37), 0.002 | 9 / 0, 0.004 |
+| cascade | SA edge | 33 | 201 | 0.24 / 0.22 | 0.406 | 0.694 / 0.740 | 0.055 | 0.32 / 0.26 | 0.095 | 7 / 20 (n=27), 9.2e-04 | 0 / 1, 1.000 |
+| log | SA cell | 69 | 555 | 1.45 / 1.64 | 4.5e-04 | 0.441 / 0.387 | 0.005 | 2.83 / 2.91 | 0.823 | 22 / 15 (n=37), 0.068 | 5 / 0, 0.062 |
+| log | SA edge | 33 | 201 | 0.22 / 0.22 | 0.707 | 0.676 / 0.740 | 0.055 | 0.35 / 0.26 | 0.064 | 9 / 19 (n=28), 0.007 | 1 / 0, 1.000 |
+| log_allcolors | SA edge | 33 | 201 | 0.34 / 0.22 | 4.9e-04 | 0.421 / 0.740 | 9.0e-05 | 0.57 / 0.26 | 1.3e-05 | 6 / 16 (n=22), 9.4e-04 | 1 / 6, 0.125 |
+
+Plots (90): `<variante>/<arm>/1_zyklen.png`, `2_erfolgsrate.png`, `3_arpd.png`, `4_tts99.png`, `5_erfolgsrate_vs_iteration.png`, `6_zyklen_vs_iteration.png`, `7_verletzungen_vs_iteration.png`; `cegar_variants/erfolgsrate_vs_iteration_<arm>.png`
 
 ## RQ1-RQ3 und Preprocessing
 
@@ -19,48 +22,83 @@ Plots und Tabellen (Markdown, CSV, LaTeX) in `RQ1/`, `RQ2/`, `limitations/` und 
 
 | Pruefung | Ergebnis |
 |---|---|
-| SA cell cegar: Erfolgsrate = cycle_instance_arm | ok |
-| SA cell cegar: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
-| SA cell cegar: TTS99 = cycle_instance_arm | ok |
-| SA cell control: Erfolgsrate = cycle_instance_arm | ok |
-| SA cell control: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
-| SA cell control: TTS99 = cycle_instance_arm | ok |
-| SA edge cegar: Erfolgsrate = cycle_instance_arm | ok |
-| SA edge cegar: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
-| SA edge cegar: TTS99 = cycle_instance_arm | ok |
-| SA edge control: Erfolgsrate = cycle_instance_arm | ok |
-| SA edge control: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
-| SA edge control: TTS99 = cycle_instance_arm | ok |
-| QA cell cegar: Erfolgsrate = cycle_instance_arm | ok |
-| QA cell cegar: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
-| QA cell cegar: TTS99 = cycle_instance_arm | ok |
-| QA cell control: Erfolgsrate = cycle_instance_arm | ok |
-| QA cell control: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
-| QA cell control: TTS99 = cycle_instance_arm | ok |
-| QA edge cegar: Erfolgsrate = cycle_instance_arm | ok |
-| QA edge cegar: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
-| QA edge cegar: TTS99 = cycle_instance_arm | ok |
-| QA edge control: Erfolgsrate = cycle_instance_arm | ok |
-| QA edge control: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
-| QA edge control: TTS99 = cycle_instance_arm | ok |
-| QA cell cegar: Erfolgsrate = Original-Records (2026-10-19_15-19-14) | ok |
-| QA cell control: Erfolgsrate = Original-Records (2026-10-19_15-19-14) | ok |
-| QA edge cegar: Erfolgsrate = Original-Records (2026-10-19_15-19-14) | ok |
-| QA edge control: Erfolgsrate = Original-Records (2026-10-19_15-19-14) | ok |
-| SA cell cegar: Erfolgsrate = Original-Records (2026-10-20_13-38-17_job224682) | ok |
-| SA cell control: Erfolgsrate = Original-Records (2026-10-20_13-38-17_job224682) | ok |
-| SA edge cegar: Erfolgsrate = Original-Records (2026-10-20_13-38-17_job224683) | ok |
-| SA edge control: Erfolgsrate = Original-Records (2026-10-20_13-38-17_job224683) | ok |
-| beste Reads (2224): Basis-Energie aus dem Bitstring neu berechnet | ok |
-| beste Reads (2224): echte Zyklen aus dem Bitstring neu berechnet | ok |
-| SA cell cegar: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen) | ok |
-| SA cell control: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen) | ok |
-| SA edge cegar: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen) | ok |
-| SA edge control: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen) | ok |
-| QA cell cegar: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen) | ok |
-| QA cell control: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen) | ok |
-| QA edge cegar: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen) | ok |
-| QA edge control: Iterationskurven bei Iteration 10 = Erfolgsrate und Zyklen bester Read (Mittel ueber die Instanzen) | ok |
+| CEGAR, SA cell cegar: Erfolgsrate = cycle_instance_arm | ok |
+| CEGAR, SA cell cegar: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
+| CEGAR, SA cell cegar: TTS99 = cycle_instance_arm | ok |
+| CEGAR, SA cell control: Erfolgsrate = cycle_instance_arm | ok |
+| CEGAR, SA cell control: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
+| CEGAR, SA cell control: TTS99 = cycle_instance_arm | ok |
+| CEGAR, SA edge cegar: Erfolgsrate = cycle_instance_arm | ok |
+| CEGAR, SA edge cegar: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
+| CEGAR, SA edge cegar: TTS99 = cycle_instance_arm | ok |
+| CEGAR, SA edge control: Erfolgsrate = cycle_instance_arm | ok |
+| CEGAR, SA edge control: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
+| CEGAR, SA edge control: TTS99 = cycle_instance_arm | ok |
+| CEGAR, SA cell cegar: Erfolgsrate = Original-Records (2026-11-14_16-03-10_job228753) | ok |
+| CEGAR, SA cell control: Erfolgsrate = Original-Records (2026-11-14_16-03-10_job228753) | ok |
+| CEGAR, SA edge cegar: Erfolgsrate = Original-Records (2026-11-14_16-03-10_job228754) | ok |
+| CEGAR, SA edge control: Erfolgsrate = Original-Records (2026-11-14_16-03-10_job228754) | ok |
+| CEGAR: beste Reads (1512): Basis-Energie aus dem Bitstring neu berechnet | ok |
+| CEGAR: beste Reads (1512): echte Zyklen aus dem Bitstring neu berechnet | ok |
+| CEGAR: best_* einer Iteration = Read mit der niedrigsten Energie auf dem gesampelten QUBO (best_energy = energies_min) | ok |
+| CEGAR, SA cell cegar: Iterationskurven bei Iteration 10 = Erfolgsrate, Zyklen und ARPD bester Read (Mittel ueber die Instanzen) | ok |
+| CEGAR, SA cell control: Iterationskurven bei Iteration 10 = Erfolgsrate, Zyklen und ARPD bester Read (Mittel ueber die Instanzen) | ok |
+| CEGAR, SA cell cegar: TTS99 bei Budget 10 = TTS99 pro Instanz (Plot 4) | ok |
+| CEGAR, SA cell control: TTS99 bei Budget 10 = TTS99 pro Instanz (Plot 4) | ok |
+| CEGAR, SA cell: Kontrolle ohne Zyklus-Terme (QUBO = Basis-QUBO, nichts aufgenommen) | ok |
+| CEGAR, SA edge cegar: Iterationskurven bei Iteration 10 = Erfolgsrate, Zyklen und ARPD bester Read (Mittel ueber die Instanzen) | ok |
+| CEGAR, SA edge control: Iterationskurven bei Iteration 10 = Erfolgsrate, Zyklen und ARPD bester Read (Mittel ueber die Instanzen) | ok |
+| CEGAR, SA edge cegar: TTS99 bei Budget 10 = TTS99 pro Instanz (Plot 4) | ok |
+| CEGAR, SA edge control: TTS99 bei Budget 10 = TTS99 pro Instanz (Plot 4) | ok |
+| CEGAR, SA edge: Kontrolle ohne Zyklus-Terme (QUBO = Basis-QUBO, nichts aufgenommen) | ok |
+| CEGAR log, SA cell cegar: Erfolgsrate = cycle_instance_arm | ok |
+| CEGAR log, SA cell cegar: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
+| CEGAR log, SA cell cegar: TTS99 = cycle_instance_arm | ok |
+| CEGAR log, SA cell control: Erfolgsrate = cycle_instance_arm | ok |
+| CEGAR log, SA cell control: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
+| CEGAR log, SA cell control: TTS99 = cycle_instance_arm | ok |
+| CEGAR log, SA edge cegar: Erfolgsrate = cycle_instance_arm | ok |
+| CEGAR log, SA edge cegar: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
+| CEGAR log, SA edge cegar: TTS99 = cycle_instance_arm | ok |
+| CEGAR log, SA edge control: Erfolgsrate = cycle_instance_arm | ok |
+| CEGAR log, SA edge control: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
+| CEGAR log, SA edge control: TTS99 = cycle_instance_arm | ok |
+| CEGAR log, SA cell cegar: Erfolgsrate = Original-Records (2026-11-15_13-03-57_job228885) | ok |
+| CEGAR log, SA cell control: Erfolgsrate = Original-Records (2026-11-15_13-03-57_job228885) | ok |
+| CEGAR log, SA edge cegar: Erfolgsrate = Original-Records (2026-11-15_13-07-26_job228884) | ok |
+| CEGAR log, SA edge control: Erfolgsrate = Original-Records (2026-11-15_13-07-26_job228884) | ok |
+| CEGAR log: beste Reads (1512): Basis-Energie aus dem Bitstring neu berechnet | ok |
+| CEGAR log: beste Reads (1512): echte Zyklen aus dem Bitstring neu berechnet | ok |
+| CEGAR log: best_* einer Iteration = Read mit der niedrigsten Energie auf dem gesampelten QUBO (best_energy = energies_min) | ok |
+| CEGAR log, SA cell cegar: Iterationskurven bei Iteration 10 = Erfolgsrate, Zyklen und ARPD bester Read (Mittel ueber die Instanzen) | ok |
+| CEGAR log, SA cell control: Iterationskurven bei Iteration 10 = Erfolgsrate, Zyklen und ARPD bester Read (Mittel ueber die Instanzen) | ok |
+| CEGAR log, SA cell cegar: TTS99 bei Budget 10 = TTS99 pro Instanz (Plot 4) | ok |
+| CEGAR log, SA cell control: TTS99 bei Budget 10 = TTS99 pro Instanz (Plot 4) | ok |
+| CEGAR log, SA cell: Kontrolle ohne Zyklus-Terme (QUBO = Basis-QUBO, nichts aufgenommen) | ok |
+| CEGAR log, SA edge cegar: Iterationskurven bei Iteration 10 = Erfolgsrate, Zyklen und ARPD bester Read (Mittel ueber die Instanzen) | ok |
+| CEGAR log, SA edge control: Iterationskurven bei Iteration 10 = Erfolgsrate, Zyklen und ARPD bester Read (Mittel ueber die Instanzen) | ok |
+| CEGAR log, SA edge cegar: TTS99 bei Budget 10 = TTS99 pro Instanz (Plot 4) | ok |
+| CEGAR log, SA edge control: TTS99 bei Budget 10 = TTS99 pro Instanz (Plot 4) | ok |
+| CEGAR log, SA edge: Kontrolle ohne Zyklus-Terme (QUBO = Basis-QUBO, nichts aufgenommen) | ok |
+| CEGAR log, alle Farben, SA edge cegar: Erfolgsrate = cycle_instance_arm | ok |
+| CEGAR log, alle Farben, SA edge cegar: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
+| CEGAR log, alle Farben, SA edge cegar: TTS99 = cycle_instance_arm | ok |
+| CEGAR log, alle Farben, SA edge control: Erfolgsrate = cycle_instance_arm | ok |
+| CEGAR log, alle Farben, SA edge control: ARPD = cycle_instance_arm (andere Herleitung: beste Basis-Energie der Zyklus-Runs) | ok |
+| CEGAR log, alle Farben, SA edge control: TTS99 = cycle_instance_arm | ok |
+| CEGAR log, alle Farben, SA edge cegar: Erfolgsrate = Original-Records (2026-11-15_17-46-32_job228942) | ok |
+| CEGAR log, alle Farben, SA edge control: Erfolgsrate = Original-Records (2026-11-15_17-46-32_job228942) | ok |
+| CEGAR log, alle Farben: beste Reads (402): Basis-Energie aus dem Bitstring neu berechnet | ok |
+| CEGAR log, alle Farben: beste Reads (402): echte Zyklen aus dem Bitstring neu berechnet | ok |
+| CEGAR log, alle Farben: best_* einer Iteration = Read mit der niedrigsten Energie auf dem gesampelten QUBO (best_energy = energies_min) | ok |
+| CEGAR log, alle Farben, SA edge cegar: Iterationskurven bei Iteration 10 = Erfolgsrate, Zyklen und ARPD bester Read (Mittel ueber die Instanzen) | ok |
+| CEGAR log, alle Farben, SA edge control: Iterationskurven bei Iteration 10 = Erfolgsrate, Zyklen und ARPD bester Read (Mittel ueber die Instanzen) | ok |
+| CEGAR log, alle Farben, SA edge cegar: TTS99 bei Budget 10 = TTS99 pro Instanz (Plot 4) | ok |
+| CEGAR log, alle Farben, SA edge control: TTS99 bei Budget 10 = TTS99 pro Instanz (Plot 4) | ok |
+| CEGAR log, alle Farben, SA edge: Kontrolle ohne Zyklus-Terme (QUBO = Basis-QUBO, nichts aufgenommen) | ok |
+| SA cell: Kontrolle in CEGAR log = Kontrolle in CEGAR (alle Iterationskurven ausser Zeiten) | ok |
+| SA edge: Kontrolle in CEGAR log = Kontrolle in CEGAR (alle Iterationskurven ausser Zeiten) | ok |
+| SA edge: Kontrolle in CEGAR log, alle Farben = Kontrolle in CEGAR (alle Iterationskurven ausser Zeiten) | ok |
 | SA cell: Erfolgsrate, p_gs, TTS99 = bisherige Auswertung (analysis.json) | ok |
 | SA cell: geloeste Runs aller Zeiten = Records | ok |
 | SA edge: Erfolgsrate, p_gs, TTS99 = bisherige Auswertung (analysis.json) | ok |
@@ -75,9 +113,5 @@ Plots und Tabellen (Markdown, CSV, LaTeX) in `RQ1/`, `RQ2/`, `limitations/` und 
 | RQ3: alle vorab festgelegten Tests (p, Holm, Mittel, Zaehlungen, Fits, Grenzen) = bisherige Auswertung (analysis.json) | ok |
 | Zeit pro Aufruf (aus den Iterationen) = t_read * Reads (aus instance_arm) | ok |
 | Preprocessing: Variablen-Reduktion = 1 - nachher/vorher | ok |
-| Annealing cell cegar: zusaetzlich geloeste Runs bei 400 µs = cycle_runs (3) | ok |
-| Annealing cell control: zusaetzlich geloeste Runs bei 400 µs = cycle_runs (0) | ok |
-| Annealing edge cegar: zusaetzlich geloeste Runs bei 400 µs = cycle_runs (16) | ok |
-| Annealing edge control: zusaetzlich geloeste Runs bei 400 µs = cycle_runs (6) | ok |
 | Annealing cell: TTS99 je Zeit (geom. Mittel, 16 ueberall loesbare) und Erfolgsrate je Zeit = bisherige Auswertung | ok |
 | Annealing edge: TTS99 je Zeit (geom. Mittel, 23 ueberall loesbare) und Erfolgsrate je Zeit = bisherige Auswertung | ok |
