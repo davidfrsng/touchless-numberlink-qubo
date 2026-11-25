@@ -49,6 +49,17 @@
     "cegar": 9,
     "control": 0,
     "p": 0.00390625
+   },
+   "low_cyc_unsolved": {
+    "n": 47,
+    "mean_x": 0.7928486997635935,
+    "std_x": 0.9566482372620085,
+    "mean_y": 2.736845660249916,
+    "std_y": 1.6940673981215615,
+    "x_better": 45,
+    "y_better": 0,
+    "ties": 2,
+    "p": 5.164809135151277e-09
    }
   },
   "sa_edge": {
@@ -100,6 +111,17 @@
     "cegar": 0,
     "control": 1,
     "p": 1.0
+   },
+   "low_cyc_unsolved": {
+    "n": 13,
+    "mean_x": 1.1399572649572651,
+    "std_x": 1.1661272664334148,
+    "mean_y": 2.4128205128205127,
+    "std_y": 1.2547428224503465,
+    "x_better": 11,
+    "y_better": 2,
+    "ties": 0,
+    "p": 0.00244140625
    }
   }
  },
@@ -3088,6 +3110,11 @@
    ""
   ],
   [
+   "RQ1 ohne die 5 Trainingsinstanzen (98 Instanzen): jede Zeile von Table 3 (cell vs. edge) behaelt Gewinner und Signifikanz (p < 0.05)",
+   true,
+   ""
+  ],
+  [
    "Annealing cell: TTS99 je Zeit (geom. Mittel, 16 ueberall loesbare) und Erfolgsrate je Zeit = bisherige Auswertung",
    true,
    "TTS ok, Erfolg ok"
@@ -3150,6 +3177,17 @@
       "cegar": 9,
       "control": 0,
       "p": 0.00390625
+     },
+     "low_cyc_unsolved": {
+      "n": 47,
+      "mean_x": 0.7928486997635935,
+      "std_x": 0.9566482372620085,
+      "mean_y": 2.736845660249916,
+      "std_y": 1.6940673981215615,
+      "x_better": 45,
+      "y_better": 0,
+      "ties": 2,
+      "p": 5.164809135151277e-09
      }
     },
     "sa_edge": {
@@ -3201,6 +3239,17 @@
       "cegar": 0,
       "control": 1,
       "p": 1.0
+     },
+     "low_cyc_unsolved": {
+      "n": 13,
+      "mean_x": 1.1399572649572651,
+      "std_x": 1.1661272664334148,
+      "mean_y": 2.4128205128205127,
+      "std_y": 1.2547428224503465,
+      "x_better": 11,
+      "y_better": 2,
+      "ties": 0,
+      "p": 0.00244140625
      }
     }
    },
@@ -5784,6 +5833,17 @@
       "cegar": 5,
       "control": 0,
       "p": 0.0625
+     },
+     "low_cyc_unsolved": {
+      "n": 48,
+      "mean_x": 0.8490575396825397,
+      "std_x": 0.8748084802014515,
+      "mean_y": 2.6746197089947095,
+      "std_y": 1.7111906254225366,
+      "x_better": 44,
+      "y_better": 2,
+      "ties": 2,
+      "p": 8.510848581168792e-09
      }
     },
     "sa_edge": {
@@ -5835,6 +5895,17 @@
       "cegar": 1,
       "control": 0,
       "p": 1.0
+     },
+     "low_cyc_unsolved": {
+      "n": 14,
+      "mean_x": 0.9790816326530613,
+      "std_x": 1.0208134791569548,
+      "mean_y": 2.311904761904762,
+      "std_y": 1.2632692801547134,
+      "x_better": 14,
+      "y_better": 0,
+      "ties": 0,
+      "p": 0.0009534539159260612
      }
     }
    },
@@ -8418,6 +8489,17 @@
       "cegar": 1,
       "control": 6,
       "p": 0.125
+     },
+     "low_cyc_unsolved": {
+      "n": 14,
+      "mean_x": 0.3209183673469388,
+      "std_x": 0.31406978453553425,
+      "mean_y": 2.311904761904762,
+      "std_y": 1.2632692801547134,
+      "x_better": 14,
+      "y_better": 0,
+      "ties": 0,
+      "p": 0.0009674284502477448
      }
     }
    },
@@ -9364,5 +9446,243 @@
     ]
    }
   }
+ },
+ "robustness_without_training": {
+  "training_instances": [
+   "5x5_normal_v1",
+   "5x5_normal_v3",
+   "5x5_normal_v5",
+   "6x6_normal_v5",
+   "6x6_normal_v6"
+  ],
+  "n_instances": 98,
+  "n_both_embeddable": 92,
+  "table3": {
+   "SA": {
+    "success_rate_pct": {
+     "full": {
+      "stat": "mean",
+      "cell": 43.592233009708735,
+      "edge": 79.90291262135923,
+      "n": 103,
+      "p": 1.0101933907230041e-11,
+      "winner": "edge",
+      "significant": true
+     },
+     "without_training": {
+      "stat": "mean",
+      "cell": 41.530612244897966,
+      "edge": 78.87755102040818,
+      "n": 98,
+      "p": 1.4802143416843206e-11,
+      "winner": "edge",
+      "significant": true
+     },
+     "same_winner": true,
+     "same_significance": true
+    },
+    "p_gs": {
+     "full": {
+      "stat": "mean",
+      "cell": 0.15374757281553397,
+      "edge": 0.38663106796116503,
+      "n": 103,
+      "p": 3.80486960796893e-17,
+      "winner": "edge",
+      "significant": true
+     },
+     "without_training": {
+      "stat": "mean",
+      "cell": 0.13154081632653059,
+      "edge": 0.3632244897959184,
+      "n": 98,
+      "p": 2.5473407814550427e-16,
+      "winner": "edge",
+      "significant": true
+     },
+     "same_winner": true,
+     "same_significance": true
+    },
+    "tts99_s": {
+     "full": {
+      "stat": "median",
+      "cell": 3.4928011378642436,
+      "edge": 0.2196028257584425,
+      "n": 58,
+      "p": 3.5060510731588664e-11,
+      "winner": "edge",
+      "significant": true
+     },
+     "without_training": {
+      "stat": "median",
+      "cell": 6.03162724220556,
+      "edge": 0.2906125410286519,
+      "n": 53,
+      "p": 2.386484752546066e-10,
+      "winner": "edge",
+      "significant": true
+     },
+     "same_winner": true,
+     "same_significance": true
+    }
+   },
+   "QA": {
+    "success_rate_pct": {
+     "full": {
+      "stat": "mean",
+      "cell": 14.854368932038836,
+      "edge": 21.941747572815533,
+      "n": 103,
+      "p": 0.01882487347685754,
+      "winner": "edge",
+      "significant": true
+     },
+     "without_training": {
+      "stat": "mean",
+      "cell": 12.653061224489795,
+      "edge": 19.693877551020407,
+      "n": 98,
+      "p": 0.01697372902500641,
+      "winner": "edge",
+      "significant": true
+     },
+     "same_winner": true,
+     "same_significance": true
+    },
+    "p_gs": {
+     "full": {
+      "stat": "mean",
+      "cell": 0.030226213592233007,
+      "edge": 0.09544660194174757,
+      "n": 103,
+      "p": 6.733369962459101e-05,
+      "winner": "edge",
+      "significant": true
+     },
+     "without_training": {
+      "stat": "mean",
+      "cell": 0.023133673469387755,
+      "edge": 0.07916020408163266,
+      "n": 98,
+      "p": 0.00022738917803045842,
+      "winner": "edge",
+      "significant": true
+     },
+     "same_winner": true,
+     "same_significance": true
+    },
+    "tts99_s": {
+     "full": {
+      "stat": "median",
+      "cell": 0.043575699006942366,
+      "edge": 0.0012726334221116486,
+      "n": 17,
+      "p": 0.0025787353515625,
+      "winner": "edge",
+      "significant": true
+     },
+     "without_training": {
+      "stat": "median",
+      "cell": 0.037166733677725224,
+      "edge": 0.001269182088199933,
+      "n": 13,
+      "p": 0.006103515625,
+      "winner": "edge",
+      "significant": true
+     },
+     "same_winner": true,
+     "same_significance": true
+    },
+    "physical_qubits": {
+     "full": {
+      "stat": "mean",
+      "cell": 958.1030927835052,
+      "edge": 688.7835051546392,
+      "n": 97,
+      "p": 1.2175349234762025e-17,
+      "winner": "edge",
+      "significant": true
+     },
+     "without_training": {
+      "stat": "mean",
+      "cell": 998.4891304347826,
+      "edge": 718.5434782608696,
+      "n": 92,
+      "p": 8.146522452985e-17,
+      "winner": "edge",
+      "significant": true
+     },
+     "same_winner": true,
+     "same_significance": true
+    },
+    "mean_chain_length": {
+     "full": {
+      "stat": "mean",
+      "cell": 2.1656392469857617,
+      "edge": 3.037349045398349,
+      "n": 97,
+      "p": 2.1307269792806817e-17,
+      "winner": "cell",
+      "significant": true
+     },
+     "without_training": {
+      "stat": "mean",
+      "cell": 2.20297796235769,
+      "edge": 3.1083182140594072,
+      "n": 92,
+      "p": 1.131485590960248e-16,
+      "winner": "cell",
+      "significant": true
+     },
+     "same_winner": true,
+     "same_significance": true
+    },
+    "max_chain_length": {
+     "full": {
+      "stat": "mean",
+      "cell": 8.731958762886597,
+      "edge": 5.371134020618556,
+      "n": 97,
+      "p": 4.35961670126494e-16,
+      "winner": "edge",
+      "significant": true
+     },
+     "without_training": {
+      "stat": "mean",
+      "cell": 9.01086956521739,
+      "edge": 5.510869565217392,
+      "n": 92,
+      "p": 1.3853472078243011e-15,
+      "winner": "edge",
+      "significant": true
+     },
+     "same_winner": true,
+     "same_significance": true
+    },
+    "chain_break_pct": {
+     "full": {
+      "stat": "mean",
+      "cell": 0.7232589012167787,
+      "edge": 0.26129121103979175,
+      "n": 97,
+      "p": 2.161183626329825e-11,
+      "winner": "edge",
+      "significant": true
+     },
+     "without_training": {
+      "stat": "mean",
+      "cell": 0.7552356564160533,
+      "edge": 0.2684353610693553,
+      "n": 92,
+      "p": 2.7168271243070282e-11,
+      "winner": "edge",
+      "significant": true
+     },
+     "same_winner": true,
+     "same_significance": true
+    }
+   }
+  },
+  "unchanged": true
  }
 }

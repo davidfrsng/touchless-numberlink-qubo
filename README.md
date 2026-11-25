@@ -64,7 +64,7 @@ python src/variables_theoretical.py                            # variable counts
 | 3c Same, each cycle in all colours (edge) | `sbatch slurm/cycle_static_log_allcolors.sbatch --arms=sa_edge` | raw data of step 2 |
 | 4 Cycle proof of concept | `sbatch slurm/cycle_poc_full.sbatch` | token |
 | 5 Joined dataset | `sbatch slurm/dataset.sbatch` | raw data of steps 2 and 3 |
-| 6 Analysis, figures, tables | `python src/final_experiment/analyze.py results/final_experiment/<run> --qa-time=400`, then `python experiments/dataset/analysis.py [<dataset_dir>]`, `python experiments/dataset/paper_figures.py . <out_dir>` and `python experiments/cycle_PoC/analysis.py` | runs of step 2, dataset (step 5) |
+| 6 Analysis, figures, tables | `python src/final_experiment/analyze.py results/final_experiment/<run> --qa-time=400`, then `python experiments/dataset/analysis.py [<dataset_dir>]`, `python experiments/dataset/paper_figures.py .` (paper figures and their statistics, `stats.json`/`stats.md`, to `results/final_dataset_analysis/paper_figures/`), `python experiments/dataset/scaling.py` (fits over grid size and hardness), `python experiments/dataset/chain_structure.py` (chain lengths of cell and edge variables) and `python experiments/cycle_PoC/analysis.py` | runs of step 2, dataset (step 5, or from Zenodo in `results/dataset/`, see below) |
 
 The Slurm scripts were written for the LMU CIP pool cluster; each one only
 calls the corresponding `experiments/<name>/run.py`, which also runs locally,

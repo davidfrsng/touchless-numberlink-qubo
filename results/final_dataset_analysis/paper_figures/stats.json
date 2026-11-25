@@ -1,0 +1,345 @@
+{
+  "figures": {
+    "rq1_tts_free_sa.png": {
+      "dir": "results/final_dataset_analysis/paper_figures",
+      "x_range": [
+        13.5,
+        49.5
+      ],
+      "y_range": [
+        0.01,
+        10000.0
+      ],
+      "y_scale": "log",
+      "series": [
+        {
+          "name": "Cell",
+          "n": 58,
+          "spearman_rho": 0.786331862536967,
+          "spearman_p": 2.59086873665689e-13,
+          "fit": "loglin",
+          "fit_params": {
+            "intercept": -3.137492415796856,
+            "slope": 0.17254392955316591
+          },
+          "bootstrap_resamples": 1000
+        },
+        {
+          "name": "Edge",
+          "n": 94,
+          "spearman_rho": 0.8655308321712928,
+          "spearman_p": 2.257389107382489e-29,
+          "fit": "loglin",
+          "fit_params": {
+            "intercept": -3.5737206987767345,
+            "slope": 0.14083089416216762
+          },
+          "bootstrap_resamples": 1000
+        }
+      ],
+      "description": "TTS99 [s] of the solved instances over the free cells F = mn - 2k, SA (CPU time); fit: log10(TTS99) = intercept + slope * F"
+    },
+    "rq1_tts_free_qa.png": {
+      "dir": "results/final_dataset_analysis/paper_figures",
+      "x_range": [
+        13.5,
+        36.5
+      ],
+      "y_range": [
+        0.0001,
+        100.0
+      ],
+      "y_scale": "log",
+      "series": [
+        {
+          "name": "Cell",
+          "n": 19,
+          "spearman_rho": 0.40416177524596636,
+          "spearman_p": 0.08612386282529132,
+          "fit": "loglin",
+          "fit_params": {
+            "intercept": -3.158339091203452,
+            "slope": 0.12376344642309013
+          },
+          "bootstrap_resamples": 1000
+        },
+        {
+          "name": "Edge",
+          "n": 26,
+          "spearman_rho": 0.4061048651344256,
+          "spearman_p": 0.03953583403101981,
+          "fit": "loglin",
+          "fit_params": {
+            "intercept": -2.5679187429731316,
+            "slope": 0.06311029072210542
+          },
+          "bootstrap_resamples": 1000
+        }
+      ],
+      "description": "TTS99 [s] of the solved instances over the free cells F = mn - 2k, QA at 400 us (QPU time); fit: log10(TTS99) = intercept + slope * F"
+    },
+    "rq3_cegar_cycles.png": {
+      "dir": "results/final_dataset_analysis/plots_staged",
+      "x_range": [
+        0.5,
+        69.5
+      ],
+      "y_range": [
+        0.0,
+        8.61
+      ],
+      "y_scale": "linear",
+      "curves": [
+        "CEGAR",
+        "Control"
+      ]
+    },
+    "rq3_cegar_success.png": {
+      "dir": "results/final_dataset_analysis/plots_staged",
+      "x_range": [
+        0.5,
+        69.5
+      ],
+      "y_range": [
+        0.0,
+        1.05
+      ],
+      "y_scale": "linear",
+      "curves": [
+        "CEGAR",
+        "Control"
+      ]
+    },
+    "rq3_cegar_arpd.png": {
+      "dir": "results/final_dataset_analysis/plots_staged",
+      "x_range": [
+        0.5,
+        69.5
+      ],
+      "y_range": [
+        0.0,
+        8.085
+      ],
+      "y_scale": "linear",
+      "curves": [
+        "CEGAR",
+        "Control"
+      ]
+    },
+    "rq3_cegar_tts.png": {
+      "dir": "results/final_dataset_analysis/plots_staged",
+      "x_range": [
+        0.5,
+        46.5
+      ],
+      "y_range": [
+        10.0,
+        100000.0
+      ],
+      "y_scale": "log",
+      "curves": [
+        "CEGAR (46)",
+        "Control (37)"
+      ]
+    },
+    "rq3_cegar_success_iter.png": {
+      "dir": "results/final_dataset_analysis/paper_figures",
+      "x_range": [
+        0.7,
+        10.3
+      ],
+      "y_range": [
+        0.0,
+        0.5
+      ],
+      "y_scale": "linear",
+      "curves": [
+        "Control",
+        "CEGAR-C",
+        "CEGAR-L"
+      ]
+    },
+    "rq3_cegar_success_iter_edge.png": {
+      "dir": "results/final_dataset_analysis/paper_figures",
+      "x_range": [
+        0.7,
+        10.3
+      ],
+      "y_range": [
+        0.0,
+        0.8
+      ],
+      "y_scale": "linear",
+      "curves": [
+        "Control",
+        "CEGAR-C",
+        "CEGAR-L",
+        "CEGAR-LA"
+      ]
+    },
+    "rq3_cegar_cycles_iter.png": {
+      "dir": "results/final_dataset_analysis/plots_staged",
+      "x_range": [
+        0.7,
+        10.3
+      ],
+      "y_range": [
+        1.0,
+        2.2692572463768115
+      ],
+      "y_scale": "linear",
+      "curves": [
+        "CEGAR",
+        "Control"
+      ]
+    },
+    "rq3_cycles_unsolved.png": {
+      "dir": "results/final_dataset_analysis/paper_figures",
+      "x_range": [
+        0.7,
+        10.3
+      ],
+      "y_range": [
+        0.0,
+        2.957943262411347
+      ],
+      "y_scale": "linear",
+      "curves": [
+        "Control",
+        "CEGAR-C",
+        "CEGAR-L"
+      ]
+    },
+    "rq3_cycles_unsolved_edge.png": {
+      "dir": "results/final_dataset_analysis/paper_figures",
+      "x_range": [
+        0.7,
+        10.3
+      ],
+      "y_range": [
+        0.0,
+        2.957943262411347
+      ],
+      "y_scale": "linear",
+      "curves": [
+        "Control",
+        "CEGAR-C",
+        "CEGAR-L",
+        "CEGAR-LA"
+      ]
+    },
+    "rq3_legend.png": {
+      "dir": "results/final_dataset_analysis/paper_figures",
+      "entries": [
+        "Control",
+        "CEGAR-C",
+        "CEGAR-L",
+        "CEGAR-LA"
+      ]
+    },
+    "limits_success_free_cell.png": {
+      "dir": "results/final_dataset_analysis/paper_figures",
+      "x_range": [
+        13.0,
+        70.0
+      ],
+      "y_range": [
+        -0.03,
+        1.03
+      ],
+      "y_scale": "linear",
+      "series": [
+        {
+          "name": "SA",
+          "n": 103,
+          "spearman_rho": -0.8454256086372519,
+          "spearman_p": 2.8792760664715474e-29,
+          "fit": "logit",
+          "fit_params": {
+            "intercept": 9.483856992914067,
+            "slope": -0.3527814884193887,
+            "x50": 26.883091387265768,
+            "mcfadden_r2": 0.5363704963747302,
+            "aic": 658.1441738724734,
+            "converged": true
+          },
+          "bootstrap_resamples": 1000
+        },
+        {
+          "name": "QA",
+          "n": 103,
+          "spearman_rho": -0.5803295183546339,
+          "spearman_p": 1.3204283442745012e-10,
+          "fit": "logit",
+          "fit_params": {
+            "intercept": 5.913149420318742,
+            "slope": -0.33241850765188513,
+            "x50": 17.788267753464265,
+            "mcfadden_r2": 0.42835578067769764,
+            "aic": 498.79222113678327,
+            "converged": true
+          },
+          "bootstrap_resamples": 1000
+        }
+      ],
+      "sat_line": 1.0,
+      "description": "success rate over the free cells F = mn - 2k, cell encoding, SA vs QA at 400 us (not embeddable = unsolved); fit: success = 1 / (1 + exp(-(intercept + slope * F))) over the runs; dashed line: SAT success rate"
+    },
+    "limits_success_free_edge.png": {
+      "dir": "results/final_dataset_analysis/paper_figures",
+      "x_range": [
+        13.0,
+        70.0
+      ],
+      "y_range": [
+        -0.03,
+        1.03
+      ],
+      "y_scale": "linear",
+      "series": [
+        {
+          "name": "SA",
+          "n": 103,
+          "spearman_rho": -0.7169050165917309,
+          "spearman_p": 1.6466542681115108e-17,
+          "fit": "logit",
+          "fit_params": {
+            "intercept": 9.327377458772386,
+            "slope": -0.2288938606380103,
+            "x50": 40.74979308214558,
+            "mcfadden_r2": 0.47924300315835155,
+            "aic": 542.2520992537533,
+            "converged": false
+          },
+          "bootstrap_resamples": 1000
+        },
+        {
+          "name": "QA",
+          "n": 103,
+          "spearman_rho": -0.6516961954316379,
+          "spearman_p": 8.984301180005202e-14,
+          "fit": "logit",
+          "fit_params": {
+            "intercept": 6.589953355403026,
+            "slope": -0.3238527543074785,
+            "x50": 20.348609878260493,
+            "mcfadden_r2": 0.45405439290687355,
+            "aic": 595.7556643023142,
+            "converged": false
+          },
+          "bootstrap_resamples": 1000
+        }
+      ],
+      "sat_line": 1.0,
+      "description": "success rate over the free cells F = mn - 2k, edge encoding, SA vs QA at 400 us (not embeddable = unsolved); fit: success = 1 / (1 + exp(-(intercept + slope * F))) over the runs; dashed line: SAT success rate"
+    }
+  },
+  "rq3_cegar_staged_instances": {
+    "sa_cell": 69
+  },
+  "sat": {
+    "instances": 103,
+    "solved": 103,
+    "success_rate": 1.0
+  }
+}

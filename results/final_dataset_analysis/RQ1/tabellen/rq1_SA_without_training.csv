@@ -1,0 +1,15 @@
+﻿metrik;cell;edge;test;p;p_holm;besser
+# Instanzen gelöst (> 0 %);53;89;McNemar;2.91038e-11;3.20142e-10;edge
+# Instanzen gelöst (≥ 50 %);39;76;McNemar;1.45519e-11;1.89175e-10;edge
+# Instanzen gelöst (100 %);29;65;McNemar;2.91038e-11;3.20142e-10;edge
+mittlere Erfolgsrate [%] (alle 98);41.5;78.9;Wilcoxon;1.48021e-11;1.89175e-10;edge
+mittleres p_gs (alle 98);0.1315;0.3632;Wilcoxon;2.54734e-16;4.07575e-15;edge
+Median TTS99 CPU (beide gelöst, n = 53) [s];6.032;0.291;Wilcoxon (log);2.38648e-10;2.14784e-09;edge
+mittlere CPU-Zeit pro Aufruf [s] (n = 98);29.081;20.664;Wilcoxon;8.3304e-18;4.1652e-17;edge
+korrekte Zellen, bester Read [%] (n = 98);72.7;90.5;Wilcoxon;6.49419e-13;2.59768e-12;edge
+Runs mit echtem Zyklus im besten Read [%] (n = 98);50.5;8.8;Wilcoxon;2.15088e-12;6.45265e-12;edge
+Runs mit Coverage-Verletzung im besten Read [%] (n = 98);1.5;19.7;Wilcoxon;1.44856e-06;1.44856e-06;cell
+Runs mit Grad-Verletzung im besten Read [%] (n = 98);58.5;21.1;Wilcoxon;1.48021e-11;2.96043e-11;edge
+mittlere QUBO-Variablen (n = 98);456;217;Wilcoxon;8.32257e-18;1.66451e-16;edge
+mittlere Hilfsvariablen (n = 98);310;0.0;Wilcoxon;8.32746e-18;1.66451e-16;edge
+mittlere quadratische Terme (n = 98);1804;2951;Wilcoxon;1.65326e-13;2.31457e-12;cell

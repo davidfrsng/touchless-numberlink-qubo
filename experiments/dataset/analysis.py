@@ -190,7 +190,7 @@ def cegar_vs_control(T, best, variant):
     return per, best
 
 
-def iteration_curves(T, per, variant):
+def iteration_curves(T, per, variant, ct=None):
     """Pro Arm und Iteration t (1 = gescheiterter Basis-Run): Anteil geloester Runs
     bis t sowie echte Zyklen, Coverage- und Grad-Verletzungen im besten Read bis t
     (niedrigste Basis-Energie ueber die Iterationen 1..t, erster bei Gleichstand wie in
@@ -271,6 +271,7 @@ def iteration_curves(T, per, variant):
     for arm in cycle_arms(T, variant):
         x = done[done.arm == arm]
         res = {}
+        last_un = {}         # je Zweig: Zyklen (low_cyc) der letzten Iteration, ungeloeste Runs, je Instanz
         for b in ("cegar", "control"):
             sit = x[f"{b}_solved_it"].fillna(np.inf).values
             s = pd.DataFrame([(sit <= tt).astype(float) for tt in range(1, t_max + 1)],
@@ -292,6 +293,8 @@ def iteration_curves(T, per, variant):
             res[f"low_cyc_unsolved_{b}"] = (lc.groupby(level=0).mean().mean().values if len(lc)
                                             else np.full(t_max, np.nan))
             res[f"n_unsolved_inst_{b}"] = int(lc.index.nunique())
+            last_un[b] = (lc.groupby(level=0).mean().iloc[:, -1] if len(lc)
+                          else pd.Series(dtype=float))
             check(f"{VLABEL[variant]}, {LABEL[arm]} {b}: Iterationskurven bei Iteration {t_max} = Erfolgsrate, Zyklen "
                   "und ARPD bester Read (Mittel ueber die Instanzen)",
                   np.isclose(s.values[-1], per[arm][f"success_{b}"].mean())
@@ -300,6 +303,14 @@ def iteration_curves(T, per, variant):
                   f"{s.values[-1]} / {per[arm][f'success_{b}'].mean()}, "
                   f"{c.values[-1]} / {per[arm][f'cycles_{b}'].mean()}, "
                   f"{per_t['arpd'].values[-1]} / {per[arm][f'arpd_{b}'].mean()}")
+        # Test zu Figure 6 rechts (Paper 6.5): echte Zyklen im Read mit der niedrigsten Energie der
+        # letzten Iteration, nur die Runs, die der jeweilige Zweig am Ende ungeloest laesst (je
+        # Instanz gemittelt); gepaart ueber die Instanzen, die in beiden Zweigen ungeloeste Runs
+        # haben. Die Auswahl der Runs haengt vom Ergebnis des Zweigs ab.
+        if ct is not None:
+            common = last_un["cegar"].index.intersection(last_un["control"].index)
+            ct[arm]["low_cyc_unsolved"] = paired(last_un["cegar"].loc[common],
+                                                 last_un["control"].loc[common])
         # TTS99 bei einem Budget von T Iterationen: je Instanz Erfolgsrate bis T und mittlere
         # CPU-Zeit der Zusatziterationen 2..min(T, eigene erste Loesung), tts99 wie in per;
         # Kurve = geometrisches Mittel ueber die Instanzen, bei denen beide Zweige bei T endlich sind
@@ -975,6 +986,18 @@ def report(res, files):
                  f"{fmt(r['arpd']['mean_x'], 2)} / {fmt(r['arpd']['mean_y'], 2)} | {fp(r['arpd']['p'])} | "
                  f"{tb['x_better']} / {tb['y_better']} (n={tb['n']}), {fp(tb['p'])} | "
                  f"{to['cegar']} / {to['control']}, {fp(to['p'])} |")
+    a += ["", "Zyklen im Read niedrigster Energie, letzte Iteration, ungeloeste Runs (Figure 6 rechts): "
+          "je Instanz gemittelt, gepaart ueber die Instanzen mit ungeloesten Runs in beiden Zweigen "
+          "(Wilcoxon, zweiseitig).", "",
+          "| Variante | Arm | Instanzen | Zyklen C / K | C weniger / mehr / gleich | p |",
+          "|---|---|---|---|---|---|"]
+    for variant, rv in res.items():
+      for arm in rv["per"]:
+        lu = rv["ct"][arm].get("low_cyc_unsolved")
+        if lu:
+            a.append(f"| {variant} | {LABEL[arm]} | {lu['n']} | {fmt(lu['mean_x'], 2)} / "
+                     f"{fmt(lu['mean_y'], 2)} | {lu['x_better']} / {lu['y_better']} / {lu['ties']} | "
+                     f"{fp(lu['p'])} |")
     a += ["", f"Plots ({len(files)}): `<variante>/<arm>/1_zyklen.png`, `2_erfolgsrate.png`, "
           "`3_arpd.png`, `4_tts99.png`, `5_erfolgsrate_vs_iteration.png`, "
           "`6_zyklen_vs_iteration.png`, `7_verletzungen_vs_iteration.png`; "
@@ -1018,6 +1041,12 @@ def rq_folders(T, rm, best):
     check("Preprocessing: Variablen-Reduktion = 1 - nachher/vorher",
           np.allclose(red, x.qubo_variable_reduction_pct))
     AR.rq1(Q, insts, ids, R, both_emb, OUT)
+    rob = AR.rq1_without_training(Q, insts, ids, R, both_emb, OUT)
+    chg = [f"{s} {k}" for s, m in rob["table3"].items() for k, r in m.items()
+           if not (r["same_winner"] and r["same_significance"])]
+    check(f"RQ1 ohne die {len(AR.TRAINING)} Trainingsinstanzen ({rob['n_instances']} Instanzen): jede Zeile "
+          "von Table 3 (cell vs. edge) behaelt Gewinner und Signifikanz (p < 0.05)", not chg,
+          ("geaendert: " + ", ".join(chg)) if chg else "")
     AR.rq2(Q, insts, ids, R, OUT)
     AR.rq3(Q, insts, ids, R, OUT)
     AR.preprocessing(T, insts, ids, OUT)
@@ -1033,6 +1062,7 @@ def rq_folders(T, rm, best):
         check(f"Annealing {enc}: TTS99 je Zeit (geom. Mittel, {sm['common']} ueberall loesbare) und "
               "Erfolgsrate je Zeit = bisherige Auswertung", ok_t and ok_s,
               f"TTS {'ok' if ok_t else 'ABWEICHUNG'}, Erfolg {'ok' if ok_s else 'ABWEICHUNG'}")
+    return rob
 
 
 def main():
@@ -1045,13 +1075,13 @@ def main():
         per, best = cegar_vs_control(T, best, v)
         verify_cegar(T, per, best, d, v)
         ct = cegar_tests(per)
-        curves, tts_inst = iteration_curves(T, per, v)
+        curves, tts_inst = iteration_curves(T, per, v, ct)
         files += plot_cegar(per, ct, curves, v)
         res[v] = {"per": per, "ct": ct, "curves": curves, "best": best, "tts_inst": tts_inst}
     files += plot_variants(res)
     rm, _ = read_metrics(T)
     verify_rq(T, rm, d)
-    rq_folders(T, rm, res["cascade"]["best"])
+    rob = rq_folders(T, rm, res["cascade"]["best"])
     report(res, files)
 
     def dump(r):
@@ -1063,7 +1093,8 @@ def main():
     # Paper-Variante (cascade) auf oberster Ebene wie bisher (paper_figures.py), alle unter variants
     (OUT / "results.json").write_text(json.dumps(
         {**dump(res["cascade"]), "checks": CHECKS,
-         "variants": {v: dump(r) for v, r in res.items()}},
+         "variants": {v: dump(r) for v, r in res.items()},
+         "robustness_without_training": rob},
         indent=1, default=float), encoding="utf-8")
     for name, ok, det in CHECKS:
         print(("ok     " if ok else "FEHLER ") + name + (f" ({det})" if det else ""))

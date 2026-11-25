@@ -700,57 +700,69 @@ def success_combined(Q, insts, ids, d):
         plt.close(fig)
 
 
+RQ1_NOTE = ("McNemar für gelöste Instanzen, sonst Wilcoxon gepaart; fett = signifikant besser "
+            "(p < 0.05). p (Holm): vorab festgelegte Zeilen in der Holm-Familie von RQ1, "
+            "zusätzliche Metriken (Zeiten, Reads, Embedding-Suche) in einer eigenen Familie. "
+            "Nicht einbettbar zählt als nicht gelöst. " + TTS_NOTE)
+
+
+def _rq1_rows(Q, insts, ids, R, both_emb, solver):
+    """Tabellenzeilen cell gegen edge für einen Solver; fam = zusätzliche Tests (eigene Holm-Familie)."""
+    DX, DY = Q[f"{solver.lower()}_cell"], Q[f"{solver.lower()}_edge"]
+    pr = R["rq1"][solver.lower()]
+    fam = {}
+    rows, lt, t = _pre_rows(pr, len(ids), solver)
+    both = [i for i in ids if finite(DX[i]["tts_qpu"], DY[i]["tts_qpu"])]
+    rows.append(row(f"Median TTS99 {t} (beide gelöst, n = {len(both)}) [s]",
+                    median([DX[i]["tts_qpu"] for i in both]), median([DY[i]["tts_qpu"] for i in both]),
+                    lt["p"], lt.get("p_holm"), False, "Wilcoxon (log)", nd=3))
+    sel = both_emb if solver == "QA" else ids
+    k_time = "qpu_s" if solver == "QA" else "cpu_s"
+    w = wilcoxon([DX[i][k_time] for i in sel], [DY[i][k_time] for i in sel])
+    fam["time"] = w
+    extra = [(f"mittlere {t}-Zeit pro Aufruf [s] (n = {len(sel)})", w, False)]
+    extra += _extra_rows(DX, DY, sel, EXTRA, solver, fam)
+    if solver == "QA":
+        w = wilcoxon([DX[i]["cbf"] for i in both_emb], [DY[i]["cbf"] for i in both_emb])
+        w["mean_x"], w["mean_y"] = w["mean_x"] * 100, w["mean_y"] * 100
+        fam["cbf"] = w
+        extra.append((f"mittlerer Chain-Break-Anteil [%] (n = {len(both_emb)})", w, False))
+        e = [insts[i]["embedding"] for i in both_emb]
+        w = wilcoxon([x["cell"]["embedding_search_s"] for x in e],
+                     [x["edge"]["embedding_search_s"] for x in e])
+        fam["emb_search"] = w
+        extra.append((f"mittlere Embedding-Suche [s] (n = {len(both_emb)})", w, False))
+    holm(fam)
+    for lab, w, hb in extra:
+        rows.append(row(lab, w["mean_x"], w["mean_y"], w["p"], w["p_holm"], hb,
+                        nd=1 if "%" in lab else 3))
+    st = R["rq1"]["structure"]
+    if solver == "QA":
+        for k, lab in (("max_chain_length", "mittlere max. Chain-Länge"),
+                       ("mean_chain_length", "mittlere Chain-Länge"),
+                       ("physical_qubits", "mittlere physikalische Qubits")):
+            rows.append(row(f"{lab} (n = {st[k]['n']})", st[k]["mean_x"], st[k]["mean_y"],
+                            st[k]["p"], st[k]["p_holm"], False, nd=2))
+    for k, lab in (("variables", "mittlere QUBO-Variablen"), ("aux", "mittlere Hilfsvariablen"),
+                   ("quadratic_terms", "mittlere quadratische Terme")):
+        rows.append(row(f"{lab} (n = {st[k]['n']})", st[k]["mean_x"], st[k]["mean_y"], st[k]["p"],
+                        st[k]["p_holm"], False, nd=1))
+    return rows, fam
+
+
 def rq1(Q, insts, ids, R, both_emb, out):
     d = out / "RQ1"
     rows_by = {}
     for solver in ("QA", "SA"):
         DX, DY = Q[f"{solver.lower()}_cell"], Q[f"{solver.lower()}_edge"]
         pr = R["rq1"][solver.lower()]
-        fam = {}
-        rows, lt, t = _pre_rows(pr, len(ids), solver)
-        both = [i for i in ids if finite(DX[i]["tts_qpu"], DY[i]["tts_qpu"])]
-        rows.append(row(f"Median TTS99 {t} (beide gelöst, n = {len(both)}) [s]",
-                        median([DX[i]["tts_qpu"] for i in both]), median([DY[i]["tts_qpu"] for i in both]),
-                        lt["p"], lt.get("p_holm"), False, "Wilcoxon (log)", nd=3))
-        sel = both_emb if solver == "QA" else ids
-        k_time = "qpu_s" if solver == "QA" else "cpu_s"
-        w = wilcoxon([DX[i][k_time] for i in sel], [DY[i][k_time] for i in sel])
-        fam["time"] = w
-        extra = [(f"mittlere {t}-Zeit pro Aufruf [s] (n = {len(sel)})", w, False)]
-        extra += _extra_rows(DX, DY, sel, EXTRA, solver, fam)
-        if solver == "QA":
-            w = wilcoxon([DX[i]["cbf"] for i in both_emb], [DY[i]["cbf"] for i in both_emb])
-            w["mean_x"], w["mean_y"] = w["mean_x"] * 100, w["mean_y"] * 100
-            fam["cbf"] = w
-            extra.append((f"mittlerer Chain-Break-Anteil [%] (n = {len(both_emb)})", w, False))
-            e = [insts[i]["embedding"] for i in both_emb]
-            w = wilcoxon([x["cell"]["embedding_search_s"] for x in e],
-                         [x["edge"]["embedding_search_s"] for x in e])
-            fam["emb_search"] = w
-            extra.append((f"mittlere Embedding-Suche [s] (n = {len(both_emb)})", w, False))
-        holm(fam)
-        for lab, w, hb in extra:
-            rows.append(row(lab, w["mean_x"], w["mean_y"], w["p"], w["p_holm"], hb,
-                            nd=1 if "%" in lab else 3))
+        lt, t = pr["log10_tts_qpu"], "QPU" if solver == "QA" else "CPU"
         st = R["rq1"]["structure"]
-        if solver == "QA":
-            for k, lab in (("max_chain_length", "mittlere max. Chain-Länge"),
-                           ("mean_chain_length", "mittlere Chain-Länge"),
-                           ("physical_qubits", "mittlere physikalische Qubits")):
-                rows.append(row(f"{lab} (n = {st[k]['n']})", st[k]["mean_x"], st[k]["mean_y"],
-                                st[k]["p"], st[k]["p_holm"], False, nd=2))
-        for k, lab in (("variables", "mittlere QUBO-Variablen"), ("aux", "mittlere Hilfsvariablen"),
-                       ("quadratic_terms", "mittlere quadratische Terme")):
-            rows.append(row(f"{lab} (n = {st[k]['n']})", st[k]["mean_x"], st[k]["mean_y"], st[k]["p"],
-                            st[k]["p_holm"], False, nd=1))
+        rows, _ = _rq1_rows(Q, insts, ids, R, both_emb, solver)
         rows_by[solver] = rows
         title = (f"cell gegen edge unter {solver}" + (f" ({QA_T} µs)" if solver == "QA" else "")
                  + f", {len(ids)} Instanzen")
-        write_table(d / "tabellen" / f"rq1_{solver}", title, "cell", "edge", rows,
-                    "McNemar für gelöste Instanzen, sonst Wilcoxon gepaart; fett = signifikant besser "
-                    "(p < 0.05). p (Holm): vorab festgelegte Zeilen in der Holm-Familie von RQ1, "
-                    "zusätzliche Metriken (Zeiten, Reads, Embedding-Suche) in einer eigenen Familie. "
-                    "Nicht einbettbar zählt als nicht gelöst. " + TTS_NOTE)
+        write_table(d / "tabellen" / f"rq1_{solver}", title, "cell", "edge", rows, RQ1_NOTE)
         # Plots
         sub_s = (f"Mittel: cell {pr['success']['mean_x']:.3f} / edge {pr['success']['mean_y']:.3f}, "
                  f"Wilcoxon p = {fp(pr['success']['p'])}")
@@ -819,6 +831,65 @@ def rq1(Q, insts, ids, R, both_emb, out):
     success_vs_k(Q, insts, ids, d)
     free_cells_plots(Q, insts, ids, d.parent)
     return rows_by
+
+
+# ------------------------------------------------------------ RQ1 ohne Trainingsinstanzen
+
+# Benchmark-Instanzen, die auch Trainingsinstanzen des Tunings waren (METHODS.md, Abschnitt 13):
+# TRAIN_INSTANCES in experiments/{sa,qa}_tuning_{cell,edge}/run.py (5x5 v3, v5; 6x6 v5, v6) und
+# TUNE_INSTANCES in experiments/penalty_tuning_{cell,edge}/run.py (5x5 v1, 6x6 v6; 4x4 v1 ist
+# nicht im Benchmark).
+TRAINING = ("5x5_normal_v1", "5x5_normal_v3", "5x5_normal_v5", "6x6_normal_v5", "6x6_normal_v6")
+
+
+def _table3(Q, ids, R, fam_qa):
+    """Zeilen der Paper-Tabelle cell vs. edge (Table 3): Wert cell/edge, n, p, Gewinner, signifikant."""
+    def entry(stat, x, y, n, p, higher_better):
+        win = "gleich" if x == y else ("cell" if (x > y) == higher_better else "edge")
+        return dict(stat=stat, cell=x, edge=y, n=n, p=p, winner=win, significant=bool(p < 0.05))
+    out = {}
+    for s in ("sa", "qa"):
+        pr, DX, DY = R["rq1"][s], Q[f"{s}_cell"], Q[f"{s}_edge"]
+        both = [i for i in ids if finite(DX[i]["tts_qpu"], DY[i]["tts_qpu"])]
+        sr, g, lt = pr["success"], pr["p_gs"], pr["log10_tts_qpu"]
+        m = {"success_rate_pct": entry("mean", sr["mean_x"] * 100, sr["mean_y"] * 100, sr["n"], sr["p"], True),
+             "p_gs": entry("mean", g["mean_x"], g["mean_y"], g["n"], g["p"], True),
+             "tts99_s": entry("median", median([DX[i]["tts_qpu"] for i in both]),
+                              median([DY[i]["tts_qpu"] for i in both]), len(both), lt["p"], False)}
+        if s == "qa":
+            st = R["rq1"]["structure"]
+            for k in ("physical_qubits", "mean_chain_length", "max_chain_length"):
+                m[k] = entry("mean", st[k]["mean_x"], st[k]["mean_y"], st[k]["n"], st[k]["p"], False)
+            c = fam_qa["cbf"]
+            m["chain_break_pct"] = entry("mean", c["mean_x"], c["mean_y"], c["n"], c["p"], False)
+        out[s.upper()] = m
+    return out
+
+
+def rq1_without_training(Q, insts, ids, R, both_emb, out):
+    """Robustheit von RQ1 (Table 3): cell gegen edge ohne die Trainingsinstanzen des Tunings,
+    mit denselben Tests (preregistered, _rq1_rows) auf den übrigen Instanzen."""
+    assert all(i in ids for i in TRAINING), [i for i in TRAINING if i not in ids]
+    ids_wo = [i for i in ids if i not in TRAINING]
+    R_wo, both_emb_wo = preregistered(Q, insts, ids_wo)
+    fam_wo = {}
+    for solver in ("QA", "SA"):
+        rows, fam_wo[solver] = _rq1_rows(Q, insts, ids_wo, R_wo, both_emb_wo, solver)
+        title = (f"cell gegen edge unter {solver}" + (f" ({QA_T} µs)" if solver == "QA" else "")
+                 + f", {len(ids_wo)} Instanzen (ohne die {len(TRAINING)} Trainingsinstanzen)")
+        write_table(out / "RQ1" / "tabellen" / f"rq1_{solver}_without_training", title, "cell", "edge", rows,
+                    RQ1_NOTE + " Ohne die Trainingsinstanzen des Tunings (" + ", ".join(TRAINING)
+                    + "); alle Tests und Holm-Familien neu auf den übrigen Instanzen.")
+    full = _table3(Q, ids, R, _rq1_rows(Q, insts, ids, R, both_emb, "QA")[1])
+    wo = _table3(Q, ids_wo, R_wo, fam_wo["QA"])
+    rows = {s: {k: dict(full=full[s][k], without_training=wo[s][k],
+                        same_winner=full[s][k]["winner"] == wo[s][k]["winner"],
+                        same_significance=full[s][k]["significant"] == wo[s][k]["significant"])
+                for k in full[s]} for s in full}
+    return dict(training_instances=list(TRAINING), n_instances=len(ids_wo),
+                n_both_embeddable=len(both_emb_wo), table3=rows,
+                unchanged=all(r["same_winner"] and r["same_significance"]
+                              for m in rows.values() for r in m.values()))
 
 
 # ------------------------------------------------------------ RQ2

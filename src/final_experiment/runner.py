@@ -2,7 +2,7 @@
 
 Ein Run = ein unabhaengiger Loeseversuch fuer (Instanz, Arm):
   fuer it = 1 .. 5:
-      ein Sample-Aufruf (QA 250 Reads, SA 31 Reads)
+      ein Sample-Aufruf (QA 1000 Reads, SA 100 Reads; config.QA_NUM_READS / SA_NUM_READS)
       Energien ALLER Reads auf dem logischen BQM; Reads per num_occurrences
       G = verschiedene Reads mit E <= E_min + eps
       G leer                      -> no_ground_state (kein Retry)

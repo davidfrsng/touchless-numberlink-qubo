@@ -7,7 +7,7 @@ distributed separately (see the top-level [`README.md`](../README.md)).
 
 | Folder | Contents | Produced by |
 |---|---|---|
-| `final_dataset_analysis/` | all figures and tables of the paper (see below) | `experiments/dataset/analysis.py`, `experiments/cycle_PoC/analysis.py` |
+| `final_dataset_analysis/` | all figures and tables of the paper (see below) | `experiments/dataset/analysis.py`, `experiments/dataset/paper_figures.py`, `experiments/cycle_PoC/analysis.py` |
 | `cycle_PoC/6x5/v1/` | `summary.json` of the eight final runs of the cycle proof of concept (CEGAR vs. control and base vs. cycle-term QUBO; SA and QA; cell and edge) | `slurm/cycle_poc_full.sbatch` |
 | `penalty_tuning_{cell,edge}/` | grid of penalty weights and the selected `best_penalty.json` | `experiments/penalty_tuning_*` |
 | `sa_tuning_{cell,edge}/` | reads × sweeps tuning, train/test generalisation | `experiments/sa_tuning_*` |
@@ -21,7 +21,8 @@ distributed separately (see the top-level [`README.md`](../README.md)).
 
 | Folder | Contents |
 |---|---|
-| `RQ1/` | cell vs. edge under SA and QA: success rate, TTS99, max chain length, physical qubits; tables with paired tests (`tabellen/`, Markdown, CSV, LaTeX) |
+| `RQ1/` | cell vs. edge under SA and QA: success rate, TTS99, max chain length, physical qubits; tables with paired tests (`tabellen/`, Markdown, CSV, LaTeX), and the same tests without the five tuning instances (`tabellen/rq1_{SA,QA}_without_training.*`); success rate and TTS99 over the free cells `F` with a linear (`free_cell/`) and a logarithmic x-axis (`free_cell_log/`) |
+| `embedding_chains/` | `chain_structure.md`: why the edge encoding has a longer mean but a shorter maximum chain than the cell encoding (`experiments/dataset/chain_structure.py`) |
 | `RQ2/` | SA vs. QA per encoding: success rate per instance and vs. max chain length; tables |
 | `limitations/` | limits of QA: success rate and TTS99 vs. max chain length, number of variables, grid size `N` and hardness `L`; predictor table and limits table |
 | `preprocessing/` | QUBO variables before and after preprocessing |
@@ -31,6 +32,7 @@ distributed separately (see the top-level [`README.md`](../README.md)).
 | `cegar_log_allcolors_vs_control/` | the same for CEGAR with the logarithmic term, every cycle forbidden in all colours (`cycle_static_log_allcolors`), edge only |
 | `cegar_variants/<arm>/` | plots 1–13 of `cegar_vs_control/` with the control and all CEGAR variants in one plot (7: three panels; 11 and 13: each variant with the control of its own run, since run times differ between runs), plus `14_zyklen_ungeloeste_runs_vs_iteration.png`: cycles in the lowest-energy read of each iteration, unsolved runs only |
 | `scaling/` | success rate (logistic fit, x50), ARPD (LOWESS) and TTS99 (log-linear) vs. grid size `N` and hardness `L` for SA and QA, both encodings, with 95% bootstrap bands; fit table in `tabellen/` (`experiments/dataset/scaling.py`) |
+| `paper_figures/` | the data figures of the paper as PNG (TTS99 and success rate over the free cells `F = mn − 2k`; CEGAR success rate and cycles over the iterations, with the shared legend) and their statistics in `stats.json` and `stats.md` (per figure and series: n, Spearman rho and p, fit parameters, axis ranges; SAT success rate); written by `experiments/dataset/paper_figures.py` from the dataset in `results/dataset/`. The other figures of the paper are not produced by the code in this repository: `pipeline.pdf` is a PowerPoint slide; `constraints_stages_{cell,edge}.pdf` and `6x6_instance{,_solved}.png` were made with Matplotlib, but no script for them is versioned |
 | `plots_staged/` | CEGAR vs. control plots that were taken out of the paper (cactus plots of SA cell, cycles over the iterations); written by `experiments/dataset/paper_figures.py` |
 | `cycle_6x5_PoC/` | proof figure (ground states of the cycle instance), per-batch and per-run results, tables |
 | `report.md`, `results.json` | all numbers and tests, and the list of cross-checks against the original records and raw data |

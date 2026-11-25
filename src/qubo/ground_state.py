@@ -8,7 +8,7 @@ from . import qubo_edge
 def theoretical_min_energy(bqm, inst, encoding, ref_sol, allowed):
     """Theoretisches Energie-Minimum (QUBO-Grundzustand): die Energie einer
     GUELTIGEN Loesung unter dem (Endpunkt-fixierten) BQM. Bei korrekt
-    konstruiertem Penalty-QUBO (A>2B, M>4B) nehmen alle Penalty-Terme an
+    konstruiertem Penalty-QUBO (A, B > 0, M >= 4B) nehmen alle Penalty-Terme an
     einer gueltigen Loesung Wert 0 an -> diese Loesung ist der Grundzustand.
 
     Vorgehen: logische Variablen auf die klassische Referenzloesung ref_sol

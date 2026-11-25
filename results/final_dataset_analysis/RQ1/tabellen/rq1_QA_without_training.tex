@@ -1,0 +1,29 @@
+\begin{table}[t]\centering
+\begin{tabular}{l rr r}
+\toprule
+Metric & cell & edge & $p$ \\
+\midrule
+  \# Instanzen gelöst ($>$ 0 \%) & 15 & 22 & 0.065\,n.s. \\
+  \# Instanzen gelöst ($\geq$ 50 \%) & 12 & \textbf{19} & 0.016\textsuperscript{*} \\
+  \# Instanzen gelöst (100 \%) & 10 & \textbf{18} & 0.008\textsuperscript{**} \\
+  mittlere Erfolgsrate [\%] (alle 98) & 12.7 & \textbf{19.7} & 0.017\textsuperscript{*} \\
+  mittleres $p_\text{gs}$ (alle 98) & 0.0231 & \textbf{0.0792} & $<$0.001\textsuperscript{***} \\
+  Median TTS$_{99}$ QPU (beide gelöst, n = 13) [s] & 0.037 & \textbf{0.001} & 0.006\textsuperscript{**} \\
+  mittlere QPU-Zeit pro Aufruf [s] (n = 92) & 0.576 & \textbf{0.573} & 0.010\textsuperscript{**} \\
+  korrekte Zellen, bester Read [\%] (n = 92) & 44.6 & 44.3 & 0.642\,n.s. \\
+  Runs mit echtem Zyklus im besten Read [\%] (n = 92) & 44.9 & \textbf{11.2} & $<$0.001\textsuperscript{***} \\
+  Runs mit Coverage-Verletzung im besten Read [\%] (n = 92) & \textbf{72.2} & 78.4 & 0.016\textsuperscript{*} \\
+  Runs mit Grad-Verletzung im besten Read [\%] (n = 92) & 84.8 & 79.0 & 0.069\,n.s. \\
+  mittlerer Chain-Break-Anteil [\%] (n = 92) & 0.8 & \textbf{0.3} & $<$0.001\textsuperscript{***} \\
+  mittlere Embedding-Suche [s] (n = 92) & 32.075 & \textbf{26.210} & $<$0.001\textsuperscript{***} \\
+  mittlere max. Chain-Länge (n = 92) & 9.01 & \textbf{5.51} & $<$0.001\textsuperscript{***} \\
+  mittlere Chain-Länge (n = 92) & \textbf{2.20} & 3.11 & $<$0.001\textsuperscript{***} \\
+  mittlere physikalische Qubits (n = 92) & 998 & \textbf{719} & $<$0.001\textsuperscript{***} \\
+  mittlere QUBO-Variablen (n = 98) & 456 & \textbf{217} & $<$0.001\textsuperscript{***} \\
+  mittlere Hilfsvariablen (n = 98) & 310 & \textbf{0.0} & $<$0.001\textsuperscript{***} \\
+  mittlere quadratische Terme (n = 98) & \textbf{1804} & 2951 & $<$0.001\textsuperscript{***} \\
+\bottomrule
+\end{tabular}
+\caption{cell gegen edge unter QA (400 $\mu$s), 98 Instanzen (ohne die 5 Trainingsinstanzen)}
+\label{tab:rq1_QA_without_training}
+\end{table}

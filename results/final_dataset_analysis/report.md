@@ -12,6 +12,16 @@ Varianten: cascade = Rosenberg-Kaskade (Paper, `cegar_vs_control/`), log = logar
 | log | SA edge | 33 | 201 | 0.22 / 0.22 | 0.707 | 0.676 / 0.740 | 0.055 | 0.35 / 0.26 | 0.064 | 9 / 19 (n=28), 0.007 | 1 / 0, 1.000 |
 | log_allcolors | SA edge | 33 | 201 | 0.34 / 0.22 | 4.9e-04 | 0.421 / 0.740 | 9.0e-05 | 0.57 / 0.26 | 1.3e-05 | 6 / 16 (n=22), 9.4e-04 | 1 / 6, 0.125 |
 
+Zyklen im Read niedrigster Energie, letzte Iteration, ungeloeste Runs (Figure 6 rechts): je Instanz gemittelt, gepaart ueber die Instanzen mit ungeloesten Runs in beiden Zweigen (Wilcoxon, zweiseitig).
+
+| Variante | Arm | Instanzen | Zyklen C / K | C weniger / mehr / gleich | p |
+|---|---|---|---|---|---|
+| cascade | SA cell | 47 | 0.79 / 2.74 | 45 / 0 / 2 | 5.2e-09 |
+| cascade | SA edge | 13 | 1.14 / 2.41 | 11 / 2 / 0 | 0.002 |
+| log | SA cell | 48 | 0.85 / 2.67 | 44 / 2 / 2 | 8.5e-09 |
+| log | SA edge | 14 | 0.98 / 2.31 | 14 / 0 / 0 | 9.5e-04 |
+| log_allcolors | SA edge | 14 | 0.32 / 2.31 | 14 / 0 / 0 | 9.7e-04 |
+
 Plots (90): `<variante>/<arm>/1_zyklen.png`, `2_erfolgsrate.png`, `3_arpd.png`, `4_tts99.png`, `5_erfolgsrate_vs_iteration.png`, `6_zyklen_vs_iteration.png`, `7_verletzungen_vs_iteration.png`; `cegar_variants/erfolgsrate_vs_iteration_<arm>.png`
 
 ## RQ1-RQ3 und Preprocessing
@@ -113,5 +123,6 @@ Plots und Tabellen (Markdown, CSV, LaTeX) in `RQ1/`, `RQ2/`, `limitations/` und 
 | RQ3: alle vorab festgelegten Tests (p, Holm, Mittel, Zaehlungen, Fits, Grenzen) = bisherige Auswertung (analysis.json) | ok |
 | Zeit pro Aufruf (aus den Iterationen) = t_read * Reads (aus instance_arm) | ok |
 | Preprocessing: Variablen-Reduktion = 1 - nachher/vorher | ok |
+| RQ1 ohne die 5 Trainingsinstanzen (98 Instanzen): jede Zeile von Table 3 (cell vs. edge) behaelt Gewinner und Signifikanz (p < 0.05) | ok |
 | Annealing cell: TTS99 je Zeit (geom. Mittel, 16 ueberall loesbare) und Erfolgsrate je Zeit = bisherige Auswertung | ok |
 | Annealing edge: TTS99 je Zeit (geom. Mittel, 23 ueberall loesbare) und Erfolgsrate je Zeit = bisherige Auswertung | ok |

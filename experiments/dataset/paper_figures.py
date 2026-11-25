@@ -19,7 +19,13 @@ Limitations (Fig. 7): success rate over the free cells mn - 2k, SA vs QA, (a) ce
 (limits_success_free; green = SA, violet = QA). The former QA fits over N and the maximum chain
 length (limits_qa, limits_qa_chain, experiments/dataset/scaling.py) are no longer in the paper.
 
-Usage (repo root): python experiments/dataset/paper_figures.py . <paper_pictures_dir>"""
+Output: the paper PNGs go to <out>; the numbers behind them (per figure and series: n, Spearman
+rho and p, fit and its parameters, axis ranges; the SAT success rate of Fig. 7) go to
+<out>/stats.json and, as one table per figure, to <out>/stats.md. The staged plots go to
+results/final_dataset_analysis/plots_staged. Needs the final dataset in results/dataset/.
+
+Usage (repo root): python experiments/dataset/paper_figures.py . [<out>]
+(<out> defaults to results/final_dataset_analysis/paper_figures)"""
 import json
 import math
 import sys
@@ -30,6 +36,17 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+STATS = {"figures": {}}    # filled while plotting, written by write_stats
+
+
+def _record(path, ax=None, **kw):
+    """Stats of one written figure, keyed by its file name (axis ranges from ax)."""
+    d = STATS["figures"].setdefault(path.name, {"dir": path.parent.as_posix()})
+    if ax is not None:
+        d.update(x_range=[float(v) for v in ax.get_xlim()], y_range=[float(v) for v in ax.get_ylim()],
+                 y_scale=ax.get_yscale())
+    d.update(kw)
 
 
 def _log_fit(ax, vals):
@@ -89,6 +106,7 @@ def _rq3_finish(ax, path, loc="lower right"):
     ax.figure.savefig(path, dpi=300)
     plt.close(ax.figure)
     print(path.name, "y:", ax.get_ylim())
+    _record(path, ax, curves=[line.get_label() for line in ax.get_lines()])
 
 
 def rq3_cegar(root, out, staged, arm="sa_cell"):
@@ -159,6 +177,7 @@ def rq3_cegar(root, out, staged, arm="sa_cell"):
             # 2x2 figure in the paper: only the SA edge success panel (all four curves) has a legend
             _rq3_finish(ax, path, loc=None if path.name.startswith("rq3_cegar_success_iter") else "lower right")
     print(arm, "instances:", n)
+    STATS["rq3_cegar_staged_instances"] = {arm: n}
 
 
 def rq3_legend(out):
@@ -172,6 +191,7 @@ def rq3_legend(out):
     fig.savefig(out / "rq3_legend.png", dpi=600, bbox_inches="tight", pad_inches=0.01)
     plt.close(fig)
     print("rq3_legend.png")
+    _record(out / "rq3_legend.png", entries=[h.get_label() for h in handles])
 
 
 def rq3_cycles_unsolved(root, out):
@@ -273,10 +293,10 @@ def _free_label(name, sp):
 def _free_panel(ax, series, kind, rng):
     """series: (x, y, k, n, colour, marker, name); kind 'logit' (success rate, binomial logistic
     fit over the runs) or 'loglin' (TTS99 of the solved instances, log10 linear in x).
-    Returns the legend entries (colour, marker, label with Spearman rho)."""
+    Returns the legend entries (colour, marker, label with Spearman rho) and the stats per series."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
     from final_experiment.analyze import logit_fit, spearman
-    entries = []
+    entries, rows = [], []
     for x, y, k, n, col, mk, name in series:
         x, y = np.asarray(x, float), np.asarray(y, float)
         if kind == "loglin":
@@ -303,7 +323,15 @@ def _free_panel(ax, series, kind, rng):
         sp = spearman(list(x), list(y))
         entries.append((col, mk, _free_label(name, sp)))
         print(f"  {name}: n = {len(x)}, rho = {sp['rho']:.4f}, p = {sp['p']:.3g}")
-    return entries
+        if kind == "logit":     # parameters of the drawn line (fit over all instances)
+            f = logit_fit(x, k, n)
+            par = {key: f[key] for key in ("intercept", "slope", "x50", "mcfadden_r2", "aic", "converged")}
+        else:
+            b, a = np.polyfit(x, np.log10(y), 1)
+            par = {"intercept": float(a), "slope": float(b)}
+        rows.append({"name": name, "n": len(x), "spearman_rho": sp["rho"], "spearman_p": sp["p"],
+                     "fit": kind, "fit_params": par, "bootstrap_resamples": len(boots)})
+    return entries, rows
 
 
 def _panel_legend(ax, entries, loc, extra=(), anchor=None):
@@ -315,13 +343,14 @@ def _panel_legend(ax, entries, loc, extra=(), anchor=None):
               **({"bbox_to_anchor": anchor} if anchor else {}))
 
 
-def _free_save(fig, ax, path):
+def _free_save(fig, ax, path, **stats):
     ax.grid(alpha=0.3)
     fig.tight_layout(pad=0.3)
     fig.tight_layout(pad=0.3)    # 2nd pass: the larger axes may get wider tick labels
     fig.savefig(path, dpi=300)
     plt.close(fig)
     print(path.name, "x:", ax.get_xlim(), "y:", ax.get_ylim())
+    _record(path, ax, **stats)
 
 
 def rq1_tts_free(root, out):
@@ -334,13 +363,16 @@ def rq1_tts_free(root, out):
             fig, ax = plt.subplots(figsize=(6.4, 6.4))
             series = [(d[f"{solver}_{enc}"].free_cells, d[f"{solver}_{enc}"].tts99_s, None, None, col, mk,
                        name) for enc, col, mk, name in FREE_ENC]
-            entries = _free_panel(ax, series, "loglin", rng)
+            entries, rows = _free_panel(ax, series, "loglin", rng)
             ys = [v for s in series for v in s[1] if v is not None and math.isfinite(v)]
             _log_fit(ax, ys)
             xs = [x for s in series for x, v in zip(s[0], s[1]) if v is not None and math.isfinite(v)]
             ax.set_xlim(min(xs) - 1.5, max(xs) + 1.5)
             _panel_legend(ax, entries, "lower right")
-            _free_save(fig, ax, out / fname)
+            _free_save(fig, ax, out / fname, series=rows, description=(
+                "TTS99 [s] of the solved instances over the free cells F = mn - 2k, "
+                + ("SA (CPU time)" if solver == "sa" else "QA at 400 us (QPU time)")
+                + "; fit: log10(TTS99) = intercept + slope * F"))
 
 
 def limits_success_free(root, out):
@@ -352,26 +384,80 @@ def limits_success_free(root, out):
     sat = pd.read_parquet(root / "results/dataset/instances.parquet", columns=["sat_feasible"]).sat_feasible
     sat_rate = float(sat.astype(bool).mean())
     print(f"  SAT: {int(sat.sum())}/{len(sat)} instances solved, success rate {sat_rate}")
+    STATS["sat"] = {"instances": len(sat), "solved": int(sat.sum()), "success_rate": sat_rate}
     for enc, fname in (("cell", "limits_success_free_cell.png"), ("edge", "limits_success_free_edge.png")):
         print(fname)
         with plt.rc_context(RQ3_RC):
             fig, ax = plt.subplots(figsize=(6.4, 6.4))
             series = [(d[f"{s}_{enc}"].free_cells, d[f"{s}_{enc}"].success_rate, d[f"{s}_{enc}"].n_solved,
                        d[f"{s}_{enc}"].n_runs, col, mk, name) for s, col, mk, name in FREE_SOL]
-            entries = _free_panel(ax, series, "logit", rng)
+            entries, rows = _free_panel(ax, series, "logit", rng)
             ax.axhline(sat_rate, color=SAT_COLOR, ls="--", lw=2.0, zorder=1)   # below points and fits
             ax.set_xlim(min(series[0][0]) - 2, FREE_XMAX)
             ax.set_ylim(-0.03, 1.03)                    # scale ends at 1.0 (margin only for the points at 1)
             _panel_legend(ax, entries, "upper right",
                           extra=[plt.Line2D([], [], color=SAT_COLOR, ls="--", lw=2.0, label="SAT")],
                           anchor=(1.0, 0.955))           # top of the legend just below the SAT line at 1
-            _free_save(fig, ax, out / fname)
+            _free_save(fig, ax, out / fname, series=rows, sat_line=sat_rate, description=(
+                f"success rate over the free cells F = mn - 2k, {enc} encoding, SA vs QA at 400 us "
+                "(not embeddable = unsolved); fit: success = 1 / (1 + exp(-(intercept + slope * F))) "
+                "over the runs; dashed line: SAT success rate"))
+
+
+def _stats_md(fname, d):
+    """Markdown block of one figure: description, folder and axes, one table (series or curves)."""
+    md = [f"### `{fname}`", ""]
+    if "description" in d:
+        md += [d["description"][0].upper() + d["description"][1:] + ".", ""]
+    line = f"Folder `{d['dir']}`"
+    if "x_range" in d:
+        (x0, x1), (y0, y1) = d["x_range"], d["y_range"]
+        line += f"; x [{x0:.4g}, {x1:.4g}], y [{y0:.4g}, {y1:.4g}] ({d['y_scale']})"
+    md += [line + ".", ""]
+    if "series" in d:
+        md += ["| Series | n | Spearman rho | p | p < 0.05 | Fit | Parameters |", "|---|---|---|---|---|---|---|"]
+        for s in d["series"]:
+            par = s["fit_params"]
+            ptxt = f"intercept = {par['intercept']:.4g}, slope = {par['slope']:.4g}"
+            if s["fit"] == "logit":
+                ptxt += f", x50 = {par['x50']:.4g}, McFadden R2 = {par['mcfadden_r2']:.3f}"
+            md.append(f"| {s['name']} | {s['n']} | {s['spearman_rho']:.4f} | {s['spearman_p']:.3g} | "
+                      f"{'yes' if s['spearman_p'] < 0.05 else 'no'} | "
+                      f"{'logistic' if s['fit'] == 'logit' else 'log-linear'} | {ptxt} |")
+    else:
+        head, key = ("Curve", "curves") if "curves" in d else ("Legend entry", "entries")
+        md += [f"| {head} |", "|---|"] + [f"| {c} |" for c in d[key]]
+    return md + [""]
+
+
+def write_stats(out):
+    """<out>/stats.json (all values) and <out>/stats.md (one table per figure)."""
+    (out / "stats.json").write_text(json.dumps(STATS, indent=2) + "\n", encoding="utf-8")
+    sat, figs = STATS["sat"], STATS["figures"]
+    md = ["# Paper figures: statistics", "",
+          "Written by `experiments/dataset/paper_figures.py` from the final dataset in `results/dataset/` "
+          "(doi:10.5281/zenodo.24539620); all values in full precision in `stats.json`.",
+          f"Spearman rho and p over all instances of a series; fits over all instances; bands: 95 % "
+          f"bootstrap over the instances ({FREE_BOOT} resamples, seed 11).",
+          f"SAT (dashed line in `limits_success_free_*`): {sat['solved']}/{sat['instances']} instances "
+          f"solved, success rate {sat['success_rate']}.", "", "## Paper figures (this folder)", ""]
+    paper = [f for f in figs if figs[f]["dir"] == out.as_posix()]
+    for f in paper:
+        md += _stats_md(f, figs[f])
+    md += ["## Staged plots (not in the paper)", ""]
+    for f in figs:
+        if f not in paper:
+            md += _stats_md(f, figs[f])
+    (out / "stats.md").write_text("\n".join(md), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    root, out = Path(sys.argv[1]), Path(sys.argv[2])
+    root = Path(sys.argv[1])
+    out = Path(sys.argv[2]) if len(sys.argv) > 2 else root / "results/final_dataset_analysis/paper_figures"
+    out.mkdir(parents=True, exist_ok=True)
     rq1_tts_free(root, out)            # Fig. 5 (replaces rq1_tts)
     rq3_cegar(root, out, root / "results/final_dataset_analysis/plots_staged")
     rq3_cycles_unsolved(root, out)
     rq3_legend(out)
     limits_success_free(root, out)     # Fig. 7 (replaces limits_qa and limits_qa_chain)
+    write_stats(out)

@@ -404,3 +404,21 @@ Environment of the reported run: LMU CIP pool Slurm cluster (partition `All`,
 12 cores), Python 3.12, package versions in `environment.json`. The D-Wave token
 is read only from the environment variable `DWAVE_API_TOKEN` and never written
 to any output.
+
+## 15 Deviations from this plan
+
+This plan was written before the main run. The paper deviates from it in the
+points below. Each deviation is listed with its reason; nothing else was changed.
+The original rules are still computed where possible, so both versions can be
+compared in the repository.
+
+| # | Plan | Paper | Reason | Where documented |
+|---|---|---|---|---|
+| 1 | Annealing time per encoding by the lowest median TTS99 (Section 13) | Fixed 400 µs in all QA comparisons | With the data of this run the rule is undefined (median TTS99 = ∞ at all five times, the tie-break would pick 20 µs). 400 µs has the highest success rate in both encodings and is also the time of the CEGAR experiments. The choice favours QA, so the finding that QA has no advantage is conservative. All five times are reported as sensitivity analysis. | Section 13; `results/final_dataset_analysis/annealing_experiment/` |
+| 2 | Holm correction within each research question (Section 13) | Uncorrected p-values, stated as such in the paper | The paper has no research questions anymore and reports every test individually. The Holm-corrected values are still computed and listed next to the uncorrected ones. | Column `p (Holm)` in `results/final_dataset_analysis/RQ1/tabellen/`, `RQ2/tabellen/` |
+| 3 | Research questions RQ1 to RQ3 (Section 2) | No research questions; RQ1 (cell vs. edge) → Sec. 6.3, RQ2 (SA vs. QA) and RQ3 (limits of QA) → Sec. 6.5, paragraph on quantum advantage | Structure of the workshop paper. The analysis folders keep the RQ names. | `results/final_dataset_analysis/RQ1/`, `RQ2/`, `limitations/` |
+| 4 | Primary metrics of SA vs. QA: `p_gs` and TTS99 (Section 13) | The paper leads with the success rate; `p_gs` and TTS99 are reported as well | Presentation choice of the paper. `p_gs` is also significantly higher for SA (p < 0.001), and TTS99 does not differ significantly; both are stated in the paper or the tables. | `results/final_dataset_analysis/RQ2/tabellen/` |
+| 5 | Hardness axes `L` (mean Manhattan distance of the terminal pairs) and `N` (cells) (Sections 4.3, 13) | Difficulty measured by the free cells `F = mn − 2k` in the figures | Presentation choice of the paper: `F` counts the cells a solution has to fill. The fits over `N` and `L` are still computed. | `experiments/dataset/paper_figures.py`; `results/final_dataset_analysis/scaling/` |
+| 6 | (CEGAR on failed runs) SA temperature from the QUBO of each branch | Both branches use the fixed temperature range of the base QUBO | In the first run (`cycle_static_local/2026-10-19_15-19-14`) the cycle terms shifted the automatic range of the CEGAR branch (hot beta ×0.90 in the median), so the two branches would have sampled at different temperatures. | `src/cycle_static_local/config.py`, `experiments/cycle_static_local/README.md` |
+| 7 | (CEGAR on failed runs) Control stops when CEGAR stops | Both branches always run up to iteration 10 (`iteration_rule = 'fixed'`) | Under the earlier rule the control ended whenever CEGAR ended, so the branches were not compared over the same iterations. | `experiments/cycle_static_local/README.md`, `experiments/dataset/README.md` |
+| 8 | (CEGAR on failed runs) SA and QA | SA only | The only QA run used the earlier rule of row 7; no QPU budget was left for a rerun. It is not part of the dataset. | `src/dataset/config.py`, `experiments/dataset/README.md` |

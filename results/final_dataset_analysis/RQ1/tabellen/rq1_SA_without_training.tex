@@ -1,0 +1,24 @@
+\begin{table}[t]\centering
+\begin{tabular}{l rr r}
+\toprule
+Metric & cell & edge & $p$ \\
+\midrule
+  \# Instanzen gelöst ($>$ 0 \%) & 53 & \textbf{89} & $<$0.001\textsuperscript{***} \\
+  \# Instanzen gelöst ($\geq$ 50 \%) & 39 & \textbf{76} & $<$0.001\textsuperscript{***} \\
+  \# Instanzen gelöst (100 \%) & 29 & \textbf{65} & $<$0.001\textsuperscript{***} \\
+  mittlere Erfolgsrate [\%] (alle 98) & 41.5 & \textbf{78.9} & $<$0.001\textsuperscript{***} \\
+  mittleres $p_\text{gs}$ (alle 98) & 0.1315 & \textbf{0.3632} & $<$0.001\textsuperscript{***} \\
+  Median TTS$_{99}$ CPU (beide gelöst, n = 53) [s] & 6.032 & \textbf{0.291} & $<$0.001\textsuperscript{***} \\
+  mittlere CPU-Zeit pro Aufruf [s] (n = 98) & 29.081 & \textbf{20.664} & $<$0.001\textsuperscript{***} \\
+  korrekte Zellen, bester Read [\%] (n = 98) & 72.7 & \textbf{90.5} & $<$0.001\textsuperscript{***} \\
+  Runs mit echtem Zyklus im besten Read [\%] (n = 98) & 50.5 & \textbf{8.8} & $<$0.001\textsuperscript{***} \\
+  Runs mit Coverage-Verletzung im besten Read [\%] (n = 98) & \textbf{1.5} & 19.7 & $<$0.001\textsuperscript{***} \\
+  Runs mit Grad-Verletzung im besten Read [\%] (n = 98) & 58.5 & \textbf{21.1} & $<$0.001\textsuperscript{***} \\
+  mittlere QUBO-Variablen (n = 98) & 456 & \textbf{217} & $<$0.001\textsuperscript{***} \\
+  mittlere Hilfsvariablen (n = 98) & 310 & \textbf{0.0} & $<$0.001\textsuperscript{***} \\
+  mittlere quadratische Terme (n = 98) & \textbf{1804} & 2951 & $<$0.001\textsuperscript{***} \\
+\bottomrule
+\end{tabular}
+\caption{cell gegen edge unter SA, 98 Instanzen (ohne die 5 Trainingsinstanzen)}
+\label{tab:rq1_SA_without_training}
+\end{table}
