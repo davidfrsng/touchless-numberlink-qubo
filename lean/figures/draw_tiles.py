@@ -1,7 +1,7 @@
 """Draws the figures of lean/README.md from the Lean data (no third-party packages).
 
-Reads the tile (FlowFreeNP/Reduction.lean) and the kernel-checked local solutions of
-Lemma 5 (FlowFreeNP/LocalSolutions.lean) and writes SVG files next to this script:
+Reads the tile (TouchlessNP/Reduction.lean) and the kernel-checked local solutions of
+Lemma 5 (TouchlessNP/LocalSolutions.lean) and writes SVG files next to this script:
 
   tile.svg             layout of a 13x13 tile: walls, ports, strips, quadrants, centre,
                        the 16 filler pairs
@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LEAN = HERE.parent / "FlowFreeNP"
+LEAN = HERE.parent / "TouchlessNP"
 K = 13
 S = 26                        # pixel size of a cell
 PAD = 34                      # margin around a tile

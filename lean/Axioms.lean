@@ -1,3 +1,3 @@
-import FlowFreeNP
+import TouchlessNP
 
-#print axioms FlowFree.reduce_correct
+#print axioms TouchlessNumberlink.reduce_correct

@@ -1,7 +1,7 @@
 # Touchless Numberlink is NP-complete: the Lean 4 proof
 
 This folder contains a Lean 4 proof that **Touchless Numberlink**, the problem defined in
-Section 3 of the paper *Flow Free as a QUBO: Dynamic Cycle Elimination for Formal Correctness
+Section 3 of the paper *Touchless Numberlink as a QUBO: Dynamic Cycle Elimination for Formal Correctness
 and Solution Quality*, is NP-hard. The proof reduces **Zig-Zag Numberlink**, which is
 NP-complete (Adcock et al. 2015), to Touchless Numberlink.
 
@@ -50,22 +50,23 @@ of the grid in which
 - **(G2)** every color class is connected.
 
 The Lean proof uses the graph form for Touchless Numberlink and the path form for Zig-Zag
-Numberlink. In the Lean code, Touchless Numberlink is called `FF` (for Flow Free), for example
-`IsFFSolution` and `FFSolvable`, and Zig-Zag Numberlink is called `ZZ`.
+Numberlink. In the Lean code, Zig-Zag Numberlink is called `ZZ`, for example `IsZZSolution` and
+`ZZSolvable`, while Touchless Numberlink keeps its name, for example `IsTouchlessSolution` and
+`TouchlessSolvable`.
 
 ## Main theorem
 
-`FlowFreeNP/Main.lean`:
+`TouchlessNP/Main.lean`:
 
 ```lean
 theorem reduce_correct (I : Instance) (hI : I.WF) :
-    I.ZZSolvable ↔ (reduce I).FFSolvable
+    I.ZZSolvable ↔ (reduce I).TouchlessSolvable
 ```
 
 For every valid instance `I`, `I` has a Zig-Zag Numberlink solution if and only if the
 constructed instance `f(I) = reduce I` has a Touchless Numberlink solution.
 
-Two further facts about `f` (`FlowFreeNP/Reduction.lean`):
+Two further facts about `f` (`TouchlessNP/Reduction.lean`):
 
 ```lean
 theorem reduce_wf (I : Instance) (hI : I.WF) : (reduce I).WF
@@ -97,17 +98,17 @@ Lean checks every proof step. A reader only has to check three things: that the 
 what the paper says, that the main theorem states the right thing, and which axioms the proof
 uses.
 
-### 1. The definitions: `FlowFreeNP/Defs.lean` (93 lines)
+### 1. The definitions: `TouchlessNP/Defs.lean` (93 lines)
 
 | Lean | Paper (Section 3) / thesis (Chapter 2) | Adcock et al. 2015 |
 |---|---|---|
 | `Adj` | Definition *Adjacency*: Manhattan distance 1 | Def. 3 (adjacent) |
 | `Instance`, `InGrid`, `WF` | Definition *Instance*: grid `M`, terminal pairs, all `2k` terminals distinct | Def. 1, Def. 2 |
 | `reqDeg` | Definition *Degree*: `d_v = 1` for terminals, `2` otherwise | – |
-| `IsFFSolution` | Definition *Graph-Based Solution*: total coloring with (G1) and (G2) | – |
+| `IsTouchlessSolution` | Definition *Graph-Based Solution*: total coloring with (G1) and (G2) | – |
 | `IsZZSolution` | – | Def. 3 (path), Def. 4 (solution) |
 
-`IsFFSolution col` has four fields:
+`IsTouchlessSolution col` has four fields:
 
 - `term`: the terminals of pair `i` have color `i` (the coloring extends the partial coloring),
 - `range`: every grid cell has one of the `k` colors,
@@ -131,7 +132,7 @@ Harmless differences in notation:
 - the thesis states (G2) as "every component of color `i` contains both terminals"; with
   `term` this is equivalent to "color class `i` is connected".
 
-### 2. The statement of the main theorem: `FlowFreeNP/Main.lean` (18 lines)
+### 2. The statement of the main theorem: `TouchlessNP/Main.lean` (18 lines)
 
 See [Main theorem](#main-theorem).
 
@@ -144,8 +145,8 @@ lake env lean Axioms.lean
 prints the axioms the main theorem depends on:
 
 - `propext`, `Classical.choice`, `Quot.sound`: the standard axioms of Lean and Mathlib,
-- 96 axioms of the form `FlowFree.exc_<f>_<ab>_unsat._native.bv_decide.ax_1_16` (for example
-  `FlowFree.exc_9_WN_unsat._native.bv_decide.ax_1_16`), one per SAT case of Lemma 4: filler
+- 96 axioms of the form `TouchlessNumberlink.exc_<f>_<ab>_unsat._native.bv_decide.ax_1_16` (for example
+  `TouchlessNumberlink.exc_9_WN_unsat._native.bv_decide.ax_1_16`), one per SAT case of Lemma 4: filler
   `f` leaves its tile through the ports `a` and `b` (see
   [Lemma 4 in detail](#lemma-4-in-detail-the-96-sat-cases)).
 
@@ -154,7 +155,7 @@ There is no `sorry`. What the 96 axioms mean is explained in
 
 ## The reduction `f`
 
-Code: `FlowFreeNP/Reduction.lean`. The tile data comes from `flowfree_np/design13.json`; it is
+Code: `TouchlessNP/Reduction.lean`. The tile data comes from `flowfree_np/design13.json`; it is
 written out in full in `Reduction.lean`, and Lean checks all of its properties, so the JSON file
 does not have to be trusted.
 
@@ -371,7 +372,7 @@ starts at the terminal `C`.*
 
 ## Forward direction: `I` solvable ⇒ `f(I)` solvable
 
-Lean: `zz_to_ff` (`ForwardMain.lean`), built from `ForwardBasic`, `ForwardG1`, `ForwardDirs`,
+Lean: `zz_to_touchless` (`ForwardMain.lean`), built from `ForwardBasic`, `ForwardG1`, `ForwardDirs`,
 `ForwardMain`, with the path facts in `ZZFacts` and `ZZDirs`.
 
 Let `(P_1, …, P_k)` be a Zig-Zag solution of `I`. Every cell `u` of `I` lies on exactly one path
@@ -382,7 +383,7 @@ Let `(P_1, …, P_k)` be a Zig-Zag solution of `I`. Every cell `u` of `I` lies o
 - If `u` is an endpoint of `P_i` with its path neighbor in direction `a`, use `L_a` (the tile is
   a terminal tile, and its centre is the terminal of color `i`).
 - Filler colors are renamed tile by tile to the global filler colors; wall cells keep their own
-  color (`ffCol`).
+  color (`touchlessCol`).
 
 This coloring is a solution of `f(I)`:
 
@@ -401,7 +402,7 @@ these carry filler colors.
 
 ## Backward direction: `f(I)` solvable ⇒ `I` solvable
 
-Lean: `zz_of_ff` (`BackPath.lean`), using `BackBasic` … `BackPorts`.
+Lean: `zz_of_touchless` (`BackPath.lean`), using `BackBasic` … `BackPorts`.
 
 Let `col` be a solution of `f(I)`.
 
@@ -536,14 +537,14 @@ the build took about 7 minutes on our machine.
 
 | Part | Files | Main result |
 |---|---|---|
-| Definitions | `Defs` | `IsFFSolution`, `IsZZSolution` |
+| Definitions | `Defs` | `IsTouchlessSolution`, `IsZZSolution` |
 | Reduction `f` | `Reduction` | `reduce`, `reduce_wf`, `reduce_size` |
 | Lemma 1 (domino), Lemma 2 (isolation) | `Lemmas` | `domino`, `isolation` |
 | Lemma 5 (local solutions) | `Lemma5Defs`, `LocalSolutions`, `LocalSound` | `lemma5_*`, `checkConfig_sound` |
-| Forward direction: `I` solvable ⇒ `f(I)` solvable | `ZZFacts`, `ZZDirs`, `ForwardBasic`, `ForwardG1`, `ForwardDirs`, `ForwardMain` | `zz_to_ff` |
+| Forward direction: `I` solvable ⇒ `f(I)` solvable | `ZZFacts`, `ZZDirs`, `ForwardBasic`, `ForwardG1`, `ForwardDirs`, `ForwardMain` | `zz_to_touchless` |
 | Lemma 3 (parity) | `BackBasic`, `BackDeg`, `BackLocal`, `BackParity`, `BackLemma3` | `lemma3`, `lemma3_color` |
 | Lemma 4 (no excursion) | `ExcDefs`, `ExcData`, `ExcCases0`–`7`, `ExcAll`, `ExcCheck`, `BackClosure`, `BackBlock`, `BackExc` | `no_excursion` |
-| Backward direction: `f(I)` solvable ⇒ `I` solvable | `BackPorts`, `BackPath` | `zz_of_ff` |
+| Backward direction: `f(I)` solvable ⇒ `I` solvable | `BackPorts`, `BackPath` | `zz_of_touchless` |
 | Main theorem | `Main` | `reduce_correct` |
 
 `ExcData`, `ExcCases0`–`7`, `ExcAll` and `LocalSolutions` were generated by Python scripts.
