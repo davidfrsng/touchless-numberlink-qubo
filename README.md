@@ -85,8 +85,9 @@ used an earlier iteration rule and is not part of the dataset (see
 **Data.** The joined dataset (every read of every run with its bitstring, all
 parameters, instances, embeddings and the original run records; ~590 MB,
 Parquet) is not part of the repository because of its size and is available on
-request. Place it in
-`results/dataset/` to rerun step 6 without any QPU access. The repository
+Zenodo, [doi:10.5281/zenodo.24539620](https://doi.org/10.5281/zenodo.24539620).
+Unzip `dataset.zip` in the repository root, which places it in
+`results/dataset/`, to rerun step 6 without any QPU access. The repository
 contains the analysis output (`results/final_dataset_analysis/`), the tuning
 results and the summaries of the cycle proof of concept.
 

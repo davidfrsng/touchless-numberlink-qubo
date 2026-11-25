@@ -1,0 +1,30 @@
+{
+ "created": "2026-11-24T11:37:59+00:00",
+ "code": {
+  "commit": "b12a0c3cb63dbd349f0fdbde9544a5bedd97b3d2",
+  "dirty_files": [
+   "?? experiments/cegar_landscape/",
+   "?? experiments/embedding_chains/",
+   "?? slurm/cegar_landscape.sbatch",
+   "?? slurm/embedding_chains.sbatch"
+  ]
+ },
+ "run_py_sha256": "186f21e1bbfda65fb4a810a54ba9687e6e2d6251eeb6b1d5407e46d5c3684bdd",
+ "dataset_manifest_sha256": "9854b792660ec4402878f84ffc9006b7f9635488a21290e304bd37ba6955158c",
+ "variants": [
+  "cascade",
+  "log",
+  "log_allcolors"
+ ],
+ "max_runs": 0,
+ "funnel_k": [
+  4,
+  8,
+  16
+ ],
+ "funnel_n": 200,
+ "random_n": 200,
+ "walk_steps": 4000,
+ "walks": 3,
+ "seed": 0
+}
