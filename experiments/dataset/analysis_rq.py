@@ -324,6 +324,22 @@ def _boot(rng, n, B=300):
     return [rng.integers(0, n, n) for _ in range(B)]
 
 
+def boot_ci_mean(values, B=20000, seed=0):
+    """Mittelwert und 95-%-Bootstrap-Intervall (Perzentile, Resampling ueber die Instanzen).
+    Die Werte werden sortiert, damit das Ergebnis nicht von ihrer Reihenfolge abhaengt."""
+    x = np.sort(np.asarray(values, float))
+    means = x[np.random.default_rng(seed).integers(0, len(x), (B, len(x)))].mean(axis=1)
+    return float(x.mean()), float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))
+
+
+def success_effect_note(DX, DY, ids):
+    """Effektgroesse der Erfolgsrate (edge - cell in Prozentpunkten) fuer die Tabellennotiz;
+    steht so im Paper (Abschnitt Cell vs. Edge Encoding)."""
+    m, lo, hi = boot_ci_mean([100 * (DY[i]["success"] - DX[i]["success"]) for i in ids])
+    return (f" Erfolgsrate edge − cell: {m:+.1f} Punkte, 95-%-Bootstrap-Intervall "
+            f"[{lo:.1f}, {hi:.1f}] (gepaart über die {len(ids)} Instanzen, 20000 Resamples, Seed 0).")
+
+
 def scatter_fit(path, title, xlab, ylab, series, kind, logx=False, jitter=0.0, xmax=None):
     """Instanzen als Punkte, Trend als Linie mit 95-%-Bootstrap-Band.
     kind 'logit': Erfolgsrate, binomial-logistisch ueber die Runs (wie analyze.logit_fit);
@@ -762,7 +778,8 @@ def rq1(Q, insts, ids, R, both_emb, out):
         rows_by[solver] = rows
         title = (f"cell gegen edge unter {solver}" + (f" ({QA_T} µs)" if solver == "QA" else "")
                  + f", {len(ids)} Instanzen")
-        write_table(d / "tabellen" / f"rq1_{solver}", title, "cell", "edge", rows, RQ1_NOTE)
+        write_table(d / "tabellen" / f"rq1_{solver}", title, "cell", "edge", rows,
+                    RQ1_NOTE + success_effect_note(DX, DY, ids))
         # Plots
         sub_s = (f"Mittel: cell {pr['success']['mean_x']:.3f} / edge {pr['success']['mean_y']:.3f}, "
                  f"Wilcoxon p = {fp(pr['success']['p'])}")

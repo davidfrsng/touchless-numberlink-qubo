@@ -864,6 +864,38 @@ def cegar_tests(per):
     return res
 
 
+def boot_ci_mean(values, B=20000, seed=0):
+    """Mittelwert und 95-%-Bootstrap-Intervall (Perzentile, Resampling ueber die Instanzen).
+    Die Werte werden sortiert, damit das Ergebnis nicht von ihrer Reihenfolge abhaengt."""
+    x = np.sort(np.asarray(values, float))
+    means = x[np.random.default_rng(seed).integers(0, len(x), (B, len(x)))].mean(axis=1)
+    return float(x.mean()), float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))
+
+
+def gain_difference(cell, edge):
+    """Unterschied der CEGAR-Gewinne zwischen den Encodings (Paper, CEGAR for Solution Quality).
+    cell, edge: {Instanz: (Erfolgsrate CEGAR, Erfolgsrate Kontrolle)}. Auf den Instanzen, die in
+    beiden Encodings vorkommen: (Gewinn cell) - (Gewinn edge) in Prozentpunkten, gepaart."""
+    shared = sorted(set(cell) & set(edge))
+    d = [100 * ((cell[i][0] - cell[i][1]) - (edge[i][0] - edge[i][1])) for i in shared]
+    m, lo, hi = boot_ci_mean(d)
+    return {"n": len(shared), "mean_points": m, "ci95_low": lo, "ci95_high": hi,
+            "cell_larger": int(sum(v > 0 for v in d)), "edge_larger": int(sum(v < 0 for v in d)),
+            "equal": int(sum(v == 0 for v in d))}
+
+
+def gain_differences(per):
+    """gain_difference fuer jeden Solver, der in beiden Encodings Runs mit Ausloeser hat."""
+    out = {}
+    for solver in ("sa", "qa"):
+        c, e = per.get(f"{solver}_cell"), per.get(f"{solver}_edge")
+        if c is None or e is None:
+            continue
+        pairs = [dict(zip(df.instance, zip(df.success_cegar, df.success_control))) for df in (c, e)]
+        out[solver] = gain_difference(*pairs)
+    return out
+
+
 # ------------------------------------------------------------ RQ1-RQ3
 
 def read_metrics(T):
@@ -998,6 +1030,16 @@ def report(res, files):
             a.append(f"| {variant} | {LABEL[arm]} | {lu['n']} | {fmt(lu['mean_x'], 2)} / "
                      f"{fmt(lu['mean_y'], 2)} | {lu['x_better']} / {lu['y_better']} / {lu['ties']} | "
                      f"{fp(lu['p'])} |")
+    a += ["", "Unterschied der Gewinne zwischen den Encodings (Erfolgsrate CEGAR - Kontrolle, cell minus "
+          "edge, in Prozentpunkten): gepaart ueber die Instanzen, die in beiden Encodings vorkommen; "
+          "95-%-Bootstrap-Intervall (20000 Resamples, Seed 0).", "",
+          "| Variante | Solver | Instanzen | cell - edge [Punkte] | 95-%-Intervall | cell groesser / "
+          "edge groesser / gleich |", "|---|---|---|---|---|---|"]
+    for variant, rv in res.items():
+      for solver, g in rv.get("gain_diff", {}).items():
+        a.append(f"| {variant} | {solver.upper()} | {g['n']} | {g['mean_points']:+.1f} | "
+                 f"[{g['ci95_low']:.1f}, {g['ci95_high']:.1f}] | {g['cell_larger']} / "
+                 f"{g['edge_larger']} / {g['equal']} |")
     a += ["", f"Plots ({len(files)}): `<variante>/<arm>/1_zyklen.png`, `2_erfolgsrate.png`, "
           "`3_arpd.png`, `4_tts99.png`, `5_erfolgsrate_vs_iteration.png`, "
           "`6_zyklen_vs_iteration.png`, `7_verletzungen_vs_iteration.png`; "
@@ -1077,7 +1119,8 @@ def main():
         ct = cegar_tests(per)
         curves, tts_inst = iteration_curves(T, per, v, ct)
         files += plot_cegar(per, ct, curves, v)
-        res[v] = {"per": per, "ct": ct, "curves": curves, "best": best, "tts_inst": tts_inst}
+        res[v] = {"per": per, "ct": ct, "curves": curves, "best": best, "tts_inst": tts_inst,
+                  "gain_diff": gain_differences(per)}
     files += plot_variants(res)
     rm, _ = read_metrics(T)
     verify_rq(T, rm, d)
@@ -1086,6 +1129,7 @@ def main():
 
     def dump(r):
         return {"cegar_vs_control": r["ct"],
+                "gain_difference_cell_minus_edge": r["gain_diff"],
                 "iteration_curves": {a: json.loads(c.reset_index().to_json(orient="records", double_precision=15))
                                      for a, c in r["curves"].items()},       # NaN -> null
                 "per_instance": {a: df.replace(np.inf, None).to_dict("records")

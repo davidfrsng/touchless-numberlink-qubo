@@ -5,7 +5,7 @@ Instances are grouped by grid size (`WIDTHxHEIGHT`, e.g. `6x8` = 6 columns,
 
 | Category | Count | Contents |
 |---|---|---|
-| `normal/` | 111 | levels copied 1:1 from the Flow Free game (a random sample of its levels), plus four self-created instances (see below) |
+| `normal/` | 111 | levels copied 1:1 from the Flow Free game, selected by hand from several packs, including the Classic, Bonus, Mania and Rectangle packs (pack and level numbers were not recorded), plus four self-created instances (see below) |
 | `reserve/` | 6 | further valid game levels, kept out of the benchmark |
 | `mehrere_loesungen/` | 6 | instances with more than one solution |
 | `keine_loesung/` | 3 | infeasible instances |
@@ -22,6 +22,9 @@ demonstration, used by `experiments/cycle_PoC`) and `6x6/normal/v1`
 in `src/final_experiment/config.py`; the benchmark construction is described in
 [`experiments/final_experiment/METHODS.md`](../experiments/final_experiment/METHODS.md),
 Section 4.
+
+Five benchmark instances were also used for tuning: `5x5/normal/v1`, `v3`, `v5`
+and `6x6/normal/v5`, `v6`.
 
 Each instance is a small Python module defining
 
