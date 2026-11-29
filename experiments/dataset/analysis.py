@@ -83,6 +83,18 @@ def check(name, ok, detail=""):
     CHECKS.append((name, bool(ok), detail))
 
 
+# Laufordner des Hauptlaufs (rohe SampleSets, analysis.json von analyze.py --qa-time=400). Er gehoert
+# nicht zum Zenodo-Datensatz; fehlt er, werden nur die Gegenpruefungen dagegen uebersprungen, die
+# Auswertung selbst haengt nicht davon ab.
+MAIN_RUN = ROOT / "results" / "final_experiment" / "2026-10-18_17-59-00"
+MAIN_ANALYSIS = MAIN_RUN / "analysis" / "analysis.json"
+SKIPPED = []         # Pruefungen, die ohne Laufordner des Hauptlaufs entfallen
+
+
+def skip(name):
+    SKIPPED.append(name)
+
+
 def tts99(t, s):
     if s <= 0:
         return math.inf
@@ -929,29 +941,36 @@ def read_metrics(T):
 
 def verify_rq(T, rm, d):
     # Kennzahlen des Hauptlaufs gegen die bisherige Auswertung (analysis.json)
-    rel = Path("final_experiment") / "2026-10-18_17-59-00" / "analysis" / "analysis.json"
     # aktuelle Auswertung (QA_T = 400), nicht die 20-us-Kopie in <datensatz>/meta
-    a = json.loads((ROOT / "results" / rel).read_text(encoding="utf-8"))
+    have_run = MAIN_ANALYSIS.exists()
+    a = json.loads(MAIN_ANALYSIS.read_text(encoding="utf-8")) if have_run else None
     ia = T["instance_arm"]
     for arm in ARMS:
         t = QA_T if arm.startswith("qa_") else None
         x = ia[(ia.arm == arm) & ((ia.annealing_time_us == t) if t else ia.annealing_time_us.isna())]
         x = x.set_index("instance")
-        diff_s = max(abs(x.loc[i, "success_rate"] - v[arm]["success"]) for i, v in a["per_instance"].items())
-        diff_p = max(abs(x.loc[i, "p_gs"] - v[arm]["p_gs"]) for i, v in a["per_instance"].items())
-        tts_ok = all((math.isinf(x.loc[i, "tts99_s"]) and v[arm]["tts_qpu"] in (None, float("inf")))
-                     or (v[arm]["tts_qpu"] is not None and math.isclose(x.loc[i, "tts99_s"],
-                                                                         v[arm]["tts_qpu"]))
-                     for i, v in a["per_instance"].items())
-        check(f"{LABEL[arm]}: Erfolgsrate, p_gs, TTS99 = bisherige Auswertung (analysis.json)",
-              diff_s < 1e-12 and diff_p < 1e-12 and tts_ok,
-              f"max. Abweichung Erfolg {diff_s:.1e}, p_gs {diff_p:.1e}")
+        if have_run:
+            diff_s = max(abs(x.loc[i, "success_rate"] - v[arm]["success"]) for i, v in a["per_instance"].items())
+            diff_p = max(abs(x.loc[i, "p_gs"] - v[arm]["p_gs"]) for i, v in a["per_instance"].items())
+            tts_ok = all((math.isinf(x.loc[i, "tts99_s"]) and v[arm]["tts_qpu"] in (None, float("inf")))
+                         or (v[arm]["tts_qpu"] is not None and math.isclose(x.loc[i, "tts99_s"],
+                                                                             v[arm]["tts_qpu"]))
+                         for i, v in a["per_instance"].items())
+            check(f"{LABEL[arm]}: Erfolgsrate, p_gs, TTS99 = bisherige Auswertung (analysis.json)",
+                  diff_s < 1e-12 and diff_p < 1e-12 and tts_ok,
+                  f"max. Abweichung Erfolg {diff_s:.1e}, p_gs {diff_p:.1e}")
+        else:
+            skip(f"{LABEL[arm]}: Erfolgsrate, p_gs, TTS99 = bisherige Auswertung (analysis.json)")
         solved = int(T["runs"][(T["runs"].arm == arm)].success.sum())
         check(f"{LABEL[arm]}: geloeste Runs aller Zeiten = Records",
               solved == sum(int(json.loads(l)["success"]) for l in open(
                   d / "meta" / "final_experiment" / "2026-10-18_17-59-00" / f"runs_{arm}.jsonl",
                   encoding="utf-8")))
     # Read-Metriken direkt aus den Rohdaten (unabhaengig vom Datensatz), Stichprobe
+    if not have_run:
+        skip("RQ-Read-Metriken (24 zufaellige Instanz x Arm x Zeit) direkt aus den Rohdateien "
+             "nachgerechnet")
+        return
     rawdir = ROOT / "results"
     inst = T["instances"].set_index("instance")
     it = T["iterations"]
@@ -1051,6 +1070,9 @@ def report(res, files):
     a += ["## Pruefungen", "", "| Pruefung | Ergebnis |", "|---|---|"]
     for name, ok, det in CHECKS:
         a.append(f"| {name} | {'ok' if ok else 'FEHLER'}{(' - ' + det) if det and not ok else ''} |")
+    if SKIPPED:
+        a += ["", f"Uebersprungen, weil der Laufordner des Hauptlaufs fehlt (`{MAIN_RUN.relative_to(ROOT)}`, "
+              "nicht Teil des Zenodo-Datensatzes):", ""] + [f"- {s}" for s in SKIPPED]
     (OUT / "report.md").write_text("\n".join(a) + "\n", encoding="utf-8")
 
 
@@ -1060,13 +1082,15 @@ def rq_folders(T, rm, best):
     import analysis_rq as AR
     Q, insts, ids = AR.build(T, rm)
     R, both_emb = AR.preregistered(Q, insts, ids)
-    rel = Path("final_experiment") / "2026-10-18_17-59-00" / "analysis" / "analysis.json"
-    a = json.loads((ROOT / "results" / rel).read_text(encoding="utf-8"))
+    a = json.loads(MAIN_ANALYSIS.read_text(encoding="utf-8")) if MAIN_ANALYSIS.exists() else None
     for k in ("rq1", "rq2", "rq3"):
+        name = (f"{k.upper()}: alle vorab festgelegten Tests (p, Holm, Mittel, Zaehlungen, Fits, "
+                "Grenzen) = bisherige Auswertung (analysis.json)")
+        if a is None:
+            skip(name)
+            continue
         diff = AR.compare(AR.clean(R[k]), {kk: a[k][kk] for kk in R[k]})
-        check(f"{k.upper()}: alle vorab festgelegten Tests (p, Holm, Mittel, Zaehlungen, Fits, "
-              "Grenzen) = bisherige Auswertung (analysis.json)", not diff,
-              f"{len(diff)} Abweichungen, z. B. {diff[:3]}")
+        check(name, not diff, f"{len(diff)} Abweichungen, z. B. {diff[:3]}")
     ia = T["instance_arm"].set_index(["instance", "arm"])
     bad = []
     for arm, D in Q.items():
@@ -1096,6 +1120,9 @@ def rq_folders(T, rm, best):
     for name, ok, det in an_checks:
         check(name, ok, det)
     for enc, sm in summary.items():
+        if a is None:
+            skip(f"Annealing {enc}: TTS99 je Zeit und Erfolgsrate je Zeit = bisherige Auswertung")
+            continue
         sel = a["anneal_selection"][enc]
         ok_t = sm["common"] == sel["common_n"] and all(
             math.isclose(sm["tts_read"][t], sel["geomean_common"][str(t)], rel_tol=1e-9) for t in AR.TIMES)
@@ -1142,6 +1169,8 @@ def main():
         indent=1, default=float), encoding="utf-8")
     for name, ok, det in CHECKS:
         print(("ok     " if ok else "FEHLER ") + name + (f" ({det})" if det else ""))
+    for name in SKIPPED:
+        print("uebersprungen (Laufordner des Hauptlaufs fehlt) " + name)
     print(f"\n{sum(ok for _, ok, _ in CHECKS)}/{len(CHECKS)} Pruefungen ok -> {OUT}")
     return 0 if all(ok for _, ok, _ in CHECKS) else 1
 

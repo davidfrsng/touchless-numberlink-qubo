@@ -149,3 +149,16 @@ Folder `results/final_dataset_analysis/plots_staged`; x [0.7, 10.3], y [1, 2.269
 |---|
 | CEGAR |
 | Control |
+
+## Values in the running text of the paper
+
+SAT run time per instance: mean 0.216 ms, median 0.166 ms.
+
+Instances solved by QA but not by SA: cell 0, edge 0.
+
+| Arm | solved instances | largest solved grid (instance) | largest solved F | largest solved QUBO (variables) | largest embeddable grid |
+|---|---|---|---|---|---|
+| qa_cell | 19 | 6x6 (6x6_normal_v6) | 24 | 174 | 9x9 |
+| qa_edge | 26 | 7x7 (7x7_normal_v1) | 35 | 107 | 9x9 |
+| sa_cell | 58 | 7x7 (7x7_normal_v8) | 35 | 529 | – |
+| sa_edge | 94 | 8x8 (8x8_normal_v9) | 48 | 538 | – |

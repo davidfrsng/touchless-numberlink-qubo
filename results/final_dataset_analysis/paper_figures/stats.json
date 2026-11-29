@@ -341,5 +341,47 @@
     "instances": 103,
     "solved": 103,
     "success_rate": 1.0
+  },
+  "text_claims": {
+    "sat_wall_ms_mean": 0.21621324483630727,
+    "sat_wall_ms_median": 0.16641616821289062,
+    "arms": {
+      "qa_cell": {
+        "solved_instances": 19,
+        "largest_solved_instance": "6x6_normal_v6",
+        "largest_solved_grid": "6x6",
+        "max_solved_side": 7,
+        "max_solved_free_cells": 24,
+        "max_solved_qubo_variables": 174,
+        "largest_embeddable_grid": "9x9"
+      },
+      "qa_edge": {
+        "solved_instances": 26,
+        "largest_solved_instance": "7x7_normal_v1",
+        "largest_solved_grid": "7x7",
+        "max_solved_side": 7,
+        "max_solved_free_cells": 35,
+        "max_solved_qubo_variables": 107,
+        "largest_embeddable_grid": "9x9"
+      },
+      "sa_cell": {
+        "solved_instances": 58,
+        "largest_solved_instance": "7x7_normal_v8",
+        "largest_solved_grid": "7x7",
+        "max_solved_side": 8,
+        "max_solved_free_cells": 35,
+        "max_solved_qubo_variables": 529
+      },
+      "sa_edge": {
+        "solved_instances": 94,
+        "largest_solved_instance": "8x8_normal_v9",
+        "largest_solved_grid": "8x8",
+        "max_solved_side": 9,
+        "max_solved_free_cells": 48,
+        "max_solved_qubo_variables": 538
+      }
+    },
+    "solved_by_qa_not_by_sa_cell": [],
+    "solved_by_qa_not_by_sa_edge": []
   }
 }

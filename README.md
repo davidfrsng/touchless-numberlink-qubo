@@ -96,7 +96,9 @@ parameters, instances, embeddings and the original run records; ~590 MB,
 Parquet) is not part of the repository because of its size and is available on
 Zenodo, [doi:10.5281/zenodo.24539620](https://doi.org/10.5281/zenodo.24539620).
 Unzip `dataset.zip` in the repository root, which places it in
-`results/dataset/`, to rerun step 6 without any QPU access. The repository
+`results/dataset/`, to rerun the dataset analyses of step 6 (`analysis.py`,
+`paper_figures.py`, `scaling.py`, `chain_structure.py`) without any QPU access;
+without the run directory of step 2, `analysis.py` skips its cross-checks against it. The repository
 contains the analysis output (`results/final_dataset_analysis/`), the tuning
 results and the summaries of the cycle proof of concept.
 

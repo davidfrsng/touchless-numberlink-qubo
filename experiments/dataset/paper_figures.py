@@ -430,6 +430,37 @@ def _stats_md(fname, d):
     return md + [""]
 
 
+def text_claims(root, qa_time=400):
+    """Values stated in the running text of the paper that no figure shows: SAT run time, instances
+    solved by QA but not by SA, and per arm the largest solved grid, the largest solved F and the
+    largest solved QUBO (QA at qa_time, not embeddable = unsolved), plus the largest embeddable grid."""
+    inst = pd.read_parquet(root / "results/dataset/instances.parquet",
+                           columns=["instance", "width", "height", "free_cells", "sat_wall_s"])
+    ia = pd.read_parquet(root / "results/dataset/instance_arm.parquet",
+                         columns=["instance", "arm", "annealing_time_us", "n_solved", "embeddable",
+                                  "qubo_after_variables"])
+    is_sa = ia.arm.str.startswith("sa_")
+    ia = ia[(is_sa & ia.annealing_time_us.isna()) | (~is_sa & (ia.annealing_time_us == qa_time))]
+    ia = ia.merge(inst, on="instance").assign(cells=lambda x: x.width * x.height)
+    c = {"sat_wall_ms_mean": float(inst.sat_wall_s.mean() * 1e3),
+         "sat_wall_ms_median": float(inst.sat_wall_s.median() * 1e3), "arms": {}}
+    solved = {a: set(g.instance[g.n_solved > 0]) for a, g in ia.groupby("arm")}
+    for enc in ("cell", "edge"):
+        c[f"solved_by_qa_not_by_sa_{enc}"] = sorted(solved[f"qa_{enc}"] - solved[f"sa_{enc}"])
+    for arm, g in ia.groupby("arm"):
+        s = g[g.n_solved > 0].sort_values(["cells", "instance"])
+        e = {"solved_instances": len(s), "largest_solved_instance": s.instance.iloc[-1],
+             "largest_solved_grid": f"{int(s.width.iloc[-1])}x{int(s.height.iloc[-1])}",
+             "max_solved_side": int(np.maximum(s.width, s.height).max()),
+             "max_solved_free_cells": int(s.free_cells.max()),
+             "max_solved_qubo_variables": int(s.qubo_after_variables.max())}
+        if not arm.startswith("sa_"):
+            m = g[g.embeddable.fillna(False).astype(bool)].sort_values(["cells", "instance"])
+            e["largest_embeddable_grid"] = f"{int(m.width.iloc[-1])}x{int(m.height.iloc[-1])}"
+        c["arms"][arm] = e
+    STATS["text_claims"] = c
+
+
 def write_stats(out):
     """<out>/stats.json (all values) and <out>/stats.md (one table per figure)."""
     (out / "stats.json").write_text(json.dumps(STATS, indent=2) + "\n", encoding="utf-8")
@@ -448,6 +479,20 @@ def write_stats(out):
     for f in figs:
         if f not in paper:
             md += _stats_md(f, figs[f])
+    if "text_claims" in STATS:
+        tc = STATS["text_claims"]
+        md += ["## Values in the running text of the paper", "",
+               f"SAT run time per instance: mean {tc['sat_wall_ms_mean']:.3f} ms, median "
+               f"{tc['sat_wall_ms_median']:.3f} ms.", "",
+               "Instances solved by QA but not by SA: cell "
+               f"{len(tc['solved_by_qa_not_by_sa_cell'])}, edge {len(tc['solved_by_qa_not_by_sa_edge'])}.",
+               "", "| Arm | solved instances | largest solved grid (instance) | largest solved F | "
+               "largest solved QUBO (variables) | largest embeddable grid |", "|---|---|---|---|---|---|"]
+        for arm, e in tc["arms"].items():
+            md.append(f"| {arm} | {e['solved_instances']} | {e['largest_solved_grid']} "
+                      f"({e['largest_solved_instance']}) | {e['max_solved_free_cells']} | "
+                      f"{e['max_solved_qubo_variables']} | {e.get('largest_embeddable_grid', '–')} |")
+        md.append("")
     (out / "stats.md").write_text("\n".join(md), encoding="utf-8")
 
 
@@ -460,4 +505,5 @@ if __name__ == "__main__":
     rq3_cycles_unsolved(root, out)
     rq3_legend(out)
     limits_success_free(root, out)     # Fig. 7 (replaces limits_qa and limits_qa_chain)
+    text_claims(root)                  # values in the running text without a figure
     write_stats(out)

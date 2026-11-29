@@ -84,6 +84,11 @@ def main(rd):
     cfg = json.load(open(rd / "config.json", encoding="utf-8"))
     man = {r["id"]: r for r in json.load(open(rd / "manifest.json", encoding="utf-8"))["instances"]}
     base = Path(cfg["base_run"])
+    if not base.is_dir():
+        # config.json speichert den absoluten Pfad des Laufrechners; sonst im eigenen Repo suchen
+        base = ROOT / "results" / "final_experiment" / base.name
+    if not base.is_dir():
+        raise SystemExit(f"Basis-Lauf nicht gefunden: {cfg['base_run']} (auch nicht {base})")
     eps, T, max_iter = cfg["gs_eps"], cfg["qa_annealing_time_us"], cfg["cegar_max_iter"]
     # ab 2026-10-20: SA in beiden Zweigen mit festem beta_range des Basis-QUBOs
     fixed_beta = str(cfg.get("sa_beta_range", "")).startswith("fest")
