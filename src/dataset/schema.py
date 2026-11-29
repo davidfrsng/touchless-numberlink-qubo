@@ -143,7 +143,7 @@ TABLES["instances"] = [
     C("height", "int16", "height H"),
     C("N", "int16", "cells W*H"),
     C("k", "int16", "colors"),
-    C("L", "float64", "mean Manhattan distance of the terminal pairs"),
+    C("L", "float64", "hardness: free cells per color, (N - 2k) / k"),
     C("color_density", "float64", "k / N"),
     C("free_cells", "int16", "cells without a terminal (N - 2k)"),
     C("stratum", "int8", "L stratum 0-3 (bounds 4.5, 6, 8)"),

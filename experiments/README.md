@@ -12,7 +12,7 @@ Results are written to `results/<name>/<timestamp>/`.
 | [`cycle_static_log`](cycle_static_log) | the same with the logarithmic cycle term (fewer auxiliary variables) | yes |
 | [`cycle_static_log_allcolors`](cycle_static_log_allcolors) | the same, each detected cycle forbidden in all colours (edge encoding, test) | yes |
 | [`cycle_PoC`](cycle_PoC) | cycle proof of concept on an instance whose ground state contains a cycle | yes |
-| [`dataset`](dataset) | joined dataset of `final_experiment` and `cycle_static_local`, and the analysis of the paper | no |
+| [`dataset`](dataset) | joined dataset of `final_experiment` and the CEGAR runs (`cycle_static_local`, `cycle_static_log`, `cycle_static_log_allcolors`), and the analysis of the paper | no |
 | [`cegar_landscape`](cegar_landscape) | energy landscape of the rebuilt CEGAR QUBOs: lifted trap, funnel and ruggedness vs. the base QUBO (check of Sec. 6.5, not reported in the paper) | no |
 | [`embedding_chains`](embedding_chains) | check of the chain-length statement of Sec. 6.3 on the original and on new embeddings (not reported in the paper) | no |
 

@@ -11,17 +11,20 @@ solver (Glucose3) as exact reference, and removes disconnected cycles with
 | Paper section | Experiment |
 |---|---|
 | Cell vs. Edge Encoding | [`experiments/final_experiment`](experiments/final_experiment) |
-| Simulated vs. Quantum Annealing, scaling | [`experiments/final_experiment`](experiments/final_experiment) |
-| Limits of QA (chain length, hardness, embeddability) | [`experiments/final_experiment`](experiments/final_experiment) |
+| SA and QA at the Tested Settings | [`experiments/final_experiment`](experiments/final_experiment) |
 | CEGAR for Formal Correctness | [`experiments/cycle_PoC`](experiments/cycle_PoC) (ground state contains a cycle) |
-| CEGAR for Solution Quality | [`experiments/cycle_static_local`](experiments/cycle_static_local) (CEGAR on failed runs vs. a matched control) |
-| CEGAR with fewer auxiliary variables | [`experiments/cycle_static_log`](experiments/cycle_static_log) (same experiment, logarithmic cycle term) |
-| CEGAR forbidding each cycle in all colours (edge, test) | [`experiments/cycle_static_log_allcolors`](experiments/cycle_static_log_allcolors) |
+| CEGAR for Solution Quality, CEGAR-C | [`experiments/cycle_static_local`](experiments/cycle_static_local) (CEGAR on failed runs vs. a paired control) |
+| CEGAR-L (logarithmic cycle term) | [`experiments/cycle_static_log`](experiments/cycle_static_log) (same experiment) |
+| CEGAR-LA (logarithmic term, each cycle in all colours, edge) | [`experiments/cycle_static_log_allcolors`](experiments/cycle_static_log_allcolors) |
 | Hyperparameters (penalties, SA, QA) | [`experiments/*_tuning_*`](experiments/run_all_tuning) |
 
-All results of the paper are computed from one joined dataset
+The results on the benchmark (cell vs. edge, CEGAR for solution quality, SA and QA)
+are computed from one joined dataset
 ([`experiments/dataset`](experiments/dataset)); the resulting figures and tables
-are in [`results/final_dataset_analysis`](results/final_dataset_analysis).
+are in [`results/final_dataset_analysis`](results/final_dataset_analysis). The cycle
+proof of concept (CEGAR for formal correctness) is not part of the dataset; it is
+evaluated from the summaries in [`results/cycle_PoC`](results/cycle_PoC) by
+`experiments/cycle_PoC/analysis.py`.
 
 ---
 
@@ -55,27 +58,33 @@ python src/variables_theoretical.py                            # variable counts
 
 ## Reproducing the paper
 
+Run the `sbatch` commands from `slurm/` after `mkdir -p logs` (the job logs and the
+run lookup of the cycle and dataset jobs use `slurm/logs/`), e.g.
+`cd slurm && mkdir -p logs && sbatch final_main.sbatch`; run the `python` commands
+from the repository root.
+
 | Step | Command | Needs |
 |---|---|---|
 | 1 Hyperparameters | `python experiments/run_all_tuning/run.py` | token (QA stages) |
-| 2 Main experiment | `sbatch slurm/final_main.sbatch` | token, ~6 h on 12 cores |
-| 3 CEGAR on failed runs (SA) | `sbatch slurm/cycle_static_local.sbatch --arms=sa_cell` (and `--arms=sa_edge`) | raw data of step 2 |
-| 3b Same with the logarithmic cycle term | `sbatch slurm/cycle_static_log.sbatch --arms=sa_edge` (and `--arms=sa_cell`) | raw data of step 2 |
-| 3c Same, each cycle in all colours (edge) | `sbatch slurm/cycle_static_log_allcolors.sbatch --arms=sa_edge` | raw data of step 2 |
-| 4 Cycle proof of concept | `sbatch slurm/cycle_poc_full.sbatch` | token |
-| 5 Joined dataset | `sbatch slurm/dataset.sbatch` | raw data of steps 2 and 3 |
+| 2 Main experiment | `sbatch final_main.sbatch` | token, ~6 h on 12 cores |
+| 3 CEGAR on failed runs (SA) | `sbatch cycle_static_local.sbatch --arms=sa_cell` (and `--arms=sa_edge`) | raw data of step 2 |
+| 3b Same with the logarithmic cycle term | `sbatch cycle_static_log.sbatch --arms=sa_edge` (and `--arms=sa_cell`) | raw data of step 2 |
+| 3c Same, each cycle in all colours (edge) | `sbatch cycle_static_log_allcolors.sbatch --arms=sa_edge` | raw data of step 2 |
+| 4 Cycle proof of concept | `sbatch cycle_poc_full.sbatch` | token |
+| 5 Joined dataset | `sbatch dataset.sbatch` | raw data of steps 2, 3, 3b and 3c |
 | 6 Analysis, figures, tables | `python src/final_experiment/analyze.py results/final_experiment/<run> --qa-time=400`, then `python experiments/dataset/analysis.py [<dataset_dir>]`, `python experiments/dataset/paper_figures.py .` (paper figures and their statistics, `stats.json`/`stats.md`, to `results/final_dataset_analysis/paper_figures/`), `python experiments/dataset/scaling.py` (fits over grid size and hardness), `python experiments/dataset/chain_structure.py` (chain lengths of cell and edge variables) and `python experiments/cycle_PoC/analysis.py` | runs of step 2, dataset (step 5, or from Zenodo in `results/dataset/`, see below) |
 
-The Slurm scripts were written for the LMU CIP pool cluster; each one only
-calls the corresponding `experiments/<name>/run.py`, which also runs locally,
-and ends with the check of the run against its raw data. The pre-registered
+The Slurm scripts were written for the LMU CIP pool cluster; each one calls the
+corresponding `experiments/<name>/` script(s), which also run locally. The cycle
+and dataset jobs end with a check against the raw data; the main run is checked
+with `python experiments/final_experiment/tests/audit_run.py <run_dir>`. The pre-registered
 statistics of the main run are computed by
 `python src/final_experiment/analyze.py <run_dir>`; the paper compares the
 solvers at 400 µs (`--qa-time=400`), and `analysis.py` checks its numbers against
 that output.
 
 **What reproduces exactly.** SA uses fixed seeds; with the pinned versions,
-steps 2, 3 and 3b give the same reads bit by bit (the SA arms of step 3 were
+steps 2, 3, 3b and 3c give the same reads bit by bit (the SA arms of step 3 were
 checked against an earlier run on every shared iteration). QA on real hardware
 is stochastic: a rerun reproduces the results statistically, not read by read.
 CEGAR on failed runs (step 3) is evaluated for SA only; the only QA run of it
@@ -102,15 +111,16 @@ results and the summaries of the cycle proof of concept.
 - **Edge encoding:** one binary variable per (grid edge, colour); natively
   quadratic, no auxiliary variables. It is a relaxation (a path may touch
   itself), so every result is checked by the verifier.
-- **Preprocessing:** three sound filters (endpoint fixing, Manhattan distance,
+- **Preprocessing:** three sound filters (terminal fixing, Manhattan distance,
   degree consistency) remove (cell, colour) pairs before the QUBO is built.
 - **CEGAR:** the QUBO cannot forbid closed loops that are disconnected from the
   terminals. Ground-state reads are verified; genuine cycles are forbidden by a
-  no-good term and the solver resamples. The no-good is a Rosenberg cascade
+  no-good term and the solver resamples. For solution quality, the cycles are
+  taken from the lowest-energy reads of failed runs, at any energy. The no-good is a Rosenberg cascade
   (`r - 1` auxiliary variables for a cycle of `r` variables) or, in
   `cycle_static_log`, a term with `ceil(log2 r) - 1` auxiliary variables
   ([`src/qubo/cycle_log.py`](src/qubo/cycle_log.py)).
-- **Verification:** coverage, endpoints, degree and connectivity; only verified
+- **Verification:** coverage, terminals, degree and connectivity; only verified
   solutions count as solved.
 - **Metrics:** success rate (Wilson 95 % CI), ground-state probability per read
   `p_gs`, `TTS99 = t_read · ln(0.01) / ln(1 − p_gs)`, ARPD, chain length,

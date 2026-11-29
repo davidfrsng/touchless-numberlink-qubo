@@ -1,5 +1,5 @@
 #!/bin/bash
-# Gemeinsamer Datensatz (final_experiment + cycle_static_local) auf dem
+# Gemeinsamer Datensatz (final_experiment + cycle_static_local, _log, _log_allcolors) auf dem
 # CIP-Slurm-Cluster bauen und danach vollstaendig pruefen.
 #
 # Aufruf (auf remote.cip.ifi.lmu.de):

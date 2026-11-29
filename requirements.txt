@@ -24,5 +24,9 @@ pandas==3.0.6               # dataset tables
 pyarrow==26.0.0             # Parquet files of the dataset
 matplotlib==3.10.9          # result plots
 
+# --- optional: PDF output of lean/figures/draw_paper_tiles.py (tile figures of the paper;
+#     without it only SVGs are written). The paper PDFs were made with PyMuPDF 1.28.0. ---
+# pymupdf==1.28.0
+
 # --- config (only the tuning experiments and single-instance solvers) ---
 python-dotenv>=1.0          # reads the D-Wave token from a local .env

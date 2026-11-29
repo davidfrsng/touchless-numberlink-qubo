@@ -8,7 +8,7 @@
 #   sbatch cycle_static_log_allcolors.sbatch                         # ganzer Lauf
 #   sbatch cycle_static_log_allcolors.sbatch --resume=<timestamp>    # nach Abbruch
 #   sbatch cycle_static_log_allcolors.sbatch --smoke --arms=sa_edge \
-#          --instances=5x6_normal_v1 --run_indices=0,1,2,3   # kleiner QPU-Test
+#          --instances=5x6_normal_v1 --run_indices=0,1,2,3   # kleiner Test (nur SA)
 # Weitere Argumente werden an run.py durchgereicht.
 #SBATCH --job-name=ff-cycle-logall
 #SBATCH --partition=All
