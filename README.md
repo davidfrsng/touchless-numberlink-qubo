@@ -8,14 +8,23 @@ Flow Free, as a QUBO in two encodings (*cell* and
 solver (Glucose3) as exact reference, and removes disconnected cycles with
 **CEGAR** (counterexample-guided abstraction refinement).
 
+**Main result: CEGAR for solution quality.** A cycle never occurs in a valid
+solution, so it can be forbidden at any energy without excluding a solution or
+changing the minimum energy. Applied to failed simulated annealing runs, these
+cycle terms solve significantly more runs than a paired control that only
+resamples (cell encoding: 192 vs. 147 of 555 failed runs; no gain in the edge
+encoding). Experiment:
+[`experiments/cycle_static_local`](experiments/cycle_static_local), results:
+[`results/final_dataset_analysis/cegar_vs_control`](results/final_dataset_analysis/cegar_vs_control).
+
 | Paper section | Experiment |
 |---|---|
-| Cell vs. Edge Encoding | [`experiments/final_experiment`](experiments/final_experiment) |
-| SA and QA at the Tested Settings | [`experiments/final_experiment`](experiments/final_experiment) |
-| CEGAR for Formal Correctness | [`experiments/cycle_PoC`](experiments/cycle_PoC) (ground state contains a cycle) |
 | CEGAR for Solution Quality, CEGAR-C | [`experiments/cycle_static_local`](experiments/cycle_static_local) (CEGAR on failed runs vs. a paired control) |
 | CEGAR-L (logarithmic cycle term) | [`experiments/cycle_static_log`](experiments/cycle_static_log) (same experiment) |
 | CEGAR-LA (logarithmic term, each cycle in all colours, edge) | [`experiments/cycle_static_log_allcolors`](experiments/cycle_static_log_allcolors) |
+| CEGAR for Formal Correctness | [`experiments/cycle_PoC`](experiments/cycle_PoC) (ground state contains a cycle) |
+| Cell vs. Edge Encoding | [`experiments/final_experiment`](experiments/final_experiment) |
+| SA and QA at the Tested Settings | [`experiments/final_experiment`](experiments/final_experiment) |
 | Hyperparameters (penalties, SA, QA) | [`experiments/*_tuning_*`](experiments/run_all_tuning) |
 
 The results on the benchmark (cell vs. edge, CEGAR for solution quality, SA and QA)
@@ -95,6 +104,7 @@ used an earlier iteration rule and is not part of the dataset (see
 parameters, instances, embeddings and the original run records; ~590 MB,
 Parquet) is not part of the repository because of its size and is available on
 Zenodo, [doi:10.5281/zenodo.24539620](https://doi.org/10.5281/zenodo.24539620).
+The dataset will be published on Zenodo upon acceptance of the paper.
 Unzip `dataset.zip` in the repository root, which places it in
 `results/dataset/`, to rerun the dataset analyses of step 6 (`analysis.py`,
 `paper_figures.py`, `scaling.py`, `chain_structure.py`) without any QPU access;
