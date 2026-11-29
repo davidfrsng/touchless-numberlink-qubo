@@ -125,6 +125,17 @@
    }
   }
  },
+ "gain_difference_cell_minus_edge": {
+  "sa": {
+   "n": 33,
+   "mean_points": 10.57960557960558,
+   "ci95_low": 5.406445406445407,
+   "ci95_high": 16.05826118326118,
+   "cell_larger": 16,
+   "edge_larger": 3,
+   "equal": 14
+  }
+ },
  "iteration_curves": {
   "sa_cell": [
    {
@@ -3253,6 +3264,17 @@
      }
     }
    },
+   "gain_difference_cell_minus_edge": {
+    "sa": {
+     "n": 33,
+     "mean_points": 10.57960557960558,
+     "ci95_low": 5.406445406445407,
+     "ci95_high": 16.05826118326118,
+     "cell_larger": 16,
+     "edge_larger": 3,
+     "equal": 14
+    }
+   },
    "iteration_curves": {
     "sa_cell": [
      {
@@ -5909,6 +5931,17 @@
      }
     }
    },
+   "gain_difference_cell_minus_edge": {
+    "sa": {
+     "n": 33,
+     "mean_points": 11.654641654641656,
+     "ci95_low": 4.535834535834536,
+     "ci95_high": 19.38961038961035,
+     "cell_larger": 13,
+     "edge_larger": 4,
+     "equal": 16
+    }
+   },
    "iteration_curves": {
     "sa_cell": [
      {
@@ -8503,6 +8536,7 @@
      }
     }
    },
+   "gain_difference_cell_minus_edge": {},
    "iteration_curves": {
     "sa_edge": [
      {

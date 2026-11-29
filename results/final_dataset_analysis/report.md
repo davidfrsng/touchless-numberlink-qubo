@@ -22,6 +22,13 @@ Zyklen im Read niedrigster Energie, letzte Iteration, ungeloeste Runs (Figure 6 
 | log | SA edge | 14 | 0.98 / 2.31 | 14 / 0 / 0 | 9.5e-04 |
 | log_allcolors | SA edge | 14 | 0.32 / 2.31 | 14 / 0 / 0 | 9.7e-04 |
 
+Unterschied der Gewinne zwischen den Encodings (Erfolgsrate CEGAR - Kontrolle, cell minus edge, in Prozentpunkten): gepaart ueber die Instanzen, die in beiden Encodings vorkommen; 95-%-Bootstrap-Intervall (20000 Resamples, Seed 0).
+
+| Variante | Solver | Instanzen | cell - edge [Punkte] | 95-%-Intervall | cell groesser / edge groesser / gleich |
+|---|---|---|---|---|---|
+| cascade | SA | 33 | +10.6 | [5.4, 16.1] | 16 / 3 / 14 |
+| log | SA | 33 | +11.7 | [4.5, 19.4] | 13 / 4 / 16 |
+
 Plots (90): `<variante>/<arm>/1_zyklen.png`, `2_erfolgsrate.png`, `3_arpd.png`, `4_tts99.png`, `5_erfolgsrate_vs_iteration.png`, `6_zyklen_vs_iteration.png`, `7_verletzungen_vs_iteration.png`; `cegar_variants/erfolgsrate_vs_iteration_<arm>.png`
 
 ## RQ1-RQ3 und Preprocessing
