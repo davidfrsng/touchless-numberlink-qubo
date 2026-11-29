@@ -28,7 +28,7 @@ are in [`results/final_dataset_analysis`](results/final_dataset_analysis).
 ## Installation
 
 ```bash
-git clone https://github.com/davidfrsng/paper-flowfreeQUBO.git && cd paper-flowfreeQUBO
+git clone https://github.com/davidfrsng/touchless-numberlink-qubo.git && cd touchless-numberlink-qubo
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt

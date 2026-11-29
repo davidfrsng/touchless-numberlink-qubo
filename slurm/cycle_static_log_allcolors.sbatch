@@ -4,7 +4,7 @@
 # Danach prueft tests/check_run.py das Ergebnis gegen die Rohdaten.
 #
 # Aufruf (auf remote.cip.ifi.lmu.de):
-#   cd ~/paper-flowfreeQUBO/slurm && mkdir -p logs
+#   cd ~/touchless-numberlink-qubo/slurm && mkdir -p logs
 #   sbatch cycle_static_log_allcolors.sbatch                         # ganzer Lauf
 #   sbatch cycle_static_log_allcolors.sbatch --resume=<timestamp>    # nach Abbruch
 #   sbatch cycle_static_log_allcolors.sbatch --smoke --arms=sa_edge \
@@ -24,7 +24,7 @@ source "$HOME/venvs/flowfree/bin/activate"
 if [ -f "$HOME/.dwave_token" ]; then
     export DWAVE_API_TOKEN="$(cat "$HOME/.dwave_token")"
 fi
-cd "$HOME/paper-flowfreeQUBO"
+cd "${REPO:-$HOME/touchless-numberlink-qubo}"
 
 echo "host: $(hostname)  job: $SLURM_JOB_ID  cpus: $SLURM_CPUS_PER_TASK  git: $(git rev-parse --short HEAD)"
 python experiments/cycle_static_log_allcolors/run.py --phase=all \

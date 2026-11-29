@@ -3,7 +3,7 @@
 # CIP-Slurm-Cluster bauen und danach vollstaendig pruefen.
 #
 # Aufruf (auf remote.cip.ifi.lmu.de):
-#   cd ~/paper-flowfreeQUBO/slurm && mkdir -p logs
+#   cd ~/touchless-numberlink-qubo/slurm && mkdir -p logs
 #   sbatch dataset.sbatch                       # -> results/dataset
 # Weitere Argumente werden an run.py durchgereicht (z. B. --out=...).
 #SBATCH --job-name=ff-dataset
@@ -16,7 +16,7 @@
 set -eo pipefail
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONUTF8=1
 source "$HOME/venvs/flowfree/bin/activate"
-cd "$HOME/paper-flowfreeQUBO"
+cd "${REPO:-$HOME/touchless-numberlink-qubo}"
 
 echo "host: $(hostname)  job: $SLURM_JOB_ID  cpus: $SLURM_CPUS_PER_TASK  git: $(git rev-parse --short HEAD)"
 python experiments/dataset/run.py --workers="$SLURM_CPUS_PER_TASK" "$@"

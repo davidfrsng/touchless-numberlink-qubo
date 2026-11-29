@@ -6,7 +6,7 @@
 # (eine Buchung im Paper-QPU-Budget zur Zeit).
 #
 # Aufruf (auf remote.cip.ifi.lmu.de):
-#   cd ~/paper-flowfreeQUBO/slurm && mkdir -p logs && sbatch cycle_poc_full.sbatch
+#   cd ~/touchless-numberlink-qubo/slurm && mkdir -p logs && sbatch cycle_poc_full.sbatch
 #SBATCH --job-name=ff-poc-full
 #SBATCH --partition=All
 #SBATCH --ntasks=1
@@ -21,7 +21,7 @@ source "$HOME/venvs/flowfree/bin/activate"
 if [ -f "$HOME/.dwave_token" ]; then
     export DWAVE_API_TOKEN="$(cat "$HOME/.dwave_token")"
 fi
-cd "$HOME/paper-flowfreeQUBO"
+cd "${REPO:-$HOME/touchless-numberlink-qubo}"
 L="slurm/logs/${SLURM_JOB_NAME}_${SLURM_JOB_ID}"
 echo "host: $(hostname)  job: $SLURM_JOB_ID  cpus: $SLURM_CPUS_PER_TASK  git: $(git rev-parse --short HEAD)"
 

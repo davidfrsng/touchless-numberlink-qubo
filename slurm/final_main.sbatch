@@ -3,7 +3,7 @@
 # 103 Instanzen, alle Phasen, alle 4 Arme, 10 Runs pro Arm.
 #
 # Aufruf (auf remote.cip.ifi.lmu.de):
-#   cd ~/paper-flowfreeQUBO/slurm && mkdir -p logs
+#   cd ~/touchless-numberlink-qubo/slurm && mkdir -p logs
 #   sbatch final_main.sbatch                          # neuer Lauf
 #   sbatch final_main.sbatch --resume=<timestamp>     # nach Abbruch fortsetzen
 # Weitere Argumente werden an run.py durchgereicht.
@@ -21,7 +21,7 @@ source "$HOME/venvs/flowfree/bin/activate"
 if [ -f "$HOME/.dwave_token" ]; then
     export DWAVE_API_TOKEN="$(cat "$HOME/.dwave_token")"
 fi
-cd "$HOME/paper-flowfreeQUBO"
+cd "${REPO:-$HOME/touchless-numberlink-qubo}"
 
 echo "host: $(hostname)  job: $SLURM_JOB_ID  cpus: $SLURM_CPUS_PER_TASK  git: $(git rev-parse --short HEAD)"
 python experiments/final_experiment/run.py --phase=all \
